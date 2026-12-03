@@ -43,7 +43,10 @@ const GLYPH_BULLET_PATTERN =
 const DASH_BULLET_PATTERN = /^[-\u{2013}\u{2014}]\s+/u;
 const NUMBER_MARKER_PATTERN = /^(\d{1,3})[.)]\s+/u;
 const LETTER_MARKER_PATTERN = /^([a-zA-Z])([.)])\s+/u;
-const LOWERCASE_ABBREVIATION_PATTERN = /^\p{Ll}\.\s+\p{Ll}/u;
+// An abbreviation is a lowercase letter and a period followed by a second
+// short abbreviation ("p. cm.", "s. f.", "p. ej."). The second word must end
+// in a period too: "a. una opcion" is a list item (E-006).
+const LOWERCASE_ABBREVIATION_PATTERN = /^\p{Ll}\.\s+\p{Ll}{1,3}\./u;
 
 // A line that ends like this closes a sentence (also when followed by a
 // closing quote or bracket).
@@ -325,7 +328,7 @@ function parseListMarker(text) {
 
   const letter = LETTER_MARKER_PATTERN.exec(text);
   // "p. cm." or "s. f." is an abbreviation, not the item "p." of a list
-  // (E-005): a lowercase letter and a period followed by a lowercase word.
+  // (E-005): see LOWERCASE_ABBREVIATION_PATTERN.
   if (letter && !LOWERCASE_ABBREVIATION_PATTERN.test(text)) {
     return {
       kind: "letter",

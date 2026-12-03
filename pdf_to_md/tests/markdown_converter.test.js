@@ -218,6 +218,33 @@ test("E-005: a dash that starts a wrapped line is not a bullet", () => {
   );
 });
 
+test("E-006: a lettered list with lowercase items stays a list", () => {
+  const longLine = "word ".repeat(16).trim() + " end.";
+  const listTop = FIRST_LINE_Y - PARAGRAPH_SPACING;
+  const items = [
+    ...bodyLines([longLine]),
+    ...bodyLines([
+      "a. una primera opcion corta",
+      "b. otra segunda opcion corta",
+      "c. la tercera opcion corta",
+    ], listTop),
+    ...bodyLines([longLine], listTop - 3 * LEADING - PARAGRAPH_SPACING),
+  ];
+  assertEqual(
+    convert([makePage(1, items)]),
+    [
+      longLine,
+      "",
+      "- a. una primera opcion corta",
+      "- b. otra segunda opcion corta",
+      "- c. la tercera opcion corta",
+      "",
+      longLine,
+      "",
+    ].join("\n"),
+  );
+});
+
 test("a capital letter and a period inside a paragraph is not a list", () => {
   const items = bodyLines(["the report was signed by", "J. Smith in March."]);
   assertEqual(
