@@ -512,3 +512,133 @@ test("a document with only page numbers gives an empty result", () => {
   );
   assertEqual(convert(pages), "");
 });
+
+const HANGING_INDENT = 18;
+
+function bodyWithIntro() {
+  return bodyLines(["An introduction that closes its sentence."], 700);
+}
+
+test("indented items that leave no bullet text become a list", () => {
+  const items = [
+    ...bodyWithIntro(),
+    makeItem("First item", 650, { x: LEFT_MARGIN + HANGING_INDENT }),
+    makeItem("Second item", 630, { x: LEFT_MARGIN + HANGING_INDENT }),
+    makeItem("Third item", 610, { x: LEFT_MARGIN + HANGING_INDENT }),
+    ...bodyLines(["A closing paragraph after the list."], 560),
+  ];
+  assertEqual(
+    convert([makePage(1, items)]),
+    "An introduction that closes its sentence.\n\n" +
+      "- First item\n- Second item\n- Third item\n\n" +
+      "A closing paragraph after the list.\n",
+  );
+});
+
+test("a single indented paragraph is not a list", () => {
+  const items = [
+    ...bodyWithIntro(),
+    makeItem("A lone quote", 650, { x: LEFT_MARGIN + HANGING_INDENT }),
+    ...bodyLines(["A closing paragraph after it."], 600),
+  ];
+  assertEqual(
+    convert([makePage(1, items)]),
+    "An introduction that closes its sentence.\n\nA lone quote\n\n" +
+      "A closing paragraph after it.\n",
+  );
+});
+
+test("an empty text chunk before an indented line marks a drawn bullet", () => {
+  const indented = LEFT_MARGIN + HANGING_INDENT;
+  const itemOne = [
+    makeItem("", 650, { x: indented }),
+    makeItem("First item that wraps", 650, { x: indented }),
+    makeItem("onto a second full line.", 636, { x: indented }),
+  ];
+  const itemTwo = [
+    makeItem("", 620, { x: indented }),
+    makeItem("Second item", 620, { x: indented }),
+  ];
+  assertEqual(
+    convert([makePage(1, [...bodyWithIntro(), ...itemOne, ...itemTwo])]),
+    "An introduction that closes its sentence.\n\n" +
+      "- First item that wraps onto a second full line.\n- Second item\n",
+  );
+});
+
+test("an empty chunk before a first-line indent does not make a list", () => {
+  const indented = LEFT_MARGIN + HANGING_INDENT;
+  const items = [
+    ...bodyWithIntro(),
+    makeItem("", 650, { x: indented }),
+    makeItem("A paragraph whose first line is indented", 650, { x: indented }),
+    makeItem("and whose second line is back at the margin.", 636),
+  ];
+  assertEqual(
+    convert([makePage(1, items)]),
+    "An introduction that closes its sentence.\n\n" +
+      "A paragraph whose first line is indented " +
+      "and whose second line is back at the margin.\n",
+  );
+});
+
+test("centered lines far from the margin are not list items", () => {
+  const items = [
+    ...bodyWithIntro(),
+    makeItem("", 650, { x: LEFT_MARGIN + 120 }),
+    makeItem("Centered line one", 650, { x: LEFT_MARGIN + 120 }),
+    makeItem("", 630, { x: LEFT_MARGIN + 120 }),
+    makeItem("Centered line two", 630, { x: LEFT_MARGIN + 120 }),
+  ];
+  assertEqual(
+    convert([makePage(1, items)]).includes("- "),
+    false,
+  );
+});
+
+test("an item cut by a page break goes on at the top of the next page", () => {
+  const indented = LEFT_MARGIN + HANGING_INDENT;
+  const first = [
+    ...bodyWithIntro(),
+    makeItem("", 650, { x: indented }),
+    makeItem("An item that is cut by the end of the page and", 650, {
+      x: indented,
+    }),
+  ];
+  const second = [
+    makeItem("", 700, { x: indented }),
+    makeItem("goes on at the top of the next page.", 700, { x: indented }),
+    makeItem("", 680, { x: indented }),
+    makeItem("The next item.", 680, { x: indented }),
+    ...bodyLines(["A closing paragraph of the page."], 600),
+  ];
+  assertEqual(
+    convert([makePage(1, first), makePage(2, second)]),
+    "An introduction that closes its sentence.\n\n" +
+      "- An item that is cut by the end of the page and goes on at the top " +
+      "of the next page.\n- The next item.\n\n" +
+      "A closing paragraph of the page.\n",
+  );
+});
+
+test("a font change at the start of a wrapped line does not open an item", () => {
+  const indented = LEFT_MARGIN + HANGING_INDENT;
+  const full = "An item whose first line is long enough to reach the edge of";
+  const items = [
+    ...bodyLines([
+      "A body line that reaches the right edge of the text area of the page.",
+      "A second body line that reaches the right edge of the text area ok.",
+    ], 700),
+    makeItem("", 650, { x: indented }),
+    makeItem(full, 650, { x: indented }),
+    makeItem("", 636, { x: indented, font: "italic_font" }),
+    makeItem("the line, in italics here.", 636, {
+      x: indented,
+      font: "italic_font",
+    }),
+  ];
+  assertEqual(
+    convert([makePage(1, items)]).includes(`- ${full} the line`),
+    true,
+  );
+});

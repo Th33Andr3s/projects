@@ -22,7 +22,10 @@ import {
   LEADING_SAMPLE_MAX_RATIO,
   LEADING_SAMPLE_MIN_RATIO,
   LINE_BASELINE_TOLERANCE_RATIO,
+  MARGIN_MIN_SHARE,
   MARGIN_ROUNDING_STEP,
+  MAX_LIST_INDENT_RATIO,
+  MIN_INDENTED_LIST_ITEMS,
   PAGE_EDGE_BAND_RATIO,
   PARAGRAPH_GAP_RATIO,
   PARAGRAPH_INDENT_RATIO,
@@ -109,7 +112,7 @@ function addCount(counts, key, amount) {
 /** Groups the text items of a page into lines, ordered from top to bottom. */
 function buildLines(page) {
   const items = page.items
-    .filter((item) => typeof item.text === "string" && item.text !== "")
+    .filter((item) => typeof item.text === "string")
     .sort((a, b) => b.y - a.y || a.x - b.x);
 
   const groups = [];
@@ -153,6 +156,10 @@ function buildLine(groupItems, pageNumber) {
   text = normalizeSpaces(text);
   if (text === "") return null;
 
+  // Some PDFs draw a bullet as a shape and leave an empty text chunk where
+  // its glyph would be: an empty item that opens the line marks that spot.
+  const startsWithEmptyItem = items[0].text === "";
+
   // The style of a line is the one that covers most of its characters.
   const sizeChars = new Map();
   const fontChars = new Map();
@@ -178,6 +185,7 @@ function buildLine(groupItems, pageNumber) {
     pageNumber,
     x: left,
     xEnd: right,
+    startsWithEmptyItem,
     y: baselineY,
     size: mostFrequentKey(sizeChars),
     fontId: mostFrequentKey(fontChars),
@@ -389,7 +397,13 @@ function findLeftMargin(lines, bodySize) {
       MARGIN_ROUNDING_STEP;
     addCount(counts, key, 1);
   }
-  return mostFrequentKey(counts) ?? 0;
+  // The leftmost position that is common enough, not the most common one: a
+  // page that is mostly an indented list still has its margin on the left.
+  const mostLines = Math.max(0, ...counts.values());
+  const candidates = [...counts]
+    .filter(([, count]) => count >= MARGIN_MIN_SHARE * mostLines)
+    .map(([key]) => key);
+  return candidates.length > 0 ? Math.min(...candidates) : 0;
 }
 
 // Where the body lines of a page end on the right (see RIGHT_EDGE_PERCENTILE).
@@ -400,6 +414,14 @@ function findRightEdge(lines, bodySize) {
   return ends.length === 0
     ? 0
     : ends[Math.floor(RIGHT_EDGE_PERCENTILE * (ends.length - 1))];
+}
+
+// A hanging indent: far enough from the margin to be a list item, but not so
+// far that the line is centered text or a block of its own.
+function isHangingIndent(x, margin, bodySize) {
+  const distance = x - margin;
+  return distance > PARAGRAPH_INDENT_RATIO * bodySize &&
+    distance <= MAX_LIST_INDENT_RATIO * bodySize;
 }
 
 function isBodySized(size, bodySize) {
@@ -415,6 +437,7 @@ function buildBlocks(pageLines, pages, stats) {
   pageLines.forEach((lines, pageIndex) => {
     if (lines.length === 0) return;
     const pageNumber = pages[pageIndex].pageNumber;
+    const firstBlockOfPage = blocks.length;
     const margin = findLeftMargin(lines, stats.bodySize);
     const textWidth = findRightEdge(lines, stats.bodySize) - margin;
     const runs = classifyRuns(lines, stats);
@@ -443,14 +466,33 @@ function buildBlocks(pageLines, pages, stats) {
           line.x - margin > PARAGRAPH_INDENT_RATIO * stats.bodySize;
         const closesSentence = previousLine &&
           SENTENCE_END_PATTERN.test(previousLine.text);
-        const previousStopsShort = closesSentence &&
+        const previousIsShort = previousLine &&
           textWidth - (previousLine.xEnd - margin) >
             SHORT_LINE_SHORTFALL_RATIO * textWidth;
-        const startsNewParagraph = !current || gap > paragraphGap ||
-          previousStopsShort ||
-          (current.type === "paragraph" && indented && closesSentence);
+        const previousStopsShort = closesSentence && previousIsShort;
+        // Two indented lines in a row, the first one short, are two items of
+        // an indented list even without a closing sign.
+        const previousIsShortIndentedItem =
+          isHangingIndent(line.x, margin, stats.bodySize) && previousIsShort &&
+          previousLine.size === line.size && current?.type === "paragraph" &&
+          isHangingIndent(previousLine.x, margin, stats.bodySize);
         const marker = parseListMarker(line.text);
+        // An indented line that opens with an empty item is a list item whose
+        // bullet was drawn instead of written (checked again below).
+        // The empty item also shows up where the font changes inside a
+        // paragraph, so a line that follows an unfinished full line is the
+        // rest of that line's block.
+        const goesOnFromPrevious = current && gap <= paragraphGap &&
+          !closesSentence && !previousIsShort;
+        const startsDrawnBullet = !marker && line.startsWithEmptyItem &&
+          !goesOnFromPrevious &&
+          isBodySized(line.size, stats.bodySize) &&
+          isHangingIndent(line.x, margin, stats.bodySize);
 
+        const startsNewParagraph = !current || gap > paragraphGap ||
+          previousStopsShort || previousIsShortIndentedItem ||
+          startsDrawnBullet ||
+          (current.type === "paragraph" && indented && closesSentence);
         const opensListItem = marker && (
           marker.kind !== "letter" || startsNewParagraph ||
           current?.type === "list_item"
@@ -465,6 +507,25 @@ function buildBlocks(pageLines, pages, stats) {
             page: pageNumber,
           };
           blocks.push(current);
+        } else if (startsDrawnBullet) {
+          // The first line of a page can be the rest of an item cut by the
+          // page break.
+          const joined = current
+            ? null
+            : tryJoinAcrossPages(blocks, line, pageNumber, stats);
+          if (joined) {
+            current = joined;
+          } else {
+            current = {
+              type: "list_item",
+              marker: { kind: "bullet", rest: line.text },
+              drawnBulletX: line.x,
+              size: line.size,
+              text: line.text,
+              page: pageNumber,
+            };
+            blocks.push(current);
+          }
         } else if (startsNewParagraph) {
           const joined = tryJoinAcrossPages(blocks, line, pageNumber, stats);
           if (joined) {
@@ -474,18 +535,62 @@ function buildBlocks(pageLines, pages, stats) {
               type: "paragraph",
               size: line.size,
               text: line.text,
+              minX: line.x,
               page: pageNumber,
             };
             blocks.push(current);
           }
         } else {
           current.text += ` ${line.text}`;
+          if (current.type === "paragraph") {
+            current.minX = Math.min(current.minX, line.x);
+          } else if (
+            current.drawnBulletX !== undefined &&
+            line.x < current.drawnBulletX - MARGIN_ROUNDING_STEP
+          ) {
+            // The next line goes back to the margin: it was a paragraph with
+            // an indented first line, not a hanging list item.
+            current.type = "paragraph";
+            current.minX = line.x;
+            delete current.marker;
+            delete current.drawnBulletX;
+          }
         }
         previousLine = line;
       }
     }
+    turnIndentedParagraphsIntoList(blocks, firstBlockOfPage, margin, stats);
   });
   return blocks;
+}
+
+/**
+ * Two or more paragraphs in a row that sit indented by the same amount, in
+ * every line, are the items of a list whose bullets left no text behind.
+ */
+function turnIndentedParagraphsIntoList(blocks, firstIndex, margin, stats) {
+  const isIndented = (block) =>
+    block.type === "paragraph" && isBodySized(block.size, stats.bodySize) &&
+    isHangingIndent(block.minX, margin, stats.bodySize);
+
+  let index = firstIndex;
+  while (index < blocks.length) {
+    let end = index;
+    while (
+      end < blocks.length && isIndented(blocks[end]) &&
+      Math.abs(blocks[end].minX - blocks[index].minX) <= MARGIN_ROUNDING_STEP
+    ) {
+      end++;
+    }
+    if (end - index >= MIN_INDENTED_LIST_ITEMS) {
+      for (let item = index; item < end; item++) {
+        const block = blocks[item];
+        block.type = "list_item";
+        block.marker = { kind: "bullet", rest: block.text };
+      }
+    }
+    index = Math.max(end, index + 1);
+  }
 }
 
 // The last body-sized block of the previous page. Small text at the bottom

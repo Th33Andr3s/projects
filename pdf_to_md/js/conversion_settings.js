@@ -53,8 +53,15 @@ export const SHORT_LINE_SHORTFALL_RATIO = 0.25;
 // The right edge of the text is this percentile of where body lines end, so a
 // single line that sticks out does not move it.
 export const RIGHT_EDGE_PERCENTILE = 0.9;
+// An indent larger than this multiple of the body size is not a list item's.
+export const MAX_LIST_INDENT_RATIO = 2.5;
+// This many paragraphs in a row, all indented the same, make a bulleted list.
+export const MIN_INDENTED_LIST_ITEMS = 2;
 // Left margin candidates are grouped to this many points.
 export const MARGIN_ROUNDING_STEP = 2;
+// A left position is a margin candidate when it has at least this share of the
+// lines that the most common position has.
+export const MARGIN_MIN_SHARE = 0.2;
 
 // Header and footer bands, as a fraction of the page height.
 export const PAGE_EDGE_BAND_RATIO = 0.1;
