@@ -196,6 +196,24 @@ test("a list item that wraps keeps its continuation, and a gap ends the list", (
   );
 });
 
+test("E-005: a lowercase abbreviation such as \"p. cm.\" is not a list item", () => {
+  const longLine = "word ".repeat(16).trim();
+  const items = bodyLines([longLine, "Levy, Pierre.", "p. cm. Traduccion de otra obra."]);
+  assertEqual(
+    convert([makePage(1, items)]),
+    `${longLine} Levy, Pierre.\n\np. cm. Traduccion de otra obra.\n`,
+  );
+});
+
+test("E-005: a dash that starts a wrapped line is not a bullet", () => {
+  const longLine = "word ".repeat(16).trim();
+  const items = bodyLines([longLine, "- because it goes on", longLine]);
+  assertEqual(
+    convert([makePage(1, items)]),
+    `${longLine} - because it goes on ${longLine}\n`,
+  );
+});
+
 test("a capital letter and a period inside a paragraph is not a list", () => {
   const items = bodyLines(["the report was signed by", "J. Smith in March."]);
   assertEqual(

@@ -43,6 +43,7 @@ const GLYPH_BULLET_PATTERN =
 const DASH_BULLET_PATTERN = /^[-\u{2013}\u{2014}]\s+/u;
 const NUMBER_MARKER_PATTERN = /^(\d{1,3})[.)]\s+/u;
 const LETTER_MARKER_PATTERN = /^([a-zA-Z])([.)])\s+/u;
+const LOWERCASE_ABBREVIATION_PATTERN = /^\p{Ll}\.\s+\p{Ll}/u;
 
 // A line that ends like this closes a sentence (also when followed by a
 // closing quote or bracket).
@@ -309,7 +310,9 @@ function parseListMarker(text) {
   if (glyph) return { kind: "bullet", rest: text.slice(glyph[0].length) };
 
   const dash = DASH_BULLET_PATTERN.exec(text);
-  if (dash) return { kind: "bullet", rest: text.slice(dash[0].length) };
+  if (dash) {
+    return { kind: "bullet", weak: true, rest: text.slice(dash[0].length) };
+  }
 
   const number = NUMBER_MARKER_PATTERN.exec(text);
   if (number) {
@@ -321,9 +324,12 @@ function parseListMarker(text) {
   }
 
   const letter = LETTER_MARKER_PATTERN.exec(text);
-  if (letter) {
+  // "p. cm." or "s. f." is an abbreviation, not the item "p." of a list
+  // (E-005): a lowercase letter and a period followed by a lowercase word.
+  if (letter && !LOWERCASE_ABBREVIATION_PATTERN.test(text)) {
     return {
       kind: "letter",
+      weak: true,
       label: `${letter[1]}${letter[2]}`,
       rest: text.slice(letter[0].length),
     };
@@ -493,7 +499,17 @@ function buildBlocks(pageLines, pages, stats) {
           previousStopsShort || previousIsShortIndentedItem ||
           startsDrawnBullet ||
           (current.type === "paragraph" && indented && closesSentence);
-        const opensListItem = marker && (
+        // A letter ("s. f.") or a dash can also start a line that merely
+        // wraps a sentence (E-005). With no sign of a new item (normal gap,
+        // same indent as the line above, full line above that does not close
+        // a sentence) the line goes on from the previous one.
+        // A list item whose lines all start at the same x gives no way to tell
+        // a wrapped line from a new item, so there it stays a new item.
+        const continuesPrevious = marker?.weak && goesOnFromPrevious &&
+          Math.abs(line.x - previousLine.x) <= MARGIN_ROUNDING_STEP &&
+          (current.type !== "list_item" ||
+            line.x - current.firstX > MARGIN_ROUNDING_STEP);
+        const opensListItem = marker && !continuesPrevious && (
           marker.kind !== "letter" || startsNewParagraph ||
           current?.type === "list_item"
         );
@@ -502,6 +518,7 @@ function buildBlocks(pageLines, pages, stats) {
           current = {
             type: "list_item",
             marker,
+            firstX: line.x,
             size: line.size,
             text: marker.rest,
             page: pageNumber,
