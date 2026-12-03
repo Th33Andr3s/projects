@@ -290,6 +290,30 @@ class StructureOnMadeUpDocument(PageCase):
         markdown = self.markdown_of(pdf_factory.lettered_list_document(".", items))
         self.assertEqual(len(re.findall(r"(?m)^- [abc]\. ", markdown)), 3, markdown)
 
+    def test_lettered_list_with_lowercase_items_of_one_short_word_stays_a_list(self):
+        # E-006 round 3: the fix reads "letter. word." as an abbreviation when the
+        # second word has up to 3 letters and a period. Items like "a. si." are a
+        # real list of short answers.
+        self.open()
+        items = ["si.", "no.", "ok."]
+        markdown = self.markdown_of(pdf_factory.lettered_list_document(".", items))
+        self.assertEqual(len(re.findall(r"(?m)^- [abc]\. ", markdown)), 3, markdown)
+
+    def test_other_short_abbreviations_are_not_list_items(self):
+        # E-005 must stay fixed with the abbreviations the E-006 fix lets through.
+        for line in ("s. f. Edicion revisada.", "p. ej. Una obra.", "n. d. Sin fecha."):
+            with self.subTest(line=line):
+                self.open()
+                markdown = self.markdown_of(pdf_factory.abbreviation_line_document(line))
+                self.assertNotRegex(markdown, r"(?m)^- ", markdown)
+                self.assertIn(line, markdown)
+
+    def test_lettered_list_with_lowercase_items_ending_in_a_period_stays_a_list(self):
+        self.open()
+        items = ["una primera opcion corta.", "otra segunda opcion corta.", "la tercera opcion corta."]
+        markdown = self.markdown_of(pdf_factory.lettered_list_document(".", items))
+        self.assertEqual(len(re.findall(r"(?m)^- [abc]\. ", markdown)), 3, markdown)
+
     def test_paragraphs_with_an_indented_first_line_are_not_a_list(self):
         # Control for the E-001 fix: an indent alone must not make a list.
         self.open()

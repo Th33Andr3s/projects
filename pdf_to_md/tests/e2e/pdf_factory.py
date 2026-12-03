@@ -185,6 +185,17 @@ def abbreviation_after_short_line_document():
     return build_pdf([operations])
 
 
+def abbreviation_line_document(abbreviation_line):
+    """Like abbreviation_after_short_line_document, with the catalog line given."""
+    operations = [
+        *body_lines(FULL_LINE_PARAGRAPH, y_top=700),
+        text(72, 630, 12, "Levy, Pierre."),
+        text(72, 614, 12, abbreviation_line),
+        *body_lines(FULL_LINE_PARAGRAPH, y_top=570),
+    ]
+    return build_pdf([operations])
+
+
 def lettered_list_document(style, items):
     """A lettered list: `style` is ")" or "."; `items` are the three texts."""
     operations = [*body_lines(FULL_LINE_PARAGRAPH, y_top=700)]
