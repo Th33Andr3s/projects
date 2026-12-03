@@ -15,7 +15,8 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 - Último paso terminado (2026-12-03): nueva prueba de Violeta de la vuelta 2 (informe en `docs/pruebas/2026-12-03-fase-1-vuelta-2.md`, commit 71f8eb5). E-005 corregido; criterios 1 a 8 PASAN (el celular sigue pendiente del titular). Nuevo defecto E-006 (Medio): una lista con letra minúscula y punto seguida de texto en minúscula («a. una opción») sale como un solo párrafo; es el costo de la corrección de E-005 y no aparece en las muestras.
 - Vuelta 3 (D-18): Damián corrigió E-006 (commit cd8bfd9); 62 de 62 pruebas en verde y Deno sin diferencias ni avisos.
 - Último paso terminado (2026-12-03): prueba de Violeta de la vuelta 3 (informe en `docs/pruebas/2026-12-03-fase-1-vuelta-3.md`, commit fc7e995). E-006 corregido y E-005 se mantiene; criterios 1 a 8 PASAN (el celular sigue pendiente del titular). Nuevo defecto E-007 (Bajo): una lista con letras minúsculas de una sola palabra corta con punto («a. si.») sale como párrafos. No quedan vueltas.
-- Siguiente paso: cierre de la fase 1. Faltan dos evidencias: la prueba en un celular (titular) y que el responsable técnico repita RNF-01, RNF-09 y RF-07 sobre el código actual (cd8bfd9 en adelante); su comprobación anterior fue sobre 0d4fd4d. Después, informe de cierre (plantilla 20.6) y «va» del titular.
+- Evidencia para el cierre (2026-12-03), del responsable técnico, repetida sobre el código actual (último cambio de producto cd8bfd9, rama en 52d4fe5), servido como sitio estático: RNF-01 (red) PASA, solo GET sin cuerpo a la propia página, jsDelivr y cdnjs, con el hilo de lectura y las muestras A y C; RNF-09 (consola) PASA, cero errores y avisos; RF-07 (aviso al salir) PASA con clic real (sin resultado no avisa; con resultado editado o sin guardar, avisa). Sustituye a la de 0d4fd4d.
+- Siguiente paso: cierre de la fase 1. Falta una evidencia: la prueba en un celular (titular). Después, informe de cierre (plantilla 20.6) y «va» del titular.
 - Pulido para después: E-003 (niveles de título en la muestra A), E-004 (líneas centradas unidas), E-007 (listas «a. si.» de una palabra corta, aceptado en D-19) y quitar `'unsafe-inline'` de `script-src` en la CSP.
 - Nota (2026-12-02): la sesión «Agents Work», como responsable técnico por delegación (D-70 de `agents-work`), respondió «opción 1» a las carpetas y pidió lanzar a Violeta. No se tomó como «va»: solo cuenta la respuesta del titular en la conversación del proyecto. El titular respondió el 2026-12-03 (D-16).
 - Evidencia para el cierre (2026-12-02), del responsable técnico, que el plan asigna (sección «Criterios que no comprueba Violeta»). Probado sobre el commit 0d4fd4d, servido como sitio estático: RNF-01 (pestaña de red) PASA, solo GET sin cuerpo a la propia página, jsDelivr y cdnjs, incluido el hilo de lectura, con las muestras A y C; RNF-09 (consola) PASA, cero errores y avisos; RF-07 (aviso al salir) PASA con clic real. Si la nueva prueba de Violeta lleva a cambiar el código, se repiten. Falta el celular (titular). Pulido propuesto: quitar `'unsafe-inline'` de `script-src` en la CSP usando el hash del importmap.
@@ -46,7 +47,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 | Campo | Valor |
 |---|---|
-| Paso actual | 6. Cierre de la fase 1: faltan el celular y la repetición del responsable técnico |
+| Paso actual | 6. Cierre de la fase 1: falta la prueba en el celular |
 | Vuelta | 3 de 3 (aprobada, D-18; la última) |
 | «va» pendiente | Cierre de la fase 1 (cuando estén las evidencias) |
 | Último agente lanzado | Violeta (aw:violeta), nueva prueba de la vuelta 3, 2026-12-03; terminó |
