@@ -8,9 +8,9 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 ## 2. Estado actual
 
-- Fase en curso: fase 1, paso 1.1 (propuesta técnica y de diseño de Thiago).
-- Último paso terminado: ajustes al plan aplicados con el texto exacto aprobado (D-08).
-- Siguiente paso: una duda de producto de Thiago (muestra visual, sección 11 de `03-arquitectura.md`). Resueltas: A y B (D-09, D-10), contraseña (D-11), páginas mixtas (D-12), reemplazar resultado (D-13) y aviso tras editar (D-14). Luego se lanza a Damián.
+- Fase en curso: fase 1, pasos 1.2 a 1.6 (implementación de Damián).
+- Último paso terminado: dudas de arquitectura y de producto respondidas (D-09 a D-15).
+- Siguiente paso: Damián implementa la fase 1. Después, Violeta la prueba.
 
 ### Respuestas de la entrevista
 
@@ -38,15 +38,15 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 | Campo | Valor |
 |---|---|
-| Paso actual | 2. Propuesta y arquitectura de la fase 1 terminadas; faltan respuestas del titular antes de lanzar a Damián |
+| Paso actual | 3. Implementación de la fase 1 (Damián) |
 | Vuelta | — |
-| «va» pendiente | Una duda de producto (muestra visual) |
-| Último agente lanzado | Thiago (aw:thiago), 2026-12-02 |
+| «va» pendiente | Ninguno hasta el cierre de la fase 1 |
+| Último agente lanzado | Damián (aw:damian), 2026-12-02 |
 | Fecha | 2026-12-02 |
 
 ## 3. Pendiente del titular
 
-- Responder una duda de producto.
+- Ninguno por ahora: Damián implementa la fase 1.
 
 ## 4. Decisiones abiertas
 

@@ -78,7 +78,7 @@ Reglas de la arquitectura (guía C.3):
 |---|---|---|
 | `library_unavailable` | No se pudo descargar pdf.js | Sin librería |
 | `invalid_pdf` | Archivo dañado o que no es un PDF | Dañado |
-| `password_protected` | PDF con contraseña | **Pendiente: duda 1** |
+| `password_protected` | PDF con contraseña | Con contraseña (D-11) |
 | `out_of_memory` | Fallo de memoria o del hilo de lectura | Sin memoria |
 | `cancelled` | La persona canceló | Cancelado |
 
@@ -322,7 +322,7 @@ stateDiagram-v2
 | Resultado | Área editable, Copiar, Descargar .md y Convertir otro PDF |
 | Error | Mensaje junto a la zona para soltar, que sigue disponible |
 
-El paso de Resultado a Convirtiendo depende de la **duda 3**.
+Del estado Resultado a Convirtiendo: si el resultado no se copió ni se descargó, se pide confirmación antes de reemplazarlo (D-13).
 
 ### 7.6 Textos
 
@@ -431,8 +431,8 @@ Lo que hace `tests/run_tests.py`, solo con la biblioteca estándar de Python:
 | Código de salida | Significado |
 |---|---|
 | 0 | Todas las pruebas pasan |
-| 1 | Alguna falla, o no se ejecutó ninguna |
-| 2 | Tiempo agotado (60 segundos), no se encontró Chrome o un puerto estaba ocupado |
+| 1 | Alguna falla, o no se ejecutó ninguna | D-11: opción 1 |
+| 2 | Tiempo agotado (60 segundos), no se encontró Chrome o un puerto estaba ocupado | D-12: opción 2, convertir y avisar |
 
 - Chrome se busca en su ruta de instalación habitual. Se puede pasar otra ruta como primer argumento.
 - El lanzador solo detiene los procesos que arrancó. No toca otras ventanas de Chrome ni otros servidores.
@@ -478,17 +478,17 @@ Alternativas descartadas para leer PDF: PDFium en WebAssembly (API de bajo nivel
 - **Tablas, gráficas y diagramas** salen en la fase 1 como líneas sueltas. Son de la fase 2.
 - **Reserva si el libro no cabe en la memoria de un celular:** leer el archivo por trozos en vez de entero. No se construye ahora; solo si la medición lo pide, y como decisión nueva.
 
-## 11. Pendiente del titular: dudas de producto
+## 11. Dudas de producto (resueltas)
 
-Sin respuesta el 2026-12-02. Hasta que se respondan, no se implementa la parte que depende de cada una.
+El titular las respondió el 2026-12-02. La respuesta de cada una, con su texto literal, está en `02-decisiones-tecnicas.md`.
 
-| N.º | Duda | Opciones | Afecta a |
-|---|---|---|---|
+| N.º | Duda | Opciones | Afecta a | Respuesta |
+|---|---|---|---|---|
 | 1 | PDF protegido con contraseña | (1) aviso de que no se puede convertir, recomendada; (2) pedir la contraseña en la página | Paso 1.3: código `password_protected` y su texto |
 | 2 | PDF con unas páginas con texto y otras escaneadas | (1) convertir lo que tiene texto, sin aviso, recomendada; (2) convertir y avisar de cuántas páginas no tenían texto | Paso 1.3: RF-04 |
-| 3 | Elegir otro PDF con un resultado sin copiar ni descargar | (1) pedir confirmación antes de reemplazarlo, recomendada; (2) reemplazarlo sin preguntar | Paso 1.5 |
-| 4 | Aviso al salir si se editó el texto después de copiar o descargar | (1) vuelve a avisar, recomendada; (2) no avisa más | Paso 1.5: RF-07 |
-| 5 | Muestra visual antes de implementar | (1) no hace falta, recomendada; (2) muestra estática del modo claro y el oscuro, que exige autorizar la carpeta `docs/diseno/muestras/` | Paso 1.2 en adelante: estilos |
+| 3 | Elegir otro PDF con un resultado sin copiar ni descargar | (1) pedir confirmación antes de reemplazarlo, recomendada; (2) reemplazarlo sin preguntar | Paso 1.5 | D-13: opción 1 |
+| 4 | Aviso al salir si se editó el texto después de copiar o descargar | (1) vuelve a avisar, recomendada; (2) no avisa más | Paso 1.5: RF-07 | D-14: opción 1 |
+| 5 | Muestra visual antes de implementar | (1) no hace falta, recomendada; (2) muestra estática del modo claro y el oscuro, que exige autorizar la carpeta `docs/diseno/muestras/` | Paso 1.2 en adelante: estilos | D-15: opción 1 |
 
 ## 12. Queda fuera de este documento
 
