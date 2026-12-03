@@ -10,7 +10,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 - Fase en curso: fase 1, paso 1.1 (propuesta técnica y de diseño de Thiago).
 - Último paso terminado: ajustes al plan aplicados con el texto exacto aprobado (D-08).
-- Siguiente paso: tres dudas de producto de Thiago, una por mensaje (sección 11 de `03-arquitectura.md`). Resueltas: A y B (D-09, D-10), contraseña (D-11) y páginas mixtas (D-12). Luego se lanza a Damián.
+- Siguiente paso: dos dudas de producto de Thiago, una por mensaje (sección 11 de `03-arquitectura.md`). Resueltas: A y B (D-09, D-10), contraseña (D-11), páginas mixtas (D-12) y reemplazar resultado (D-13). Luego se lanza a Damián.
 
 ### Respuestas de la entrevista
 
@@ -40,13 +40,13 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 |---|---|
 | Paso actual | 2. Propuesta y arquitectura de la fase 1 terminadas; faltan respuestas del titular antes de lanzar a Damián |
 | Vuelta | — |
-| «va» pendiente | Tres dudas de producto |
+| «va» pendiente | Dos dudas de producto |
 | Último agente lanzado | Thiago (aw:thiago), 2026-12-02 |
 | Fecha | 2026-12-02 |
 
 ## 3. Pendiente del titular
 
-- Responder tres dudas de producto.
+- Responder dos dudas de producto.
 
 ## 4. Decisiones abiertas
 
