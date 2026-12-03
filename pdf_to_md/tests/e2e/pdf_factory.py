@@ -114,6 +114,69 @@ def vector_bullet_document():
     return build_pdf([operations])
 
 
+FULL_LINE_PARAGRAPH = [
+    "Este parrafo de relleno tiene lineas largas que llegan casi hasta el borde",
+    "derecho del texto para que el margen y el ancho de la pagina sean claros y",
+    "ninguna linea se tome por corta, hasta que por fin la frase se cierra aqui.",
+]
+
+
+def marker_lookalike_in_list_item_document():
+    """A bulleted item whose last line starts like a lettered marker ("s. f.").
+
+    Real case: a citation "(Autor, s. f.-c)" that wraps right after the comma.
+    The three lines are one item; the document has no other list.
+    """
+    operations = [
+        *body_lines(FULL_LINE_PARAGRAPH, y_top=700),
+        text(72, 630, 12, f"{BULLET_GLYPH} Volumen. El sistema paso de 786 sugerencias en 1951 a un maximo de"),
+        text(86, 614, 12, "2.648.710 en 1986, equivalente a 47,7 sugerencias por persona (Toyota Motor,"),
+        text(86, 598, 12, "s. f.-c). En el anio fiscal 2026 se presentaron cerca de 790.000 (Toyota, 2026)."),
+        text(72, 560, 12, f"{BULLET_GLYPH} Acumulado. Supero un millon de sugerencias en 1974, diez en 1984."),
+        *body_lines(FULL_LINE_PARAGRAPH, y_top=500),
+    ]
+    return build_pdf([operations])
+
+
+def dash_at_line_start_in_paragraph_document():
+    """A paragraph that wraps right before a dash that is part of its sentence.
+
+    Real case: "... una inteligencia depositada en las cosas - y las de las
+    victimas." wrapped so that the second line begins with "- y las".
+    """
+    operations = [
+        text(72, 700, 12, "Este parrafo es una sola frase que se parte justo antes de un guion largo de"),
+        text(72, 684, 12, "- porque se habra puesto al servicio de la destruccion una inteligencia"),
+        text(72, 668, 12, "depositada en las cosas, y las de las victimas quedan sin proteccion alguna."),
+        *body_lines(FULL_LINE_PARAGRAPH, y_top=620),
+    ]
+    return build_pdf([operations])
+
+
+def indented_first_line_paragraphs_document():
+    """Ordinary paragraphs whose first line is indented: they are not a list."""
+    operations = []
+    top = 700
+    for _ in range(3):
+        operations.append(text(94, top, 12, "Primera linea sangrada de un parrafo corriente que sigue hasta el final"))
+        operations.append(text(72, top - 16, 12, "de la linea y continua en el margen izquierdo hasta cerrar la frase aqui."))
+        top -= 48
+    return build_pdf([operations])
+
+
+def indented_block_document(indent, paragraph_count):
+    """Body text at the margin and, in the middle, `paragraph_count` paragraphs
+    whose every line is indented by `indent` points (a quotation, not a list)."""
+    operations = [*body_lines(FULL_LINE_PARAGRAPH, y_top=700)]
+    top = 620
+    for _ in range(paragraph_count):
+        operations.append(text(72 + indent, top, 12, "Un bloque citado con todas sus lineas sangradas por igual que llega"))
+        operations.append(text(72 + indent, top - 16, 12, "hasta el final y cierra la frase en esta segunda linea."))
+        top -= 50
+    operations += body_lines(FULL_LINE_PARAGRAPH, y_top=top - 20)
+    return build_pdf([operations])
+
+
 def scanned_document(page_count=2):
     return build_pdf([[rect(50, 50, 200, 100)] for _ in range(page_count)])
 

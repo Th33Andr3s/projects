@@ -239,6 +239,41 @@ class StructureOnMadeUpDocument(PageCase):
         items = [l for l in markdown.split("\n") if l.startswith("- ")]
         self.assertEqual(len(items), 3, f"list items found: {items}\n{markdown}")
 
+    def test_continuation_line_that_looks_like_a_letter_marker_is_not_a_new_item(self):
+        # E-005: sample B has "(Toyota Motor Corporation, / s. f.-c). En el ..."
+        # inside a bulleted item and the "s." line became an item of its own.
+        self.open()
+        markdown = self.markdown_of(pdf_factory.marker_lookalike_in_list_item_document())
+        items = [l for l in markdown.split("\n") if l.startswith("- ")]
+        self.assertEqual(len(items), 2, f"list items found: {items}\n{markdown}")
+        self.assertTrue(items[0].endswith("(Toyota, 2026)."), items[0])
+
+    def test_dash_at_the_start_of_a_continuation_line_is_not_a_bullet(self):
+        # E-005: sample C has a paragraph that wraps right before " - porque".
+        self.open()
+        markdown = self.markdown_of(pdf_factory.dash_at_line_start_in_paragraph_document())
+        self.assertNotRegex(markdown, r"(?m)^- ", markdown)
+
+    def test_paragraphs_with_an_indented_first_line_are_not_a_list(self):
+        # Control for the E-001 fix: an indent alone must not make a list.
+        self.open()
+        markdown = self.markdown_of(pdf_factory.indented_first_line_paragraphs_document())
+        self.assertNotRegex(markdown, r"(?m)^- ", markdown)
+        self.assertEqual(len([l for l in markdown.split("\n") if l.strip()]), 3, markdown)
+
+    def test_two_indented_paragraphs_are_a_list_but_one_is_not(self):
+        # E-001 fix: two or more paragraphs indented the same make a list; one alone,
+        # or a block indented far beyond a list item's indent, is a quotation.
+        self.open()
+        two = self.markdown_of(pdf_factory.indented_block_document(18, 2), "dos.pdf")
+        self.assertEqual(len(re.findall(r"(?m)^- ", two)), 2, two)
+        self.open()
+        one = self.markdown_of(pdf_factory.indented_block_document(18, 1), "uno.pdf")
+        self.assertNotRegex(one, r"(?m)^- ", one)
+        self.open()
+        far = self.markdown_of(pdf_factory.indented_block_document(120, 2), "lejos.pdf")
+        self.assertNotRegex(far, r"(?m)^- ", far)
+
     def test_hostile_text_stays_text(self):
         self.open()
         # The dev server adds one inline script of its own; count before and after.
@@ -272,7 +307,7 @@ class SampleA(PageCase):
         self.assertGreaterEqual(len(headings), 5, "sample A has a title and five lettered sections")
         self.assertEqual(len(numbered), 5, "sample A has one numbered list of five items")
         # Sample A has seven bulleted items on its page 2 (three and four).
-        self.assertGreaterEqual(len(bullets), 7, f"bulleted items found: {len(bullets)}")
+        self.assertEqual(len(bullets), 7, f"bulleted items found: {len(bullets)}")
         self.assertFalse([l for l in lines if re.fullmatch(r"\s*\d{1,3}\s*", l)], "a page number is left")
 
 
@@ -319,6 +354,13 @@ class SampleC(PageCase):
     def setUpClass(cls):
         if not Path(SAMPLES["C"]).is_file():
             raise unittest.SkipTest("sample C is not on this computer")
+
+    def test_book_has_no_false_list_item_that_starts_in_lowercase(self):
+        # E-005: a list item that starts in lowercase is the rest of another block.
+        self.open()
+        state = self.convert(SAMPLES["C"])
+        false_items = [line[:40] for line in state["text"].split("\n") if re.match(r"- [a-zà-ÿ]", line)]
+        self.assertEqual(false_items, [], "list items that continue the previous block")
 
     def test_book_of_142_pages_converts_completely_with_the_bar_advancing(self):
         self.open()
@@ -395,6 +437,13 @@ class SampleB(PageCase):
         bullets = [l for l in state["text"].split("\n") if l.startswith("- ")]
         # Sample B has a four-item bulleted list on page 6 and another one of five items.
         self.assertGreaterEqual(len(bullets), 4, f"bulleted items found: {len(bullets)}")
+
+    def test_sample_b_has_no_false_list_item_that_starts_in_lowercase(self):
+        # E-005: a list item that starts in lowercase is the rest of another one.
+        self.open()
+        state = self.convert(SAMPLES["B"])
+        false_items = [line[:40] for line in state["text"].split("\n") if re.match(r"- [a-zà-ÿ]", line)]
+        self.assertEqual(false_items, [], "list items that continue the previous one")
 
 
 # ---------------------------------------------------------------------------
