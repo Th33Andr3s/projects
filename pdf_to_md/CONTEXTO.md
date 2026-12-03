@@ -10,7 +10,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 - Fase en curso: ninguna. En entrevista.
 - Último paso terminado: licencia MIT a nombre del titular legal (D-04).
-- Siguiente paso: entrevista (guía módulo B y lista web 18.2.1), una pregunta por mensaje. Respondido: material de guía (ver sección 7) y las preguntas de la tabla «Respuestas de la entrevista». Siguiente pregunta: criterio de éxito (tanda 5).
+- Siguiente paso: entrevista (guía módulo B y lista web 18.2.1), una pregunta por mensaje. Respondido: material de guía (ver sección 7) y las preguntas de la tabla «Respuestas de la entrevista». Preguntas terminadas. Siguiente: presentar el resumen de entendimiento (plantilla 20.1) y pedir su confirmación.
 
 ### Respuestas de la entrevista
 
@@ -32,6 +32,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 | 2026-12-02 | ¿La web recuerda algo entre visitas? (1 nada del documento, con aviso antes de cerrar si hay un resultado sin descargar ni copiar; 2 guarda el último `.md`; 3 nada y sin aviso) | «Opción 1» |
 | 2026-12-02 | ¿Qué autorizas para leer el PDF? (1 que Thiago proponga una librería por CDN con versión fija, que se aprueba con su propuesta; 2 lector propio; 3 ninguna librería) | «Opción 1» (enviada dos veces por una interrupción) |
 | 2026-12-02 | ¿En qué idioma está la interfaz? (W-5; 1 solo español, 2 español e inglés) | «1» |
+| 2026-12-02 | ¿Cómo sabremos que la conversión quedó bien? (1 lista medible con las tres muestras, 2 revisión a ojo del titular, 3 las dos: lista que revisa Violeta y luego visto bueno del titular) | «Opción 3» |
 
 ### Estado de la cadena
 
