@@ -9,8 +9,8 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 ## 2. Estado actual
 
 - Fase en curso: fase 1, paso 1.1 (propuesta técnica y de diseño de Thiago).
-- Último paso terminado: propuesta técnica y de diseño de la fase 1 entregada por Thiago (2026-12-02), revisada por Antonella.
-- Siguiente paso: «va» del titular a la propuesta de Thiago (incluye A-05, A-04 con la descarga de Deno y el cambio de 2.2 y 2.3 de `../CLAUDE.md`). Después, cinco dudas de producto de Thiago, una por mensaje (contraseña, páginas mixtas, reemplazar resultado, aviso tras editar, muestra visual). Con el «va», Thiago escribe `docs/03-arquitectura.md` antes de lanzar a Damián.
+- Último paso terminado: propuesta técnica y de diseño de la fase 1 aprobada (D-07); cambio de 2.2 y 2.3 de `../CLAUDE.md` aplicado.
+- Siguiente paso: Thiago escribe `docs/03-arquitectura.md` (con la condición de D-07). El titular revisa el texto exacto de los ajustes al plan (D-07). Después, cinco dudas de producto de Thiago, una por mensaje. Luego se lanza a Damián.
 
 ### Respuestas de la entrevista
 
@@ -38,15 +38,15 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 | Campo | Valor |
 |---|---|
-| Paso actual | 2. Propuesta técnica y de diseño de la fase 1 (Thiago) |
+| Paso actual | 2. Documento de arquitectura de la fase 1 (Thiago) |
 | Vuelta | — |
-| «va» pendiente | Propuesta técnica y de diseño de la fase 1, con la librería para leer PDF (A-05) y el formateador (A-04) |
+| «va» pendiente | Texto exacto de los ajustes al plan; respuestas a cinco dudas de producto |
 | Último agente lanzado | Thiago (aw:thiago), 2026-12-02 |
 | Fecha | 2026-12-02 |
 
 ## 3. Pendiente del titular
 
-- Aprobar o corregir la propuesta técnica y de diseño de la fase 1.
+- Aprobar el texto exacto de los ajustes al plan y responder cinco dudas de producto.
 
 ## 4. Decisiones abiertas
 
