@@ -254,6 +254,42 @@ class StructureOnMadeUpDocument(PageCase):
         markdown = self.markdown_of(pdf_factory.dash_at_line_start_in_paragraph_document())
         self.assertNotRegex(markdown, r"(?m)^- ", markdown)
 
+    def test_abbreviation_after_a_short_closed_line_is_not_a_list_item(self):
+        # E-005, the catalog line of sample C ("p. cm."): a lowercase letter and
+        # a period followed by a lowercase word is an abbreviation. The line
+        # follows a short line that closes a sentence, so only the abbreviation
+        # rule (not the "goes on from the previous line" rule) can catch it.
+        self.open()
+        markdown = self.markdown_of(pdf_factory.abbreviation_after_short_line_document())
+        self.assertNotRegex(markdown, r"(?m)^- ", markdown)
+        self.assertIn("p. cm. Traduccion de otra obra.", markdown)
+
+    def test_dash_list_with_full_lines_stays_a_list(self):
+        # Control for the E-005 fix (round 2): the fix must not swallow real items.
+        self.open()
+        markdown = self.markdown_of(pdf_factory.dash_list_with_full_lines_document())
+        self.assertEqual(len(re.findall(r"(?m)^- ", markdown)), 3, markdown)
+
+    def test_lettered_list_with_parenthesis_stays_a_list(self):
+        self.open()
+        items = ["Primera opcion de la lista", "Segunda opcion de la lista", "Tercera opcion de la lista"]
+        markdown = self.markdown_of(pdf_factory.lettered_list_document(")", items))
+        self.assertEqual(len(re.findall(r"(?m)^- [abc]\) ", markdown)), 3, markdown)
+
+    def test_lettered_list_with_period_and_capital_text_stays_a_list(self):
+        self.open()
+        items = ["Primera opcion de la lista", "Segunda opcion de la lista", "Tercera opcion de la lista"]
+        markdown = self.markdown_of(pdf_factory.lettered_list_document(".", items))
+        self.assertEqual(len(re.findall(r"(?m)^- [abc]\. ", markdown)), 3, markdown)
+
+    def test_lettered_list_with_period_and_lowercase_text_stays_a_list(self):
+        # E-006: the abbreviation rule of the E-005 fix ("p. cm.") also reads
+        # "a. una opcion" as an abbreviation, and the list becomes one paragraph.
+        self.open()
+        items = ["una primera opcion corta", "otra segunda opcion corta", "la tercera opcion corta"]
+        markdown = self.markdown_of(pdf_factory.lettered_list_document(".", items))
+        self.assertEqual(len(re.findall(r"(?m)^- [abc]\. ", markdown)), 3, markdown)
+
     def test_paragraphs_with_an_indented_first_line_are_not_a_list(self):
         # Control for the E-001 fix: an indent alone must not make a list.
         self.open()
@@ -437,6 +473,13 @@ class SampleB(PageCase):
         bullets = [l for l in state["text"].split("\n") if l.startswith("- ")]
         # Sample B has a four-item bulleted list on page 6 and another one of five items.
         self.assertGreaterEqual(len(bullets), 4, f"bulleted items found: {len(bullets)}")
+
+    def test_sample_b_has_exactly_the_real_list_items(self):
+        # Round 2 (E-005): 23 items before the fix, one of them false.
+        self.open()
+        state = self.convert(SAMPLES["B"])
+        bullets = [l for l in state["text"].split("\n") if l.startswith("- ")]
+        self.assertEqual(len(bullets), 22, f"bulleted items found: {len(bullets)}")
 
     def test_sample_b_has_no_false_list_item_that_starts_in_lowercase(self):
         # E-005: a list item that starts in lowercase is the rest of another one.

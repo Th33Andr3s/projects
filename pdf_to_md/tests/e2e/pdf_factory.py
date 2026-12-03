@@ -153,6 +153,49 @@ def dash_at_line_start_in_paragraph_document():
     return build_pdf([operations])
 
 
+LONG_ITEM_START = "Texto de un elemento largo que llega casi hasta el borde derecho de la pagina para"
+
+
+def dash_list_with_full_lines_document():
+    """A dash list whose items wrap on full lines that end without a period.
+
+    Control for the E-005 fix: a dash that starts a line after a full line is a
+    wrapped line, but here every line starts at the same x, so each dash must
+    still open an item. The items are packed at the normal line spacing, because
+    only then does a dash after a full line look like a wrapped line.
+    """
+    operations = [*body_lines(FULL_LINE_PARAGRAPH, y_top=700)]
+    top = 620
+    for _ in range(3):
+        operations.append(text(72, top, 12, "- " + LONG_ITEM_START))
+        operations.append(text(72, top - 16, 12, LONG_ITEM_START))
+        top -= 32
+    operations += body_lines(FULL_LINE_PARAGRAPH, y_top=top - 10)
+    return build_pdf([operations])
+
+
+def abbreviation_after_short_line_document():
+    """Catalog data: a short line that closes a sentence, then "p. cm. ..." (E-005, sample C)."""
+    operations = [
+        *body_lines(FULL_LINE_PARAGRAPH, y_top=700),
+        text(72, 630, 12, "Levy, Pierre."),
+        text(72, 614, 12, "p. cm. Traduccion de otra obra."),
+        *body_lines(FULL_LINE_PARAGRAPH, y_top=570),
+    ]
+    return build_pdf([operations])
+
+
+def lettered_list_document(style, items):
+    """A lettered list: `style` is ")" or "."; `items` are the three texts."""
+    operations = [*body_lines(FULL_LINE_PARAGRAPH, y_top=700)]
+    top = 620
+    for letter, item in zip("abc", items):
+        operations.append(text(72, top, 12, f"{letter}{style} {item}"))
+        top -= 20
+    operations += body_lines(FULL_LINE_PARAGRAPH, y_top=top - 10)
+    return build_pdf([operations])
+
+
 def indented_first_line_paragraphs_document():
     """Ordinary paragraphs whose first line is indented: they are not a list."""
     operations = []
