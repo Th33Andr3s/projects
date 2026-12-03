@@ -32,6 +32,7 @@ const HYPHEN_AFTER_LETTER_PATTERN = /\p{L}-$/u;
 const HYPHEN_AFTER_DIGIT_PATTERN = /\p{N}-$/u;
 const TRAILING_LETTERS_PATTERN = /\p{L}+$/u;
 const LEADING_LETTERS_PATTERN = /^\p{L}+/u;
+const LOWERCASE_START_PATTERN = /^\p{Ll}/u;
 const LEADING_DIGIT_PATTERN = /^\p{N}/u;
 const LAST_TOKEN_PATTERN = /\S+$/u;
 const SENTENCE_END_SIMPLE_PATTERN = /[.!?:;]$/u;
@@ -233,7 +234,9 @@ function continuesIndexEntry(previous, line) {
   return !previous.index && previous.size === line.size &&
     Math.abs(previous.x - line.x) <= MARGIN_ROUNDING_STEP &&
     previous.y - line.y <= INDEX_CONTINUATION_MAX_GAP_RATIO * line.size &&
-    !SENTENCE_END_SIMPLE_PATTERN.test(previous.text);
+    // A title that ends in a colon or a period goes on with a lowercase line.
+    (!SENTENCE_END_SIMPLE_PATTERN.test(previous.text) ||
+      LOWERCASE_START_PATTERN.test(line.text));
 }
 
 /**

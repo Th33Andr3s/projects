@@ -180,6 +180,27 @@ test("index entries are marked and an entry on two lines is joined", () => {
   assertEqual(lines[0].styles.length, lines[0].text.length);
 });
 
+test("a title that ends in a colon goes on with a lowercase line", () => {
+  const lines = markIndexLines([
+    makeLine("El objeto del espacio, más allá de las ciencias:", 700),
+    makeLine("significación y libertad ........ 120", 686),
+  ]);
+  assertDeepEqual(lines.map((line) => line.text), [
+    "El objeto del espacio, más allá de las ciencias: significación y libertad 120",
+  ]);
+});
+
+test("a line that ends in a colon is not joined to an entry that starts in uppercase", () => {
+  const lines = markIndexLines([
+    makeLine("Contenido:", 700),
+    makeLine("Introducción ........ 3", 686),
+  ]);
+  assertDeepEqual(lines.map((line) => line.text), [
+    "Contenido:",
+    "Introducción 3",
+  ]);
+});
+
 test("a line with only dots and a number is not an entry of its own", () => {
   const lines = markIndexLines([
     makeLine("Título muy largo de una entrada", 700),
