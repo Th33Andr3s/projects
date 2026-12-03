@@ -8,9 +8,9 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 ## 2. Estado actual
 
-- Fase en curso: ninguna. En entrevista.
-- Último paso terminado: licencia MIT a nombre del titular legal (D-04).
-- Siguiente paso: entrevista (guía módulo B y lista web 18.2.1), una pregunta por mensaje. Respondido: material de guía (ver sección 7) y las preguntas de la tabla «Respuestas de la entrevista». Preguntas terminadas. Siguiente: presentar el resumen de entendimiento (plantilla 20.1) y pedir su confirmación.
+- Fase en curso: ninguna. Plan de trabajo esperando el «va» del titular.
+- Último paso terminado: entrevista cerrada; resumen de entendimiento confirmado (D-05).
+- Siguiente paso: con el «va» al plan (`docs/01-plan-de-trabajo.md`), lanzar a Thiago para la propuesta técnica y de diseño de la fase 1 (paso 1.1).
 
 ### Respuestas de la entrevista
 
@@ -38,15 +38,15 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 | Campo | Valor |
 |---|---|
-| Paso actual | 1. Entrevista (Antonella), en curso |
+| Paso actual | 1. Plan de trabajo (Antonella), presentado |
 | Vuelta | — |
-| «va» pendiente | Confirmación del resumen de entendimiento (al cerrar la entrevista) |
+| «va» pendiente | Plan de trabajo (`docs/01-plan-de-trabajo.md`) |
 | Último agente lanzado | Ninguno |
 | Fecha | 2026-12-02 |
 
 ## 3. Pendiente del titular
 
-- Responder la entrevista.
+- Aprobar o corregir el plan de trabajo.
 
 ## 4. Decisiones abiertas
 
@@ -58,7 +58,7 @@ Ver `docs/02-decisiones-tecnicas.md`.
 |---|---|
 | `CONTEXTO.md` | Este archivo: estado y cómo retomar |
 | `docs/02-decisiones-tecnicas.md` | Decisiones y aprobaciones del titular |
-| `docs/01-plan-de-trabajo.md` | Se crea al cerrar la entrevista |
+| `docs/01-plan-de-trabajo.md` | Visión, alcance, «Queda fuera», fases, criterios, estimación y registro de cambios |
 
 ## 6. Cómo retomar el trabajo
 
