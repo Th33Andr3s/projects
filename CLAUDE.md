@@ -107,6 +107,7 @@ Solo se usa esto. Nada más.
 | Inter (Google Fonts) | Tipografía de la interfaz, solo en proyectos que la necesiten. Con `font-display: swap` y una pila de fuentes del sistema de respaldo |
 | SVG inline o en archivo | Iconos e ilustraciones propias |
 | Supabase | Solo para proyectos que necesiten datos compartidos entre personas o privados tras login. Ver sección 2.9 |
+| pdf.js (Mozilla) | Solo en proyectos que necesiten leer PDF en el navegador. Compilación `legacy` |
 
 **Prohibido**: npm, Node, bundlers (Vite, Webpack), preprocesadores (Sass, Less), frameworks (React, Vue), jQuery, librerías de utilidades adicionales.
 
@@ -138,6 +139,10 @@ Ninguna librería se descarga al repositorio. Se carga por CDN con la versión e
 
 <!-- Supabase: solo en proyectos que lo necesiten, se importa dentro de un módulo -->
 <!-- import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm"; -->
+
+<!-- pdf.js: solo en proyectos que lean PDF. Estas dos claves van dentro del importmap de la página -->
+<!-- "pdfjs": "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.min.mjs", -->
+<!-- "pdfjs/": "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/" -->
 ```
 
 Consecuencia: los scripts propios se cargan con `<script type="module" src="./js/main.js">`. Dentro de ellos se usa `import * as THREE from "three";`.
