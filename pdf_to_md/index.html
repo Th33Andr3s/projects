@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net blob:; worker-src blob:; style-src 'self' https://cdnjs.cloudflare.com; font-src https://cdnjs.cloudflare.com; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net; base-uri 'none'; form-action 'none'">
+    <title>Convertidor de PDF a Markdown</title>
+    <meta name="description"
+      content="Convierte un PDF en un archivo .md listo para una IA. El PDF no sale de tu equipo.">
+    <link rel="icon" href="./assets/icons/favicon.ico" sizes="any">
+    <link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="./css/styles.css">
+    <script type="importmap">
+    {
+      "imports": {
+        "pdfjs": "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.min.mjs",
+        "pdfjs/": "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/"
+      }
+    }
+    </script>
+  </head>
+  <body>
+    <main id="main_content" class="page">
+      <section class="card" id="card" aria-labelledby="page_title">
+        <h1 id="page_title"
+          class="page_title">Convertidor de PDF a Markdown</h1>
+        <p
+          class="page_subtitle">Convierte un PDF en un archivo .md listo para una IA. El PDF no sale de tu equipo.</p>
+
+        <noscript>
+          <p class="message"
+            data-kind="error">Esta página necesita JavaScript para convertir el PDF.</p>
+        </noscript>
+
+        <!-- Inicio: zona para soltar y botón para elegir el archivo -->
+        <section id="screen_start" class="screen" aria-label="Elegir un PDF">
+          <div id="drop_zone" class="drop_zone">
+            <i class="fa-solid fa-file-pdf drop_zone_icon"
+              aria-hidden="true"></i>
+            <p class="drop_zone_text">Suelta aquí un PDF o elígelo</p>
+            <button id="choose_button" class="button button_primary"
+              type="button">
+            <i class="fa-solid fa-folder-open" aria-hidden="true"></i>
+            Elegir PDF
+          </button>
+          </div>
+        </section>
+
+        <!-- Convirtiendo: barra de 0 a 100 % y botón para cancelar -->
+        <section id="screen_converting" class="screen"
+          aria-label="Conversión en curso" hidden>
+          <p id="progress_label" class="progress_label"></p>
+          <progress id="progress_bar" class="progress_bar" max="100"
+            aria-labelledby="progress_label"></progress>
+          <p id="progress_percent" class="progress_percent"></p>
+          <div class="actions">
+            <button id="cancel_button" class="button button_secondary"
+              type="button">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            Cancelar
+          </button>
+          </div>
+        </section>
+
+        <!-- Resultado: el Markdown, editable, con sus acciones -->
+        <section id="screen_result" class="screen" aria-label="Resultado"
+          hidden>
+          <label id="result_label" class="result_label"
+            for="result_text">Resultado en Markdown. Puedes editarlo.</label>
+          <textarea id="result_text" class="result_text" spellcheck="false"
+            autocomplete="off" autocapitalize="off"
+            autocorrect="off"></textarea>
+          <div class="actions">
+            <button id="copy_button" class="button button_primary"
+              type="button">
+            <i class="fa-regular fa-copy" aria-hidden="true"></i>
+            Copiar
+          </button>
+            <button id="download_button" class="button button_secondary"
+              type="button">
+            <i class="fa-solid fa-download" aria-hidden="true"></i>
+            Descargar .md
+          </button>
+            <button id="another_button" class="button button_secondary"
+              type="button">
+            <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+            Convertir otro PDF
+          </button>
+          </div>
+        </section>
+
+        <!-- Avisos: se anuncian a los lectores de pantalla cuando cambian -->
+        <div id="message_region" role="status" aria-live="polite"
+          aria-atomic="true">
+          <p id="message" class="message" data-kind="info" hidden>
+            <i id="message_icon" class="fa-solid" aria-hidden="true"></i>
+            <span id="message_text"></span>
+          </p>
+        </div>
+
+        <footer class="copyright">
+          <p>© 2026 Andres Felipe Olaya - Dev Layer</p>
+        </footer>
+      </section>
+    </main>
+
+    <!-- Pregunta antes de reemplazar un resultado que no se copió ni descargó (D-13) -->
+    <dialog id="replace_dialog" class="dialog"
+      aria-labelledby="replace_dialog_text">
+      <p id="replace_dialog_text"
+        class="dialog_text">Tienes un resultado sin copiar ni descargar. ¿Quieres reemplazarlo?</p>
+      <div class="actions">
+        <button id="replace_confirm_button" class="button button_primary"
+          type="button">Reemplazar</button>
+        <button id="replace_cancel_button" class="button button_secondary"
+          type="button" autofocus>Cancelar</button>
+      </div>
+    </dialog>
+
+    <input id="file_input" type="file" accept="application/pdf,.pdf" hidden>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
