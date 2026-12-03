@@ -9,8 +9,8 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 ## 2. Estado actual
 
 - Fase en curso: ninguna. Previo a la entrevista.
-- Último paso terminado: `../CLAUDE.md` alineado con la guía (D-01).
-- Siguiente paso: preguntas B1 a B3 al titular (A-01 a A-03) y, después, la entrevista.
+- Último paso terminado: comentarios del código en inglés (D-02).
+- Siguiente paso: preguntas B2 y B3 al titular (A-02 y A-03) y, después, la entrevista.
 
 ### Estado de la cadena
 
@@ -18,13 +18,13 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 |---|---|
 | Paso actual | 1. Entrevista (Antonella), sin empezar todavía |
 | Vuelta | — |
-| «va» pendiente | Ninguno. Faltan las decisiones A-01 a A-03 |
+| «va» pendiente | Ninguno. Faltan las decisiones A-02 y A-03 |
 | Último agente lanzado | Ninguno |
 | Fecha | 2026-12-02 |
 
 ## 3. Pendiente del titular
 
-- Decidir A-01, A-02 y A-03 (`docs/02-decisiones-tecnicas.md`).
+- Decidir A-02 y A-03 (`docs/02-decisiones-tecnicas.md`).
 
 ## 4. Decisiones abiertas
 

@@ -34,7 +34,7 @@ Claude puede **leer** el estado de git (`git status`, `git log`, `git diff`). Su
 | Qué | Idioma |
 |---|---|
 | Código: nombres de variables, funciones, clases, archivos, carpetas, ids, claves | Inglés |
-| Comentarios dentro del código | Español |
+| Comentarios dentro del código | Español. Excepción: `pdf_to_md` comenta en inglés, como pide `GUIA_PROYECTOS.md` (G.2) |
 | Documentación: README, planes, este archivo | Español |
 | Textos visibles para la persona en la interfaz | Español |
 | Mensajes de Claude en la conversación | Español |
@@ -300,7 +300,7 @@ Un proyecto no se considera terminado hasta cumplir **todo** esto:
 - [ ] Respeta `prefers-reduced-motion` y pausa animaciones al ocultar la pestaña
 - [ ] Claves de `localStorage` con prefijo del proyecto y lecturas en `try/catch`
 - [ ] Si usa Supabase: RLS activo, registro cerrado, sin datos sin sesión, exportación a JSON
-- [ ] Código en inglés, comentarios en español, todo en snake_case
+- [ ] Código en inglés, comentarios en el idioma que fija 1.2, todo en snake_case
 - [ ] Agregado al portal `index.html` de la raíz
 - [ ] Favicon de la marca en `assets/icons/favicon.ico` y enlazado en el `<head>` (2.16)
 - [ ] Pie de copyright al final de la página, con el texto exacto de 2.16
