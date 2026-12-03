@@ -1,9 +1,9 @@
 # Arquitectura y sistema de diseño — Convertidor de PDF a Markdown
 
-Última actualización: 2026-12-03 (propuesta de la fase 2: lectura ampliada de pdf.js, formato, índice, imágenes, tablas y notas al pie; avisos de D-31 y D-32)
-Estado: refleja la propuesta técnica y de diseño de la fase 1, aprobada el 2026-12-02 (D-07 en `02-decisiones-tecnicas.md`), y la de la fase 2, aprobada el 2026-12-03 (D-24), con las respuestas del titular a sus dudas (D-25 a D-29, D-31 y D-32). La fase 2 está aprobada pero no implementada: lo que este documento dice de ella es el diseño. La fase 3 tendrá su propia propuesta.
+Última actualización: 2026-12-03 (propuesta de la fase 2: lectura ampliada de pdf.js, formato, índice, imágenes, tablas y notas al pie; avisos de D-31 a D-33)
+Estado: refleja la propuesta técnica y de diseño de la fase 1, aprobada el 2026-12-02 (D-07 en `02-decisiones-tecnicas.md`), y la de la fase 2, aprobada el 2026-12-03 (D-24), con las respuestas del titular a sus dudas (D-25 a D-29 y D-31 a D-33). La fase 2 está aprobada pero no implementada: lo que este documento dice de ella es el diseño. La fase 3 tendrá su propia propuesta.
 
-Fuentes: `01-plan-de-trabajo.md` (RF-01 a RF-15, RNF-01 a RNF-09), `02-decisiones-tecnicas.md` (D-01 a D-07, D-24 a D-29, D-31 y D-32) y `../../CLAUDE.md`.
+Fuentes: `01-plan-de-trabajo.md` (RF-01 a RF-15, RNF-01 a RNF-09), `02-decisiones-tecnicas.md` (D-01 a D-07, D-24 a D-29 y D-31 a D-33) y `../../CLAUDE.md`.
 
 En este documento, **comprobado** quiere decir que se ejecutó o se midió; **leído**, que se dedujo del código o de la documentación; **hipótesis**, que falta probarlo.
 
@@ -105,7 +105,7 @@ La fase 2 mantiene las cuatro reglas. Dos consecuencias:
 2. `main.js` lo valida: un solo archivo, extensión `.pdf` y cabecera `%PDF-`.
 3. `pdf_reader.js` carga pdf.js bajo demanda, abre el documento y lee **página a página**: el texto y, desde la fase 2, la lista de operaciones. Tras cada página avisa del avance y libera la página.
 4. `markdown_converter.js` arma el Markdown con todas las páginas. Desde la fase 2 se apoya en `page_regions.js`, `footnotes.js` e `inline_text.js`.
-5. `main.js` lo muestra en el área de texto editable, con los avisos que toquen (D-12 y D-29). Si coinciden los dos en el mismo PDF, se muestran los dos (D-32).
+5. `main.js` lo muestra en el área de texto editable, con los avisos que toquen (D-12 y D-29). Si coinciden los dos en el mismo PDF, se muestran los dos (D-32), en un solo recuadro de aviso y cada frase en su línea (D-33).
 
 ### Fallo suave por página (fase 2, D-29)
 
@@ -387,7 +387,7 @@ Comprobado el 2026-12-02 en Chrome 158 con una página temporal: cero infraccion
 
 Sobria y de confianza. Una tarjeta central sobre un fondo liso con un degradado suave. El modo oscuro reutiliza los colores de la colección; el claro es nuevo. Sigue el modo del equipo con `prefers-color-scheme`, sin botón (RNF-07). El fondo 3D llega en la fase 3.
 
-**La fase 2 no cambia el sistema de diseño** (D-24): no hay pantallas, componentes, colores ni estados nuevos, y no hace falta muestra visual. Solo añade textos (7.6). El aviso de D-29 usa el mensaje de estado de tipo aviso que ya existe (7.4), en el estado Resultado, igual que el de D-12.
+**La fase 2 no cambia el sistema de diseño** (D-24): no hay pantallas, componentes, colores ni estados nuevos, y no hace falta muestra visual. Solo añade textos (7.6). El aviso de D-29 usa el mensaje de estado de tipo aviso que ya existe (7.4), en el estado Resultado, igual que el de D-12. Cuando coinciden los dos (D-32), se muestran en un solo recuadro de aviso, cada frase en su línea: no cambia el HTML ni se añaden componentes (D-33).
 
 ### 7.2 Paleta
 
@@ -522,7 +522,7 @@ Textos de la fase 2, todos en `js/texts.js`:
 | Marca de tabla no reconstruida (RF-14) | [Tabla: no se pudo reconstruir] |
 
 - `{n}` es el número real de páginas. Con una sola página se usa el singular (D-31); con dos o más, el plural (D-29).
-- Si en el mismo PDF coinciden este aviso y el de páginas sin texto (D-12), se muestran los dos (D-32).
+- Si en el mismo PDF coinciden este aviso y el de páginas sin texto (D-12), se muestran los dos (D-32), en un solo recuadro de aviso y cada frase en su línea (D-33).
 - Las marcas no son textos de la interfaz: van dentro del `.md`. Viven en `texts.js` porque son texto visible en español que genera el JavaScript (RNF-08).
 
 ### 7.7 Responsividad y accesibilidad
@@ -666,7 +666,7 @@ Las aprobaciones están en `02-decisiones-tecnicas.md`. Aquí, el motivo técnic
 
 Alternativas descartadas para leer PDF: PDFium en WebAssembly (API de bajo nivel y binario de 4,6 MB), `unpdf` (sin hilo aparte: congela la página), MuPDF.js (licencia AGPL) y pdf-lib (no extrae texto). Para el formato: Biome (HTML experimental, 120,8 MB y archivo de configuración) y Prettier con ESLint (exigen npm, prohibido en 2.2).
 
-### Fase 2 (D-24 a D-29, D-31 y D-32)
+### Fase 2 (D-24 a D-29 y D-31 a D-33)
 
 | Decisión | Motivo | Consecuencia |
 |---|---|---|
@@ -679,6 +679,7 @@ Alternativas descartadas para leer PDF: PDFium en WebAssembly (API de bajo nivel
 | Fallo suave por página, con aviso (D-29) | Los fallos no son silenciosos (guía G.4); coherente con D-12 | Un texto más en `texts.js` |
 | El aviso de D-29 tiene singular y plural (D-31) | Igual que el aviso de D-12 | El texto de `texts.js` cambia según el número de páginas |
 | Si coinciden los avisos de D-12 y D-29, se muestran los dos (D-32) | Cada uno dice algo distinto y ninguno debe ocultar al otro | El estado Resultado puede mostrar dos avisos a la vez |
+| Cuando coinciden, los dos avisos van en un solo recuadro de aviso, cada frase en su línea (D-33) | La página tiene un solo hueco de mensaje y la fase 2 no añade componentes | No cambia el HTML ni se añaden componentes |
 | El índice conserva el número de página (D-25) | RF-12 solo pide quitar los puntos guía; el número ayuda a ubicar el capítulo en el PDF | — |
 | Notas numeradas seguidas en todo el documento (D-26) | Siempre enlazan; Markdown no admite dos notas con el mismo número | El número puede no coincidir con el del PDF |
 | El texto de las figuras dibujadas se conserva tras la marca (D-27) | El texto de las cajas es contenido útil para la IA | Los números de los ejes de una gráfica también salen |
@@ -728,7 +729,7 @@ Las de la fase 1 están resueltas: el titular las respondió el 2026-12-02. La r
 
 ### Dudas de la fase 2
 
-El titular respondió las cinco primeras el 2026-12-03. La sexta la responde el plan. La séptima y la octava salieron al escribir este documento; el titular las respondió el mismo día.
+El titular respondió las cinco primeras el 2026-12-03. La sexta la responde el plan. La séptima y la octava salieron al escribir este documento; el titular las respondió el mismo día. La novena salió al anotar D-31 y D-32; el titular la respondió también el mismo día.
 
 | N.º | Duda | Respuesta |
 |---|---|---|
@@ -740,6 +741,7 @@ El titular respondió las cinco primeras el 2026-12-03. La sexta la responde el 
 | 6 | ¿Se repite la prueba del libro en un celular al cierre de la fase 2? | Sí: lo exige el criterio 5 de la fase 2 del plan |
 | 7 | Texto del aviso de D-29 cuando es una sola página | D-31: el singular, «En 1 página no se pudieron leer las imágenes ni las tablas»; con dos o más, el plural de D-29 |
 | 8 | Si en el mismo PDF coinciden el aviso de D-12 y el de D-29, ¿se muestran los dos o solo uno? | D-32: se muestran los dos |
+| 9 | Cuando coinciden los dos avisos, ¿van en un solo recuadro con dos líneas o en dos recuadros separados? | D-33: en un solo recuadro de aviso, cada frase en su línea; no cambia el HTML ni añade componentes |
 
 ## 12. Queda fuera de este documento
 
