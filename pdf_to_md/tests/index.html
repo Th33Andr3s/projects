@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RUNNING</title>
+    <link rel="icon" href="../assets/icons/favicon.ico" sizes="any">
+    <style>
+    body {
+      font-family: system-ui, sans-serif;
+      margin: 16px;
+    }
+    #results {
+      padding-left: 0;
+      list-style: none;
+      font-family: monospace;
+    }
+    .pass {
+      color: #166534;
+    }
+    .fail {
+      color: #b91c1c;
+      font-weight: 600;
+    }
+    </style>
+    <script type="importmap">
+    {
+      "imports": {
+        "pdfjs": "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.min.mjs",
+        "pdfjs/": "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/"
+      }
+    }
+    </script>
+  </head>
+  <body>
+    <main>
+      <h1>Pruebas de pdf_to_md</h1>
+      <p>El resultado también queda en el título de la pestaña: PASS o FAIL.</p>
+      <ul id="results"></ul>
+    </main>
+
+    <script type="module">
+    import { reportFatal, runAll } from "./test_runner.js";
+
+    const TEST_FILES = [
+      "./markdown_converter.test.js",
+    ];
+
+    for (const file of TEST_FILES) {
+      try {
+        await import(file);
+      } catch (error) {
+        reportFatal(new Error(`${file}: ${error.message}`));
+      }
+    }
+    await runAll();
+    </script>
+  </body>
+</html>
