@@ -11,6 +11,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 - Fase en curso: fase 1, pasos 1.2 a 1.6 (implementación de Damián).
 - Último paso terminado: vuelta 1 de Damián: E-001 corregido (commit 0d4fd4d) y E-002 corregido (commit 2549567); 59 de 59 pruebas en verde. Antes, Violeta probó la fase 1 (informe en `docs/pruebas/2026-12-02-fase-1.md`, commit 470be95).
 - Siguiente paso: con la decisión del titular sobre las carpetas `docs/pruebas/` y `tests/e2e/`, Violeta vuelve a probar la fase 1 (cierra la vuelta 1). Pulido para después: E-003 (niveles de título en la muestra A) y E-004 (líneas centradas unidas). Damián informa un falso elemento de lista aislado en las muestras B y C.
+- Nota (2026-12-02): la sesión «Agents Work», como responsable técnico por delegación (D-70 de `agents-work`), respondió «opción 1» a las carpetas y pidió lanzar a Violeta. No se tomó como «va»: solo cuenta la respuesta del titular en la conversación del proyecto. La pregunta sigue abierta para el titular.
 
 ### Respuestas de la entrevista
 
