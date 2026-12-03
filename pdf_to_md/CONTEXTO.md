@@ -24,7 +24,8 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 - Último paso terminado (2026-12-03): el titular respondió las dos dudas de la arquitectura (D-31 y D-32).
 - Último paso terminado (2026-12-03): Thiago anotó D-31 y D-32 en `docs/03-arquitectura.md` y corrigió sus dos errores previos (commit 7f5f148). Dejó una duda: cómo se muestran los dos avisos de D-32, porque la página tiene un solo hueco de mensaje.
 - El titular respondió esa duda (D-33): un solo recuadro con las dos frases.
-- Siguiente paso: Thiago anota D-33 en `docs/03-arquitectura.md`; después se lanza a Damián (pasos 2.2 a 2.5).
+- Último paso terminado (2026-12-03): Thiago anotó D-33 en `docs/03-arquitectura.md` (commit 5e57302). La arquitectura de la fase 2 está completa.
+- Siguiente paso: Damián implementa los pasos 2.2 a 2.5 de la fase 2; después, prueba de Violeta.
 - Pulido para después: E-003 (niveles de título en la muestra A), E-004 (líneas centradas unidas), E-007 (listas «a. si.» de una palabra corta, aceptado en D-19) y quitar `'unsafe-inline'` de `script-src` en la CSP.
 - Nota (2026-12-02): la sesión «Agents Work», como responsable técnico por delegación (D-70 de `agents-work`), respondió «opción 1» a las carpetas y pidió lanzar a Violeta. No se tomó como «va»: solo cuenta la respuesta del titular en la conversación del proyecto. El titular respondió el 2026-12-03 (D-16).
 - Evidencia para el cierre (2026-12-02), del responsable técnico, que el plan asigna (sección «Criterios que no comprueba Violeta»). Probado sobre el commit 0d4fd4d, servido como sitio estático: RNF-01 (pestaña de red) PASA, solo GET sin cuerpo a la propia página, jsDelivr y cdnjs, incluido el hilo de lectura, con las muestras A y C; RNF-09 (consola) PASA, cero errores y avisos; RF-07 (aviso al salir) PASA con clic real. Si la nueva prueba de Violeta lleva a cambiar el código, se repiten. Falta el celular (titular). Pulido propuesto: quitar `'unsafe-inline'` de `script-src` en la CSP usando el hash del importmap.
@@ -55,10 +56,10 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 | Campo | Valor |
 |---|---|
-| Paso actual | 2. Thiago anota D-33 en la arquitectura |
+| Paso actual | 3. Damián implementa la fase 2 (pasos 2.2 a 2.5) |
 | Vuelta | — |
 | «va» pendiente | Ninguno |
-| Último agente lanzado | Thiago (aw:thiago), anotar D-33 en la arquitectura, 2026-12-03; en curso |
+| Último agente lanzado | Damián (aw:damian), implementación de la fase 2, 2026-12-03; en curso |
 | Fecha | 2026-12-03 |
 
 ## 3. Pendiente del titular
