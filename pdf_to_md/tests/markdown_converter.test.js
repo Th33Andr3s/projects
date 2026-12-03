@@ -196,9 +196,13 @@ test("a list item that wraps keeps its continuation, and a gap ends the list", (
   );
 });
 
-test("E-005: a lowercase abbreviation such as \"p. cm.\" is not a list item", () => {
+test('E-005: a lowercase abbreviation such as "p. cm." is not a list item', () => {
   const longLine = "word ".repeat(16).trim();
-  const items = bodyLines([longLine, "Levy, Pierre.", "p. cm. Traduccion de otra obra."]);
+  const items = bodyLines([
+    longLine,
+    "Levy, Pierre.",
+    "p. cm. Traduccion de otra obra.",
+  ]);
   assertEqual(
     convert([makePage(1, items)]),
     `${longLine} Levy, Pierre.\n\np. cm. Traduccion de otra obra.\n`,
