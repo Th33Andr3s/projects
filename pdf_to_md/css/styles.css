@@ -57,7 +57,7 @@
   --dialog_max_width: 28rem;
   --hover_brightness: 0.92;
   --pressed_brightness: 0.85;
-  --disabled_opacity: var(--disabled_opacity);
+  --disabled_opacity: 0.55;
 }
 
 @media (prefers-color-scheme: dark) {
