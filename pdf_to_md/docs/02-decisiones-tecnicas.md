@@ -1,0 +1,20 @@
+# Decisiones técnicas — Convertidor de PDF a Markdown
+
+Última actualización: 2026-12-02
+
+Registro de decisiones y aprobaciones del titular (guía F.4, plantilla 20.3). Las aprobaciones se citan con fecha y texto literal.
+
+## Decisiones tomadas
+
+| ID | Fecha | Decisión | Motivo | Consecuencia | Reemplaza a |
+|---|---|---|---|---|---|
+| D-01 | 2026-12-02 | Se alinea `../CLAUDE.md` con `GUIA_PROYECTOS.md` en siete puntos: A1, git con `add` y `commit` solo en `main`; A2, `CONTEXTO.md`, `CREDITS.md` y `docs/` en la estructura de cada proyecto; A3, carpeta `tests/`; A4, textos de JavaScript en `js/texts.js`; A5, checklist con pruebas, documentos y créditos; A6, contraste WCAG AA medido en 1.5; A7, la guía gana si hay choque. Aprobado: «Sí, apruebo A1-A7» | Las reglas del repositorio chocaban con la guía (D-62, D-64) | Aplica a todo el repositorio `projects`. Para que `docs/` siga la guía (F.4), se añadió a 1.3 una excepción a snake_case en sus nombres. Los proyectos anteriores conservan su `PLAN.md` hasta que se migren por encargo | — |
+
+## Decisiones abiertas
+
+| ID | Tema | Opciones | Recomendación | Cuándo hay que decidir |
+|---|---|---|---|---|
+| A-01 | Idioma de los comentarios del código (B1): español en el repositorio, inglés en la guía (G.2) | Inglés · Español | Pendiente de plantear | Antes de la entrevista |
+| A-02 | Estilo de nombres en JavaScript (B2): snake_case en el repositorio, camelCase en la guía (G.2) | Estilo propio del lenguaje · snake_case | Pendiente de plantear | Antes de la entrevista |
+| A-03 | Licencia y nombre del titular (B3): MIT a nombre de «Andres Felipe Olaya - Dev Layer» en el repositorio; propietaria a nombre de «Andrés Felipe Olaya Cadena» en la guía (F.6) | MIT con el nombre de la marca · Propietaria con el nombre de F.6 | Pendiente de plantear | Antes de la entrevista |
+| A-04 | Formateador y análisis estático sin npm (B4, G.3) | La propone Thiago | — | En la propuesta técnica |
