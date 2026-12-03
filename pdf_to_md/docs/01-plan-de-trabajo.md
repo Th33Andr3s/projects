@@ -106,10 +106,10 @@ Cada fase se aprueba por separado. Cerrar una fase no autoriza la siguiente. La 
 | Paso | Tarea | Estado |
 |---|---|---|
 | 2.1 | Propuesta técnica de Thiago para la fase. Aprobación del titular | [x] |
-| 2.2 | Negritas, cursivas, URL y palabras partidas, puntos guía del índice (RF-10 a RF-12) | [ ] |
-| 2.3 | Marcas de imagen con su pie de figura (RF-13) | [ ] |
-| 2.4 | Tablas (RF-14) | [ ] |
-| 2.5 | Notas al pie (RF-15) | [ ] |
+| 2.2 | Negritas, cursivas, URL y palabras partidas, puntos guía del índice (RF-10 a RF-12) | [x] |
+| 2.3 | Marcas de imagen con su pie de figura (RF-13) | [x] |
+| 2.4 | Tablas (RF-14) | [x] |
+| 2.5 | Notas al pie (RF-15) | [x] |
 | 2.6 | Pruebas, prueba de Violeta y cierre | [ ] |
 
 **Criterios de aceptación**
@@ -211,3 +211,4 @@ Las muestras están en el equipo del titular y no entran al repositorio.
 | 2026-12-02 | Pasos 1.1 a 1.5 implementados y pruebas de 1.6 escritas (Damián); pendiente la prueba de Violeta | Sin cambio de alcance |
 | 2026-12-03 | Fase 3, criterio 6: Copiar en un celular con la web publicada (D-21) | 2026-12-03, D-21 |
 | 2026-12-03 | «Criterios que no comprueba Violeta»: fase 2, criterio 5, el libro en un celular | 2026-12-03, D-30 |
+| 2026-12-03 | Pasos 2.2 a 2.5 implementados (Damián); pendiente la prueba de Violeta (2.6) | Sin cambio de alcance |

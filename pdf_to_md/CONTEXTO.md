@@ -8,7 +8,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 ## 2. Estado actual
 
-- Fase en curso: fase 2, paso 2.1 terminado: propuesta de Thiago aprobada (D-24). Arrancó el 2026-12-03 (D-23); la fase 1 se cerró ese día (D-22).
+- Fase en curso: fase 2, pasos 2.2 a 2.5 implementados por Damián (2026-12-03), pendiente la prueba de Violeta (2.6). Arrancó el 2026-12-03 (D-23); la fase 1 se cerró ese día (D-22).
 - Último paso terminado: vuelta 1 de Damián: E-001 corregido (commit 0d4fd4d) y E-002 corregido (commit 2549567); 59 de 59 pruebas en verde. Antes, Violeta probó la fase 1 (informe en `docs/pruebas/2026-12-02-fase-1.md`, commit 470be95).
 - Último paso terminado (2026-12-03): nueva prueba de Violeta (informe en `docs/pruebas/2026-12-03-fase-1-vuelta-1.md`, commit c11d185). E-001 y E-002 corregidos; criterios 1 a 8 PASAN (el celular sigue pendiente del titular). Nuevo defecto E-005 (Medio): una línea de continuación que empieza por letra con punto o por guion sale como elemento de lista (muestras B y C).
 - Vuelta 2 (D-17): Damián corrigió E-005 (commits 1407888 y 7c6a237, este último de formato); 61 de 61 pruebas en verde y Deno sin diferencias ni avisos.
@@ -25,7 +25,8 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 - Último paso terminado (2026-12-03): Thiago anotó D-31 y D-32 en `docs/03-arquitectura.md` y corrigió sus dos errores previos (commit 7f5f148). Dejó una duda: cómo se muestran los dos avisos de D-32, porque la página tiene un solo hueco de mensaje.
 - El titular respondió esa duda (D-33): un solo recuadro con las dos frases.
 - Último paso terminado (2026-12-03): Thiago anotó D-33 en `docs/03-arquitectura.md` (commit 5e57302). La arquitectura de la fase 2 está completa.
-- Siguiente paso: Damián implementa los pasos 2.2 a 2.5 de la fase 2; después, prueba de Violeta.
+- Último paso terminado (2026-12-03): Damián implementó los pasos 2.2 a 2.5 (RF-10 a RF-15): lector con estilos, imágenes y formas; `js/inline_text.js`, `js/footnotes.js` y `js/page_regions.js`; marcas y avisos en `js/texts.js` y `js/main.js`; `white-space: pre-line` en el texto del mensaje (D-33). Pruebas: 145 de 145 en verde con `python tests/run_tests.py`; Deno sin diferencias ni avisos; las pruebas de extremo a extremo de Violeta dan 74 de 75 (falla solo la de E-007, a propósito). Al correrlas aparecieron y se corrigieron dos fallos propios: cancelar se quedaba esperando una página (commit 4bdbd09) y una entrada de índice que termina en dos puntos salía como elemento de lista (commit be0518d).
+- Siguiente paso: prueba de Violeta de la fase 2 (paso 2.6): las tres muestras, los criterios de la fase y la consola; después, el cierre con el visto bueno del titular.
 - Pulido para después: E-003 (niveles de título en la muestra A), E-004 (líneas centradas unidas), E-007 (listas «a. si.» de una palabra corta, aceptado en D-19) y quitar `'unsafe-inline'` de `script-src` en la CSP.
 - Nota (2026-12-02): la sesión «Agents Work», como responsable técnico por delegación (D-70 de `agents-work`), respondió «opción 1» a las carpetas y pidió lanzar a Violeta. No se tomó como «va»: solo cuenta la respuesta del titular en la conversación del proyecto. El titular respondió el 2026-12-03 (D-16).
 - Evidencia para el cierre (2026-12-02), del responsable técnico, que el plan asigna (sección «Criterios que no comprueba Violeta»). Probado sobre el commit 0d4fd4d, servido como sitio estático: RNF-01 (pestaña de red) PASA, solo GET sin cuerpo a la propia página, jsDelivr y cdnjs, incluido el hilo de lectura, con las muestras A y C; RNF-09 (consola) PASA, cero errores y avisos; RF-07 (aviso al salir) PASA con clic real. Si la nueva prueba de Violeta lleva a cambiar el código, se repiten. Falta el celular (titular). Pulido propuesto: quitar `'unsafe-inline'` de `script-src` en la CSP usando el hash del importmap.
@@ -56,10 +57,10 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 | Campo | Valor |
 |---|---|
-| Paso actual | 3. Damián implementa la fase 2 (pasos 2.2 a 2.5) |
+| Paso actual | 4. Violeta prueba la fase 2 (paso 2.6) |
 | Vuelta | — |
 | «va» pendiente | Ninguno |
-| Último agente lanzado | Damián (aw:damian), implementación de la fase 2, 2026-12-03; en curso |
+| Último agente lanzado | Damián (aw:damian), implementación de la fase 2, 2026-12-03; terminó |
 | Fecha | 2026-12-03 |
 
 ## 3. Pendiente del titular
@@ -100,3 +101,11 @@ El titular entregó tres PDF de muestra. Están en su equipo, fuera del reposito
 | C. Libro | 142 | Portada en imagen, índice con puntos guía y vínculos, notas al pie en cada página, tablas anchas cortadas por el borde en el propio PDF, diagramas con texto |
 
 Comprobado al leerlos: los tres tienen capa de texto (ninguno es escaneado). Al extraer el texto aparecieron estos problemas: las celdas de las tablas salen como líneas sueltas, los números de los ejes de la gráfica y el texto de las cajas del diagrama salen mezclados con el texto, la llamada de una nota al pie queda pegada a la palabra (`calentó1`), las URL quedan partidas y se cuelan los números de página.
+
+### Notas de la fase 2 (2026-12-03)
+
+- El lector pide a pdf.js `fontExtraProperties` y `disableFontFace`; el nombre real de la fuente sale de `page.commonObjs.get(fontId).name` después de `getOperatorList()`. Las rutas de la lista de operaciones usan los códigos 0 (moveTo), 1 (lineTo) y 4 (cerrar), que son los observados en las muestras; los códigos 2 y 3 (curvas) se tratan por inferencia, sin muestra que los use.
+- Un fragmento derecho de una sola letra tras un guion («casa- y») se trata como raya y conserva el espacio. Es una suposición de Damián que va más allá de lo medido en la arquitectura.
+- Una llamada de nota puede quedar sola, entre dos líneas: `buildLines` la une a la línea de abajo si es pequeña, numérica y está elevada hasta 0,7 veces el tamaño de la línea.
+- Los módulos nuevos son `js/inline_text.js` (guiones, URL, índice y negrita o cursiva), `js/footnotes.js` y `js/page_regions.js` (tablas, imágenes y figuras). Sus pruebas están en `tests/`.
+
