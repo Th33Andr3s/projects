@@ -367,14 +367,40 @@ export function extractGraphics(
   return { images, shapes, tooManyShapes };
 }
 
+// When the task is destroyed to cancel, pdf.js can leave the request for the
+// operations of a page unanswered, so the wait is cut by the signal itself.
+function rejectWhenAborted(promise, signal) {
+  if (!signal) return promise;
+  return new Promise((resolve, reject) => {
+    const onAbort = () => reject(new PdfReaderError(READER_ERROR.CANCELLED));
+    if (signal.aborted) {
+      onAbort();
+      return;
+    }
+    signal.addEventListener("abort", onAbort, { once: true });
+    promise.then(resolve, reject).finally(() =>
+      signal.removeEventListener("abort", onAbort)
+    );
+  });
+}
+
 /**
  * Reads the graphics and the font styles of a page. A failure that is about
  * the page (not about memory or about cancelling) is a soft one: it returns
  * null and the page is converted with its text only (D-29).
  */
-export async function readPageGraphics(page, library, viewport, fontIds, signal) {
+export async function readPageGraphics(
+  page,
+  library,
+  viewport,
+  fontIds,
+  signal,
+) {
   try {
-    const operatorList = await page.getOperatorList();
+    const operatorList = await rejectWhenAborted(
+      page.getOperatorList(),
+      signal,
+    );
     const graphics = extractGraphics(
       operatorList,
       library.OPS,

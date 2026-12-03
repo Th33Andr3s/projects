@@ -385,3 +385,17 @@ test("cancelling while reading graphics is not hidden", async () => {
     READER_ERROR.CANCELLED,
   );
 });
+
+test("cancelling does not wait for a page whose operations never arrive", async () => {
+  const controller = new AbortController();
+  const stuckPage = { getOperatorList: () => new Promise(() => {}) };
+  const reading = readPageGraphics(
+    stuckPage,
+    { OPS: {} },
+    {},
+    new Set(),
+    controller.signal,
+  );
+  controller.abort();
+  await assertFailsWithCode(() => reading, READER_ERROR.CANCELLED);
+});
