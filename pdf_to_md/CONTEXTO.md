@@ -1,6 +1,6 @@
 # CONTEXTO — Convertidor de PDF a Markdown
 
-Última actualización: 2026-12-02
+Última actualización: 2026-12-03
 
 ## 1. Qué es
 
@@ -10,8 +10,8 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 - Fase en curso: fase 1, pasos 1.2 a 1.6 (implementación de Damián).
 - Último paso terminado: vuelta 1 de Damián: E-001 corregido (commit 0d4fd4d) y E-002 corregido (commit 2549567); 59 de 59 pruebas en verde. Antes, Violeta probó la fase 1 (informe en `docs/pruebas/2026-12-02-fase-1.md`, commit 470be95).
-- Siguiente paso: con la decisión del titular sobre las carpetas `docs/pruebas/` y `tests/e2e/`, Violeta vuelve a probar la fase 1 (cierra la vuelta 1). Pulido para después: E-003 (niveles de título en la muestra A) y E-004 (líneas centradas unidas). Damián informa un falso elemento de lista aislado en las muestras B y C.
-- Nota (2026-12-02): la sesión «Agents Work», como responsable técnico por delegación (D-70 de `agents-work`), respondió «opción 1» a las carpetas y pidió lanzar a Violeta. No se tomó como «va»: solo cuenta la respuesta del titular en la conversación del proyecto. La pregunta sigue abierta para el titular.
+- Siguiente paso: Violeta vuelve a probar la fase 1 (cierra la vuelta 1). El titular autorizó las carpetas `docs/pruebas/` y `tests/e2e/` (D-16, 2026-12-03). Pulido para después: E-003 (niveles de título en la muestra A) y E-004 (líneas centradas unidas). Damián informa un falso elemento de lista aislado en las muestras B y C.
+- Nota (2026-12-02): la sesión «Agents Work», como responsable técnico por delegación (D-70 de `agents-work`), respondió «opción 1» a las carpetas y pidió lanzar a Violeta. No se tomó como «va»: solo cuenta la respuesta del titular en la conversación del proyecto. El titular respondió el 2026-12-03 (D-16).
 - Evidencia para el cierre (2026-12-02), del responsable técnico, que el plan asigna (sección «Criterios que no comprueba Violeta»). Probado sobre el commit 0d4fd4d, servido como sitio estático: RNF-01 (pestaña de red) PASA, solo GET sin cuerpo a la propia página, jsDelivr y cdnjs, incluido el hilo de lectura, con las muestras A y C; RNF-09 (consola) PASA, cero errores y avisos; RF-07 (aviso al salir) PASA con clic real. Si la nueva prueba de Violeta lleva a cambiar el código, se repiten. Falta el celular (titular). Pulido propuesto: quitar `'unsafe-inline'` de `script-src` en la CSP usando el hash del importmap.
 
 ### Respuestas de la entrevista
@@ -40,15 +40,15 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 | Campo | Valor |
 |---|---|
-| Paso actual | 5. Vuelta 1: corrección hecha; falta la nueva prueba de Violeta |
+| Paso actual | 5. Vuelta 1: nueva prueba de Violeta en curso |
 | Vuelta | 1 de 3 (automática) |
-| «va» pendiente | Carpetas `docs/pruebas/` y `tests/e2e/` fuera de la estructura 2.5 |
-| Último agente lanzado | Damián (aw:damian), vuelta 1, 2026-12-02; terminó |
-| Fecha | 2026-12-02 |
+| «va» pendiente | Ninguno hasta el informe de Violeta |
+| Último agente lanzado | Violeta (aw:violeta), nueva prueba de la vuelta 1, 2026-12-03 |
+| Fecha | 2026-12-03 |
 
 ## 3. Pendiente del titular
 
-- Decidir qué hacer con las carpetas `docs/pruebas/` y `tests/e2e/`. Al cierre, comprobar los cuatro criterios que Violeta no comprueba (plan, sección 4).
+- Al cierre, comprobar los cuatro criterios que Violeta no comprueba (plan, sección 4).
 
 ## 4. Decisiones abiertas
 
