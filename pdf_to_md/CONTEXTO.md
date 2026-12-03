@@ -75,6 +75,8 @@ Leer `GUIA_PROYECTOS.md`, `../CLAUDE.md`, este archivo y `docs/02-decisiones-tec
 
 Pruebas (necesitan conexión, porque pdf.js se carga por CDN; sin ella fallan con aviso, D-10): desde esta carpeta, `python tests/run_tests.py`. Lanza `../dev_server.py` en el puerto 8137 y Chrome sin ventana, y termina con código 0 (todo en verde), 1 (alguna falla) o 2 (no pudo ejecutarse). Formateador y análisis: Deno 2.9.8, solo como herramienta de desarrollo en `C:/Users/ServidorTh3Andr3s/dev_tools/deno-2.9.8/deno.exe`: `deno fmt --no-config index.html css js tests` y `deno lint --no-config js tests`.
 
+Pruebas de extremo a extremo de Violeta (D-16), también con conexión y con las tres muestras del titular en su equipo: `python tests/e2e/test_acceptance.py`, en los puertos 8138 y 9238. Forman parte del cierre de cada fase. La prueba `test_lettered_list_with_lowercase_items_of_one_short_word_stays_a_list` falla a propósito hasta que se corrija E-007 (D-19).
+
 ## 7. Notas técnicas que no son obvias
 
 ### Material de guía (2026-12-02)
