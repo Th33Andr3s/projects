@@ -10,7 +10,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 - Fase en curso: ninguna. En entrevista.
 - Último paso terminado: licencia MIT a nombre del titular legal (D-04).
-- Siguiente paso: entrevista (guía módulo B y lista web 18.2.1), una pregunta por mensaje. Respondido: material de guía (ver sección 7) uso del `.md`, quién usa la web y qué resuelve frente a lo que existe qué se hace con el `.md`, imágenes, tablas, notas al pie, PDF escaneados lo que se repite en cada página cuántos PDF a la vez y tamaño de los PDF (ver «Respuestas de la entrevista»). Siguiente pregunta: estilo visual (tanda 3).
+- Siguiente paso: entrevista (guía módulo B y lista web 18.2.1), una pregunta por mensaje. Respondido: material de guía (ver sección 7) uso del `.md`, quién usa la web y qué resuelve frente a lo que existe qué se hace con el `.md`, imágenes, tablas, notas al pie, PDF escaneados lo que se repite en cada página cuántos PDF a la vez tamaño de los PDF y estilo visual (ver «Respuestas de la entrevista»). Siguiente pregunta: modo oscuro (tanda 3, W-18).
 
 ### Respuestas de la entrevista
 
@@ -27,6 +27,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 | 2026-12-02 | ¿Qué hago con los números de página y lo que se repite en cada página? (1 quitarlos y unir el párrafo cortado, 2 quitarlos con marca de página, 3 dejarlos) | «Opción 1» |
 | 2026-12-02 | ¿Cuántos PDF se convierten a la vez? (1 uno a la vez, 2 varios con su `.md` cada uno, 3 varios en un solo `.md`) | «Opción 1» |
 | 2026-12-02 | ¿Qué hago con el tamaño de los PDF? (1 sin tope fijo, con avance, cancelar y aviso si el equipo no alcanza; 2 tope fijo; 3 que decida Thiago) | «Opción 1, con una barra de carga  de 0 a 100%» |
+| 2026-12-02 | ¿Qué estilo visual quieres? (1 el de la colección, tarjeta y fondo 3D sutil que se detiene al convertir; 2 sobrio sin animación; 3 estilo propio) | «Opción 1» |
 
 ### Estado de la cadena
 
