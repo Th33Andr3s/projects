@@ -12,7 +12,8 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 - Último paso terminado: vuelta 1 de Damián: E-001 corregido (commit 0d4fd4d) y E-002 corregido (commit 2549567); 59 de 59 pruebas en verde. Antes, Violeta probó la fase 1 (informe en `docs/pruebas/2026-12-02-fase-1.md`, commit 470be95).
 - Último paso terminado (2026-12-03): nueva prueba de Violeta (informe en `docs/pruebas/2026-12-03-fase-1-vuelta-1.md`, commit c11d185). E-001 y E-002 corregidos; criterios 1 a 8 PASAN (el celular sigue pendiente del titular). Nuevo defecto E-005 (Medio): una línea de continuación que empieza por letra con punto o por guion sale como elemento de lista (muestras B y C).
 - Vuelta 2 (D-17): Damián corrigió E-005 (commits 1407888 y 7c6a237, este último de formato); 61 de 61 pruebas en verde y Deno sin diferencias ni avisos.
-- Siguiente paso: Violeta vuelve a probar (cierra la vuelta 2). Como cambió el código, el responsable técnico repite RNF-01, RNF-09 y RF-07. El titular autorizó las carpetas `docs/pruebas/` y `tests/e2e/` (D-16, 2026-12-03). Pulido para después: E-003 (niveles de título en la muestra A) y E-004 (líneas centradas unidas). Damián informa un falso elemento de lista aislado en las muestras B y C.
+- Último paso terminado (2026-12-03): nueva prueba de Violeta de la vuelta 2 (informe en `docs/pruebas/2026-12-03-fase-1-vuelta-2.md`, commit 71f8eb5). E-005 corregido; criterios 1 a 8 PASAN (el celular sigue pendiente del titular). Nuevo defecto E-006 (Medio): una lista con letra minúscula y punto seguida de texto en minúscula («a. una opción») sale como un solo párrafo; es el costo de la corrección de E-005 y no aparece en las muestras.
+- Siguiente paso: el titular decide si aprueba una tercera vuelta (la última) para E-006 o lo acepta por escrito (H.5). Como cambió el código, el responsable técnico repite RNF-01, RNF-09 y RF-07. El titular autorizó las carpetas `docs/pruebas/` y `tests/e2e/` (D-16, 2026-12-03). Pulido para después: E-003 (niveles de título en la muestra A) y E-004 (líneas centradas unidas). Damián informa un falso elemento de lista aislado en las muestras B y C.
 - Nota (2026-12-02): la sesión «Agents Work», como responsable técnico por delegación (D-70 de `agents-work`), respondió «opción 1» a las carpetas y pidió lanzar a Violeta. No se tomó como «va»: solo cuenta la respuesta del titular en la conversación del proyecto. El titular respondió el 2026-12-03 (D-16).
 - Evidencia para el cierre (2026-12-02), del responsable técnico, que el plan asigna (sección «Criterios que no comprueba Violeta»). Probado sobre el commit 0d4fd4d, servido como sitio estático: RNF-01 (pestaña de red) PASA, solo GET sin cuerpo a la propia página, jsDelivr y cdnjs, incluido el hilo de lectura, con las muestras A y C; RNF-09 (consola) PASA, cero errores y avisos; RF-07 (aviso al salir) PASA con clic real. Si la nueva prueba de Violeta lleva a cambiar el código, se repiten. Falta el celular (titular). Pulido propuesto: quitar `'unsafe-inline'` de `script-src` en la CSP usando el hash del importmap.
 
@@ -42,10 +43,10 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 | Campo | Valor |
 |---|---|
-| Paso actual | 5. Vuelta 2: nueva prueba de Violeta en curso |
+| Paso actual | 5. Vuelta 2 terminada; queda E-006 |
 | Vuelta | 2 de 3 (aprobada, D-17) |
-| «va» pendiente | Ninguno hasta el informe de Violeta |
-| Último agente lanzado | Violeta (aw:violeta), nueva prueba de la vuelta 2, 2026-12-03 |
+| «va» pendiente | Tercera vuelta para E-006 o aceptarlo por escrito |
+| Último agente lanzado | Violeta (aw:violeta), nueva prueba de la vuelta 2, 2026-12-03; terminó |
 | Fecha | 2026-12-03 |
 
 ## 3. Pendiente del titular
