@@ -9,8 +9,8 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 ## 2. Estado actual
 
 - Fase en curso: fase 1, pasos 1.2 a 1.6 (implementación de Damián).
-- Último paso terminado: Damián implementó los pasos 1.2 a 1.5 y escribió las pruebas del 1.6 (52 pruebas en verde).
-- Siguiente paso: Violeta prueba la fase 1 con las tres muestras. Quedan fuera de la fase 1 tablas, imágenes, notas al pie, puntos guía y URL partidas (fase 2).
+- Último paso terminado: Violeta probó la fase 1 (informe `docs/pruebas/2026-12-02-fase-1.md`, commit 470be95): 108 de 112 pasan; falla el criterio 1 por E-001.
+- Siguiente paso: Damián corrige E-001 (viñetas) y E-002 (botón deshabilitado) en la vuelta 1; luego Violeta vuelve a probar. Pulido para después: E-003 (niveles de título en la muestra A) y E-004 (líneas centradas unidas). Pendiente del titular: carpetas `docs/pruebas/` y `tests/e2e/`, creadas por Violeta fuera de la estructura 2.5.
 
 ### Respuestas de la entrevista
 
@@ -38,15 +38,15 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 | Campo | Valor |
 |---|---|
-| Paso actual | 4. Prueba de la fase 1 (Violeta) |
-| Vuelta | — |
-| «va» pendiente | Ninguno hasta el cierre de la fase 1 |
-| Último agente lanzado | Violeta (aw:violeta), 2026-12-02 |
+| Paso actual | 5. Corrección de la fase 1 (Damián) |
+| Vuelta | 1 de 3 (automática) |
+| «va» pendiente | Carpetas `docs/pruebas/` y `tests/e2e/` fuera de la estructura 2.5 |
+| Último agente lanzado | Damián (aw:damian), vuelta 1, 2026-12-02 |
 | Fecha | 2026-12-02 |
 
 ## 3. Pendiente del titular
 
-- Ninguno por ahora: Violeta prueba la fase 1. Al cierre, comprobar los cuatro criterios que Violeta no comprueba (plan, sección 4).
+- Decidir qué hacer con las carpetas `docs/pruebas/` y `tests/e2e/`. Al cierre, comprobar los cuatro criterios que Violeta no comprueba (plan, sección 4).
 
 ## 4. Decisiones abiertas
 
