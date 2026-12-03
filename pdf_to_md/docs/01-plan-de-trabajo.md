@@ -75,6 +75,7 @@ Cada fase se aprueba por separado. Cerrar una fase no autoriza la siguiente. La 
 
 **Objetivo:** convertir un PDF con texto a un `.md` con títulos, párrafos y listas, sin números de página, y poder verlo, editarlo, copiarlo y descargarlo.
 **Aprobada el:** 2026-12-02 — «Confirmo el resumen, incluido lo que marcaste como lectura mía, con un ajuste: las negritas, cursivas y palabras partidas son una aproximación, como las tablas, no un requisito estricto. En el plan incluye una estimación de tiempo rotulada como tal, con supuestos y margen. Aprobado» (respuesta a «¿Apruebas el plan de trabajo, con sus tres fases y la estimación?»)
+**Cerrada el:** 2026-12-03 — «Apruebo el cierre» (D-22)
 
 | Paso | Tarea | Estado |
 |---|---|---|
@@ -83,7 +84,7 @@ Cada fase se aprueba por separado. Cerrar una fase no autoriza la siguiente. La 
 | 1.3 | Carga del PDF, barra de 0 a 100 %, cancelar, aviso de equipo sin capacidad y de PDF escaneado (RF-01 a RF-04) | [x] |
 | 1.4 | Títulos, párrafos, listas y limpieza de lo repetido en cada página (RF-08, RF-09) | [x] |
 | 1.5 | Ver, editar, copiar, descargar y aviso al cerrar (RF-05 a RF-07) | [x] |
-| 1.6 | Pruebas en `tests/` con PDF de prueba hechos para el proyecto, prueba de Violeta y cierre | [ ] Pruebas hechas por Damián; falta Violeta |
+| 1.6 | Pruebas en `tests/` con PDF de prueba hechos para el proyecto, prueba de Violeta y cierre | [x] |
 
 **Criterios de aceptación**
 1. Con la muestra A, el `.md` tiene sus títulos con `#`, sus listas como listas y ningún número de página.
@@ -139,6 +140,7 @@ Cada fase se aprueba por separado. Cerrar una fase no autoriza la siguiente. La 
 3. Checklist 2.11 de `../CLAUDE.md` cumplido, punto por punto, con evidencia.
 4. La lista de la sección 6 cumplida con las tres muestras.
 5. Visto bueno del titular sobre los tres `.md`.
+6. En un celular, con la web publicada en `https`, Copiar pone el `.md` en el portapapeles (D-21).
 
 ### Criterios que no comprueba Violeta
 
@@ -150,6 +152,7 @@ Violeta prueba sin abrir un navegador a mano y no tiene un celular. Estos criter
 | Fase 1, criterio 6: RF-07, aviso al salir | Una persona que intente salir de la página con un resultado sin copiar ni descargar | El titular o el responsable técnico |
 | Fase 1, criterio 7: RNF-01, privacidad | Revisar la pestaña de red de un navegador abierto a mano durante una conversión | El titular o el responsable técnico |
 | Fase 1, criterio 7: RNF-09, consola de la página real | Abrir la página real en un navegador y revisar su consola | El titular o el responsable técnico |
+| Fase 3, criterio 6: Copiar en un celular | Un celular real y la web publicada en `https` | El titular o el responsable técnico |
 
 ## 5. Estimación de tiempo (estimación, no dato)
 
@@ -205,3 +208,4 @@ Las muestras están en el equipo del titular y no entran al repositorio.
 | 2026-12-02 | Primera versión del plan | 2026-12-02, D-06 |
 | 2026-12-02 | Criterio 2 de la fase 1 y RNF-03: el libro termina completo o muestra el aviso de que el equipo no alcanza. Nueva sección «Criterios que no comprueba Violeta» | 2026-12-02, D-08 |
 | 2026-12-02 | Pasos 1.1 a 1.5 implementados y pruebas de 1.6 escritas (Damián); pendiente la prueba de Violeta | Sin cambio de alcance |
+| 2026-12-03 | Fase 3, criterio 6: Copiar en un celular con la web publicada (D-21) | 2026-12-03, D-21 |
