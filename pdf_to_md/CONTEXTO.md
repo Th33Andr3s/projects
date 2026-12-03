@@ -10,7 +10,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 - Fase en curso: ninguna. En entrevista.
 - Último paso terminado: licencia MIT a nombre del titular legal (D-04).
-- Siguiente paso: entrevista (guía módulo B y lista web 18.2.1), una pregunta por mensaje. Respondido: material de guía (ver sección 7) uso del `.md`, quién usa la web y qué resuelve frente a lo que existe qué se hace con el `.md` e imágenes (ver «Respuestas de la entrevista»). Siguiente pregunta: qué hacer con las tablas (tanda 2, funciones).
+- Siguiente paso: entrevista (guía módulo B y lista web 18.2.1), una pregunta por mensaje. Respondido: material de guía (ver sección 7) uso del `.md`, quién usa la web y qué resuelve frente a lo que existe qué se hace con el `.md`, imágenes y tablas (ver «Respuestas de la entrevista»). Siguiente pregunta: qué hacer con las notas al pie (tanda 2, funciones).
 
 ### Respuestas de la entrevista
 
@@ -21,6 +21,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 | 2026-12-02 | ¿Qué quieres que este haga mejor que los convertidores existentes? (1 privacidad, 2 calidad, 3 costo, 4 proyecto propio) | «Privacidad» |
 | 2026-12-02 | ¿Qué quieres poder hacer con el `.md`? (1 descargar, 2 copiar, 3 ver en pantalla, 4 editar en la página) | «Las cuatro» |
 | 2026-12-02 | ¿Qué hago con las imágenes del PDF? (1 marca con su pie de figura, 2 archivos aparte en `.zip`, 3 dentro del `.md`, 4 quitarlas) | «Opción 1» |
+| 2026-12-02 | ¿Qué hago con las tablas? (1 tabla de Markdown si se reconocen las columnas y si no texto en orden con marca, 2 siempre tabla, 3 siempre texto, 4 solo marca) | «Opción 1» |
 
 ### Estado de la cadena
 
