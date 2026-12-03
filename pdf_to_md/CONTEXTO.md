@@ -8,23 +8,23 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 ## 2. Estado actual
 
-- Fase en curso: ninguna. Previo a la entrevista.
-- Último paso terminado: estilo de nombres de JavaScript (D-03).
-- Siguiente paso: pregunta B3 al titular (A-03) y, después, la entrevista.
+- Fase en curso: ninguna. En entrevista.
+- Último paso terminado: licencia MIT a nombre del titular legal (D-04).
+- Siguiente paso: entrevista (guía módulo B y lista web 18.2.1), una pregunta por mensaje. Primera pregunta: material de guía.
 
 ### Estado de la cadena
 
 | Campo | Valor |
 |---|---|
-| Paso actual | 1. Entrevista (Antonella), sin empezar todavía |
+| Paso actual | 1. Entrevista (Antonella), en curso |
 | Vuelta | — |
-| «va» pendiente | Ninguno. Falta la decisión A-03 |
+| «va» pendiente | Confirmación del resumen de entendimiento (al cerrar la entrevista) |
 | Último agente lanzado | Ninguno |
 | Fecha | 2026-12-02 |
 
 ## 3. Pendiente del titular
 
-- Decidir A-03 (`docs/02-decisiones-tecnicas.md`).
+- Responder la entrevista.
 
 ## 4. Decisiones abiertas
 

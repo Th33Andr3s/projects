@@ -6,7 +6,7 @@ Las reglas de trabajo, el stack y la estructura están en [CLAUDE.md](./CLAUDE.m
 
 ## Licencia
 
-MIT. Ver [LICENSE](./LICENSE). © 2026 Andres Felipe Olaya - Dev Layer.
+MIT. Ver [LICENSE](./LICENSE). © 2026 Andrés Felipe Olaya Cadena.
 
 ## Ejecución local del portal
 

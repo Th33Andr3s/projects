@@ -414,7 +414,8 @@ Abrir http://localhost:8080 en el navegador.
 
 ### Licencia
 
-- Todo el repositorio se publica bajo la licencia MIT, en el archivo `LICENSE` de la raíz, a nombre de `Andres Felipe Olaya - Dev Layer`. Los proyectos no llevan su propio archivo de licencia.
+- Todo el repositorio se publica bajo la licencia MIT, en el archivo `LICENSE` de la raíz, a nombre del titular legal, `Andrés Felipe Olaya Cadena` (como fija `GUIA_PROYECTOS.md`, F.6). Los proyectos no llevan su propio archivo de licencia.
+- El nombre de la marca, `Andres Felipe Olaya - Dev Layer`, se usa solo en el pie de copyright de las páginas.
 - La MIT permite que cualquiera use, copie, modifique y publique el código, con una condición: **debe conservar el aviso de copyright y el texto de la licencia** en las copias. Esa es la referencia a la autoría que se exige; no obliga a mencionarla en la interfaz de quien lo reutilice.
 - Las librerías cargadas por CDN (2.3) mantienen sus propias licencias: no se copian al repositorio.
 
