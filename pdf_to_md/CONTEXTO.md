@@ -9,8 +9,8 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 ## 2. Estado actual
 
 - Fase en curso: fase 1, paso 1.1 (propuesta técnica y de diseño de Thiago).
-- Último paso terminado: `docs/03-arquitectura.md` escrito por Thiago (commit 6d96511), con la condición de D-07.
-- Siguiente paso: «va» del titular a los ajustes del plan (texto exacto revisado con los cuatro puntos de 8.5 de la arquitectura). Después, dos dudas de Thiago sobre la arquitectura (lanzador `tests/run_tests.py`, pruebas con internet) y cinco dudas de producto, una por mensaje. Luego se lanza a Damián.
+- Último paso terminado: ajustes al plan aplicados con el texto exacto aprobado (D-08).
+- Siguiente paso: dos dudas de Thiago sobre la arquitectura (A: lanzador `tests/run_tests.py`; B: pruebas con internet) y cinco dudas de producto, una por mensaje. Luego se lanza a Damián.
 
 ### Respuestas de la entrevista
 
@@ -40,13 +40,13 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 |---|---|
 | Paso actual | 2. Propuesta y arquitectura de la fase 1 terminadas; faltan respuestas del titular antes de lanzar a Damián |
 | Vuelta | — |
-| «va» pendiente | Ajustes al plan (texto exacto); dudas A y B de Thiago; cinco dudas de producto |
+| «va» pendiente | Dudas A y B de Thiago; cinco dudas de producto |
 | Último agente lanzado | Thiago (aw:thiago), 2026-12-02 |
 | Fecha | 2026-12-02 |
 
 ## 3. Pendiente del titular
 
-- Aprobar el texto exacto de los ajustes al plan, y responder dos dudas de arquitectura y cinco de producto.
+- Responder dos dudas de arquitectura y cinco de producto.
 
 ## 4. Decisiones abiertas
 

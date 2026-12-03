@@ -47,7 +47,7 @@ Criterio de éxito (respuesta del titular: «Opción 3»): primero la lista de c
 |---|---|---|
 | RNF-01 | Privacidad | Ninguna petición de red lleva datos del PDF. Se comprueba en la pestaña de red del navegador |
 | RNF-02 | No guarda el documento | Al recargar no queda nada del PDF ni del `.md`, ni en `localStorage` ni en otro almacenamiento |
-| RNF-03 | Rendimiento | El libro de 142 páginas se convierte completo, con la barra avanzando, en escritorio y en un celular. El tiempo se mide; no hay meta fija |
+| RNF-03 | Rendimiento | En escritorio y en un celular, el libro de 142 páginas se convierte completo, con la barra avanzando, o muestra el aviso de que el equipo no alcanza. El tiempo se mide; no hay meta fija |
 | RNF-04 | Responsive | Usable desde 360 px de ancho hasta escritorio |
 | RNF-05 | Teclado y foco | Todo se hace con teclado y el foco siempre se ve |
 | RNF-06 | Contraste | WCAG AA medido en modo claro y oscuro |
@@ -87,7 +87,7 @@ Cada fase se aprueba por separado. Cerrar una fase no autoriza la siguiente. La 
 
 **Criterios de aceptación**
 1. Con la muestra A, el `.md` tiene sus títulos con `#`, sus listas como listas y ningún número de página.
-2. Con el libro de 142 páginas, la conversión termina completa en escritorio y en un celular, con la barra avanzando de 0 a 100 %.
+2. Con el libro de 142 páginas, en escritorio y en un celular, la conversión termina completa o muestra el aviso de que el equipo no alcanza. Mientras convierte, la barra avanza de 0 a 100 %.
 3. Cancelar detiene la conversión y deja la web lista para otro PDF.
 4. Un PDF sin texto muestra el aviso de escaneado y no deja un `.md` vacío.
 5. Copiar pone el `.md` en el portapapeles y descargar entrega un archivo `.md`, ambos con lo editado en pantalla.
@@ -139,6 +139,17 @@ Cada fase se aprueba por separado. Cerrar una fase no autoriza la siguiente. La 
 3. Checklist 2.11 de `../CLAUDE.md` cumplido, punto por punto, con evidencia.
 4. La lista de la sección 6 cumplida con las tres muestras.
 5. Visto bueno del titular sobre los tres `.md`.
+
+### Criterios que no comprueba Violeta
+
+Violeta prueba sin abrir un navegador a mano y no tiene un celular. Estos criterios los comprueba el titular o el responsable técnico, y Violeta los marca en su informe como no comprobados por ella.
+
+| Criterio | Qué hace falta | Quién lo comprueba |
+|---|---|---|
+| Fase 1, criterio 2, y RNF-03: la parte del celular | Un celular real | El titular o el responsable técnico |
+| Fase 1, criterio 6: RF-07, aviso al salir | Una persona que intente salir de la página con un resultado sin copiar ni descargar | El titular o el responsable técnico |
+| Fase 1, criterio 7: RNF-01, privacidad | Revisar la pestaña de red de un navegador abierto a mano durante una conversión | El titular o el responsable técnico |
+| Fase 1, criterio 7: RNF-09, consola de la página real | Abrir la página real en un navegador y revisar su consola | El titular o el responsable técnico |
 
 ## 5. Estimación de tiempo (estimación, no dato)
 
@@ -192,3 +203,4 @@ Las muestras están en el equipo del titular y no entran al repositorio.
 | Fecha | Cambio | Aprobado |
 |---|---|---|
 | 2026-12-02 | Primera versión del plan | 2026-12-02, D-06 |
+| 2026-12-02 | Criterio 2 de la fase 1 y RNF-03: el libro termina completo o muestra el aviso de que el equipo no alcanza. Nueva sección «Criterios que no comprueba Violeta» | 2026-12-02, D-08 |
