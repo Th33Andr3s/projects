@@ -10,13 +10,14 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 - Fase en curso: ninguna. En entrevista.
 - Último paso terminado: licencia MIT a nombre del titular legal (D-04).
-- Siguiente paso: entrevista (guía módulo B y lista web 18.2.1), una pregunta por mensaje. Respondido: material de guía (ver sección 7) y uso del `.md` (ver «Respuestas de la entrevista»). Siguiente pregunta: quién usará la web.
+- Siguiente paso: entrevista (guía módulo B y lista web 18.2.1), una pregunta por mensaje. Respondido: material de guía (ver sección 7) uso del `.md` y quién usa la web (ver «Respuestas de la entrevista»). Siguiente pregunta: qué problema resuelve frente a lo que ya existe.
 
 ### Respuestas de la entrevista
 
 | Fecha | Pregunta | Respuesta literal |
 |---|---|---|
 | 2026-12-02 | ¿Para qué vas a usar el `.md`? | «Para una IA» |
+| 2026-12-02 | ¿Quién va a usar la web? (1 solo tú, 2 personas conocidas, 3 cualquiera) | «Opción 3, cualquiera» |
 
 ### Estado de la cadena
 
