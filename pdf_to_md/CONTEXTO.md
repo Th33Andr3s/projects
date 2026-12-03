@@ -8,9 +8,9 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 ## 2. Estado actual
 
-- Fase en curso: ninguna. Plan de trabajo esperando el «va» del titular.
-- Último paso terminado: entrevista cerrada; resumen de entendimiento confirmado (D-05).
-- Siguiente paso: con el «va» al plan (`docs/01-plan-de-trabajo.md`), lanzar a Thiago para la propuesta técnica y de diseño de la fase 1 (paso 1.1).
+- Fase en curso: fase 1, paso 1.1 (propuesta técnica y de diseño de Thiago).
+- Último paso terminado: plan de trabajo aprobado (D-06).
+- Siguiente paso: revisar la propuesta de Thiago contra RF-01 a RF-09, RNF y «Queda fuera» de la fase 1, y presentarla al titular para su «va».
 
 ### Respuestas de la entrevista
 
@@ -38,15 +38,15 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 | Campo | Valor |
 |---|---|
-| Paso actual | 1. Plan de trabajo (Antonella), presentado |
+| Paso actual | 2. Propuesta técnica y de diseño de la fase 1 (Thiago) |
 | Vuelta | — |
-| «va» pendiente | Plan de trabajo (`docs/01-plan-de-trabajo.md`) |
-| Último agente lanzado | Ninguno |
+| «va» pendiente | Propuesta técnica y de diseño de la fase 1, con la librería para leer PDF (A-05) y el formateador (A-04) |
+| Último agente lanzado | Thiago (aw:thiago), 2026-12-02 |
 | Fecha | 2026-12-02 |
 
 ## 3. Pendiente del titular
 
-- Aprobar o corregir el plan de trabajo.
+- Ninguno por ahora: Thiago prepara la propuesta.
 
 ## 4. Decisiones abiertas
 

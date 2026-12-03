@@ -1,7 +1,7 @@
 # Plan de trabajo — Convertidor de PDF a Markdown
 
 Última actualización: 2026-12-02
-Estado: borrador, pendiente del «va» del titular.
+Estado: aprobado el 2026-12-02 (D-06). Fase 1 en curso; las fases 2 y 3 esperan su propia aprobación.
 
 Fuente: entrevista del 2026-12-02 (respuestas literales en `../CONTEXTO.md`) y resumen de entendimiento confirmado (D-05 en `02-decisiones-tecnicas.md`).
 
@@ -74,7 +74,7 @@ Cada fase se aprueba por separado. Cerrar una fase no autoriza la siguiente. La 
 ### Fase 1 — Conversión de texto y manejo del resultado
 
 **Objetivo:** convertir un PDF con texto a un `.md` con títulos, párrafos y listas, sin números de página, y poder verlo, editarlo, copiarlo y descargarlo.
-**Aprobada el:** —
+**Aprobada el:** 2026-12-02 — «Confirmo el resumen, incluido lo que marcaste como lectura mía, con un ajuste: las negritas, cursivas y palabras partidas son una aproximación, como las tablas, no un requisito estricto. En el plan incluye una estimación de tiempo rotulada como tal, con supuestos y margen. Aprobado» (respuesta a «¿Apruebas el plan de trabajo, con sus tres fases y la estimación?»)
 
 | Paso | Tarea | Estado |
 |---|---|---|
@@ -191,4 +191,4 @@ Las muestras están en el equipo del titular y no entran al repositorio.
 
 | Fecha | Cambio | Aprobado |
 |---|---|---|
-| 2026-12-02 | Primera versión del plan | Pendiente |
+| 2026-12-02 | Primera versión del plan | 2026-12-02, D-06 |
