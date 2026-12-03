@@ -21,3 +21,4 @@ Registro de decisiones y aprobaciones del titular (guía F.4, plantilla 20.3). L
 | A-02 | RESUELTA el 2026-12-02: ver D-03 | — | — | — |
 | A-03 | RESUELTA el 2026-12-02: ver D-04 | — | — | — |
 | A-04 | Formateador y análisis estático sin npm (B4, G.3) | La propone Thiago | — | En la propuesta técnica |
+| A-05 | Librería para leer PDF en el navegador (W-46). Fuera del stack de `../CLAUDE.md` 2.2 y 2.3 | La propone Thiago, por CDN con versión fija. El titular autorizó que se proponga: «Opción 1» (2026-12-02). No es la aprobación de una librería concreta | — | En la propuesta técnica. Si se aprueba, se agrega a 2.3 de `../CLAUDE.md` y a `CREDITS.md` |

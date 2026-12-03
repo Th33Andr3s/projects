@@ -10,7 +10,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 - Fase en curso: ninguna. En entrevista.
 - Último paso terminado: licencia MIT a nombre del titular legal (D-04).
-- Siguiente paso: entrevista (guía módulo B y lista web 18.2.1), una pregunta por mensaje. Respondido: material de guía (ver sección 7) uso del `.md`, quién usa la web y qué resuelve frente a lo que existe qué se hace con el `.md`, imágenes, tablas, notas al pie, PDF escaneados lo que se repite en cada página cuántos PDF a la vez tamaño de los PDF, estilo visual, modo oscuro y qué recuerda entre visitas (ver «Respuestas de la entrevista»). Siguiente pregunta: librería de terceros para leer PDF (W-46, tanda 5, restricciones).
+- Siguiente paso: entrevista (guía módulo B y lista web 18.2.1), una pregunta por mensaje. Respondido: material de guía (ver sección 7) y las preguntas de la tabla «Respuestas de la entrevista». Siguiente pregunta: restricciones y criterios de éxito (tanda 5, lista web 18.2.1).
 
 ### Respuestas de la entrevista
 
@@ -30,6 +30,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 | 2026-12-02 | ¿Qué estilo visual quieres? (1 el de la colección, tarjeta y fondo 3D sutil que se detiene al convertir; 2 sobrio sin animación; 3 estilo propio) | «Opción 1» |
 | 2026-12-02 | ¿La web tiene modo oscuro? (1 sigue el modo del equipo, 2 lo sigue y tiene botón, 3 solo claro, 4 solo oscuro) | «Opción 1» |
 | 2026-12-02 | ¿La web recuerda algo entre visitas? (1 nada del documento, con aviso antes de cerrar si hay un resultado sin descargar ni copiar; 2 guarda el último `.md`; 3 nada y sin aviso) | «Opción 1» |
+| 2026-12-02 | ¿Qué autorizas para leer el PDF? (1 que Thiago proponga una librería por CDN con versión fija, que se aprueba con su propuesta; 2 lector propio; 3 ninguna librería) | «Opción 1» (enviada dos veces por una interrupción) |
 
 ### Estado de la cadena
 
