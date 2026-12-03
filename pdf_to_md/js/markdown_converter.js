@@ -11,6 +11,7 @@ import {
   DEFAULT_LEADING_RATIO,
   FONT_HEADING_MAX_CHARS,
   FONT_HEADING_MAX_LINES,
+  FONT_HEADING_MIN_FONT_SHARE,
   FONT_HEADING_MIN_SIZE_RATIO,
   FONT_SIZE_ROUNDING_STEP,
   HEADING_MAX_LEVEL,
@@ -27,7 +28,9 @@ import {
   PARAGRAPH_INDENT_RATIO,
   REPEATED_LINE_MIN_PAGE_RATIO,
   REPEATED_LINE_MIN_PAGES,
+  RIGHT_EDGE_PERCENTILE,
   RUN_MAX_LEADING_RATIO,
+  SHORT_LINE_SHORTFALL_RATIO,
   WORD_GAP_RATIO,
 } from "./conversion_settings.js";
 
@@ -178,6 +181,9 @@ function buildLine(groupItems, pageNumber) {
     y: baselineY,
     size: mostFrequentKey(sizeChars),
     fontId: mostFrequentKey(fontChars),
+    // Share of the characters that are in the main font of the line.
+    fontShare: Math.max(...fontChars.values()) /
+      [...fontChars.values()].reduce((sum, chars) => sum + chars, 0),
   };
 }
 
@@ -360,6 +366,9 @@ function classifyRuns(lines, stats) {
 
     if (
       first.fontId !== stats.bodyFontId &&
+      run.lines.every((line) =>
+        line.fontShare >= FONT_HEADING_MIN_FONT_SHARE
+      ) &&
       sizeRatio >= FONT_HEADING_MIN_SIZE_RATIO &&
       run.lines.length <= FONT_HEADING_MAX_LINES &&
       text.length <= FONT_HEADING_MAX_CHARS &&
@@ -383,6 +392,16 @@ function findLeftMargin(lines, bodySize) {
   return mostFrequentKey(counts) ?? 0;
 }
 
+// Where the body lines of a page end on the right (see RIGHT_EDGE_PERCENTILE).
+function findRightEdge(lines, bodySize) {
+  const ends = lines.filter((line) => line.size === bodySize)
+    .map((line) => line.xEnd)
+    .sort((a, b) => a - b);
+  return ends.length === 0
+    ? 0
+    : ends[Math.floor(RIGHT_EDGE_PERCENTILE * (ends.length - 1))];
+}
+
 function isBodySized(size, bodySize) {
   const ratio = size / bodySize;
   return ratio >= JOIN_MIN_SIZE_RATIO && ratio <= JOIN_MAX_SIZE_RATIO;
@@ -397,6 +416,7 @@ function buildBlocks(pageLines, pages, stats) {
     if (lines.length === 0) return;
     const pageNumber = pages[pageIndex].pageNumber;
     const margin = findLeftMargin(lines, stats.bodySize);
+    const textWidth = findRightEdge(lines, stats.bodySize) - margin;
     const runs = classifyRuns(lines, stats);
 
     let current = null;
@@ -408,6 +428,7 @@ function buildBlocks(pageLines, pages, stats) {
           type: "heading",
           kind: run.headingKind,
           size: run.lines[0].size,
+          fontId: run.lines[0].fontId,
           text: run.lines.map((line) => line.text).join(" "),
           page: pageNumber,
         });
@@ -420,9 +441,14 @@ function buildBlocks(pageLines, pages, stats) {
         const gap = previousLine ? previousLine.y - line.y : Infinity;
         const indented =
           line.x - margin > PARAGRAPH_INDENT_RATIO * stats.bodySize;
+        const closesSentence = previousLine &&
+          SENTENCE_END_PATTERN.test(previousLine.text);
+        const previousStopsShort = closesSentence &&
+          textWidth - (previousLine.xEnd - margin) >
+            SHORT_LINE_SHORTFALL_RATIO * textWidth;
         const startsNewParagraph = !current || gap > paragraphGap ||
-          (current.type === "paragraph" && indented &&
-            SENTENCE_END_PATTERN.test(previousLine.text));
+          previousStopsShort ||
+          (current.type === "paragraph" && indented && closesSentence);
         const marker = parseListMarker(line.text);
 
         const opensListItem = marker && (
@@ -462,44 +488,70 @@ function buildBlocks(pageLines, pages, stats) {
   return blocks;
 }
 
+// The last body-sized block of the previous page. Small text at the bottom
+// of that page, such as footnotes, is skipped: the paragraph goes on after it.
+function findBlockToJoin(blocks, pageNumber, stats) {
+  for (let index = blocks.length - 1; index >= 0; index--) {
+    const block = blocks[index];
+    if (block.page !== pageNumber - 1 || block.type === "heading") return null;
+    if (isBodySized(block.size, stats.bodySize)) return block;
+  }
+  return null;
+}
+
 /**
  * A paragraph cut by a page break: the previous page ended without a closing
  * sign and this page starts in lowercase. Returns the block to keep filling,
  * or null if the line starts a new paragraph.
  */
 function tryJoinAcrossPages(blocks, line, pageNumber, stats) {
-  const last = blocks.at(-1);
+  const target = findBlockToJoin(blocks, pageNumber, stats);
   if (
-    !last || last.page !== pageNumber - 1 ||
-    (last.type !== "paragraph" && last.type !== "list_item") ||
-    SENTENCE_END_PATTERN.test(last.text) ||
+    !target || SENTENCE_END_PATTERN.test(target.text) ||
     !LOWERCASE_START_PATTERN.test(line.text) ||
-    !isBodySized(last.size, stats.bodySize) ||
     !isBodySized(line.size, stats.bodySize)
   ) {
     return null;
   }
-  last.text += ` ${line.text}`;
-  last.page = pageNumber;
-  return last;
+  target.text += ` ${line.text}`;
+  target.page = pageNumber;
+  return target;
 }
 
-/** Biggest heading size is level 1; same-size headings share a level. */
+/**
+ * Headings that are bigger than the body get the first levels, the biggest
+ * being level 1. Headings that differ only by font come after them: bigger
+ * size first, then the style that shows up first in the document.
+ */
 function assignHeadingLevels(blocks) {
-  const sizes = [
+  const headings = blocks.filter((block) => block.type === "heading");
+
+  const sizedSizes = [
     ...new Set(
-      blocks.filter((block) =>
-        block.type === "heading" && block.kind === "sized"
-      )
+      headings.filter((block) => block.kind === "sized")
         .map((block) => block.size),
     ),
   ].sort((a, b) => b - a);
 
-  for (const block of blocks) {
-    if (block.type !== "heading") continue;
+  const fontStyles = [];
+  for (const block of headings) {
+    const key = `${block.size}|${block.fontId}`;
+    if (
+      block.kind === "font" && !fontStyles.some((style) => style.key === key)
+    ) {
+      fontStyles.push({ key, size: block.size });
+    }
+  }
+  // The sort is stable, so equal sizes keep the order of first appearance.
+  fontStyles.sort((a, b) => b.size - a.size);
+
+  for (const block of headings) {
     const level = block.kind === "sized"
-      ? sizes.indexOf(block.size) + 1
-      : sizes.length + 1;
+      ? sizedSizes.indexOf(block.size) + 1
+      : sizedSizes.length + 1 +
+        fontStyles.findIndex((style) =>
+          style.key === `${block.size}|${block.fontId}`
+        );
     block.level = Math.min(level, HEADING_MAX_LEVEL);
   }
 }

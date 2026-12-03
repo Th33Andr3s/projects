@@ -24,6 +24,9 @@ export const HEADING_MAX_LINES = 4;
 // (for example a bold line of body size).
 export const FONT_HEADING_MAX_LINES = 2;
 export const FONT_HEADING_MAX_CHARS = 100;
+// At least this share of the characters of the line must be in that font, so a
+// reference that starts with an italic title is not taken for a heading.
+export const FONT_HEADING_MIN_FONT_SHARE = 0.9;
 // Smaller text (captions, footnotes) is never a heading by font alone.
 export const FONT_HEADING_MIN_SIZE_RATIO = 0.95;
 
@@ -43,6 +46,13 @@ export const PARAGRAPH_GAP_RATIO = 1.3;
 // A first line indented more than this multiple of the body size, after a
 // line that closed a sentence, opens a new paragraph.
 export const PARAGRAPH_INDENT_RATIO = 1;
+// A line that closes a sentence and stops short of the right edge by more than
+// this fraction of the text width is the last line of its paragraph. Needed for
+// documents that separate paragraphs with neither spacing nor indentation.
+export const SHORT_LINE_SHORTFALL_RATIO = 0.25;
+// The right edge of the text is this percentile of where body lines end, so a
+// single line that sticks out does not move it.
+export const RIGHT_EDGE_PERCENTILE = 0.9;
 // Left margin candidates are grouped to this many points.
 export const MARGIN_ROUNDING_STEP = 2;
 

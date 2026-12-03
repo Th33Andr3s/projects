@@ -114,6 +114,51 @@ test("an indented line after an unfinished sentence is not a new paragraph", () 
   );
 });
 
+test("a short last line that closes a sentence ends the paragraph, with no gap", () => {
+  const full = "x".repeat(70);
+  const items = [
+    makeItem(full, 700),
+    makeItem("A short last line.", 700 - LEADING),
+    makeItem(full, 700 - 2 * LEADING),
+    makeItem(full, 700 - 3 * LEADING),
+  ];
+  assertEqual(
+    convert([makePage(1, items)]),
+    `${full} A short last line.
+
+${full} ${full}
+`,
+  );
+});
+
+test("a short line that does not close a sentence does not end the paragraph", () => {
+  const full = "x".repeat(70);
+  const items = [
+    makeItem(full, 700),
+    makeItem("A short line without a period", 700 - LEADING),
+    makeItem(full, 700 - 2 * LEADING),
+  ];
+  assertEqual(
+    convert([makePage(1, items)]),
+    `${full} A short line without a period ${full}
+`,
+  );
+});
+
+test("a full-width line that closes a sentence does not end the paragraph", () => {
+  const closing = `${"x".repeat(68)}.`;
+  const items = [
+    makeItem(closing, 700),
+    makeItem("x".repeat(70), 700 - LEADING),
+    makeItem("x".repeat(70), 700 - 2 * LEADING),
+  ];
+  assertEqual(
+    convert([makePage(1, items)]),
+    `${closing} ${"x".repeat(70)} ${"x".repeat(70)}
+`,
+  );
+});
+
 test("bullets, numbers and lettered items become Markdown lists", () => {
   const items = bodyLines([
     "\u{2022} first bullet",
@@ -252,7 +297,7 @@ test("pages are not joined across a page without text", () => {
   );
 });
 
-test("small text such as a footnote is not joined to the next page", () => {
+test("small text such as a footnote is never the paragraph that continues", () => {
   const pages = [
     makePage(1, [
       ...bodyLines(["Body line of the page."]),
@@ -263,6 +308,35 @@ test("small text such as a footnote is not joined to the next page", () => {
   assertEqual(
     convert(pages),
     "Body line of the page.\n\na footnote that is cut at the\n\nnext page body text.\n",
+  );
+});
+
+test("a paragraph cut by a page break goes on above the footnotes of the first page", () => {
+  const pages = [
+    makePage(1, [
+      ...bodyLines(["The paragraph that is cut at the end of the"]),
+      makeItem("1 A footnote of the first page.", 120, { size: 9 }),
+    ]),
+    bodyPage(2, ["next page and it ends here."]),
+  ];
+  assertEqual(
+    convert(pages),
+    "The paragraph that is cut at the end of the next page and it ends here.\n\n" +
+      "1 A footnote of the first page.\n",
+  );
+});
+
+test("a heading between the unfinished paragraph and the next page stops the join", () => {
+  const pages = [
+    makePage(1, [
+      ...bodyLines(["The paragraph that is cut at the end of the"]),
+      makeItem("A heading", 600, { size: 20, font: "title_font" }),
+    ]),
+    bodyPage(2, ["next page text in lowercase."]),
+  ];
+  assertEqual(
+    convert(pages),
+    "The paragraph that is cut at the end of the\n\n# A heading\n\nnext page text in lowercase.\n",
   );
 });
 
@@ -324,6 +398,48 @@ test("headings of font and of size get different levels, font ones the lowest", 
     convert([makePage(1, items)]),
     "# Big title\n\nOpening paragraph with enough text to be the body.\n\n## Bold heading\n",
   );
+});
+
+test("a line that only starts in another font is not a heading", () => {
+  const items = [
+    ...bodyLines(["Opening paragraph with enough text to be the body."], 700),
+    {
+      ...makeItem("An italic title of a reference:", 700 - LEADING - 30, {
+        font: "italic_font",
+      }),
+      width: 150,
+    },
+    {
+      ...makeItem(" and the rest in the body font", 700 - LEADING - 30),
+      x: LEFT_MARGIN + 150,
+      width: 150,
+    },
+  ];
+  assertEqual(
+    convert([makePage(1, items)]),
+    "Opening paragraph with enough text to be the body.\n\n" +
+      "An italic title of a reference: and the rest in the body font\n",
+  );
+});
+
+test("headings that differ only by font are ranked by size and then by first appearance", () => {
+  const body = [
+    "Body text long enough to be the main text of the page, line one",
+    "and the second line of the same paragraph that keeps going.",
+  ];
+  const items = [
+    makeItem("Sub heading", 740, { font: "italic_font", size: 12.5 }),
+    ...bodyLines(body, 700),
+    makeItem("Main heading", 640, { font: "bold_font", size: 13.5 }),
+    ...bodyLines(body, 600),
+    makeItem("Other heading", 540, { font: "bold_italic_font", size: 12.5 }),
+    ...bodyLines(body, 500),
+    makeItem("Sub heading again", 440, { font: "italic_font", size: 12.5 }),
+  ];
+  const markdown = convert([makePage(1, items)]);
+  const levels = markdown.split("\n\n").filter((block) => /^#/.test(block))
+    .map((block) => block.split(" ")[0]);
+  assertEqual(levels.join(","), "##,#,###,##");
 });
 
 test("items with a gap are separated by a space and items without it are not", () => {
