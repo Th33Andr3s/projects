@@ -1,9 +1,9 @@
 # Arquitectura y sistema de diseño — Convertidor de PDF a Markdown
 
-Última actualización: 2026-12-03 (propuesta de la fase 2: lectura ampliada de pdf.js, formato, índice, imágenes, tablas y notas al pie)
-Estado: refleja la propuesta técnica y de diseño de la fase 1, aprobada el 2026-12-02 (D-07 en `02-decisiones-tecnicas.md`), y la de la fase 2, aprobada el 2026-12-03 (D-24), con las respuestas del titular a sus dudas (D-25 a D-29). La fase 2 está aprobada pero no implementada: lo que este documento dice de ella es el diseño. La fase 3 tendrá su propia propuesta.
+Última actualización: 2026-12-03 (propuesta de la fase 2: lectura ampliada de pdf.js, formato, índice, imágenes, tablas y notas al pie; avisos de D-31 y D-32)
+Estado: refleja la propuesta técnica y de diseño de la fase 1, aprobada el 2026-12-02 (D-07 en `02-decisiones-tecnicas.md`), y la de la fase 2, aprobada el 2026-12-03 (D-24), con las respuestas del titular a sus dudas (D-25 a D-29, D-31 y D-32). La fase 2 está aprobada pero no implementada: lo que este documento dice de ella es el diseño. La fase 3 tendrá su propia propuesta.
 
-Fuentes: `01-plan-de-trabajo.md` (RF-01 a RF-15, RNF-01 a RNF-09), `02-decisiones-tecnicas.md` (D-01 a D-07 y D-24 a D-29) y `../../CLAUDE.md`.
+Fuentes: `01-plan-de-trabajo.md` (RF-01 a RF-15, RNF-01 a RNF-09), `02-decisiones-tecnicas.md` (D-01 a D-07, D-24 a D-29, D-31 y D-32) y `../../CLAUDE.md`.
 
 En este documento, **comprobado** quiere decir que se ejecutó o se midió; **leído**, que se dedujo del código o de la documentación; **hipótesis**, que falta probarlo.
 
@@ -105,7 +105,7 @@ La fase 2 mantiene las cuatro reglas. Dos consecuencias:
 2. `main.js` lo valida: un solo archivo, extensión `.pdf` y cabecera `%PDF-`.
 3. `pdf_reader.js` carga pdf.js bajo demanda, abre el documento y lee **página a página**: el texto y, desde la fase 2, la lista de operaciones. Tras cada página avisa del avance y libera la página.
 4. `markdown_converter.js` arma el Markdown con todas las páginas. Desde la fase 2 se apoya en `page_regions.js`, `footnotes.js` e `inline_text.js`.
-5. `main.js` lo muestra en el área de texto editable, con los avisos que toquen (D-12 y D-29).
+5. `main.js` lo muestra en el área de texto editable, con los avisos que toquen (D-12 y D-29). Si coinciden los dos en el mismo PDF, se muestran los dos (D-32).
 
 ### Fallo suave por página (fase 2, D-29)
 
@@ -121,6 +121,7 @@ Si la lista de operaciones de una página no se puede leer, la conversión no se
 | Código | Cuándo | Aviso (sección 7.6) |
 |---|---|---|
 | `library_unavailable` | No se pudo descargar pdf.js | Sin librería |
+| `browser_unsupported` | El navegador es demasiado antiguo para interpretar pdf.js | Navegador antiguo |
 | `invalid_pdf` | Archivo dañado o que no es un PDF | Dañado |
 | `password_protected` | PDF con contraseña | Con contraseña (D-11) |
 | `out_of_memory` | Fallo de memoria o del hilo de lectura | Sin memoria |
@@ -514,12 +515,14 @@ Textos de la fase 2, todos en `js/texts.js`:
 
 | Dónde | Texto |
 |---|---|
-| Aviso de páginas sin imágenes ni tablas (D-29) | En {n} páginas no se pudieron leer las imágenes ni las tablas |
+| Aviso de páginas sin imágenes ni tablas, dos o más páginas (D-29) | En {n} páginas no se pudieron leer las imágenes ni las tablas |
+| Aviso de páginas sin imágenes ni tablas, una sola página (D-31) | En 1 página no se pudieron leer las imágenes ni las tablas |
 | Marca de imagen con pie (RF-13) | [Imagen: {pie de figura}] |
 | Marca de imagen sin pie (D-28) | [Imagen] |
 | Marca de tabla no reconstruida (RF-14) | [Tabla: no se pudo reconstruir] |
 
-- `{n}` es el número real de páginas. El texto aprobado es el del plural («En 2 páginas…»); el de una sola página está en la duda 7 de la sección 11.
+- `{n}` es el número real de páginas. Con una sola página se usa el singular (D-31); con dos o más, el plural (D-29).
+- Si en el mismo PDF coinciden este aviso y el de páginas sin texto (D-12), se muestran los dos (D-32).
 - Las marcas no son textos de la interfaz: van dentro del `.md`. Viven en `texts.js` porque son texto visible en español que genera el JavaScript (RNF-08).
 
 ### 7.7 Responsividad y accesibilidad
@@ -624,8 +627,8 @@ Lo que hace `tests/run_tests.py`, solo con la biblioteca estándar de Python:
 | Código de salida | Significado |
 |---|---|
 | 0 | Todas las pruebas pasan |
-| 1 | Alguna falla, o no se ejecutó ninguna | D-11: opción 1 |
-| 2 | Tiempo agotado (60 segundos), no se encontró Chrome o un puerto estaba ocupado | D-12: opción 2, convertir y avisar |
+| 1 | Alguna falla, o no se ejecutó ninguna |
+| 2 | Tiempo agotado (60 segundos), no se encontró Chrome o un puerto estaba ocupado |
 
 - Chrome se busca en su ruta de instalación habitual. Se puede pasar otra ruta como primer argumento.
 - El lanzador solo detiene los procesos que arrancó. No toca otras ventanas de Chrome ni otros servidores.
@@ -663,7 +666,7 @@ Las aprobaciones están en `02-decisiones-tecnicas.md`. Aquí, el motivo técnic
 
 Alternativas descartadas para leer PDF: PDFium en WebAssembly (API de bajo nivel y binario de 4,6 MB), `unpdf` (sin hilo aparte: congela la página), MuPDF.js (licencia AGPL) y pdf-lib (no extrae texto). Para el formato: Biome (HTML experimental, 120,8 MB y archivo de configuración) y Prettier con ESLint (exigen npm, prohibido en 2.2).
 
-### Fase 2 (D-24 a D-29)
+### Fase 2 (D-24 a D-29, D-31 y D-32)
 
 | Decisión | Motivo | Consecuencia |
 |---|---|---|
@@ -674,6 +677,8 @@ Alternativas descartadas para leer PDF: PDFium en WebAssembly (API de bajo nivel
 | Tres módulos nuevos de lógica pura (D-24) | `markdown_converter.js` ya tiene 730 líneas | Tres archivos más en `js/` y tres de pruebas en `tests/` |
 | Marcas en `texts.js` y palabras de título en `conversion_settings.js` | Una sola fuente por dato; RNF-08 | `main.js` pasa las marcas al conversor |
 | Fallo suave por página, con aviso (D-29) | Los fallos no son silenciosos (guía G.4); coherente con D-12 | Un texto más en `texts.js` |
+| El aviso de D-29 tiene singular y plural (D-31) | Igual que el aviso de D-12 | El texto de `texts.js` cambia según el número de páginas |
+| Si coinciden los avisos de D-12 y D-29, se muestran los dos (D-32) | Cada uno dice algo distinto y ninguno debe ocultar al otro | El estado Resultado puede mostrar dos avisos a la vez |
 | El índice conserva el número de página (D-25) | RF-12 solo pide quitar los puntos guía; el número ayuda a ubicar el capítulo en el PDF | — |
 | Notas numeradas seguidas en todo el documento (D-26) | Siempre enlazan; Markdown no admite dos notas con el mismo número | El número puede no coincidir con el del PDF |
 | El texto de las figuras dibujadas se conserva tras la marca (D-27) | El texto de las cajas es contenido útil para la IA | Los números de los ejes de una gráfica también salen |
@@ -715,15 +720,15 @@ Las de la fase 1 están resueltas: el titular las respondió el 2026-12-02. La r
 
 | N.º | Duda | Opciones | Afecta a | Respuesta |
 |---|---|---|---|---|
-| 1 | PDF protegido con contraseña | (1) aviso de que no se puede convertir, recomendada; (2) pedir la contraseña en la página | Paso 1.3: código `password_protected` y su texto |
-| 2 | PDF con unas páginas con texto y otras escaneadas | (1) convertir lo que tiene texto, sin aviso, recomendada; (2) convertir y avisar de cuántas páginas no tenían texto | Paso 1.3: RF-04 |
+| 1 | PDF protegido con contraseña | (1) aviso de que no se puede convertir, recomendada; (2) pedir la contraseña en la página | Paso 1.3: código `password_protected` y su texto | D-11: opción 1 |
+| 2 | PDF con unas páginas con texto y otras escaneadas | (1) convertir lo que tiene texto, sin aviso, recomendada; (2) convertir y avisar de cuántas páginas no tenían texto | Paso 1.3: RF-04 | D-12: opción 2, convertir y avisar |
 | 3 | Elegir otro PDF con un resultado sin copiar ni descargar | (1) pedir confirmación antes de reemplazarlo, recomendada; (2) reemplazarlo sin preguntar | Paso 1.5 | D-13: opción 1 |
 | 4 | Aviso al salir si se editó el texto después de copiar o descargar | (1) vuelve a avisar, recomendada; (2) no avisa más | Paso 1.5: RF-07 | D-14: opción 1 |
 | 5 | Muestra visual antes de implementar | (1) no hace falta, recomendada; (2) muestra estática del modo claro y el oscuro, que exige autorizar la carpeta `docs/diseno/muestras/` | Paso 1.2 en adelante: estilos | D-15: opción 1 |
 
 ### Dudas de la fase 2
 
-El titular respondió las cinco primeras el 2026-12-03. La sexta la responde el plan.
+El titular respondió las cinco primeras el 2026-12-03. La sexta la responde el plan. La séptima y la octava salieron al escribir este documento; el titular las respondió el mismo día.
 
 | N.º | Duda | Respuesta |
 |---|---|---|
@@ -733,7 +738,8 @@ El titular respondió las cinco primeras el 2026-12-03. La sexta la responde el 
 | 4 | Imagen sin pie de figura: ¿qué marca deja? | D-28: `[Imagen]` |
 | 5 | Página en la que no se pueden leer las imágenes ni las líneas: ¿aviso? | D-29: se convierte su texto y la web avisa |
 | 6 | ¿Se repite la prueba del libro en un celular al cierre de la fase 2? | Sí: lo exige el criterio 5 de la fase 2 del plan |
-| 7 | Texto del aviso de D-29 cuando es una sola página | **Abierta.** El texto aprobado es el del plural |
+| 7 | Texto del aviso de D-29 cuando es una sola página | D-31: el singular, «En 1 página no se pudieron leer las imágenes ni las tablas»; con dos o más, el plural de D-29 |
+| 8 | Si en el mismo PDF coinciden el aviso de D-12 y el de D-29, ¿se muestran los dos o solo uno? | D-32: se muestran los dos |
 
 ## 12. Queda fuera de este documento
 
