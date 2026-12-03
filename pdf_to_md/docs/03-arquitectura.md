@@ -1,9 +1,9 @@
 # Arquitectura y sistema de diseño — Convertidor de PDF a Markdown
 
-Última actualización: 2026-12-02 (implementación de la fase 1: `pdf_builder.js`, un PDF fijo cifrado y el código de error `browser_unsupported`)
-Estado: refleja la propuesta técnica y de diseño de la fase 1, aprobada el 2026-12-02 (D-07 en `02-decisiones-tecnicas.md`). Cubre solo la fase 1. Las fases 2 y 3 tendrán su propia propuesta.
+Última actualización: 2026-12-03 (propuesta de la fase 2: lectura ampliada de pdf.js, formato, índice, imágenes, tablas y notas al pie)
+Estado: refleja la propuesta técnica y de diseño de la fase 1, aprobada el 2026-12-02 (D-07 en `02-decisiones-tecnicas.md`), y la de la fase 2, aprobada el 2026-12-03 (D-24), con las respuestas del titular a sus dudas (D-25 a D-29). La fase 2 está aprobada pero no implementada: lo que este documento dice de ella es el diseño. La fase 3 tendrá su propia propuesta.
 
-Fuentes: `01-plan-de-trabajo.md` (RF-01 a RF-09, RNF-01 a RNF-09), `02-decisiones-tecnicas.md` (D-01 a D-07) y `../../CLAUDE.md`.
+Fuentes: `01-plan-de-trabajo.md` (RF-01 a RF-15, RNF-01 a RNF-09), `02-decisiones-tecnicas.md` (D-01 a D-07 y D-24 a D-29) y `../../CLAUDE.md`.
 
 En este documento, **comprobado** quiere decir que se ejecutó o se midió; **leído**, que se dedujo del código o de la documentación; **hipótesis**, que falta probarlo.
 
@@ -20,7 +20,9 @@ En este documento, **comprobado** quiere decir que se ejecutó o se midió; **le
 
 Versiones y licencias verificadas el 2026-12-02 en el registro npm, en las publicaciones oficiales de GitHub de cada proyecto, en jsDelivr y en cdnjs.
 
-La fase 1 no usa Three.js, Lottie, Inter ni Supabase. Tampoco `localStorage` ni ningún otro almacenamiento (RNF-02).
+Las fases 1 y 2 no usan Three.js, Lottie, Inter ni Supabase. Tampoco `localStorage` ni ningún otro almacenamiento (RNF-02).
+
+**La fase 2 no añade ninguna pieza ni cambia ninguna versión** (D-24). Todo sale de pdf.js 6.5.438. Comprobado de nuevo el 2026-12-03: en el registro npm sigue siendo la última versión, no está retirada y su licencia es Apache 2.0; el archivo de la versión fijada sigue en jsDelivr.
 
 ### Carga de pdf.js
 
@@ -43,19 +45,47 @@ Las dos claves de 2.3 de `../../CLAUDE.md` van en el `importmap` de `index.html`
 
 Comprobado el 2026-12-02 en Chrome 158 sin ventana, con el servidor del repositorio y una página temporal fuera del proyecto: la librería carga por el `importmap`, crea su hilo de lectura desde el CDN y devuelve el texto de un PDF hecho a mano, con posición y tamaño de letra, sin ninguna infracción de la política de la sección 6.
 
+### Lectura ampliada (fase 2, D-24)
+
+Desde la fase 2, `pdf_reader.js` lee de cada página, además del texto, la **lista de operaciones de dibujo**. De ahí salen los nombres reales de las fuentes, la posición de las imágenes y las líneas dibujadas.
+
+| Qué | Cómo |
+|---|---|
+| Al abrir el documento | `fontExtraProperties: true` y `disableFontFace: true` |
+| En cada página | Además del texto, `getOperatorList()` |
+
+- `fontExtraProperties` hace que pdf.js entregue el nombre real de la fuente (`TimesNewRomanPS-BoldMT`, `Verdana-Italic`). Sin esa opción solo da «serif» o «sans-serif».
+- `disableFontFace` evita que pdf.js intente cargar una tipografía desde el CDN cuando el PDF usa una fuente estándar no incrustada. Sin esa opción, la política de la sección 6 la bloquea y sale un error en la consola (RNF-09).
+
+Comprobado el 2026-12-03 con sondas temporales fuera del repositorio, en Chrome 158 sin ventana, sobre las tres muestras del titular y un PDF inventado:
+
+- Con `fontExtraProperties` llegan los nombres de fuente; sin ella, no.
+- Las imágenes solo aparecen en la lista de operaciones: 3 en la muestra B y 7 en la C (4 son capas de la portada).
+- Las 5 tablas de las muestras tienen líneas dibujadas.
+- Con `disableFontFace: true`: cero errores de consola y cero infracciones de la política. Sin ella, el error con Helvetica no incrustada se reprodujo.
+- Tiempo del libro (142 páginas) en escritorio, tres corridas: 446, 445 y 484 ms con solo texto; 772, 813 y 726 ms con la lectura ampliada.
+- Un PDF inventado de 30 páginas con una imagen de 8,7 megapíxeles en cada una: de 0,06 s a unos 5 s (5,3, 5,5 y 4,6 s). pdf.js decodifica las imágenes aunque la web no las use.
+
+No comprobado: el tiempo y la memoria en un celular, y la memoria que ocupan las imágenes dentro del hilo de lectura (sección 10).
+
 ## 2. Componentes
 
 ```mermaid
 flowchart TD
     HTML[index.html] --> MAIN[js/main.js<br/>interfaz y estados]
-    MAIN --> TEXTS[js/texts.js<br/>textos visibles]
-    MAIN --> READER[js/pdf_reader.js<br/>único módulo que conoce pdf.js]
-    MAIN --> CONV[js/markdown_converter.js<br/>lógica pura]
-    CONV --> SET[js/conversion_settings.js<br/>umbrales con nombre]
+    MAIN --> TEXTS[js/texts.js<br/>textos visibles y marcas]
+    MAIN --> READER[js/pdf_reader.js<br/>único módulo que conoce pdf.js:<br/>texto, fuentes, imágenes y formas]
+    MAIN --> CONV[js/markdown_converter.js<br/>lógica pura, orquesta]
+    CONV --> REG[js/page_regions.js<br/>imágenes, figuras y tablas]
+    CONV --> NOTES[js/footnotes.js<br/>llamadas y notas al pie]
+    CONV --> INLINE[js/inline_text.js<br/>negrita, cursiva, URL, guiones e índice]
+    CONV --> SET[js/conversion_settings.js<br/>umbrales y palabras con nombre]
     READER --> PDFJS[(pdf.js por CDN<br/>hilo de lectura aparte)]
     TESTS[tests/] --> CONV
     TESTS --> READER
 ```
+
+`page_regions.js`, `footnotes.js` e `inline_text.js` son de la fase 2 (D-24). Son lógica pura, como `markdown_converter.js`: no conocen pdf.js ni la pantalla, y cada uno tiene su archivo de pruebas. Leen sus umbrales de `conversion_settings.js`. Se separan porque `markdown_converter.js` ya tiene 730 líneas; 2.5 de `../../CLAUDE.md` permite dividir la lógica en más archivos dentro de `js/`.
 
 Reglas de la arquitectura (guía C.3):
 
@@ -64,13 +94,27 @@ Reglas de la arquitectura (guía C.3):
 - **La interfaz no contiene reglas.** `main.js` solo muestra y recoge.
 - **Una sola fuente por dato:** textos en `texts.js`, umbrales en `conversion_settings.js`, colores y medidas en los tokens de `styles.css`, versión de pdf.js en el `importmap`.
 
+La fase 2 mantiene las cuatro reglas. Dos consecuencias:
+
+- **Las marcas son textos.** `[Imagen: …]`, `[Imagen]` y `[Tabla: no se pudo reconstruir]` viven en `texts.js`. `main.js` se las pasa al conversor; la lógica no las escribe.
+- **Las palabras que reconocen un título de figura o de tabla** (figura, tabla, cuadro, gráfico, ilustración y sus formas en inglés) viven en `conversion_settings.js`, escritas sin tildes y comparadas sin tildes.
+
 ### Flujo de una conversión
 
 1. La persona elige o suelta un archivo.
 2. `main.js` lo valida: un solo archivo, extensión `.pdf` y cabecera `%PDF-`.
-3. `pdf_reader.js` carga pdf.js bajo demanda, abre el documento y lee **página a página**. Tras cada página avisa del avance y libera la página.
-4. `markdown_converter.js` arma el Markdown con todas las páginas.
-5. `main.js` lo muestra en el área de texto editable.
+3. `pdf_reader.js` carga pdf.js bajo demanda, abre el documento y lee **página a página**: el texto y, desde la fase 2, la lista de operaciones. Tras cada página avisa del avance y libera la página.
+4. `markdown_converter.js` arma el Markdown con todas las páginas. Desde la fase 2 se apoya en `page_regions.js`, `footnotes.js` e `inline_text.js`.
+5. `main.js` lo muestra en el área de texto editable, con los avisos que toquen (D-12 y D-29).
+
+### Fallo suave por página (fase 2, D-29)
+
+Si la lista de operaciones de una página no se puede leer, la conversión no se detiene:
+
+- Esa página conserva su texto, convertido con las reglas de la fase 1. Pierde solo las marcas de imagen, las tablas y la negrita y cursiva.
+- `pdf_reader.js` marca la página y el resultado lleva la cuenta de páginas afectadas.
+- Al terminar, `main.js` muestra el aviso de 7.6 con el número real.
+- Cancelar y la falta de memoria siguen como en la fase 1: no son fallos suaves.
 
 ### Códigos de error propios de `pdf_reader.js`
 
@@ -82,11 +126,11 @@ Reglas de la arquitectura (guía C.3):
 | `out_of_memory` | Fallo de memoria o del hilo de lectura | Sin memoria |
 | `cancelled` | La persona canceló | Cancelado |
 
-El PDF sin texto no es un error de lectura: lo decide `main.js` con el resultado (sección 5, RF-04).
+El PDF sin texto no es un error de lectura: lo decide `main.js` con el resultado (sección 5, RF-04). La fase 2 no añade códigos de error: el fallo suave por página no es un error, es un aviso.
 
 ## 3. Estructura de carpetas
 
-La de 2.5 de `../../CLAUDE.md`. Archivos de la fase 1:
+La de 2.5 de `../../CLAUDE.md`. Archivos de las fases 1 y 2:
 
 ```
 pdf_to_md/
@@ -105,6 +149,9 @@ pdf_to_md/
 │   ├── texts.js
 │   ├── pdf_reader.js
 │   ├── markdown_converter.js
+│   ├── page_regions.js       # Fase 2
+│   ├── footnotes.js          # Fase 2
+│   ├── inline_text.js        # Fase 2
 │   └── conversion_settings.js
 ├── tests/
 │   ├── index.html            # Página de pruebas
@@ -118,7 +165,8 @@ pdf_to_md/
         └── favicon.ico
 ```
 
-- `js/animations.js` no se crea en la fase 1: no hay animación hasta la fase 3.
+- Cada módulo nuevo de la fase 2 lleva su archivo `*.test.js` en `tests/`.
+- `js/animations.js` no se crea en las fases 1 y 2: no hay animación hasta la fase 3.
 - `js/config.js` no se crea: es solo para Supabase.
 - `CREDITS.md` registra pdf.js y Font Awesome.
 - Las muestras del titular no entran al repositorio. Los PDF de `tests/` se hacen para el proyecto, con contenido inventado y sin datos de nadie.
@@ -129,8 +177,10 @@ Todo vive en memoria mientras dura la página. Nada se guarda (RNF-02).
 
 | Entidad | Campos |
 |---|---|
-| Trozo de texto | texto, posición x, posición y, ancho, tamaño de letra, identificador de fuente, si cierra línea |
-| Página | número, ancho, alto, lista de trozos |
+| Trozo de texto | texto, posición x, posición y, ancho, tamaño de letra, identificador de fuente, si cierra línea. Fase 2: negrita (sí o no), cursiva (sí o no) |
+| Página | número, ancho, alto, lista de trozos. Fase 2: lista de imágenes, lista de formas |
+| Imagen (fase 2) | posición x, posición y, ancho, alto |
+| Forma (fase 2) | posición x, posición y, ancho y alto de cada trazo relleno o trazado: bordes de tabla, cajas de diagramas, raya de las notas al pie |
 | Resultado | Markdown, nombre del archivo original |
 
 ```mermaid
@@ -143,21 +193,37 @@ classDiagram
         fontSize
         fontId
         endsLine
+        bold
+        italic
     }
     class PageData {
         pageNumber
         width
         height
         items
+        images
+        shapes
+    }
+    class Box {
+        x
+        y
+        width
+        height
     }
     class ConversionResult {
         markdown
         sourceFileName
     }
     PageData "1" --> "*" TextItem
+    PageData "1" --> "*" Box : images
+    PageData "1" --> "*" Box : shapes
 ```
 
-El identificador de fuente es el que da pdf.js (por ejemplo `g_d0_f1`). Distingue una fuente de otra; no dice si es negrita.
+El identificador de fuente es el que da pdf.js (por ejemplo `g_d0_f1`). Distingue una fuente de otra; no dice si es negrita. Desde la fase 2, `pdf_reader.js` deduce la negrita y la cursiva del nombre real de la fuente y las entrega ya resueltas: el conversor nunca ve un nombre de fuente.
+
+De las imágenes solo se guarda el recuadro que ocupan. Su contenido no se guarda, no se muestra y no sale del navegador (RNF-01, RNF-02).
+
+Además de las páginas, la lectura y la conversión entregan dos cuentas para los avisos: páginas sin texto (D-12) y, desde la fase 2, páginas en las que no se pudo leer la lista de operaciones (D-29).
 
 Estado de la interfaz, también solo en memoria: pantalla actual (sección 7.5) y si el resultado ya se copió o se descargó (RF-07).
 
@@ -174,6 +240,12 @@ Estado de la interfaz, también solo en memoria: pantalla actual (sección 7.5) 
 | RF-07 | Aviso del navegador al salir (`beforeunload`) mientras haya un resultado sin copiar ni descargar |
 | RF-08 | Títulos, párrafos y listas con las reglas de 5.1 |
 | RF-09 | Limpieza con las reglas de 5.2 |
+| RF-10 | Negrita y cursiva por el nombre de la fuente (5.3). Aproximación |
+| RF-11 | URL unidas sin espacio y regla C para los guiones (5.4). Aproximación |
+| RF-12 | Índice como lista, sin puntos guía y con su número de página (5.5, D-25) |
+| RF-13 | Una marca por imagen, con su pie de figura si lo tiene (5.6, D-27, D-28) |
+| RF-14 | Tablas por líneas dibujadas, con respaldo por título (5.7). Aproximación |
+| RF-15 | Llamadas y notas de Markdown, numeradas seguidas (5.8, D-26). Aproximación |
 | RNF-01 | pdf.js no envía datos. La política de la sección 6 limita las conexiones a los dos CDN |
 | RNF-02 | No se usa ningún almacenamiento |
 | RNF-03 | Lectura en hilo aparte, página a página. El tiempo se mide con el libro |
@@ -199,6 +271,86 @@ Los umbrales de 5.1 y 5.2 (cuánto más grande es un título, alto de las franja
 
 **Estas reglas son una hipótesis** hasta probarlas con las tres muestras del titular.
 
+Las reglas de 5.3 a 5.8 son de la fase 2 (D-24 a D-29). El formato de salida de cada una es parte de lo aprobado. Su viabilidad se comprobó con sondas sobre las muestras; el conversor final no existe todavía, así que **sus umbrales son una hipótesis** hasta la prueba de Violeta. Los umbrales nuevos son constantes con nombre en `conversion_settings.js`.
+
+### 5.3 Negrita y cursiva (RF-10) — `inline_text.js`
+
+- Salen del nombre real de la fuente de cada trozo.
+- No se marcan dentro de un título `#`.
+- No se marcan cuando esa fuente es la del cuerpo del documento.
+
+| Caso | Salida |
+|---|---|
+| Negrita | `**Supervisores.** Orientan…` |
+| Cursiva | `el *jidoka*` |
+| Las dos | `***ambas***` |
+
+### 5.4 URL y palabras partidas (RF-11) — `inline_text.js`
+
+- **URL:** una línea que acaba dentro de una URL (tras `/`, `.`, `-`, `_` y similares) se une con la siguiente sin espacio y sin quitar nada. Las muestras no traen anotaciones de enlace: las URL solo se pueden unir por el texto.
+- **Guion a fin de línea, regla C:** el guion se quita solo si la palabra unida aparece en otra parte del mismo documento. Si no aparece, el guion se deja y las dos partes se unen sin espacio. No usa diccionario.
+
+| Caso | Salida |
+|---|---|
+| URL en dos líneas | `https://www.toyota-global.com/company/…/change.html` |
+| Guion real | `espacio-tiempo` |
+| Palabra partida que aparece entera en otra parte | `información` |
+
+Comprobado el 2026-12-03 con una sonda: en las tres muestras hay 14 líneas que acaban en guion y ninguna es una palabra partida; todas son guiones reales. Con la regla C, 11 de las 12 del libro salen bien; la que falla es una raya de inciso («técnicas-»). No se pudo medir con palabras partidas de verdad: se prueba con PDF inventados.
+
+### 5.5 Índice (RF-12, D-25) — `inline_text.js`
+
+- Se quitan los puntos guía.
+- Cada entrada sale como un elemento de lista con viñeta y **conserva su número de página**.
+- Una entrada escrita en dos líneas se une en una.
+
+Salida: `- PRESENTACIÓN 7`
+
+### 5.6 Imágenes y figuras (RF-13, D-27, D-28) — `page_regions.js`
+
+- Una marca por imagen, en su lugar de lectura.
+- Las capas superpuestas cuentan como una sola imagen.
+- El pie de figura («Figura 1» y su texto) va dentro de la marca y no se repite fuera.
+- **Sin pie de figura, la marca es `[Imagen]`** (D-28).
+- **Figuras dibujadas** (diagramas y gráficas): todo su texto, incluidos los números de los ejes, se conserva justo después de la marca, en orden de lectura (D-27).
+- Una «Nota.» bajo una figura o una tabla queda como párrafo normal, después de la marca.
+
+| Caso | Salida |
+|---|---|
+| Con pie | `[Imagen: Figura 1. Línea de ensamble de camiones…]` |
+| Sin pie | `[Imagen]` |
+
+No dejan marca:
+
+- Las imágenes diminutas (viñetas, adornos) y las que se repiten en el encabezado o el pie de cada página. Misma idea que RF-09.
+- Una imagen que ocupa toda la página con texto encima (PDF escaneado con texto reconocido), para no repetir `[Imagen]` en cada página. Hipótesis: ninguna muestra lo tiene.
+
+**RF-04 no cambia:** las marcas no cuentan como texto. Un PDF sin texto sigue dando el aviso de escaneado.
+
+### 5.7 Tablas (RF-14) — `page_regions.js`
+
+1. **Por líneas dibujadas.** Si las líneas de la página forman una rejilla, sale una tabla de Markdown.
+2. **Respaldo por título.** Si un título dice «Tabla N» (o «Cuadro», «Table») y no hay una rejilla coherente, sale la marca `[Tabla: no se pudo reconstruir]` y el texto en orden de lectura.
+
+Dentro de la tabla:
+
+- El título de la tabla va antes, como texto.
+- Las líneas de una misma celda se unen con un espacio; los párrafos de una celda, con `<br>`.
+- El carácter `|` del contenido se escapa.
+- **Encabezado:** si el PDF lo marca (una línea bajo la primera fila o una rejilla completa), la primera fila es el encabezado. Si no, el encabezado va vacío: Markdown exige uno.
+- **Tope de formas por página** (constante con nombre): una página con miles de trazos, como un mapa, no se analiza como tabla.
+
+Comprobado el 2026-12-03 con una sonda de 40 líneas: las 5 tablas de las muestras salieron bien armadas a partir de sus líneas.
+
+### 5.8 Notas al pie (RF-15, D-26) — `footnotes.js`
+
+- **Llamada:** un número pequeño y elevado pegado a una palabra.
+- **Nota:** texto pequeño al pie de la página que empieza por ese número.
+- **Numeración seguida en todo el documento** (`[^1]`, `[^2]`…), aunque en el PDF vuelva a 1 en cada capítulo. El número puede no coincidir con el del PDF. Markdown no admite dos notas con el mismo número.
+- **Lugar:** cada nota se coloca antes del siguiente título, de cualquier nivel, o al final del documento si no hay más títulos. Ese es el «final de su sección» de RF-15.
+
+Salida: `calentó[^1]` en el texto y `[^1]: Reicholf, Joseph, *L’émergence…*` antes del siguiente título.
+
 ## 6. Privacidad y seguridad
 
 - El PDF se lee con `file.arrayBuffer()` y se entrega a pdf.js. No hay ninguna petición de red con datos del PDF.
@@ -221,11 +373,20 @@ default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net b
 
 Comprobado el 2026-12-02 en Chrome 158 con una página temporal: cero infracciones al cargar pdf.js y leer un PDF. Falta comprobarlo con la página real y con Font Awesome.
 
+### Fase 2: la política no cambia
+
+- La lectura ampliada no añade peticiones de red ni cambia la política (D-24). Exige abrir el documento con `disableFontFace: true` (sección 1).
+- Comprobado el 2026-12-03 con una sonda que usa la misma política: cero errores de consola y cero infracciones con las muestras A, B y C y un PDF inventado; peticiones solo a jsDelivr y al servidor local.
+- **No comprobado: un PDF con imágenes JPEG 2000 o JBIG2.** pdf.js puede decodificarlas con WebAssembly (carpeta `wasm/`) y la política no lo permite expresamente. No había un PDF así para probarlo. **Es la primera comprobación de Damián en el paso 2.3.** Si sale un error de consola, vale la condición aprobada: la política se retira y se informa; cualquier otro ajuste es una decisión nueva del titular.
+- Las marcas y las tablas son texto dentro del área de texto, nunca HTML. El `<br>` de una celda es texto del Markdown; la página no lo interpreta (guía I.4, W-44).
+
 ## 7. Sistema de diseño
 
 ### 7.1 Identidad
 
 Sobria y de confianza. Una tarjeta central sobre un fondo liso con un degradado suave. El modo oscuro reutiliza los colores de la colección; el claro es nuevo. Sigue el modo del equipo con `prefers-color-scheme`, sin botón (RNF-07). El fondo 3D llega en la fase 3.
+
+**La fase 2 no cambia el sistema de diseño** (D-24): no hay pantallas, componentes, colores ni estados nuevos, y no hace falta muestra visual. Solo añade textos (7.6). El aviso de D-29 usa el mensaje de estado de tipo aviso que ya existe (7.4), en el estado Resultado, igual que el de D-12.
 
 ### 7.2 Paleta
 
@@ -349,6 +510,18 @@ Viven todos en `js/texts.js` o en `index.html`. Tono directo, de tú.
 | Copia fallida | No se pudo copiar. Selecciona el texto y cópialo a mano. |
 | Navegador antiguo | Tu navegador es muy antiguo para esta página. Actualízalo e inténtalo de nuevo. |
 
+Textos de la fase 2, todos en `js/texts.js`:
+
+| Dónde | Texto |
+|---|---|
+| Aviso de páginas sin imágenes ni tablas (D-29) | En {n} páginas no se pudieron leer las imágenes ni las tablas |
+| Marca de imagen con pie (RF-13) | [Imagen: {pie de figura}] |
+| Marca de imagen sin pie (D-28) | [Imagen] |
+| Marca de tabla no reconstruida (RF-14) | [Tabla: no se pudo reconstruir] |
+
+- `{n}` es el número real de páginas. El texto aprobado es el del plural («En 2 páginas…»); el de una sola página está en la duda 7 de la sección 11.
+- Las marcas no son textos de la interfaz: van dentro del `.md`. Viven en `texts.js` porque son texto visible en español que genera el JavaScript (RNF-08).
+
 ### 7.7 Responsividad y accesibilidad
 
 - Móvil primero. Tamaños de prueba: 360 × 740, 390 × 844, 768 × 1024 y 1440 × 900. Sin desplazamiento horizontal en ninguno.
@@ -395,6 +568,25 @@ No comprobado: cómo deja Deno el HTML de este proyecto ni qué reglas marca. Se
 | Lectura con `pdf_reader.js` | Unos pocos PDF mínimos de `tests/`: uno con título, párrafos y lista; uno de varias páginas con pie repetido y número de página; uno sin texto (RF-04); uno dañado |
 
 Las pruebas de lectura descargan pdf.js del CDN: necesitan internet. Las de lógica, no.
+
+**Fase 2:**
+
+| Tipo | Con qué |
+|---|---|
+| Lógica de `page_regions.js`, `footnotes.js` e `inline_text.js` | Páginas escritas a mano, con negrita, cursiva, imágenes y formas. Un archivo `*.test.js` por módulo |
+| Lectura ampliada con `pdf_reader.js` | PDF armados en memoria con `tests/pdf_builder.js`, que se amplía para dibujar líneas, poner una imagen y usar fuentes con nombre de negrita y de cursiva |
+| Fallo suave por página | Una página cuya lista de operaciones falla: conserva su texto y suma uno a la cuenta del aviso |
+
+- Cada regla lleva un caso que solo pasa si la regla se cumple, y un control negativo (guía H.1).
+- Una prueba existente prohíbe literales con tilde fuera de `texts.js`. Las palabras de título de `conversion_settings.js` van sin tildes y la respetan.
+- **Aciertos y fallos (criterio 4 de la fase 2):** los cuenta Violeta con las muestras, para RF-10, RF-11, RF-14 y RF-15. Referencia de las sondas del 2026-12-03, contada a mano donde se indica:
+
+| Muestra | Lo que hay |
+|---|---|
+| B | 3 fotos y 2 figuras dibujadas, las 5 con pie; 2 tablas; unas 15 URL en las referencias (a mano) |
+| C | Unas 80 notas al pie, con numeración que vuelve a 1 en cada capítulo; 3 tablas con rejilla (páginas 39, 105 y 126); índice en las páginas 4 a 6; portada y 3 imágenes sin pie |
+
+**Orden para Damián:** la ampliación del lector (`pdf_reader.js` y `tests/pdf_builder.js`) va primero, dentro del paso 2.2, porque la usan los pasos 2.2, 2.3 y 2.4. La primera comprobación del paso 2.3 es la del PDF con JPEG 2000 o JBIG2 (sección 6).
 
 ### 8.3 Contrato de la página de pruebas
 
@@ -445,7 +637,7 @@ Comprobado el 2026-12-02 con un prototipo temporal de este lanzador, Chrome 158 
 
 ### 8.5 Lo que esta vía no cubre
 
-- **Un celular.** Chrome sin ventana en el computador no mide la memoria ni el tiempo de un teléfono.
+- **Un celular.** Chrome sin ventana en el computador no mide la memoria ni el tiempo de un teléfono. La lectura ampliada de la fase 2 cambia los dos: el criterio 5 de la fase 2 obliga a repetir la prueba del libro en un celular al cierre.
 - **La pestaña de red** (RNF-01) y **la consola de la página real** (RNF-09): son revisiones aparte.
 - **Otros navegadores.** Solo se ejecuta en Chrome.
 - **El aviso al salir** (RF-07): lo muestra el navegador y exige una persona.
@@ -471,6 +663,30 @@ Las aprobaciones están en `02-decisiones-tecnicas.md`. Aquí, el motivo técnic
 
 Alternativas descartadas para leer PDF: PDFium en WebAssembly (API de bajo nivel y binario de 4,6 MB), `unpdf` (sin hilo aparte: congela la página), MuPDF.js (licencia AGPL) y pdf-lib (no extrae texto). Para el formato: Biome (HTML experimental, 120,8 MB y archivo de configuración) y Prettier con ESLint (exigen npm, prohibido en 2.2).
 
+### Fase 2 (D-24 a D-29)
+
+| Decisión | Motivo | Consecuencia |
+|---|---|---|
+| Leer también la lista de operaciones de pdf.js (D-24) | Es la única vía que da el nombre real de las fuentes, la posición de las imágenes y las líneas dibujadas. Cubre RF-10, RF-13, RF-14 y RF-15 sin dependencias nuevas | El libro pasa de unos 0,45 s a unos 0,77 s en escritorio. Un PDF con muchas imágenes grandes tarda mucho más (sección 1). La barra y Cancelar siguen vivos |
+| `disableFontFace: true` | Sin ella, una fuente estándar no incrustada produce un error de consola por la política (RNF-09) | No se vio ninguna en las sondas: la web no dibuja las páginas |
+| Tablas por líneas dibujadas, con respaldo por título (D-24) | Las 5 tablas de las muestras tienen líneas y salieron bien. Pocos falsos positivos | Una tabla sin líneas y sin título no se detecta. Una tabla partida entre dos páginas sale como dos |
+| Regla C para los guiones (D-24) | En las muestras, los 14 guiones a fin de línea son reales. Poco código y sin diccionario | Una palabra partida que no aparece entera en otra parte conserva el guion |
+| Tres módulos nuevos de lógica pura (D-24) | `markdown_converter.js` ya tiene 730 líneas | Tres archivos más en `js/` y tres de pruebas en `tests/` |
+| Marcas en `texts.js` y palabras de título en `conversion_settings.js` | Una sola fuente por dato; RNF-08 | `main.js` pasa las marcas al conversor |
+| Fallo suave por página, con aviso (D-29) | Los fallos no son silenciosos (guía G.4); coherente con D-12 | Un texto más en `texts.js` |
+| El índice conserva el número de página (D-25) | RF-12 solo pide quitar los puntos guía; el número ayuda a ubicar el capítulo en el PDF | — |
+| Notas numeradas seguidas en todo el documento (D-26) | Siempre enlazan; Markdown no admite dos notas con el mismo número | El número puede no coincidir con el del PDF |
+| El texto de las figuras dibujadas se conserva tras la marca (D-27) | El texto de las cajas es contenido útil para la IA | Los números de los ejes de una gráfica también salen |
+| Imagen sin pie: `[Imagen]` (D-28) | Corta y clara para la IA | — |
+
+Alternativas descartadas en la fase 2:
+
+- **Origen de la estructura.** Solo texto y posiciones, como en la fase 1: no ve imágenes ni negritas. El árbol de etiquetas del PDF: las muestras A y B lo traen, pero el libro no, y es justo el documento con notas al pie e índice; obligaría a mantener dos caminos.
+- **Tablas.** Por alineación del texto: confunde el diagrama de cajas de la muestra B con una tabla. Las dos vías a la vez: la más compleja, con los falsos positivos de la alineación.
+- **Guiones.** Quitar siempre el guion: 12 errores en el libro («espaciotiempo»). Dejarlo siempre: mismo resultado que la regla C en las muestras, pero una palabra partida de verdad («informa-ción») quedaría siempre con guion.
+
+Viabilidad de la fase 2 (guía C.5): **viable con condiciones**. Coste inicial, mensual y anual: 0. Condiciones: RF-10, RF-11, RF-14 y RF-15 siguen siendo aproximaciones, y el tiempo en un celular se vuelve a comprobar al cierre.
+
 ## 10. Límites conocidos
 
 - **RF-03 no se puede garantizar al 100 %.** Si el celular cierra la pestaña por falta de memoria, ninguna página web puede mostrar un aviso. El aviso cubre los fallos que el navegador sí comunica.
@@ -479,9 +695,23 @@ Alternativas descartadas para leer PDF: PDFium en WebAssembly (API de bajo nivel
 - **Tablas, gráficas y diagramas** salen en la fase 1 como líneas sueltas. Son de la fase 2.
 - **Reserva si el libro no cabe en la memoria de un celular:** leer el archivo por trozos en vez de entero. No se construye ahora; solo si la medición lo pide, y como decisión nueva.
 
-## 11. Dudas de producto (resueltas)
+### Límites que añade la fase 2
 
-El titular las respondió el 2026-12-02. La respuesta de cada una, con su texto literal, está en `02-decisiones-tecnicas.md`.
+- **Tablas sin líneas y sin título:** no se detectan y salen como líneas sueltas, igual que en la fase 1. Se cuentan como fallo en el informe de pruebas.
+- **Tabla partida entre dos páginas:** sale como dos tablas.
+- **Tablas del libro cortadas por el borde:** se ven cortadas en la página, pero el PDF sí trae ese texto y con la sonda salió entero. No se promete: el plan lo deja fuera.
+- **Notas al pie que siguen en la página siguiente y notas sin llamada:** pueden quedar sueltas. Se cuentan.
+- **Negrita y cursiva falsas** (texto engrosado o inclinado sin cambiar de fuente): no se detectan.
+- **Figuras dibujadas sin pie y sin imagen:** no dejan marca; su texto sale como en la fase 1.
+- **Palabras partidas con guion:** la regla C no se pudo medir con casos reales; ninguna muestra los tiene.
+- **PDF con muchas imágenes grandes:** tarda bastante más, porque pdf.js decodifica cada imagen. En un celular será varias veces más que en escritorio (estimación, no medido).
+- **Memoria de las imágenes en el hilo de lectura:** no se pudo medir. Sigue valiendo el aviso de equipo sin memoria (RF-03), con el límite ya descrito arriba.
+- **Imágenes JPEG 2000 o JBIG2:** sin comprobar con la política de la sección 6.
+- **Otros navegadores:** la lectura ampliada solo se probó en Chrome 158.
+
+## 11. Dudas de producto
+
+Las de la fase 1 están resueltas: el titular las respondió el 2026-12-02. La respuesta de cada una, con su texto literal, está en `02-decisiones-tecnicas.md`.
 
 | N.º | Duda | Opciones | Afecta a | Respuesta |
 |---|---|---|---|---|
@@ -491,8 +721,24 @@ El titular las respondió el 2026-12-02. La respuesta de cada una, con su texto 
 | 4 | Aviso al salir si se editó el texto después de copiar o descargar | (1) vuelve a avisar, recomendada; (2) no avisa más | Paso 1.5: RF-07 | D-14: opción 1 |
 | 5 | Muestra visual antes de implementar | (1) no hace falta, recomendada; (2) muestra estática del modo claro y el oscuro, que exige autorizar la carpeta `docs/diseno/muestras/` | Paso 1.2 en adelante: estilos | D-15: opción 1 |
 
+### Dudas de la fase 2
+
+El titular respondió las cinco primeras el 2026-12-03. La sexta la responde el plan.
+
+| N.º | Duda | Respuesta |
+|---|---|---|
+| 1 | Índice: ¿se deja o se quita el número de página de cada entrada? | D-25: se deja |
+| 2 | Notas al pie: ¿cómo se numeran si el PDF vuelve a 1 en cada capítulo? | D-26: seguidas en todo el documento |
+| 3 | Figuras dibujadas: ¿qué se hace con el texto de dentro? | D-27: se conserva justo después de la marca, incluidos los números de los ejes |
+| 4 | Imagen sin pie de figura: ¿qué marca deja? | D-28: `[Imagen]` |
+| 5 | Página en la que no se pueden leer las imágenes ni las líneas: ¿aviso? | D-29: se convierte su texto y la web avisa |
+| 6 | ¿Se repite la prueba del libro en un celular al cierre de la fase 2? | Sí: lo exige el criterio 5 de la fase 2 del plan |
+| 7 | Texto del aviso de D-29 cuando es una sola página | **Abierta.** El texto aprobado es el del plural |
+
 ## 12. Queda fuera de este documento
 
-- RF-10 a RF-16: formato, URL, índice, imágenes, tablas, notas al pie y fondo 3D.
+- RF-16: el fondo 3D, de la fase 3.
+- Un aviso en pantalla con el recuento de tablas o notas fallidas. El criterio 4 de la fase 2 pide informarlo en las pruebas, no en la web.
+- El pulido pendiente: E-003, E-004, E-007 y quitar `'unsafe-inline'` de la política.
 - Cualquier almacenamiento, cuentas o servidor.
 - OCR, varios PDF a la vez y lo demás de «Después» en el plan.
