@@ -60,7 +60,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 | Paso actual | 4. Violeta prueba la fase 2 (paso 2.6) |
 | Vuelta | — |
 | «va» pendiente | Ninguno |
-| Último agente lanzado | Damián (aw:damian), implementación de la fase 2, 2026-12-03; terminó |
+| Último agente lanzado | Violeta (aw:violeta), prueba de la fase 2, 2026-12-03; en curso |
 | Fecha | 2026-12-03 |
 
 ## 3. Pendiente del titular
