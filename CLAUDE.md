@@ -47,6 +47,7 @@ Los comentarios explican el **por qué** de una decisión, no repiten lo que el 
 - **UPPER_SNAKE_CASE** para constantes.
 - Nombres descriptivos y completos. `total_amount` en lugar de `ta`. `calculate_monthly_payment` en lugar de `calc`.
 - Sin prefijos ni sufijos técnicos innecesarios (`str_name`, `arr_items`).
+- Excepción: en `pdf_to_md`, los nombres dentro del JavaScript siguen el estilo propio del lenguaje, como pide `GUIA_PROYECTOS.md` (G.2): camelCase en funciones y variables, PascalCase en clases y UPPER_SNAKE_CASE en constantes. Archivos, carpetas, clases CSS, ids de HTML y claves de almacenamiento siguen en snake_case.
 - Excepción: los documentos de `docs/` siguen la convención de `GUIA_PROYECTOS.md` (F.4): número delante, minúsculas y guiones (`01-plan-de-trabajo.md`).
 
 ## 1.4 Simplicidad ante todo
@@ -300,7 +301,7 @@ Un proyecto no se considera terminado hasta cumplir **todo** esto:
 - [ ] Respeta `prefers-reduced-motion` y pausa animaciones al ocultar la pestaña
 - [ ] Claves de `localStorage` con prefijo del proyecto y lecturas en `try/catch`
 - [ ] Si usa Supabase: RLS activo, registro cerrado, sin datos sin sesión, exportación a JSON
-- [ ] Código en inglés, comentarios en el idioma que fija 1.2, todo en snake_case
+- [ ] Código en inglés, comentarios en el idioma que fija 1.2, nombres según 1.3
 - [ ] Agregado al portal `index.html` de la raíz
 - [ ] Favicon de la marca en `assets/icons/favicon.ico` y enlazado en el `<head>` (2.16)
 - [ ] Pie de copyright al final de la página, con el texto exacto de 2.16
