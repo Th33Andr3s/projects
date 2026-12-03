@@ -316,6 +316,11 @@ body {
   --message_color: var(--color_error);
 }
 
+/* A message can hold several sentences, one per line (D-33). */
+#message_text {
+  white-space: pre-line;
+}
+
 #message_icon {
   flex: none;
   margin-top: var(--space_1);

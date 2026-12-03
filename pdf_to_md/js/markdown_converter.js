@@ -3,11 +3,16 @@
 // can be tested with pages written by hand.
 //
 // Input page format (architecture, section 4):
-//   { pageNumber, width, height, items: [{ text, x, y, width, fontSize,
-//     fontId, endsLine }] }
-// with x and y in points, y growing upwards from the bottom of the page.
+//   { pageNumber, width, height,
+//     items: [{ text, x, y, width, fontSize, fontId, endsLine, bold, italic }],
+//     images: [box], shapes: [box], graphicsFailed }
+// with x and y in points, y growing upwards from the bottom of the page, and
+// a box being { x, y, width, height } with y the bottom edge. `bold`, `italic`,
+// `images`, `shapes` and `graphicsFailed` come from the second phase of the
+// reader and may be missing (a page with text only).
 
 import {
+  CALL_MAX_SIZE_RATIO,
   DEFAULT_LEADING_RATIO,
   FONT_HEADING_MAX_CHARS,
   FONT_HEADING_MAX_LINES,
@@ -34,8 +39,29 @@ import {
   RIGHT_EDGE_PERCENTILE,
   RUN_MAX_LEADING_RATIO,
   SHORT_LINE_SHORTFALL_RATIO,
-  WORD_GAP_RATIO,
+  SUPERSCRIPT_MAX_RAISE_RATIO,
 } from "./conversion_settings.js";
+import {
+  createCall,
+  extractPageNotes,
+  findCallDigits,
+  placeFootnotes,
+} from "./footnotes.js";
+import {
+  assembleLine,
+  collapseWhitespace,
+  collectWords,
+  getTextStyle,
+  joinTexts,
+  markIndexLines,
+  plainStyles,
+  renderStyled,
+} from "./inline_text.js";
+import {
+  extractTables,
+  findRepeatedImages,
+  planPageRegions,
+} from "./page_regions.js";
 
 // Bullet glyphs, including the private-use ones that symbol fonts produce.
 const GLYPH_BULLET_PATTERN =
@@ -53,6 +79,8 @@ const LOWERCASE_ABBREVIATION_PATTERN = /^\p{Ll}\.\s+\p{Ll}{1,3}\./u;
 const SENTENCE_END_PATTERN = /[.!?\u{2026}:;]["'\u{201D}\u{2019}\u{BB})\]]*$/u;
 const HEADING_REJECT_END_PATTERN = /[.,;]$/u;
 const PAGE_NUMBER_PATTERN = /^[\s\d\-\u{2013}\u{2014}.|/()]*$/u;
+const DIGITS_ONLY_PATTERN = /^[\d\s]+$/u;
+const DIGITS_OR_SPACE_PATTERN = /^[\d\s]*$/u;
 const LOWERCASE_START_PATTERN = /^\p{Ll}/u;
 const MARKDOWN_BLOCK_START_PATTERN = /^(#{1,6}(?=\s|$)|[>*+=|_`~])/u;
 
@@ -60,25 +88,69 @@ const MARKDOWN_BLOCK_START_PATTERN = /^(#{1,6}(?=\s|$)|[>*+=|_`~])/u;
  * Converts the pages of a PDF into Markdown.
  *
  * @param {Array} pages Pages in the format described at the top of the file.
- * @returns {{markdown: string, totalPages: number, pagesWithoutText: number}}
- *   `pagesWithoutText` counts the pages that had no text at all, so the caller
- *   can tell a scanned PDF (all pages) from a mixed one (some pages).
+ * @param {{image: function(string): string, imageWithoutCaption: string,
+ *   tableNotRebuilt: string}} marks The texts of the marks that stand for the
+ *   images and for the tables that could not be rebuilt.
+ * @returns {{markdown: string, totalPages: number, pagesWithoutText: number,
+ *   pagesWithoutGraphics: number}} `pagesWithoutText` counts the pages that had
+ *   no text at all, so the caller can tell a scanned PDF (all pages) from a
+ *   mixed one (some pages). `pagesWithoutGraphics` counts the pages whose
+ *   images and lines could not be read (D-29).
  */
-export function convertPagesToMarkdown(pages) {
-  const pageLines = pages.map(buildLines);
-  const pagesWithoutText = pageLines.filter((lines) => lines.length === 0)
-    .length;
+export function convertPagesToMarkdown(pages, marks) {
+  const readyPages = pages.map((page) => ({
+    ...page,
+    images: page.images ?? [],
+    shapes: page.shapes ?? [],
+  }));
+  const words = collectWords(
+    readyPages.flatMap((page) => page.items.map((item) => item.text)),
+  );
+  const repeatedImages = findRepeatedImages(readyPages);
 
-  const cleanLines = removeEdgeLines(pageLines, pages);
-  const stats = computeBodyStats(cleanLines);
-  const blocks = buildBlocks(cleanLines, pages, stats);
-  assignHeadingLevels(blocks);
-
-  return {
-    markdown: renderBlocks(blocks),
+  const pageData = readyPages.map((page) => {
+    const { tables, items } = extractTables(page);
+    const lines = markIndexLines(buildLines({ ...page, items }, words));
+    return { tables, lines };
+  });
+  const pagesWithoutText =
+    pageData.filter((data) =>
+      data.lines.length === 0 && data.tables.length === 0
+    ).length;
+  const result = {
+    markdown: "",
     totalPages: pages.length,
     pagesWithoutText,
+    pagesWithoutGraphics: readyPages.filter((page) => page.graphicsFailed)
+      .length,
   };
+  // A PDF with no text at all is a scanned one, even if it has images (RF-04).
+  if (pagesWithoutText === pages.length) return result;
+
+  const cleanLines = removeEdgeLines(pageData.map((data) => data.lines), pages);
+  const stats = computeBodyStats(cleanLines);
+  const records = [];
+  const finalLines = cleanLines.map((lines, pageIndex) => {
+    const notes = extractPageNotes(lines, stats.bodySize, words);
+    records.push(...notes.records);
+    return planPageRegions({
+      page: readyPages[pageIndex],
+      lines: notes.lines,
+      tables: pageData[pageIndex].tables,
+      bodySize: stats.bodySize,
+      leading: stats.leading,
+      repeatedImages,
+      marks,
+    });
+  });
+
+  const blocks = placeFootnotes(
+    buildBlocks(finalLines, readyPages, stats, words),
+    records,
+  );
+  assignHeadingLevels(blocks);
+  result.markdown = renderBlocks(blocks, stats);
+  return result;
 }
 
 // ---------------------------------------------------------------------------
@@ -113,7 +185,6 @@ function addCount(counts, key, amount) {
   counts.set(key, (counts.get(key) ?? 0) + amount);
 }
 
-/** Groups the text items of a page into lines, ordered from top to bottom. */
 function buildLines(page) {
   const items = page.items
     .filter((item) => typeof item.text === "string")
@@ -124,11 +195,24 @@ function buildLines(page) {
     const group = groups.at(-1);
     const tolerance = LINE_BASELINE_TOLERANCE_RATIO *
       Math.max(group?.maxSize ?? 0, item.fontSize);
-    if (group && group.anchorY - item.y <= tolerance) {
+    // A raised call can sit between two lines, on a baseline of its own: it
+    // belongs to the line below, which is the one with the word it follows.
+    const isCallAboveItem = group && group.onlyDigits &&
+      group.maxSize <= CALL_MAX_SIZE_RATIO * item.fontSize &&
+      group.anchorY - item.y <= SUPERSCRIPT_MAX_RAISE_RATIO * item.fontSize;
+    if (group && (group.anchorY - item.y <= tolerance || isCallAboveItem)) {
       group.items.push(item);
       group.maxSize = Math.max(group.maxSize, item.fontSize);
+      group.onlyDigits = group.onlyDigits &&
+        DIGITS_OR_SPACE_PATTERN.test(item.text) && !isCallAboveItem;
+      if (isCallAboveItem) group.anchorY = item.y;
     } else {
-      groups.push({ anchorY: item.y, maxSize: item.fontSize, items: [item] });
+      groups.push({
+        anchorY: item.y,
+        maxSize: item.fontSize,
+        items: [item],
+        onlyDigits: DIGITS_ONLY_PATTERN.test(item.text),
+      });
     }
   }
 
@@ -142,23 +226,6 @@ function buildLines(page) {
 
 function buildLine(groupItems, pageNumber) {
   const items = [...groupItems].sort((a, b) => a.x - b.x);
-
-  let text = "";
-  let previous = null;
-  for (const item of items) {
-    if (previous) {
-      const gap = item.x - (previous.x + previous.width);
-      const gapLimit = WORD_GAP_RATIO *
-        Math.max(previous.fontSize, item.fontSize);
-      const spaceAlready = /\s$/u.test(text) || /^\s/u.test(item.text);
-      if (gap > gapLimit && !spaceAlready) text += " ";
-    }
-    text += item.text;
-    previous = item;
-  }
-
-  text = normalizeSpaces(text);
-  if (text === "") return null;
 
   // Some PDFs draw a bullet as a shape and leave an empty text chunk where
   // its glyph would be: an empty item that opens the line marks that spot.
@@ -183,15 +250,38 @@ function buildLine(groupItems, pageNumber) {
     left = Math.min(left, item.x);
     right = Math.max(right, item.x + item.width);
   }
+  const size = mostFrequentKey(sizeChars);
+
+  // Each character gets its style; the digits of a raised call get the call.
+  const calls = [];
+  const makeStyles = (item) => {
+    const styles = plainStyles(item.text.length);
+    const found = findCallDigits(item, size ?? item.fontSize, baselineY);
+    if (found.length === 0) return styles.fill(getTextStyle(item));
+    for (const { start, end, digits } of found) {
+      const call = createCall(digits);
+      calls.push(call);
+      styles.fill({ call }, start, end);
+    }
+    return styles;
+  };
+  const assembled = assembleLine(items, makeStyles);
+  const { text, styles } = collapseWhitespace(
+    assembled.text,
+    assembled.styles,
+  );
+  if (text === "") return null;
 
   return {
     text,
+    styles,
+    calls,
     pageNumber,
     x: left,
     xEnd: right,
     startsWithEmptyItem,
     y: baselineY,
-    size: mostFrequentKey(sizeChars),
+    size,
     fontId: mostFrequentKey(fontChars),
     // Share of the characters that are in the main font of the line.
     fontShare: Math.max(...fontChars.values()) /
@@ -340,12 +430,18 @@ function parseListMarker(text) {
   return null;
 }
 
+// Marks, tables, captions and index entries are blocks of their own.
+function isStandalone(line) {
+  return Boolean(line.kind || line.index);
+}
+
 function groupIntoRuns(lines) {
   const runs = [];
   for (const line of lines) {
     const run = runs.at(-1);
     const previous = run?.lines.at(-1);
-    const sameStyle = previous && previous.size === line.size &&
+    const sameStyle = previous && !isStandalone(previous) &&
+      !isStandalone(line) && previous.size === line.size &&
       previous.fontId === line.fontId &&
       previous.y - line.y <= RUN_MAX_LEADING_RATIO * line.size;
     if (sameStyle) run.lines.push(line);
@@ -365,6 +461,7 @@ function classifyRuns(lines, stats) {
     const text = run.lines.map((line) => line.text).join(" ");
     const sizeRatio = first.size / stats.bodySize;
     run.headingKind = null;
+    if (isStandalone(first)) return;
 
     if (
       sizeRatio >= HEADING_MIN_SIZE_RATIO &&
@@ -438,7 +535,34 @@ function isBodySized(size, bodySize) {
   return ratio >= JOIN_MIN_SIZE_RATIO && ratio <= JOIN_MAX_SIZE_RATIO;
 }
 
-function buildBlocks(pageLines, pages, stats) {
+/** Adds a line to the text of a block, with the hyphen and URL rules. */
+function appendLine(block, line, words) {
+  const joined = block.text === ""
+    ? { text: line.text, styles: line.styles }
+    : joinTexts(block, line, words);
+  block.text = joined.text;
+  block.styles = joined.styles;
+}
+
+function buildStandaloneBlock(line, pageNumber) {
+  const common = {
+    size: line.size,
+    text: line.text,
+    styles: line.styles,
+    page: pageNumber,
+    special: true,
+  };
+  if (line.index) {
+    return {
+      ...common,
+      type: "list_item",
+      marker: { kind: "bullet", rest: line.text },
+    };
+  }
+  return { ...common, type: line.kind === "table" ? "table" : "paragraph" };
+}
+
+function buildBlocks(pageLines, pages, stats, words) {
   const blocks = [];
   if (stats.bodySize == null) return blocks;
   const paragraphGap = stats.leading * PARAGRAPH_GAP_RATIO;
@@ -455,15 +579,25 @@ function buildBlocks(pageLines, pages, stats) {
     let previousLine = null;
 
     for (const run of runs) {
+      if (isStandalone(run.lines[0])) {
+        blocks.push(buildStandaloneBlock(run.lines[0], pageNumber));
+        current = null;
+        previousLine = null;
+        continue;
+      }
+
       if (run.headingKind) {
-        blocks.push({
+        const heading = {
           type: "heading",
           kind: run.headingKind,
           size: run.lines[0].size,
           fontId: run.lines[0].fontId,
-          text: run.lines.map((line) => line.text).join(" "),
+          text: "",
+          styles: [],
           page: pageNumber,
-        });
+        };
+        for (const line of run.lines) appendLine(heading, line, words);
+        blocks.push(heading);
         current = null;
         previousLine = run.lines.at(-1);
         continue;
@@ -524,6 +658,7 @@ function buildBlocks(pageLines, pages, stats) {
             firstX: line.x,
             size: line.size,
             text: marker.rest,
+            styles: line.styles.slice(line.text.length - marker.rest.length),
             page: pageNumber,
           };
           blocks.push(current);
@@ -532,7 +667,7 @@ function buildBlocks(pageLines, pages, stats) {
           // page break.
           const joined = current
             ? null
-            : tryJoinAcrossPages(blocks, line, pageNumber, stats);
+            : tryJoinAcrossPages(blocks, line, pageNumber, stats, words);
           if (joined) {
             current = joined;
           } else {
@@ -542,12 +677,19 @@ function buildBlocks(pageLines, pages, stats) {
               drawnBulletX: line.x,
               size: line.size,
               text: line.text,
+              styles: line.styles,
               page: pageNumber,
             };
             blocks.push(current);
           }
         } else if (startsNewParagraph) {
-          const joined = tryJoinAcrossPages(blocks, line, pageNumber, stats);
+          const joined = tryJoinAcrossPages(
+            blocks,
+            line,
+            pageNumber,
+            stats,
+            words,
+          );
           if (joined) {
             current = joined;
           } else {
@@ -555,13 +697,14 @@ function buildBlocks(pageLines, pages, stats) {
               type: "paragraph",
               size: line.size,
               text: line.text,
+              styles: line.styles,
               minX: line.x,
               page: pageNumber,
             };
             blocks.push(current);
           }
         } else {
-          current.text += ` ${line.text}`;
+          appendLine(current, line, words);
           if (current.type === "paragraph") {
             current.minX = Math.min(current.minX, line.x);
           } else if (
@@ -618,7 +761,11 @@ function turnIndentedParagraphsIntoList(blocks, firstIndex, margin, stats) {
 function findBlockToJoin(blocks, pageNumber, stats) {
   for (let index = blocks.length - 1; index >= 0; index--) {
     const block = blocks[index];
-    if (block.page !== pageNumber - 1 || block.type === "heading") return null;
+    if (
+      block.page !== pageNumber - 1 || block.type === "heading" || block.special
+    ) {
+      return null;
+    }
     if (isBodySized(block.size, stats.bodySize)) return block;
   }
   return null;
@@ -629,7 +776,7 @@ function findBlockToJoin(blocks, pageNumber, stats) {
  * sign and this page starts in lowercase. Returns the block to keep filling,
  * or null if the line starts a new paragraph.
  */
-function tryJoinAcrossPages(blocks, line, pageNumber, stats) {
+function tryJoinAcrossPages(blocks, line, pageNumber, stats, words) {
   const target = findBlockToJoin(blocks, pageNumber, stats);
   if (
     !target || SENTENCE_END_PATTERN.test(target.text) ||
@@ -638,7 +785,7 @@ function tryJoinAcrossPages(blocks, line, pageNumber, stats) {
   ) {
     return null;
   }
-  target.text += ` ${line.text}`;
+  appendLine(target, line, words);
   target.page = pageNumber;
   return target;
 }
@@ -685,17 +832,24 @@ function assignHeadingLevels(blocks) {
 // Output
 // ---------------------------------------------------------------------------
 
-// Text that would turn into other Markdown by accident gets a backslash.
-function escapeBlockStart(text) {
-  return text.replace(MARKDOWN_BLOCK_START_PATTERN, "\\$1");
+// Text that would turn into other Markdown by accident gets a backslash at
+// its start (see renderStyled).
+function renderText(block, stats, options = {}) {
+  return renderStyled(block.text, block.styles, {
+    bodyFontId: stats.bodyFontId,
+    escapeStart: MARKDOWN_BLOCK_START_PATTERN.test(block.text),
+    ...options,
+  });
 }
 
-function renderBlock(block) {
+function renderBlock(block, stats) {
   switch (block.type) {
     case "heading":
-      return `${"#".repeat(block.level)} ${escapeBlockStart(block.text)}`;
+      return `${"#".repeat(block.level)} ${
+        renderText(block, stats, { formats: false })
+      }`;
     case "list_item": {
-      const text = escapeBlockStart(block.text);
+      const text = renderText(block, stats);
       if (block.marker.kind === "number") {
         return `${block.marker.label} ${text}`;
       }
@@ -704,8 +858,14 @@ function renderBlock(block) {
       }
       return `- ${text}`;
     }
+    case "table":
+      return block.text;
+    case "footnote":
+      return `[^${block.number}]: ${
+        renderText(block, stats, { escapeStart: false })
+      }`;
     default:
-      return escapeBlockStart(block.text);
+      return renderText(block, stats);
   }
 }
 
@@ -714,7 +874,7 @@ function getListFamily(block) {
   return block.marker.kind === "number" ? "number" : "bullet";
 }
 
-function renderBlocks(blocks) {
+function renderBlocks(blocks, stats) {
   let output = "";
   blocks.forEach((block, index) => {
     if (index > 0) {
@@ -724,7 +884,7 @@ function renderBlocks(blocks) {
         getListFamily(block) === getListFamily(previous);
       output += bothItems ? "\n" : "\n\n";
     }
-    output += renderBlock(block);
+    output += renderBlock(block, stats);
   });
   return output === "" ? "" : `${output}\n`;
 }

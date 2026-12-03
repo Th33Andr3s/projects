@@ -23,11 +23,22 @@ function makeItem(text, y, options = {}) {
     fontSize: size,
     fontId: options.font ?? "body_font",
     endsLine: true,
+    bold: options.bold ?? false,
+    italic: options.italic ?? false,
   };
 }
 
-function makePage(pageNumber, items) {
-  return { pageNumber, width: PAGE_WIDTH, height: PAGE_HEIGHT, items };
+function makePage(pageNumber, items, extras = {}) {
+  return {
+    pageNumber,
+    width: PAGE_WIDTH,
+    height: PAGE_HEIGHT,
+    items,
+    images: [],
+    shapes: [],
+    graphicsFailed: false,
+    ...extras,
+  };
 }
 
 // Consecutive body lines with the normal spacing, starting at `startY`.
@@ -42,8 +53,14 @@ function bodyPage(pageNumber, texts = ["Plain body text of the page."]) {
   return makePage(pageNumber, bodyLines(texts));
 }
 
+const MARKS = {
+  image: (caption) => `[Imagen: ${caption}]`,
+  imageWithoutCaption: "[Imagen]",
+  tableNotRebuilt: "[Tabla: no se pudo reconstruir]",
+};
+
 function convert(pages) {
-  return convertPagesToMarkdown(pages).markdown;
+  return convertPagesToMarkdown(pages, MARKS).markdown;
 }
 
 test("a larger font becomes a heading and the biggest is level 1", () => {
@@ -690,4 +707,226 @@ test("a font change at the start of a wrapped line does not open an item", () =>
     convert([makePage(1, items)]).includes(`- ${full} the line`),
     true,
   );
+});
+
+// ---------------------------------------------------------------------------
+// Phase 2: structure of the document (RF-10 to RF-15)
+// ---------------------------------------------------------------------------
+
+const BODY_WIDTH_PER_CHAR = BODY_SIZE * AVERAGE_CHAR_WIDTH_RATIO;
+const NOTE_SIZE = 7;
+const CALL_SIZE = 8;
+
+function bodyParagraph(startY = FIRST_LINE_Y) {
+  return bodyLines([
+    "A paragraph of body text that gives the page its normal size.",
+    "A second line of the paragraph, so the spacing is well defined.",
+  ], startY);
+}
+
+test("bold and italic text is marked, but not in the body font or in a heading", () => {
+  const lead = "Some ";
+  const items = [
+    makeItem(lead, FIRST_LINE_Y),
+    makeItem("bold", FIRST_LINE_Y, {
+      x: LEFT_MARGIN + lead.length * BODY_WIDTH_PER_CHAR,
+      font: "bold_font",
+      bold: true,
+    }),
+    makeItem(" text.", FIRST_LINE_Y, {
+      x: LEFT_MARGIN + (lead.length + 4) * BODY_WIDTH_PER_CHAR,
+    }),
+    ...bodyLines(["Another line of plain text for the paragraph."], 685.6),
+  ];
+  assertEqual(
+    convert([makePage(1, items)]),
+    "Some **bold** text. Another line of plain text for the paragraph.\n",
+  );
+});
+
+test("a body font that is bold itself is not marked all over", () => {
+  const items = [
+    makeItem("The whole book is set in a bold font.", FIRST_LINE_Y, {
+      bold: true,
+    }),
+  ];
+  assertEqual(
+    convert([makePage(1, items)]),
+    "The whole book is set in a bold font.\n",
+  );
+});
+
+test("a word cut with a hyphen is joined when the word is in the document", () => {
+  const items = [
+    ...bodyLines(["The inteligen-", "cia of the group."]),
+    ...bodyLines(["Another line says inteligencia in full."], 600),
+  ];
+  assertEqual(
+    convert([makePage(1, items)]).startsWith("The inteligencia of the group."),
+    true,
+  );
+});
+
+test("a hyphen is kept when the joined word is not in the document", () => {
+  const items = bodyLines(["The espacio-", "tiempo of the group."]);
+  assertEqual(
+    convert([makePage(1, items)]),
+    "The espacio-tiempo of the group.\n",
+  );
+});
+
+function callItem(x, y) {
+  return {
+    text: "1",
+    x,
+    y,
+    width: 4,
+    fontSize: CALL_SIZE,
+    fontId: "body_font",
+    endsLine: false,
+    bold: false,
+    italic: false,
+  };
+}
+
+function pageWithNote(callY, noteText = "1 The source of the claim.") {
+  const lead = "A claim with a call";
+  return makePage(1, [
+    makeItem(lead, FIRST_LINE_Y),
+    callItem(LEFT_MARGIN + lead.length * BODY_WIDTH_PER_CHAR, callY),
+    makeItem(" in it.", FIRST_LINE_Y, {
+      x: LEFT_MARGIN + lead.length * BODY_WIDTH_PER_CHAR + 6,
+    }),
+    ...bodyLines(["Another line of plain text for the paragraph."], 685.6),
+    makeItem(noteText, 100, { size: NOTE_SIZE }),
+  ]);
+}
+
+test("a footnote call and its note become a reference and a definition", () => {
+  assertEqual(
+    convert([pageWithNote(FIRST_LINE_Y + 3)]),
+    "A claim with a call[^1] in it. Another line of plain text for the " +
+      "paragraph.\n\n[^1]: The source of the claim.\n",
+  );
+});
+
+test("a call between two lines still belongs to the line below it", () => {
+  // Raised enough to sit on a baseline of its own, between the two lines.
+  const markdown = convert([pageWithNote(FIRST_LINE_Y + 5)]);
+  assertEqual(markdown.includes("call[^1] in it."), true);
+});
+
+test("a call with no note is left as plain digits and the text is kept", () => {
+  const markdown = convert([pageWithNote(FIRST_LINE_Y + 3, "Not a note.")]);
+  assertEqual(markdown.includes("[^"), false);
+  assertEqual(markdown.includes("call1 in it."), true);
+  assertEqual(markdown.includes("Not a note."), true);
+});
+
+test("notes are numbered one after the other across pages", () => {
+  const second = pageWithNote(FIRST_LINE_Y + 3);
+  second.pageNumber = 2;
+  const markdown = convert([pageWithNote(FIRST_LINE_Y + 3), second]);
+  assertEqual(markdown.includes("call[^1] in it."), true);
+  assertEqual(markdown.includes("call[^2] in it."), true);
+  assertEqual(markdown.includes("[^2]: The source of the claim."), true);
+});
+
+test("index lines lose their dots and become list items with the page number", () => {
+  const items = [
+    makeItem("Contents", 740, { size: 24, font: "title_font" }),
+    makeItem("Introduction .......... 3", 690),
+    makeItem("The first chapter .......... 12", 675.6),
+    ...bodyLines(
+      ["A paragraph of body text that gives the page its size."],
+      600,
+    ),
+  ];
+  const markdown = convert([makePage(1, items)]);
+  assertEqual(
+    markdown.includes("- Introduction 3\n- The first chapter 12"),
+    true,
+  );
+  assertEqual(markdown.includes("...."), false);
+});
+
+function tableShapes() {
+  return [
+    { x: 72, y: 500, width: 300, height: 0.5 },
+    { x: 72, y: 480, width: 300, height: 0.5 },
+    { x: 72, y: 460, width: 300, height: 0.5 },
+    { x: 72, y: 460, width: 0.5, height: 40 },
+    { x: 222, y: 460, width: 0.5, height: 40 },
+    { x: 372, y: 460, width: 0.5, height: 40 },
+  ];
+}
+
+function tablePage(extraItems = []) {
+  return makePage(1, [
+    ...bodyParagraph(),
+    makeItem("Name", 485, { x: 80 }),
+    makeItem("Age", 485, { x: 230 }),
+    makeItem("Ann", 465, { x: 80 }),
+    makeItem("30", 465, { x: 230 }),
+    ...extraItems,
+  ], { shapes: tableShapes() });
+}
+
+test("a table is written as a Markdown table between the paragraphs", () => {
+  assertEqual(
+    convert([tablePage()]),
+    "A paragraph of body text that gives the page its normal size. " +
+      "A second line of the paragraph, so the spacing is well defined.\n\n" +
+      "| Name | Age |\n| --- | --- |\n| Ann | 30 |\n",
+  );
+});
+
+test("the text of a table is not repeated as paragraphs", () => {
+  const markdown = convert([tablePage()]);
+  assertEqual(markdown.split("Ann").length - 1, 1);
+});
+
+test("an image with its caption becomes a mark with the caption", () => {
+  const page = makePage(1, [
+    ...bodyParagraph(),
+    makeItem("Figura 1. Mapa de la ciudad", 330),
+  ], { images: [{ x: LEFT_MARGIN, y: 350, width: 200, height: 150 }] });
+  assertEqual(
+    convert([page]).endsWith("\n\n[Imagen: Figura 1. Mapa de la ciudad]\n"),
+    true,
+  );
+});
+
+test("an image with no caption becomes the plain mark", () => {
+  const page = makePage(1, bodyParagraph(), {
+    images: [{ x: LEFT_MARGIN, y: 300, width: 200, height: 150 }],
+  });
+  assertEqual(convert([page]).endsWith("\n\n[Imagen]\n"), true);
+});
+
+test("a PDF with images and no text at all still converts to nothing", () => {
+  const page = makePage(1, [], {
+    images: [{ x: 0, y: 0, width: PAGE_WIDTH, height: PAGE_HEIGHT }],
+  });
+  const result = convertPagesToMarkdown([page], MARKS);
+  assertEqual(result.markdown, "");
+  assertEqual(result.pagesWithoutText, 1);
+});
+
+test("the pages whose graphics could not be read are counted", () => {
+  const result = convertPagesToMarkdown([
+    makePage(1, bodyParagraph(), { graphicsFailed: true }),
+    makePage(2, bodyParagraph()),
+    makePage(3, bodyParagraph(), { graphicsFailed: true }),
+  ], MARKS);
+  assertEqual(result.pagesWithoutGraphics, 2);
+  assertEqual(result.pagesWithoutText, 0);
+});
+
+test("pages with no graphics fields still convert (text only)", () => {
+  const page = { pageNumber: 1, width: PAGE_WIDTH, height: PAGE_HEIGHT };
+  page.items = bodyParagraph();
+  const result = convertPagesToMarkdown([page], MARKS);
+  assertEqual(result.markdown.startsWith("A paragraph of body text"), true);
+  assertEqual(result.pagesWithoutGraphics, 0);
 });

@@ -29,6 +29,16 @@ export const TEXTS = Object.freeze({
     count === PLURAL_ONE
       ? "1 página no tenía texto y no se convirtió"
       : `${count} páginas no tenían texto y no se convirtieron`,
+  pagesWithoutGraphics: (count) =>
+    count === PLURAL_ONE
+      ? "En 1 página no se pudieron leer las imágenes ni las tablas"
+      : `En ${count} páginas no se pudieron leer las imágenes ni las tablas`,
+  // The marks that go into the Markdown where an image or a table was (D-28).
+  marks: Object.freeze({
+    image: (caption) => `[Imagen: ${caption}]`,
+    imageWithoutCaption: "[Imagen]",
+    tableNotRebuilt: "[Tabla: no se pudo reconstruir]",
+  }),
   // Used when the PDF has a name with nothing left after cleaning it.
   defaultFileName: "documento",
 });

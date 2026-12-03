@@ -191,14 +191,25 @@ function backToStart(kind, text) {
   elements.choose_button.focus();
 }
 
-function showResult(markdown, pagesWithoutText) {
+// The two warnings of a result go in one box, one sentence per line (D-33).
+function buildResultWarning(pagesWithoutText, pagesWithoutGraphics) {
+  const sentences = [];
+  if (pagesWithoutText > 0) {
+    sentences.push(TEXTS.pagesWithoutText(pagesWithoutText));
+  }
+  if (pagesWithoutGraphics > 0) {
+    sentences.push(TEXTS.pagesWithoutGraphics(pagesWithoutGraphics));
+  }
+  return sentences.join("\n");
+}
+
+function showResult(markdown, pagesWithoutText, pagesWithoutGraphics) {
   elements.result_text.value = markdown;
   state.savedText = null;
   showScreen("result");
   elements.result_text.focus();
-  if (pagesWithoutText > 0) {
-    showMessage("warning", TEXTS.pagesWithoutText(pagesWithoutText));
-  }
+  const warning = buildResultWarning(pagesWithoutText, pagesWithoutGraphics);
+  if (warning !== "") showMessage("warning", warning);
 }
 
 function handleConversionError(error) {
@@ -228,13 +239,14 @@ async function convertFile(file) {
       signal: controller.signal,
       onProgress: setProgress,
     });
-    const { markdown, pagesWithoutText } = convertPagesToMarkdown(pages);
+    const { markdown, pagesWithoutText, pagesWithoutGraphics } =
+      convertPagesToMarkdown(pages, TEXTS.marks);
     if (markdown === "") {
       backToStart("error", TEXTS.scanned);
       return;
     }
     state.sourceName = cleanFileName(file.name);
-    showResult(markdown, pagesWithoutText);
+    showResult(markdown, pagesWithoutText, pagesWithoutGraphics);
   } catch (error) {
     handleConversionError(error);
   } finally {
