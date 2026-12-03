@@ -9,8 +9,8 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 ## 2. Estado actual
 
 - Fase en curso: fase 1, paso 1.1 (propuesta técnica y de diseño de Thiago).
-- Último paso terminado: propuesta técnica y de diseño de la fase 1 aprobada (D-07); cambio de 2.2 y 2.3 de `../CLAUDE.md` aplicado.
-- Siguiente paso: Thiago escribe `docs/03-arquitectura.md` (con la condición de D-07). El titular revisa el texto exacto de los ajustes al plan (D-07). Después, cinco dudas de producto de Thiago, una por mensaje. Luego se lanza a Damián.
+- Último paso terminado: `docs/03-arquitectura.md` escrito por Thiago (commit 6d96511), con la condición de D-07.
+- Siguiente paso: «va» del titular a los ajustes del plan (texto exacto revisado con los cuatro puntos de 8.5 de la arquitectura). Después, dos dudas de Thiago sobre la arquitectura (lanzador `tests/run_tests.py`, pruebas con internet) y cinco dudas de producto, una por mensaje. Luego se lanza a Damián.
 
 ### Respuestas de la entrevista
 
@@ -38,15 +38,15 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 | Campo | Valor |
 |---|---|
-| Paso actual | 2. Documento de arquitectura de la fase 1 (Thiago) |
+| Paso actual | 2. Propuesta y arquitectura de la fase 1 terminadas; faltan respuestas del titular antes de lanzar a Damián |
 | Vuelta | — |
-| «va» pendiente | Texto exacto de los ajustes al plan; respuestas a cinco dudas de producto |
+| «va» pendiente | Ajustes al plan (texto exacto); dudas A y B de Thiago; cinco dudas de producto |
 | Último agente lanzado | Thiago (aw:thiago), 2026-12-02 |
 | Fecha | 2026-12-02 |
 
 ## 3. Pendiente del titular
 
-- Aprobar el texto exacto de los ajustes al plan y responder cinco dudas de producto.
+- Aprobar el texto exacto de los ajustes al plan, y responder dos dudas de arquitectura y cinco de producto.
 
 ## 4. Decisiones abiertas
 
@@ -58,6 +58,7 @@ Ver `docs/02-decisiones-tecnicas.md`.
 |---|---|
 | `CONTEXTO.md` | Este archivo: estado y cómo retomar |
 | `docs/02-decisiones-tecnicas.md` | Decisiones y aprobaciones del titular |
+| `docs/03-arquitectura.md` | Stack, componentes, modelo de datos, sistema de diseño, pruebas sin abrir un navegador a mano (8.4) y lo que no cubren (8.5) |
 | `docs/01-plan-de-trabajo.md` | Visión, alcance, «Queda fuera», fases, criterios, estimación y registro de cambios |
 
 ## 6. Cómo retomar el trabajo
