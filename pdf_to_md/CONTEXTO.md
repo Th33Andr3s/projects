@@ -10,7 +10,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 - Fase en curso: ninguna. En entrevista.
 - Último paso terminado: licencia MIT a nombre del titular legal (D-04).
-- Siguiente paso: entrevista (guía módulo B y lista web 18.2.1), una pregunta por mensaje. Respondido: material de guía (ver sección 7) uso del `.md`, quién usa la web y qué resuelve frente a lo que existe qué se hace con el `.md`, imágenes, tablas, notas al pie y PDF escaneados (ver «Respuestas de la entrevista»). Siguiente pregunta: qué hacer con los números de página, encabezados y pies que se repiten (tanda 2, funciones).
+- Siguiente paso: entrevista (guía módulo B y lista web 18.2.1), una pregunta por mensaje. Respondido: material de guía (ver sección 7) uso del `.md`, quién usa la web y qué resuelve frente a lo que existe qué se hace con el `.md`, imágenes, tablas, notas al pie, PDF escaneados y lo que se repite en cada página (ver «Respuestas de la entrevista»). Siguiente pregunta: cuántos PDF a la vez (tanda 2, funciones).
 
 ### Respuestas de la entrevista
 
@@ -24,6 +24,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 | 2026-12-02 | ¿Qué hago con las tablas? (1 tabla de Markdown si se reconocen las columnas y si no texto en orden con marca, 2 siempre tabla, 3 siempre texto, 4 solo marca) | «Opción 1» |
 | 2026-12-02 | ¿Qué hago con las notas al pie? (1 notas al pie de Markdown al final de su sección, 2 entre paréntesis, 3 todas al final sin enlace, 4 quitarlas) | «Opción 1» |
 | 2026-12-02 | ¿Qué hago con un PDF escaneado? (1 detectarlo y avisar, OCR en fase posterior; 2 OCR desde la primera versión; 3 no detectarlo) | «Opción 1» |
+| 2026-12-02 | ¿Qué hago con los números de página y lo que se repite en cada página? (1 quitarlos y unir el párrafo cortado, 2 quitarlos con marca de página, 3 dejarlos) | «Opción 1» |
 
 ### Estado de la cadena
 
