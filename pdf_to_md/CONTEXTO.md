@@ -9,8 +9,8 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 ## 2. Estado actual
 
 - Fase en curso: fase 1, paso 1.1 (propuesta técnica y de diseño de Thiago).
-- Último paso terminado: plan de trabajo aprobado (D-06).
-- Siguiente paso: revisar la propuesta de Thiago contra RF-01 a RF-09, RNF y «Queda fuera» de la fase 1, y presentarla al titular para su «va».
+- Último paso terminado: propuesta técnica y de diseño de la fase 1 entregada por Thiago (2026-12-02), revisada por Antonella.
+- Siguiente paso: «va» del titular a la propuesta de Thiago (incluye A-05, A-04 con la descarga de Deno y el cambio de 2.2 y 2.3 de `../CLAUDE.md`). Después, cinco dudas de producto de Thiago, una por mensaje (contraseña, páginas mixtas, reemplazar resultado, aviso tras editar, muestra visual). Con el «va», Thiago escribe `docs/03-arquitectura.md` antes de lanzar a Damián.
 
 ### Respuestas de la entrevista
 
@@ -46,7 +46,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 ## 3. Pendiente del titular
 
-- Ninguno por ahora: Thiago prepara la propuesta.
+- Aprobar o corregir la propuesta técnica y de diseño de la fase 1.
 
 ## 4. Decisiones abiertas
 
