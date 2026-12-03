@@ -10,7 +10,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 - Fase en curso: ninguna. En entrevista.
 - Último paso terminado: licencia MIT a nombre del titular legal (D-04).
-- Siguiente paso: entrevista (guía módulo B y lista web 18.2.1), una pregunta por mensaje. Primera pregunta: material de guía.
+- Siguiente paso: entrevista (guía módulo B y lista web 18.2.1), una pregunta por mensaje. Respondido: material de guía (ver sección 7). Siguiente pregunta: para qué se usará el `.md` resultante.
 
 ### Estado de la cadena
 
@@ -44,4 +44,14 @@ Leer `GUIA_PROYECTOS.md`, `../CLAUDE.md`, este archivo y `docs/02-decisiones-tec
 
 ## 7. Notas técnicas que no son obvias
 
-Ninguna todavía.
+### Material de guía (2026-12-02)
+
+El titular entregó tres PDF de muestra. Están en su equipo, fuera del repositorio, y **no se copian a él**: dos traen el nombre de una persona y el tercero es un libro con derechos de terceros (2.9 de `../CLAUDE.md`).
+
+| Muestra | Páginas | Lo que trae |
+|---|---|---|
+| A. Propuesta académica | 2 | Encabezados, cursivas, lista numerada con negrita inicial, viñetas, número de página |
+| B. Ensayo académico | 9 | Lo de A, más dos tablas, tres fotos, un diagrama de cajas, una gráfica de líneas, pies de figura y referencias con URL partidas en dos líneas |
+| C. Libro | 142 | Portada en imagen, índice con puntos guía y vínculos, notas al pie en cada página, tablas anchas cortadas por el borde en el propio PDF, diagramas con texto |
+
+Comprobado al leerlos: los tres tienen capa de texto (ninguno es escaneado). Al extraer el texto aparecieron estos problemas: las celdas de las tablas salen como líneas sueltas, los números de los ejes de la gráfica y el texto de las cajas del diagrama salen mezclados con el texto, la llamada de una nota al pie queda pegada a la palabra (`calentó1`), las URL quedan partidas y se cuelan los números de página.
