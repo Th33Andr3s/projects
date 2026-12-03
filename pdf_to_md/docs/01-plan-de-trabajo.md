@@ -153,6 +153,7 @@ Violeta prueba sin abrir un navegador a mano y no tiene un celular. Estos criter
 | Fase 1, criterio 7: RNF-01, privacidad | Revisar la pestaña de red de un navegador abierto a mano durante una conversión | El titular o el responsable técnico |
 | Fase 1, criterio 7: RNF-09, consola de la página real | Abrir la página real en un navegador y revisar su consola | El titular o el responsable técnico |
 | Fase 3, criterio 6: Copiar en un celular | Un celular real y la web publicada en `https` | El titular o el responsable técnico |
+| Fase 2, criterio 5: el libro de 142 páginas en un celular, como en la fase 1 | Un celular real | El titular o el responsable técnico |
 
 ## 5. Estimación de tiempo (estimación, no dato)
 
@@ -209,3 +210,4 @@ Las muestras están en el equipo del titular y no entran al repositorio.
 | 2026-12-02 | Criterio 2 de la fase 1 y RNF-03: el libro termina completo o muestra el aviso de que el equipo no alcanza. Nueva sección «Criterios que no comprueba Violeta» | 2026-12-02, D-08 |
 | 2026-12-02 | Pasos 1.1 a 1.5 implementados y pruebas de 1.6 escritas (Damián); pendiente la prueba de Violeta | Sin cambio de alcance |
 | 2026-12-03 | Fase 3, criterio 6: Copiar en un celular con la web publicada (D-21) | 2026-12-03, D-21 |
+| 2026-12-03 | «Criterios que no comprueba Violeta»: fase 2, criterio 5, el libro en un celular | 2026-12-03, D-30 |
