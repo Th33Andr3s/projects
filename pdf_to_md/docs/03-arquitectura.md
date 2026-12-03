@@ -1,6 +1,6 @@
 # Arquitectura y sistema de diseño — Convertidor de PDF a Markdown
 
-Última actualización: 2026-12-02
+Última actualización: 2026-12-02 (implementación de la fase 1: `pdf_builder.js`, un PDF fijo cifrado y el código de error `browser_unsupported`)
 Estado: refleja la propuesta técnica y de diseño de la fase 1, aprobada el 2026-12-02 (D-07 en `02-decisiones-tecnicas.md`). Cubre solo la fase 1. Las fases 2 y 3 tendrán su propia propuesta.
 
 Fuentes: `01-plan-de-trabajo.md` (RF-01 a RF-09, RNF-01 a RNF-09), `02-decisiones-tecnicas.md` (D-01 a D-07) y `../../CLAUDE.md`.
@@ -110,8 +110,9 @@ pdf_to_md/
 │   ├── index.html            # Página de pruebas
 │   ├── test_runner.js        # Ejecutor mínimo propio
 │   ├── run_tests.py          # Lanzador sin ventana (sección 8)
+│   ├── pdf_builder.js        # Arma PDF de prueba en memoria
 │   ├── *.test.js             # Pruebas
-│   └── *.pdf                 # PDF de prueba hechos para el proyecto
+│   └── password_protected.pdf # Único PDF fijo: cifrado, para el aviso de clave
 └── assets/
     └── icons/
         └── favicon.ico

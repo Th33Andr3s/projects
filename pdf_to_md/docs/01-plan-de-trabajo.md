@@ -78,12 +78,12 @@ Cada fase se aprueba por separado. Cerrar una fase no autoriza la siguiente. La 
 
 | Paso | Tarea | Estado |
 |---|---|---|
-| 1.1 | Propuesta técnica y de diseño de Thiago, incluida la librería para leer PDF (A-05) y el formateador (A-04). Aprobación del titular | [ ] |
-| 1.2 | Estructura del proyecto según 2.5 de `../CLAUDE.md`, `README.md`, `CREDITS.md`, favicon y pie de copyright | [ ] |
-| 1.3 | Carga del PDF, barra de 0 a 100 %, cancelar, aviso de equipo sin capacidad y de PDF escaneado (RF-01 a RF-04) | [ ] |
-| 1.4 | Títulos, párrafos, listas y limpieza de lo repetido en cada página (RF-08, RF-09) | [ ] |
-| 1.5 | Ver, editar, copiar, descargar y aviso al cerrar (RF-05 a RF-07) | [ ] |
-| 1.6 | Pruebas en `tests/` con PDF de prueba hechos para el proyecto, prueba de Violeta y cierre | [ ] |
+| 1.1 | Propuesta técnica y de diseño de Thiago, incluida la librería para leer PDF (A-05) y el formateador (A-04). Aprobación del titular | [x] |
+| 1.2 | Estructura del proyecto según 2.5 de `../CLAUDE.md`, `README.md`, `CREDITS.md`, favicon y pie de copyright | [x] |
+| 1.3 | Carga del PDF, barra de 0 a 100 %, cancelar, aviso de equipo sin capacidad y de PDF escaneado (RF-01 a RF-04) | [x] |
+| 1.4 | Títulos, párrafos, listas y limpieza de lo repetido en cada página (RF-08, RF-09) | [x] |
+| 1.5 | Ver, editar, copiar, descargar y aviso al cerrar (RF-05 a RF-07) | [x] |
+| 1.6 | Pruebas en `tests/` con PDF de prueba hechos para el proyecto, prueba de Violeta y cierre | [ ] Pruebas hechas por Damián; falta Violeta |
 
 **Criterios de aceptación**
 1. Con la muestra A, el `.md` tiene sus títulos con `#`, sus listas como listas y ningún número de página.
@@ -204,3 +204,4 @@ Las muestras están en el equipo del titular y no entran al repositorio.
 |---|---|---|
 | 2026-12-02 | Primera versión del plan | 2026-12-02, D-06 |
 | 2026-12-02 | Criterio 2 de la fase 1 y RNF-03: el libro termina completo o muestra el aviso de que el equipo no alcanza. Nueva sección «Criterios que no comprueba Violeta» | 2026-12-02, D-08 |
+| 2026-12-02 | Pasos 1.1 a 1.5 implementados y pruebas de 1.6 escritas (Damián); pendiente la prueba de Violeta | Sin cambio de alcance |

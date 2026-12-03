@@ -9,8 +9,8 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 ## 2. Estado actual
 
 - Fase en curso: fase 1, pasos 1.2 a 1.6 (implementación de Damián).
-- Último paso terminado: dudas de arquitectura y de producto respondidas (D-09 a D-15).
-- Siguiente paso: Damián implementa la fase 1. Después, Violeta la prueba.
+- Último paso terminado: Damián implementó los pasos 1.2 a 1.5 y escribió las pruebas del 1.6 (52 pruebas en verde).
+- Siguiente paso: Violeta prueba la fase 1 con las tres muestras. Quedan fuera de la fase 1 tablas, imágenes, notas al pie, puntos guía y URL partidas (fase 2).
 
 ### Respuestas de la entrevista
 
@@ -38,15 +38,15 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 | Campo | Valor |
 |---|---|
-| Paso actual | 3. Implementación de la fase 1 (Damián) |
+| Paso actual | 4. Prueba de la fase 1 (Violeta) |
 | Vuelta | — |
 | «va» pendiente | Ninguno hasta el cierre de la fase 1 |
-| Último agente lanzado | Damián (aw:damian), 2026-12-02 |
+| Último agente lanzado | Damián (aw:damian), 2026-12-02; terminó |
 | Fecha | 2026-12-02 |
 
 ## 3. Pendiente del titular
 
-- Ninguno por ahora: Damián implementa la fase 1.
+- Ninguno por ahora: espera la prueba de Violeta.
 
 ## 4. Decisiones abiertas
 
@@ -64,6 +64,8 @@ Ver `docs/02-decisiones-tecnicas.md`.
 ## 6. Cómo retomar el trabajo
 
 Leer `GUIA_PROYECTOS.md`, `../CLAUDE.md`, este archivo y `docs/02-decisiones-tecnicas.md`. Seguir desde «Siguiente paso».
+
+Pruebas (necesitan conexión, porque pdf.js se carga por CDN; sin ella fallan con aviso, D-10): desde esta carpeta, `python tests/run_tests.py`. Lanza `../dev_server.py` en el puerto 8137 y Chrome sin ventana, y termina con código 0 (todo en verde), 1 (alguna falla) o 2 (no pudo ejecutarse). Formateador y análisis: Deno 2.9.8, solo como herramienta de desarrollo en `C:/Users/ServidorTh3Andr3s/dev_tools/deno-2.9.8/deno.exe`: `deno fmt --no-config index.html css js tests` y `deno lint --no-config js tests`.
 
 ## 7. Notas técnicas que no son obvias
 
