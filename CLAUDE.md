@@ -5,22 +5,29 @@ Guía base de trabajo para Claude Code. Este archivo tiene dos partes:
 - **Parte 1. Reglas generales**: aplican a cualquier repositorio donde se copie este archivo, sin importar el tipo de proyecto.
 - **Parte 2. Reglas de este repositorio**: aplican solo a esta colección de sitios estáticos publicados en GitHub Pages. Al reutilizar este archivo en otro repositorio, solo se reemplaza esta parte.
 
-Las reglas de este archivo tienen prioridad sobre cualquier costumbre o valor por defecto de Claude.
+Las reglas de este archivo tienen prioridad sobre cualquier costumbre o valor por defecto de Claude. Si alguna choca con `GUIA_PROYECTOS.md`, gana la guía.
 
 ---
 
 # Parte 1. Reglas generales (cualquier proyecto)
 
-## 1.1 Git es exclusivo del dueño del repositorio
+## 1.1 Git: solo commits locales en `main`
 
-Claude **nunca** ejecuta operaciones de git. Esto incluye, sin excepción:
+Las únicas operaciones de git que Claude ejecuta para cambiar algo son estas dos, y siempre en la rama `main`:
 
-- `git add`, `git commit`, `git push`, `git pull`, `git fetch`, `git merge`, `git rebase`
-- Crear, cambiar o borrar ramas
-- Crear tags, stashes o pull requests
+- `git add` con **rutas explícitas**. Nunca `git add -A`, `git add .` ni `git add -u`.
+- `git commit`, con un cambio lógico por commit y el mensaje en español con formato convencional: `tipo(ámbito opcional): resumen`, con el resumen en minúscula y sin punto final. Nunca `--amend` ni `--no-verify`.
+
+Si la rama no es `main`, Claude no hace commits ni cambia de rama: avisa a la persona dueña del repositorio.
+
+Claude **nunca** ejecuta, sin excepción:
+
+- `git push` ni nada que envíe cambios al remoto
+- `git pull`, `git fetch`, `git merge`, `git rebase`, `git reset`, `git restore`, `git stash`, `git clean`
+- Crear, cambiar o borrar ramas, tags o pull requests
 - Modificar `.git/`, hooks o la configuración de git
 
-Claude sí puede **leer** el estado de git (`git status`, `git log`, `git diff`) cuando ayude a entender el contexto. Todo lo que cambie el historial o el remoto lo hace únicamente la persona dueña del repositorio, cuando ella lo decida.
+Claude puede **leer** el estado de git (`git status`, `git log`, `git diff`). Subir los commits es decisión exclusiva de la persona dueña del repositorio.
 
 ## 1.2 Idioma
 
@@ -40,6 +47,7 @@ Los comentarios explican el **por qué** de una decisión, no repiten lo que el 
 - **UPPER_SNAKE_CASE** para constantes.
 - Nombres descriptivos y completos. `total_amount` en lugar de `ta`. `calculate_monthly_payment` en lugar de `calc`.
 - Sin prefijos ni sufijos técnicos innecesarios (`str_name`, `arr_items`).
+- Excepción: los documentos de `docs/` siguen la convención de `GUIA_PROYECTOS.md` (F.4): número delante, minúsculas y guiones (`01-plan-de-trabajo.md`).
 
 ## 1.4 Simplicidad ante todo
 
@@ -54,6 +62,7 @@ Todo lo que se entregue debe cumplir esto, sin que haya que pedirlo:
 
 - **Responsive**: funciona y se ve bien en cualquier tamaño de pantalla, priorizando celulares.
 - **Navegación por teclado**: todo lo que se puede hacer con el mouse o el dedo se puede hacer con Tab, Enter, Espacio, Escape y flechas. El foco siempre es visible.
+- **Contraste WCAG AA, medido**: 4,5:1 en texto normal; 3:1 en texto grande, iconos y bordes de controles.
 - **Intuitivo**: una persona sin conocimientos técnicos entiende qué hacer sin leer instrucciones.
 - **Ordenado**: nombres consistentes, archivos en su lugar, sin código muerto ni comentarios obsoletos.
 - **Sin errores en consola** al cargar ni al usar la aplicación.
@@ -176,6 +185,13 @@ Todos los proyectos tienen **exactamente** esta estructura. Solo cambia el conte
 nombre_del_proyecto/
 ├── index.html             # Única página. GitHub Pages la sirve automáticamente
 ├── README.md              # Título, descripción y ejecución local
+├── CONTEXTO.md            # Estado actual, fase en curso, pendientes y cómo retomar
+├── CREDITS.md             # Librerías y recursos de terceros, con su licencia
+├── docs/
+│   ├── 01-plan-de-trabajo.md      # Alcance, «Queda fuera», fases y criterios de aceptación
+│   ├── 02-decisiones-tecnicas.md  # Decisiones tomadas y abiertas, y aprobaciones
+│   └── 03-arquitectura.md         # Solo si el proyecto la necesita
+├── tests/                 # Pruebas de la lógica, ejecutables en el navegador
 ├── css/
 │   └── styles.css         # Todos los estilos del proyecto
 ├── js/
@@ -192,7 +208,11 @@ Reglas:
 
 - Todo proyecto tiene `assets/icons/favicon.ico`, aunque no use ninguna otra imagen. Si no necesita más carpetas dentro de `assets/`, no se crean, pero no se inventa otra.
 - Si la lógica crece, se puede dividir `main.js` en más archivos dentro de `js/`, siempre en snake_case y siempre importados desde `main.js`.
+- Los textos visibles que genera el JavaScript (mensajes, errores, etiquetas dinámicas) no se escriben dentro de la lógica: viven en un solo módulo, `js/texts.js`.
+- Toda la lógica lleva pruebas en `tests/`. Sin Node ni npm, las pruebas se ejecutan en el navegador.
+- `CREDITS.md` existe si el proyecto usa cualquier librería o recurso de terceros (Font Awesome, Three.js, Lottie, Inter, Supabase, imágenes).
 - No se crean subcarpetas fuera de las definidas.
+- Los proyectos creados antes del 2026-12-02 tienen un `PLAN.md` en lugar de `CONTEXTO.md` y `docs/`. Lo conservan hasta que se migren por encargo expreso.
 
 ## 2.6 Aislamiento total entre proyectos
 
@@ -268,6 +288,10 @@ Un proyecto no se considera terminado hasta cumplir **todo** esto:
 
 - [ ] Estructura de carpetas y archivos exactamente como en 2.5
 - [ ] `README.md` con título, descripción y ejecución local
+- [ ] `CONTEXTO.md`, plan y registro de decisiones al día y sin contradicciones entre sí
+- [ ] `CREDITS.md` con cada librería o recurso de terceros y su licencia
+- [ ] Pruebas de la lógica en `tests/`, ejecutadas y todas en verde
+- [ ] Textos generados por JavaScript en `js/texts.js`, no dentro de la lógica
 - [ ] Funciona correctamente desde 360 px de ancho hasta escritorio
 - [ ] Se puede usar completo con teclado y el foco es visible
 - [ ] Sin errores ni advertencias en la consola del navegador
