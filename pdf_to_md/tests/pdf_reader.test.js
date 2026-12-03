@@ -6,6 +6,7 @@ import { convertPagesToMarkdown } from "../js/markdown_converter.js";
 import {
   PdfReaderError,
   READER_ERROR,
+  readPageGraphics,
   readPdf,
   toTextItems,
 } from "../js/pdf_reader.js";
@@ -241,6 +242,8 @@ test("text positions are converted to a y axis that grows upwards", () => {
     fontSize: 12,
     fontId: "g_d0_f1",
     endsLine: true,
+    bold: false,
+    italic: false,
   }]);
 });
 
@@ -276,4 +279,109 @@ test("a page shown rotated by 90 degrees keeps its horizontal text", () => {
   assertEqual(items[0].x, 50);
   assertEqual(items[0].y, rotatedHeight - 100);
   assertEqual(items[0].fontSize, 12);
+});
+
+// ---------------------------------------------------------------------------
+// Phase 2: font styles, images and drawn shapes
+// ---------------------------------------------------------------------------
+
+const BOX_TOLERANCE = 1;
+
+function assertBoxNear(actual, expected, message = "") {
+  for (const key of ["x", "y", "width", "height"]) {
+    assertTrue(
+      Math.abs(actual[key] - expected[key]) <= BOX_TOLERANCE,
+      `${message} ${key}: expected ${expected[key]} but got ${actual[key]}`,
+    );
+  }
+}
+
+test("bold and italic text carry their style, regular text does not", async () => {
+  const bytes = buildPdf([{
+    texts: [
+      text("plain words", 700),
+      text("bold words", 680, { font: "bold" }),
+      text("italic words", 660, { font: "italic" }),
+    ],
+  }]);
+  const [page] = await readBytes(bytes);
+  const byText = (content) => page.items.find((item) => item.text === content);
+  assertEqual(byText("plain words").bold, false);
+  assertEqual(byText("plain words").italic, false);
+  assertEqual(byText("bold words").bold, true);
+  assertEqual(byText("bold words").italic, false);
+  assertEqual(byText("italic words").bold, false);
+  assertEqual(byText("italic words").italic, true);
+});
+
+test("an image is read as a box in page coordinates", async () => {
+  const bytes = buildPdf([{
+    texts: [text("caption", 300)],
+    images: [{ x: 100, y: 400, width: 200, height: 150 }],
+  }]);
+  const [page] = await readBytes(bytes);
+  assertEqual(page.images.length, 1);
+  assertBoxNear(page.images[0], { x: 100, y: 400, width: 200, height: 150 });
+  assertEqual(page.graphicsFailed, false);
+});
+
+test("rectangles and lines are read as shapes, not as images", async () => {
+  const bytes = buildPdf([{
+    texts: [text("table", 700)],
+    rectangles: [{ x: 50, y: 100, width: 40, height: 20 }],
+    lines: [{ x1: 60, y1: 500, x2: 260, y2: 500, thickness: 1 }],
+  }]);
+  const [page] = await readBytes(bytes);
+  assertEqual(page.images.length, 0);
+  assertEqual(page.shapes.length, 2);
+  assertBoxNear(page.shapes[0], { x: 50, y: 100, width: 40, height: 20 });
+  const line = page.shapes[1];
+  assertTrue(Math.abs(line.width - 200) <= BOX_TOLERANCE, "line width");
+  assertTrue(
+    Math.abs(line.y + line.height / 2 - 500) <= BOX_TOLERANCE,
+    "line y",
+  );
+});
+
+test("a page with text only has no images and no shapes", async () => {
+  const [page] = await readBytes(
+    buildPdf([{ texts: [text("only text", 700)] }]),
+  );
+  assertDeepEqual(page.images, []);
+  assertDeepEqual(page.shapes, []);
+  assertEqual(page.graphicsFailed, false);
+});
+
+test("a page whose graphics cannot be read is a soft failure", async () => {
+  const brokenPage = {
+    getOperatorList: () => {
+      const error = new Error("broken page");
+      error.name = "InvalidPDFException";
+      return Promise.reject(error);
+    },
+  };
+  const result = await readPageGraphics(brokenPage, { OPS: {} }, {}, new Set());
+  assertEqual(result, null);
+});
+
+test("running out of memory while reading graphics is not hidden", async () => {
+  const hungryPage = {
+    getOperatorList: () => Promise.reject(new RangeError("too big")),
+  };
+  await assertFailsWithCode(
+    () => readPageGraphics(hungryPage, { OPS: {} }, {}, new Set()),
+    READER_ERROR.OUT_OF_MEMORY,
+  );
+});
+
+test("cancelling while reading graphics is not hidden", async () => {
+  const controller = new AbortController();
+  controller.abort();
+  const page = {
+    getOperatorList: () => Promise.reject(new Error("aborted")),
+  };
+  await assertFailsWithCode(
+    () => readPageGraphics(page, { OPS: {} }, {}, new Set(), controller.signal),
+    READER_ERROR.CANCELLED,
+  );
 });

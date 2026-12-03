@@ -73,3 +73,103 @@ export const REPEATED_LINE_MIN_PAGE_RATIO = 0.3;
 // Page-to-page paragraph joins only apply to text close to the body size.
 export const JOIN_MIN_SIZE_RATIO = 0.95;
 export const JOIN_MAX_SIZE_RATIO = 1.05;
+
+// ---------------------------------------------------------------------------
+// Phase 2 (architecture, sections 5.3 to 5.8). Hypotheses tuned with the test
+// PDFs and with the samples of the owner, like the thresholds above.
+// ---------------------------------------------------------------------------
+
+// A page with more drawn boxes and lines than this (a map, a plot with
+// thousands of strokes) is not analyzed for tables.
+export const MAX_SHAPES_PER_PAGE = 1500;
+
+// --- Words split by a hyphen, URLs and the index (5.4, 5.5) -----------------
+
+// At the end of a line, a hyphen followed by a word piece shorter than this is
+// a dash ("técnicas- y"), not a split word, so the lines keep their space.
+export const SPLIT_WORD_MIN_FRAGMENT = 2;
+// A line with at least this many dots in a row is an entry of an index.
+export const INDEX_LEADER_MIN_DOTS = 6;
+// The first half of an index entry written on two lines is at most this many
+// font sizes above the second half.
+export const INDEX_CONTINUATION_MAX_GAP_RATIO = 1.6;
+
+// --- Footnotes (5.8) ---------------------------------------------------------
+
+// A note call is a small number: at most this share of the size of its line...
+export const CALL_MAX_SIZE_RATIO = 0.85;
+// ...raised by at least this share of that size above the baseline...
+export const CALL_MIN_RAISE_RATIO = 0.15;
+// ...and with at most this many digits.
+export const CALL_MAX_DIGITS = 3;
+// A small item that sits between two lines belongs to the line below it when
+// it is raised by at most this share of its own font size (a superscript).
+export const SUPERSCRIPT_MAX_RAISE_RATIO = 0.7;
+// Lines at the bottom of a page that are at most this share of the body size
+// can be notes.
+export const NOTE_MAX_SIZE_RATIO = 0.85;
+
+// --- Images, figures and captions (5.6) --------------------------------------
+
+// Images smaller than this in either direction (points), or in area, are
+// bullets and ornaments, not figures.
+export const MIN_IMAGE_SIDE = 16;
+export const MIN_IMAGE_AREA = 1000;
+// An image that covers this share of the page, under text, is a scanned page
+// with recognized text and gets no mark.
+export const FULL_PAGE_IMAGE_RATIO = 0.9;
+// Boxes that overlap or are closer than this (points) are one image.
+export const BOX_MERGE_TOLERANCE = 2;
+// Two boxes of a drawn figure that are closer than this (points) belong to
+// the same figure.
+export const FIGURE_MERGE_GAP = 12;
+// A drawn figure has at least one box with a side this long (points); bullets
+// and ticks are smaller.
+export const FIGURE_MIN_SHAPE_SIDE = 10;
+// A caption is at most this many body font sizes away from its figure or table.
+export const CAPTION_MAX_GAP_RATIO = 4;
+export const CAPTION_MAX_LINES = 4;
+// A caption goes on to the next line when that line is closer than this
+// multiple of the font size.
+export const CAPTION_LINE_GAP_RATIO = 1.6;
+// A caption starts a block: the line above it is farther than this multiple of
+// the normal line spacing.
+export const CAPTION_BLOCK_GAP_RATIO = 1.3;
+// Words that open the caption of a figure or of a table, without accents.
+export const FIGURE_CAPTION_WORDS = [
+  "figura",
+  "fig",
+  "grafico",
+  "grafica",
+  "ilustracion",
+  "imagen",
+  "diagrama",
+  "figure",
+  "image",
+  "chart",
+  "illustration",
+  "diagram",
+];
+export const TABLE_CAPTION_WORDS = ["tabla", "cuadro", "table"];
+
+// --- Tables (5.7) ------------------------------------------------------------
+
+// A drawn line is a box thinner than this and longer than the second value
+// (points).
+export const LINE_MAX_THICKNESS = 2.5;
+export const LINE_MIN_LENGTH = 8;
+// Lines whose ends or positions differ less than this (points) are aligned.
+export const LINE_ALIGN_TOLERANCE = 2;
+// A table needs at least this many columns and rows.
+export const TABLE_MIN_COLUMNS = 2;
+export const TABLE_MIN_ROWS = 2;
+// A table does not cover more than this share of the page area; a frame
+// around the whole page is not a table.
+export const TABLE_MAX_PAGE_AREA_RATIO = 0.8;
+// Between rules, a new row starts after a gap larger than this multiple of the
+// font size; inside a cell, a new paragraph does.
+export const TABLE_ROW_GAP_RATIO = 1.7;
+export const TABLE_CELL_PARAGRAPH_GAP_RATIO = 1.6;
+// A text starts in the column whose left edge is at most this far to its right
+// (points).
+export const TABLE_COLUMN_TOLERANCE = 3;

@@ -9,7 +9,8 @@ const FONT_NAMES = {
   bold: "Helvetica-Bold",
   italic: "Helvetica-Oblique",
 };
-const FIRST_PAGE_OBJECT_NUMBER = 6;
+const IMAGE_OBJECT_NUMBER = 6;
+const FIRST_PAGE_OBJECT_NUMBER = 7;
 const OBJECTS_PER_PAGE = 2;
 const MAX_LATIN_1_CODE = 255;
 
@@ -33,23 +34,40 @@ function encodeText(text) {
 }
 
 function buildContent(page) {
-  if (page.texts.length === 0) {
+  const texts = page.texts ?? [];
+  const drawings = [
+    ...(page.rectangles ?? []).map((box) =>
+      `${box.x} ${box.y} ${box.width} ${box.height} re f`
+    ),
+    ...(page.lines ?? []).map((line) =>
+      `${line.thickness ?? 1} w ${line.x1} ${line.y1} m ` +
+      `${line.x2} ${line.y2} l S`
+    ),
+    ...(page.images ?? []).map((box) =>
+      `q ${box.width} 0 0 ${box.height} ${box.x} ${box.y} cm /Im1 Do Q`
+    ),
+  ];
+  if (texts.length === 0 && drawings.length === 0) {
     // A drawn rectangle and no text: what a scanned page looks like to a reader.
     return "0.5 g 50 50 200 100 re f";
   }
-  return page.texts
-    .map((item) => {
-      const font = FONT_OBJECT_NUMBERS[item.font ?? "regular"];
-      return `BT /F${font} ${item.size ?? 12} Tf ${item.x} ${item.y} Td ` +
-        `(${encodeText(item.text)}) Tj ET`;
-    })
-    .join("\n");
+  const textOperations = texts.map((item) => {
+    const font = FONT_OBJECT_NUMBERS[item.font ?? "regular"];
+    return `BT /F${font} ${item.size ?? 12} Tf ${item.x} ${item.y} Td ` +
+      `(${encodeText(item.text)}) Tj ET`;
+  });
+  return [...textOperations, ...drawings].join("\n");
 }
 
 /**
- * @param {Array<{width?: number, height?: number, texts: Array<{text: string,
- *   x: number, y: number, size?: number, font?: "regular"|"bold"|"italic"}>}>} pages
- *   Pages with no texts draw a shape and carry no text.
+ * @param {Array<{width?: number, height?: number, texts?: Array<{text: string,
+ *   x: number, y: number, size?: number, font?: "regular"|"bold"|"italic"}>,
+ *   rectangles?: Array<{x: number, y: number, width: number, height: number}>,
+ *   lines?: Array<{x1: number, y1: number, x2: number, y2: number,
+ *   thickness?: number}>, images?: Array<{x: number, y: number, width: number,
+ *   height: number}>}>} pages Filled rectangles, stroked lines and images (a
+ *   1 by 1 image stretched to the box). A page with nothing draws a shape and
+ *   carries no text.
  * @returns {Uint8Array} The bytes of a valid PDF.
  */
 export function buildPdf(pages) {
@@ -68,6 +86,12 @@ export function buildPdf(pages) {
       pageObjectNumbers.map((number) => `${number} 0 R`).join(" ")
     }] /Count ${pages.length} >>`,
   );
+  objects.set(
+    IMAGE_OBJECT_NUMBER,
+    "<< /Type /XObject /Subtype /Image /Width 1 /Height 1 " +
+      "/ColorSpace /DeviceGray /BitsPerComponent 8 /Length 1 >>\n" +
+      "stream\nA\nendstream",
+  );
   for (const kind of Object.keys(FONT_OBJECT_NUMBERS)) {
     objects.set(
       FONT_OBJECT_NUMBERS[kind],
@@ -83,7 +107,8 @@ export function buildPdf(pages) {
       `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${page.width ?? 612} ${
         page.height ?? 792
       }] /Contents ${pageNumber + 1} 0 R ` +
-        `/Resources << /Font << ${fontResources} >> >> >>`,
+        `/Resources << /Font << ${fontResources} >> ` +
+        `/XObject << /Im1 ${IMAGE_OBJECT_NUMBER} 0 R >> >> >>`,
     );
     objects.set(
       pageNumber + 1,
