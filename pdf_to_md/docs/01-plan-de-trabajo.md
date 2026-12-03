@@ -105,7 +105,7 @@ Cada fase se aprueba por separado. Cerrar una fase no autoriza la siguiente. La 
 
 | Paso | Tarea | Estado |
 |---|---|---|
-| 2.1 | Propuesta técnica de Thiago para la fase. Aprobación del titular | [ ] |
+| 2.1 | Propuesta técnica de Thiago para la fase. Aprobación del titular | [x] |
 | 2.2 | Negritas, cursivas, URL y palabras partidas, puntos guía del índice (RF-10 a RF-12) | [ ] |
 | 2.3 | Marcas de imagen con su pie de figura (RF-13) | [ ] |
 | 2.4 | Tablas (RF-14) | [ ] |
