@@ -101,7 +101,7 @@ Cada fase se aprueba por separado. Cerrar una fase no autoriza la siguiente. La 
 ### Fase 2 — Estructura del documento
 
 **Objetivo:** que imágenes, tablas, notas al pie, formato e índice lleguen bien a la IA.
-**Aprobada el:** —
+**Aprobada el:** 2026-12-03 — «Arrancar fase 2» (D-23)
 
 | Paso | Tarea | Estado |
 |---|---|---|
