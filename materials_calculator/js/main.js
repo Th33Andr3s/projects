@@ -1,18 +1,18 @@
 // Calculadora de materiales: pestañas, lectura de lo que se escribe, formato de números colombiano, cálculo y lista
 // de cada trabajo, copiar y la memoria de los últimos valores. Las tablas y fórmulas viven en materials.js.
-import { start_scene, flash_scene } from "./animations.js";
+import { flash_scene, start_scene } from "./animations.js";
 import {
-  WALL_PIECES,
-  CONCRETE_MIXES,
-  PAINT_BUCKET_GALLONS,
-  FLOOR_TILES,
-  FLOOR_LAYOUT_WASTE_PERCENT,
-  GLUE_BAG_KG,
-  calculate_wall,
   calculate_concrete,
-  calculate_plaster,
-  calculate_paint,
   calculate_floor,
+  calculate_paint,
+  calculate_plaster,
+  calculate_wall,
+  CONCRETE_MIXES,
+  FLOOR_LAYOUT_WASTE_PERCENT,
+  FLOOR_TILES,
+  GLUE_BAG_KG,
+  PAINT_BUCKET_GALLONS,
+  WALL_PIECES,
 } from "./materials.js";
 
 const STORAGE_KEY = "materials_calculator_last";
@@ -53,26 +53,121 @@ const dom = {
 // Los campos de cada trabajo, por su id: se leen de aquí, se recuerdan y se conectan sus eventos. Los campos de las
 // ayudas para calcular el área no se recuerdan.
 const JOB_FIELD_IDS = {
-  wall: ["wall_length", "wall_height", "wall_piece", "wall_openings", "wall_waste"],
-  concrete: ["concrete_length", "concrete_width", "concrete_height", "concrete_quantity", "concrete_mix", "concrete_waste"],
-  finish: ["finish_include_plaster", "finish_include_paint", "finish_area", "finish_thickness", "finish_coats", "finish_yield", "finish_waste"],
-  floor: ["floor_area", "floor_tile", "floor_tile_width", "floor_tile_length", "floor_thickness", "floor_joint", "floor_box", "floor_waste", "floor_layout"],
+  wall: [
+    "wall_length",
+    "wall_height",
+    "wall_piece",
+    "wall_openings",
+    "wall_waste",
+  ],
+  concrete: [
+    "concrete_length",
+    "concrete_width",
+    "concrete_height",
+    "concrete_quantity",
+    "concrete_mix",
+    "concrete_waste",
+  ],
+  finish: [
+    "finish_include_plaster",
+    "finish_include_paint",
+    "finish_area",
+    "finish_thickness",
+    "finish_coats",
+    "finish_yield",
+    "finish_waste",
+  ],
+  floor: [
+    "floor_area",
+    "floor_tile",
+    "floor_tile_width",
+    "floor_tile_length",
+    "floor_thickness",
+    "floor_joint",
+    "floor_box",
+    "floor_waste",
+    "floor_layout",
+  ],
 };
 const FIELD_IDS = Object.values(JOB_FIELD_IDS).flat();
-const HELPER_FIELD_IDS = ["finish_helper_length", "finish_helper_height", "finish_helper_openings", "floor_helper_length", "floor_helper_width"];
-[...FIELD_IDS, ...HELPER_FIELD_IDS].forEach((id) => (dom[id] = document.getElementById(id)));
+const HELPER_FIELD_IDS = [
+  "finish_helper_length",
+  "finish_helper_height",
+  "finish_helper_openings",
+  "floor_helper_length",
+  "floor_helper_width",
+];
+[...FIELD_IDS, ...HELPER_FIELD_IDS].forEach((
+  id,
+) => (dom[id] = document.getElementById(id)));
 
 // Resto de elementos de cada trabajo (resultados, avisos y botón de copiar)
 const RESULT_IDS = {
-  wall: ["wall_area", "wall_error", "wall_piece_hint", "wall_pieces_name", "wall_pieces", "wall_pieces_unit", "wall_pieces_raw", "wall_cement", "wall_cement_unit", "wall_cement_raw", "wall_sand", "copy_wall_button", "copy_wall_label"],
-  concrete: ["concrete_volume", "concrete_error", "concrete_mix_hint", "concrete_cement", "concrete_cement_unit", "concrete_cement_raw", "concrete_sand", "concrete_gravel", "concrete_water", "copy_concrete_button", "copy_concrete_label"],
+  wall: [
+    "wall_area",
+    "wall_error",
+    "wall_piece_hint",
+    "wall_pieces_name",
+    "wall_pieces",
+    "wall_pieces_unit",
+    "wall_pieces_raw",
+    "wall_cement",
+    "wall_cement_unit",
+    "wall_cement_raw",
+    "wall_sand",
+    "copy_wall_button",
+    "copy_wall_label",
+  ],
+  concrete: [
+    "concrete_volume",
+    "concrete_error",
+    "concrete_mix_hint",
+    "concrete_cement",
+    "concrete_cement_unit",
+    "concrete_cement_raw",
+    "concrete_sand",
+    "concrete_gravel",
+    "concrete_water",
+    "copy_concrete_button",
+    "copy_concrete_label",
+  ],
   finish: [
-    "finish_error", "finish_plaster_group", "finish_cement", "finish_cement_unit", "finish_cement_raw", "finish_sand", "finish_paint_group", "finish_paint", "finish_paint_unit", "finish_paint_raw", "finish_buckets",
-    "finish_helper_area", "finish_helper_error", "finish_helper_use", "copy_finish_button", "copy_finish_label",
+    "finish_error",
+    "finish_plaster_group",
+    "finish_cement",
+    "finish_cement_unit",
+    "finish_cement_raw",
+    "finish_sand",
+    "finish_paint_group",
+    "finish_paint",
+    "finish_paint_unit",
+    "finish_paint_raw",
+    "finish_buckets",
+    "finish_helper_area",
+    "finish_helper_error",
+    "finish_helper_use",
+    "copy_finish_button",
+    "copy_finish_label",
   ],
   floor: [
-    "floor_error", "floor_custom_tile", "floor_pieces", "floor_pieces_unit", "floor_pieces_raw", "floor_boxes", "floor_boxes_unit", "floor_boxes_raw", "floor_glue", "floor_glue_unit", "floor_glue_raw", "floor_grout", "floor_grout_raw",
-    "floor_helper_area", "floor_helper_error", "floor_helper_use", "copy_floor_button", "copy_floor_label",
+    "floor_error",
+    "floor_custom_tile",
+    "floor_pieces",
+    "floor_pieces_unit",
+    "floor_pieces_raw",
+    "floor_boxes",
+    "floor_boxes_unit",
+    "floor_boxes_raw",
+    "floor_glue",
+    "floor_glue_unit",
+    "floor_glue_raw",
+    "floor_grout",
+    "floor_grout_raw",
+    "floor_helper_area",
+    "floor_helper_error",
+    "floor_helper_use",
+    "copy_floor_button",
+    "copy_floor_label",
   ],
 };
 Object.values(RESULT_IDS)
@@ -97,10 +192,16 @@ function parse_decimal(text, { maximum, unit, zero_message }) {
   const cleaned = text.replace(/\s/g, "").replace(",", ".");
   if (cleaned === "") return { is_empty: true };
   if (cleaned.startsWith("-")) return { error: "No puede ser negativo." };
-  if (!/^(\d+\.?\d*|\.\d+)$/.test(cleaned)) return { error: "Escribe un número." };
+  if (!/^(\d+\.?\d*|\.\d+)$/.test(cleaned)) {
+    return { error: "Escribe un número." };
+  }
   const value = Number(cleaned);
   if (value === 0 && zero_message) return { error: zero_message };
-  if (value > maximum) return { error: `El máximo es ${format_number(maximum, 0)}${NBSP}${unit}.` };
+  if (value > maximum) {
+    return {
+      error: `El máximo es ${format_number(maximum, 0)}${NBSP}${unit}.`,
+    };
+  }
   return { value };
 }
 
@@ -111,7 +212,11 @@ function parse_whole_number(text, { minimum, maximum, unit, minimum_message }) {
   if (!/^\d+$/.test(cleaned)) return { error: "Escribe un número entero." };
   const value = Number(cleaned);
   if (value < minimum) return { error: minimum_message };
-  if (value > maximum) return { error: `El máximo es ${format_number(maximum, 0)}${NBSP}${unit}.` };
+  if (value > maximum) {
+    return {
+      error: `El máximo es ${format_number(maximum, 0)}${NBSP}${unit}.`,
+    };
+  }
   return { value };
 }
 
@@ -122,9 +227,14 @@ function parse_waste(text) {
 // Lee un conjunto de campos, marca los que tienen un valor que no sirve y muestra el primer mensaje bajo ellos.
 // Devuelve los valores en el mismo orden y si todo está listo para calcular (nada vacío ni con error).
 function read_fields(specs, error_element) {
-  const fields = specs.map(({ input, parse }) => ({ input, parsed: parse(input.value) }));
+  const fields = specs.map(({ input, parse }) => ({
+    input,
+    parsed: parse(input.value),
+  }));
   const first_error = fields.find(({ parsed }) => parsed.error);
-  fields.forEach(({ input, parsed }) => mark_invalid(input, Boolean(parsed.error)));
+  fields.forEach(({ input, parsed }) =>
+    mark_invalid(input, Boolean(parsed.error))
+  );
   show_error(error_element, first_error ? first_error.parsed.error : "");
   return {
     values: fields.map(({ parsed }) => parsed.value),
@@ -165,9 +275,14 @@ function round_up(value, decimals = 0) {
 // El cálculo sin redondear que se muestra entre paréntesis, con los decimales justos para que se vea distinto al
 // redondeado: 594,3 y no 594; 3,02 y no 3,0. Si ya coincide con el redondeado no se muestra.
 function raw_text(value, rounded_decimals = 0) {
-  if (Math.abs(value - round_up(value, rounded_decimals)) < ROUNDING_TOLERANCE) return "";
+  if (
+    Math.abs(value - round_up(value, rounded_decimals)) < ROUNDING_TOLERANCE
+  ) return "";
   let decimals = rounded_decimals + 1;
-  while (decimals < MAX_RAW_DECIMALS + rounded_decimals && Number(value.toFixed(decimals)) === Number(value.toFixed(rounded_decimals))) decimals += 1;
+  while (
+    decimals < MAX_RAW_DECIMALS + rounded_decimals &&
+    Number(value.toFixed(decimals)) === Number(value.toFixed(rounded_decimals))
+  ) decimals += 1;
   return `(${format_number(value, decimals)})`;
 }
 
@@ -186,11 +301,21 @@ function format_volume(value) {
 
 // Escribe una cantidad que se compra: el número redondeado hacia arriba, su unidad (en singular si es 1, si la
 // tiene) y el cálculo sin redondear. Devuelve el número redondeado.
-function show_units(strong, unit_element, raw_element, value, singular_unit, plural_unit, decimals = 0) {
+function show_units(
+  strong,
+  unit_element,
+  raw_element,
+  value,
+  singular_unit,
+  plural_unit,
+  decimals = 0,
+) {
   const rounded = round_up(value, decimals);
   const raw = raw_text(value, decimals);
   strong.textContent = format_number(rounded, decimals);
-  if (unit_element) unit_element.textContent = rounded === 1 ? singular_unit : plural_unit;
+  if (unit_element) {
+    unit_element.textContent = rounded === 1 ? singular_unit : plural_unit;
+  }
   raw_element.textContent = raw;
   raw_element.hidden = !raw;
   return rounded;
@@ -217,7 +342,9 @@ function select_node_text(node) {
 // Conecta un botón de copiar. get_text devuelve lo que se copia; si el navegador no deja copiar, get_fallback_node
 // devuelve el elemento que se deja seleccionado para copiarlo a mano. Devuelve la función que vuelve el botón a su
 // estado normal, para llamarla cuando cambia el resultado.
-function setup_copy({ button, label, idle_label, get_text, get_fallback_node }) {
+function setup_copy(
+  { button, label, idle_label, get_text, get_fallback_node },
+) {
   const icon = button.querySelector("i");
   let timer = 0;
 
@@ -243,7 +370,11 @@ function setup_copy({ button, label, idle_label, get_text, get_fallback_node }) 
     } catch {
       // El navegador no deja copiar (por ejemplo, página sin https): se deja seleccionado para copiarlo a mano.
       select_node_text(get_fallback_node());
-      show("Copia a mano", "fa-regular fa-copy", "No se pudo copiar solo. Quedó seleccionado: cópialo con Ctrl y C, o mantén pulsado sobre él.");
+      show(
+        "Copia a mano",
+        "fa-regular fa-copy",
+        "No se pudo copiar solo. Quedó seleccionado: cópialo con Ctrl y C, o mantén pulsado sobre él.",
+      );
     }
   });
   return reset;
@@ -261,8 +392,12 @@ function announce_result(job, result_text) {
 
 function describe_wall_piece(piece_key) {
   const piece = WALL_PIECES[piece_key];
-  const face = `${format_number(piece.length_cm, 1)} × ${format_number(piece.height_cm, 1)}`;
-  return `Cara a la vista de ${face} cm, en muro de ${format_number(piece.wall_thickness_cm, 0)} cm de espesor.`;
+  const face = `${format_number(piece.length_cm, 1)} × ${
+    format_number(piece.height_cm, 1)
+  }`;
+  return `Cara a la vista de ${face} cm, en muro de ${
+    format_number(piece.wall_thickness_cm, 0)
+  } cm de espesor.`;
 }
 
 function clear_wall_result() {
@@ -280,14 +415,36 @@ function update_wall() {
   save_state();
   const piece_key = dom.wall_piece.value;
   dom.wall_piece_hint.textContent = describe_wall_piece(piece_key);
-  dom.wall_pieces_name.textContent = piece_key === "common_brick" ? "Ladrillos" : "Bloques";
+  dom.wall_pieces_name.textContent = piece_key === "common_brick"
+    ? "Ladrillos"
+    : "Bloques";
   reset_copy_wall();
 
   const { values, is_ready } = read_fields(
     [
-      { input: dom.wall_length, parse: (text) => parse_decimal(text, { maximum: MAX_WALL_SIDE_M, unit: "m", zero_message: "El largo debe ser mayor que 0." }) },
-      { input: dom.wall_height, parse: (text) => parse_decimal(text, { maximum: MAX_WALL_SIDE_M, unit: "m", zero_message: "El alto debe ser mayor que 0." }) },
-      { input: dom.wall_openings, parse: (text) => parse_decimal(text, { maximum: MAX_WALL_OPENINGS_M2, unit: "m²" }) },
+      {
+        input: dom.wall_length,
+        parse: (text) =>
+          parse_decimal(text, {
+            maximum: MAX_WALL_SIDE_M,
+            unit: "m",
+            zero_message: "El largo debe ser mayor que 0.",
+          }),
+      },
+      {
+        input: dom.wall_height,
+        parse: (text) =>
+          parse_decimal(text, {
+            maximum: MAX_WALL_SIDE_M,
+            unit: "m",
+            zero_message: "El alto debe ser mayor que 0.",
+          }),
+      },
+      {
+        input: dom.wall_openings,
+        parse: (text) =>
+          parse_decimal(text, { maximum: MAX_WALL_OPENINGS_M2, unit: "m²" }),
+      },
       { input: dom.wall_waste, parse: parse_waste },
     ],
     dom.wall_error,
@@ -299,39 +456,95 @@ function update_wall() {
     return;
   }
   if (length * height > MAX_WALL_AREA_M2) {
-    [dom.wall_length, dom.wall_height].forEach((input) => mark_invalid(input, true));
-    show_error(dom.wall_error, `El muro no puede pasar de ${format_number(MAX_WALL_AREA_M2, 0)}${NBSP}m².`);
+    [dom.wall_length, dom.wall_height].forEach((input) =>
+      mark_invalid(input, true)
+    );
+    show_error(
+      dom.wall_error,
+      `El muro no puede pasar de ${
+        format_number(MAX_WALL_AREA_M2, 0)
+      }${NBSP}m².`,
+    );
     clear_wall_result();
     return;
   }
   // Los vanos no pueden dejar el muro sin área
   if (openings >= length * height) {
     mark_invalid(dom.wall_openings, true);
-    show_error(dom.wall_error, "Las puertas y ventanas deben ser menores que el área del muro.");
+    show_error(
+      dom.wall_error,
+      "Las puertas y ventanas deben ser menores que el área del muro.",
+    );
     clear_wall_result();
     return;
   }
 
   const result = calculate_wall(length, height, openings, piece_key, waste);
-  const pieces = show_units(dom.wall_pieces, dom.wall_pieces_unit, dom.wall_pieces_raw, result.pieces, "pieza", "piezas");
-  const cement_bags = show_units(dom.wall_cement, dom.wall_cement_unit, dom.wall_cement_raw, result.cement_bags, "bulto de 50 kg", "bultos de 50 kg");
+  const pieces = show_units(
+    dom.wall_pieces,
+    dom.wall_pieces_unit,
+    dom.wall_pieces_raw,
+    result.pieces,
+    "pieza",
+    "piezas",
+  );
+  const cement_bags = show_units(
+    dom.wall_cement,
+    dom.wall_cement_unit,
+    dom.wall_cement_raw,
+    result.cement_bags,
+    "bulto de 50 kg",
+    "bultos de 50 kg",
+  );
   dom.wall_area.textContent = format_area(result.net_area_m2);
   dom.wall_sand.textContent = format_cubic_meters(result.sand_m3);
   dom.copy_wall_button.disabled = false;
-  announce_result("wall", [dom.wall_pieces, dom.wall_cement, dom.wall_sand].map((element) => element.textContent).join());
-  wall_result = { length, height, openings, waste, piece_key, net_area_m2: result.net_area_m2, pieces, cement_bags, sand_m3: result.sand_m3 };
+  announce_result(
+    "wall",
+    [dom.wall_pieces, dom.wall_cement, dom.wall_sand].map((element) =>
+      element.textContent
+    ).join(),
+  );
+  wall_result = {
+    length,
+    height,
+    openings,
+    waste,
+    piece_key,
+    net_area_m2: result.net_area_m2,
+    pieces,
+    cement_bags,
+    sand_m3: result.sand_m3,
+  };
 }
 
 // El texto que se copia: una línea por material, para que se lea bien en un chat
 function get_wall_text() {
-  const { length, height, openings, waste, net_area_m2, pieces, cement_bags, sand_m3 } = wall_result;
+  const {
+    length,
+    height,
+    openings,
+    waste,
+    net_area_m2,
+    pieces,
+    cement_bags,
+    sand_m3,
+  } = wall_result;
   const piece_label = dom.wall_piece.selectedOptions[0].textContent;
-  const openings_text = openings > 0 ? `, menos ${format_number(openings, 2)} m² de puertas y ventanas` : "";
+  const openings_text = openings > 0
+    ? `, menos ${format_number(openings, 2)} m² de puertas y ventanas`
+    : "";
   return [
-    `Muro de ${format_number(length, 2)} × ${format_number(height, 2)} m${openings_text} (área neta ${format_number(net_area_m2, 2)} m²)`,
+    `Muro de ${format_number(length, 2)} × ${
+      format_number(height, 2)
+    } m${openings_text} (área neta ${format_number(net_area_m2, 2)} m²)`,
     `${piece_label}, desperdicio ${format_number(waste, 2)} %`,
-    `${dom.wall_pieces_name.textContent}: ${format_number(pieces, 0)} ${pieces === 1 ? "pieza" : "piezas"}`,
-    `Cemento para la pega: ${format_number(cement_bags, 0)} ${cement_bags === 1 ? "bulto" : "bultos"} de 50 kg`,
+    `${dom.wall_pieces_name.textContent}: ${format_number(pieces, 0)} ${
+      pieces === 1 ? "pieza" : "piezas"
+    }`,
+    `Cemento para la pega: ${format_number(cement_bags, 0)} ${
+      cement_bags === 1 ? "bulto" : "bultos"
+    } de 50 kg`,
     `Arena para la pega: ${format_cubic_meters(sand_m3)} m³`,
   ].join("\n");
 }
@@ -353,7 +566,9 @@ function clear_concrete_result() {
   concrete_result = null;
   dom.concrete_volume.textContent = EMPTY_VALUE;
   clear_units(dom.concrete_cement, dom.concrete_cement_raw);
-  [dom.concrete_sand, dom.concrete_gravel, dom.concrete_water].forEach((element) => (element.textContent = EMPTY_VALUE));
+  [dom.concrete_sand, dom.concrete_gravel, dom.concrete_water].forEach((
+    element,
+  ) => (element.textContent = EMPTY_VALUE));
   dom.copy_concrete_button.disabled = true;
 }
 
@@ -365,12 +580,42 @@ function update_concrete() {
 
   const { values, is_ready } = read_fields(
     [
-      { input: dom.concrete_length, parse: (text) => parse_decimal(text, { maximum: MAX_CONCRETE_SIDE_M, unit: "m", zero_message: "El largo debe ser mayor que 0." }) },
-      { input: dom.concrete_width, parse: (text) => parse_decimal(text, { maximum: MAX_CONCRETE_SIDE_M, unit: "m", zero_message: "El ancho debe ser mayor que 0." }) },
-      { input: dom.concrete_height, parse: (text) => parse_decimal(text, { maximum: MAX_CONCRETE_SIDE_M, unit: "m", zero_message: "El alto debe ser mayor que 0." }) },
+      {
+        input: dom.concrete_length,
+        parse: (text) =>
+          parse_decimal(text, {
+            maximum: MAX_CONCRETE_SIDE_M,
+            unit: "m",
+            zero_message: "El largo debe ser mayor que 0.",
+          }),
+      },
+      {
+        input: dom.concrete_width,
+        parse: (text) =>
+          parse_decimal(text, {
+            maximum: MAX_CONCRETE_SIDE_M,
+            unit: "m",
+            zero_message: "El ancho debe ser mayor que 0.",
+          }),
+      },
+      {
+        input: dom.concrete_height,
+        parse: (text) =>
+          parse_decimal(text, {
+            maximum: MAX_CONCRETE_SIDE_M,
+            unit: "m",
+            zero_message: "El alto debe ser mayor que 0.",
+          }),
+      },
       {
         input: dom.concrete_quantity,
-        parse: (text) => parse_whole_number(text, { minimum: 1, maximum: MAX_CONCRETE_QUANTITY, unit: "piezas", minimum_message: "Mínimo 1 pieza." }),
+        parse: (text) =>
+          parse_whole_number(text, {
+            minimum: 1,
+            maximum: MAX_CONCRETE_QUANTITY,
+            unit: "piezas",
+            minimum_message: "Mínimo 1 pieza.",
+          }),
       },
       { input: dom.concrete_waste, parse: parse_waste },
     ],
@@ -384,31 +629,95 @@ function update_concrete() {
   }
 
   if (length * width * height * quantity > MAX_CONCRETE_VOLUME_M3) {
-    [dom.concrete_length, dom.concrete_width, dom.concrete_height, dom.concrete_quantity].forEach((input) => mark_invalid(input, true));
-    show_error(dom.concrete_error, `El volumen no puede pasar de ${format_number(MAX_CONCRETE_VOLUME_M3, 0)}${NBSP}m³.`);
+    [
+      dom.concrete_length,
+      dom.concrete_width,
+      dom.concrete_height,
+      dom.concrete_quantity,
+    ].forEach((input) => mark_invalid(input, true));
+    show_error(
+      dom.concrete_error,
+      `El volumen no puede pasar de ${
+        format_number(MAX_CONCRETE_VOLUME_M3, 0)
+      }${NBSP}m³.`,
+    );
     clear_concrete_result();
     return;
   }
 
-  const result = calculate_concrete(length, width, height, quantity, mix_key, waste);
-  const cement_bags = show_units(dom.concrete_cement, dom.concrete_cement_unit, dom.concrete_cement_raw, result.cement_bags, "bulto de 50 kg", "bultos de 50 kg");
+  const result = calculate_concrete(
+    length,
+    width,
+    height,
+    quantity,
+    mix_key,
+    waste,
+  );
+  const cement_bags = show_units(
+    dom.concrete_cement,
+    dom.concrete_cement_unit,
+    dom.concrete_cement_raw,
+    result.cement_bags,
+    "bulto de 50 kg",
+    "bultos de 50 kg",
+  );
   dom.concrete_volume.textContent = format_volume(result.volume_m3);
   dom.concrete_sand.textContent = format_cubic_meters(result.sand_m3);
   dom.concrete_gravel.textContent = format_cubic_meters(result.gravel_m3);
-  dom.concrete_water.textContent = format_number(Math.round(result.water_liters), 0);
+  dom.concrete_water.textContent = format_number(
+    Math.round(result.water_liters),
+    0,
+  );
   dom.copy_concrete_button.disabled = false;
-  announce_result("concrete", [dom.concrete_cement, dom.concrete_sand, dom.concrete_gravel, dom.concrete_water].map((element) => element.textContent).join());
-  concrete_result = { length, width, height, quantity, waste, mix_key, volume_m3: result.volume_m3, cement_bags, sand_m3: result.sand_m3, gravel_m3: result.gravel_m3, water_liters: result.water_liters };
+  announce_result(
+    "concrete",
+    [
+      dom.concrete_cement,
+      dom.concrete_sand,
+      dom.concrete_gravel,
+      dom.concrete_water,
+    ].map((element) => element.textContent).join(),
+  );
+  concrete_result = {
+    length,
+    width,
+    height,
+    quantity,
+    waste,
+    mix_key,
+    volume_m3: result.volume_m3,
+    cement_bags,
+    sand_m3: result.sand_m3,
+    gravel_m3: result.gravel_m3,
+    water_liters: result.water_liters,
+  };
 }
 
 function get_concrete_text() {
-  const { length, width, height, quantity, waste, volume_m3, cement_bags, sand_m3, gravel_m3, water_liters } = concrete_result;
+  const {
+    length,
+    width,
+    height,
+    quantity,
+    waste,
+    volume_m3,
+    cement_bags,
+    sand_m3,
+    gravel_m3,
+    water_liters,
+  } = concrete_result;
   const mix_label = dom.concrete_mix.selectedOptions[0].textContent;
   return [
-    `Concreto: ${format_number(quantity, 0)} ${quantity === 1 ? "pieza" : "piezas"} de ${format_number(length, 2)} × ${format_number(width, 2)} × ${format_number(height, 2)} m`,
+    `Concreto: ${format_number(quantity, 0)} ${
+      quantity === 1 ? "pieza" : "piezas"
+    } de ${format_number(length, 2)} × ${format_number(width, 2)} × ${
+      format_number(height, 2)
+    } m`,
     `Dosificación ${mix_label}, desperdicio ${format_number(waste, 2)} %`,
     `Volumen: ${format_volume(volume_m3)}`,
-    `Cemento: ${format_number(cement_bags, 0)} ${cement_bags === 1 ? "bulto" : "bultos"} de 50 kg`,
+    `Cemento: ${format_number(cement_bags, 0)} ${
+      cement_bags === 1 ? "bulto" : "bultos"
+    } de 50 kg`,
     `Arena: ${format_cubic_meters(sand_m3)} m³`,
     `Grava: ${format_cubic_meters(gravel_m3)} m³`,
     `Agua: ${format_number(Math.round(water_liters), 0)} litros`,
@@ -429,7 +738,17 @@ const reset_copy_concrete = setup_copy({
 
 // specs son los campos de la ayuda; compute recibe sus valores y devuelve { area } o { error, invalid_inputs }.
 // "Usar esta área" la escribe en el campo de área, cierra la ayuda y deja el foco en ese campo.
-function setup_area_helper({ specs, compute, area_element, error_element, use_button, target_input, update_target }) {
+function setup_area_helper(
+  {
+    specs,
+    compute,
+    area_element,
+    error_element,
+    use_button,
+    target_input,
+    update_target,
+  },
+) {
   let helper_area = null;
 
   function update() {
@@ -469,8 +788,12 @@ function describe_buckets(gallons) {
   if (gallons <= PAINT_BUCKET_GALLONS) return "";
   const buckets = Math.floor(gallons / PAINT_BUCKET_GALLONS);
   const remaining_gallons = gallons % PAINT_BUCKET_GALLONS;
-  const buckets_text = `${buckets} ${buckets === 1 ? "cuñete" : "cuñetes"} de ${PAINT_BUCKET_GALLONS} galones`;
-  const gallons_text = remaining_gallons ? ` y ${remaining_gallons} ${remaining_gallons === 1 ? "galón" : "galones"}` : "";
+  const buckets_text = `${buckets} ${
+    buckets === 1 ? "cuñete" : "cuñetes"
+  } de ${PAINT_BUCKET_GALLONS} galones`;
+  const gallons_text = remaining_gallons
+    ? ` y ${remaining_gallons} ${remaining_gallons === 1 ? "galón" : "galones"}`
+    : "";
   return `Equivale a ${buckets_text}${gallons_text}.`;
 }
 
@@ -499,18 +822,48 @@ function update_finish() {
   const skip = () => ({});
   const { values, is_ready } = read_fields(
     [
-      { input: dom.finish_area, parse: (text) => parse_decimal(text, { maximum: MAX_FINISH_AREA_M2, unit: "m²", zero_message: "El área debe ser mayor que 0." }) },
+      {
+        input: dom.finish_area,
+        parse: (text) =>
+          parse_decimal(text, {
+            maximum: MAX_FINISH_AREA_M2,
+            unit: "m²",
+            zero_message: "El área debe ser mayor que 0.",
+          }),
+      },
       {
         input: dom.finish_thickness,
-        parse: include_plaster ? (text) => parse_decimal(text, { maximum: MAX_PLASTER_THICKNESS_CM, unit: "cm", zero_message: "El espesor debe ser mayor que 0." }) : skip,
+        parse: include_plaster
+          ? (text) =>
+            parse_decimal(text, {
+              maximum: MAX_PLASTER_THICKNESS_CM,
+              unit: "cm",
+              zero_message: "El espesor debe ser mayor que 0.",
+            })
+          : skip,
       },
       {
         input: dom.finish_coats,
-        parse: include_paint ? (text) => parse_whole_number(text, { minimum: 1, maximum: MAX_PAINT_COATS, unit: "manos", minimum_message: "Mínimo 1 mano." }) : skip,
+        parse: include_paint
+          ? (text) =>
+            parse_whole_number(text, {
+              minimum: 1,
+              maximum: MAX_PAINT_COATS,
+              unit: "manos",
+              minimum_message: "Mínimo 1 mano.",
+            })
+          : skip,
       },
       {
         input: dom.finish_yield,
-        parse: include_paint ? (text) => parse_decimal(text, { maximum: MAX_PAINT_YIELD_M2_PER_GALLON, unit: "m²/gal", zero_message: "El rendimiento debe ser mayor que 0." }) : skip,
+        parse: include_paint
+          ? (text) =>
+            parse_decimal(text, {
+              maximum: MAX_PAINT_YIELD_M2_PER_GALLON,
+              unit: "m²/gal",
+              zero_message: "El rendimiento debe ser mayor que 0.",
+            })
+          : skip,
       },
       { input: dom.finish_waste, parse: parse_waste },
     ],
@@ -528,38 +881,94 @@ function update_finish() {
     return;
   }
 
-  finish_result = { area, thickness, coats, yield_per_gallon, waste, include_plaster, include_paint, cement_bags: 0, sand_m3: 0, gallons: 0 };
+  finish_result = {
+    area,
+    thickness,
+    coats,
+    yield_per_gallon,
+    waste,
+    include_plaster,
+    include_paint,
+    cement_bags: 0,
+    sand_m3: 0,
+    gallons: 0,
+  };
   if (include_plaster) {
     const plaster = calculate_plaster(area, thickness, waste);
-    finish_result.cement_bags = show_units(dom.finish_cement, dom.finish_cement_unit, dom.finish_cement_raw, plaster.cement_bags, "bulto de 50 kg", "bultos de 50 kg");
+    finish_result.cement_bags = show_units(
+      dom.finish_cement,
+      dom.finish_cement_unit,
+      dom.finish_cement_raw,
+      plaster.cement_bags,
+      "bulto de 50 kg",
+      "bultos de 50 kg",
+    );
     finish_result.sand_m3 = plaster.sand_m3;
     dom.finish_sand.textContent = format_cubic_meters(plaster.sand_m3);
   }
   if (include_paint) {
     const paint = calculate_paint(area, coats, yield_per_gallon, waste);
-    finish_result.gallons = show_units(dom.finish_paint, dom.finish_paint_unit, dom.finish_paint_raw, paint.gallons, "galón", "galones");
+    finish_result.gallons = show_units(
+      dom.finish_paint,
+      dom.finish_paint_unit,
+      dom.finish_paint_raw,
+      paint.gallons,
+      "galón",
+      "galones",
+    );
     const buckets_text = describe_buckets(finish_result.gallons);
     dom.finish_buckets.textContent = buckets_text;
     dom.finish_buckets.hidden = !buckets_text;
   }
   dom.copy_finish_button.disabled = false;
-  announce_result("finish", [dom.finish_cement, dom.finish_sand, dom.finish_paint].map((element) => element.textContent).join() + include_plaster + include_paint);
+  announce_result(
+    "finish",
+    [dom.finish_cement, dom.finish_sand, dom.finish_paint].map((element) =>
+      element.textContent
+    ).join() + include_plaster + include_paint,
+  );
 }
 
 function get_finish_text() {
-  const { area, thickness, coats, yield_per_gallon, waste, include_plaster, include_paint, cement_bags, sand_m3, gallons } = finish_result;
-  const jobs = [include_plaster && "Pañete", include_paint && (include_plaster ? "pintura" : "Pintura")].filter(Boolean).join(" y ");
-  const lines = [`${jobs} de ${format_number(area, 2)} m² de paredes, desperdicio ${format_number(waste, 2)} %`];
+  const {
+    area,
+    thickness,
+    coats,
+    yield_per_gallon,
+    waste,
+    include_plaster,
+    include_paint,
+    cement_bags,
+    sand_m3,
+    gallons,
+  } = finish_result;
+  const jobs = [
+    include_plaster && "Pañete",
+    include_paint && (include_plaster ? "pintura" : "Pintura"),
+  ].filter(Boolean).join(" y ");
+  const lines = [
+    `${jobs} de ${format_number(area, 2)} m² de paredes, desperdicio ${
+      format_number(waste, 2)
+    } %`,
+  ];
   if (include_plaster) {
     lines.push(
-      `Cemento para el pañete (${format_number(thickness, 2)} cm): ${format_number(cement_bags, 0)} ${cement_bags === 1 ? "bulto" : "bultos"} de 50 kg`,
+      `Cemento para el pañete (${format_number(thickness, 2)} cm): ${
+        format_number(cement_bags, 0)
+      } ${cement_bags === 1 ? "bulto" : "bultos"} de 50 kg`,
       `Arena para el pañete: ${format_cubic_meters(sand_m3)} m³`,
     );
   }
   if (include_paint) {
     const buckets_text = describe_buckets(gallons);
     lines.push(
-      `Pintura (${format_number(coats, 0)} ${coats === 1 ? "mano" : "manos"}, rinde ${format_number(yield_per_gallon, 2)} m² por galón): ${format_number(gallons, 0)} ${gallons === 1 ? "galón" : "galones"}${buckets_text ? `. ${buckets_text}` : ""}`,
+      `Pintura (${format_number(coats, 0)} ${
+        coats === 1 ? "mano" : "manos"
+      }, rinde ${format_number(yield_per_gallon, 2)} m² por galón): ${
+        format_number(gallons, 0)
+      } ${gallons === 1 ? "galón" : "galones"}${
+        buckets_text ? `. ${buckets_text}` : ""
+      }`,
     );
   }
   return lines.join("\n");
@@ -595,51 +1004,173 @@ function update_floor() {
   reset_copy_floor();
 
   const skip = () => ({});
-  const parse_tile_side = (zero_message) => (text) => parse_decimal(text, { maximum: MAX_TILE_SIDE_CM, unit: "cm", zero_message });
+  const parse_tile_side = (zero_message) => (text) =>
+    parse_decimal(text, {
+      maximum: MAX_TILE_SIDE_CM,
+      unit: "cm",
+      zero_message,
+    });
   const { values, is_ready } = read_fields(
     [
-      { input: dom.floor_area, parse: (text) => parse_decimal(text, { maximum: MAX_FLOOR_AREA_M2, unit: "m²", zero_message: "El área debe ser mayor que 0." }) },
-      { input: dom.floor_tile_width, parse: is_custom_tile ? parse_tile_side("El ancho de la baldosa debe ser mayor que 0.") : skip },
-      { input: dom.floor_tile_length, parse: is_custom_tile ? parse_tile_side("El largo de la baldosa debe ser mayor que 0.") : skip },
-      { input: dom.floor_thickness, parse: (text) => parse_decimal(text, { maximum: MAX_TILE_THICKNESS_MM, unit: "mm", zero_message: "El espesor debe ser mayor que 0." }) },
-      { input: dom.floor_joint, parse: (text) => parse_decimal(text, { maximum: MAX_JOINT_MM, unit: "mm" }) },
-      { input: dom.floor_box, parse: (text) => parse_decimal(text, { maximum: MAX_BOX_AREA_M2, unit: "m²", zero_message: "Los m² de la caja deben ser más de 0." }) },
+      {
+        input: dom.floor_area,
+        parse: (text) =>
+          parse_decimal(text, {
+            maximum: MAX_FLOOR_AREA_M2,
+            unit: "m²",
+            zero_message: "El área debe ser mayor que 0.",
+          }),
+      },
+      {
+        input: dom.floor_tile_width,
+        parse: is_custom_tile
+          ? parse_tile_side("El ancho de la baldosa debe ser mayor que 0.")
+          : skip,
+      },
+      {
+        input: dom.floor_tile_length,
+        parse: is_custom_tile
+          ? parse_tile_side("El largo de la baldosa debe ser mayor que 0.")
+          : skip,
+      },
+      {
+        input: dom.floor_thickness,
+        parse: (text) =>
+          parse_decimal(text, {
+            maximum: MAX_TILE_THICKNESS_MM,
+            unit: "mm",
+            zero_message: "El espesor debe ser mayor que 0.",
+          }),
+      },
+      {
+        input: dom.floor_joint,
+        parse: (text) =>
+          parse_decimal(text, { maximum: MAX_JOINT_MM, unit: "mm" }),
+      },
+      {
+        input: dom.floor_box,
+        parse: (text) =>
+          parse_decimal(text, {
+            maximum: MAX_BOX_AREA_M2,
+            unit: "m²",
+            zero_message: "Los m² de la caja deben ser más de 0.",
+          }),
+      },
       { input: dom.floor_waste, parse: parse_waste },
     ],
     dom.floor_error,
   );
-  const [area, custom_width, custom_length, thickness, joint, box_area, waste] = values;
+  const [area, custom_width, custom_length, thickness, joint, box_area, waste] =
+    values;
 
   if (!is_ready) {
     clear_floor_result();
     return;
   }
 
-  const tile = is_custom_tile ? { width_cm: custom_width, length_cm: custom_length } : FLOOR_TILES[tile_key];
-  const result = calculate_floor(area, tile.width_cm, tile.length_cm, thickness, joint, box_area, waste);
-  const pieces = show_units(dom.floor_pieces, dom.floor_pieces_unit, dom.floor_pieces_raw, result.pieces, "pieza", "piezas");
-  const boxes = show_units(dom.floor_boxes, dom.floor_boxes_unit, dom.floor_boxes_raw, result.boxes, "caja", "cajas");
-  const glue_bags = show_units(dom.floor_glue, dom.floor_glue_unit, dom.floor_glue_raw, result.glue_bags, `bulto de ${GLUE_BAG_KG} kg`, `bultos de ${GLUE_BAG_KG} kg`);
-  const grout_kg = show_units(dom.floor_grout, null, dom.floor_grout_raw, result.grout_kg, "", "", GROUT_DECIMALS);
+  const tile = is_custom_tile
+    ? { width_cm: custom_width, length_cm: custom_length }
+    : FLOOR_TILES[tile_key];
+  const result = calculate_floor(
+    area,
+    tile.width_cm,
+    tile.length_cm,
+    thickness,
+    joint,
+    box_area,
+    waste,
+  );
+  const pieces = show_units(
+    dom.floor_pieces,
+    dom.floor_pieces_unit,
+    dom.floor_pieces_raw,
+    result.pieces,
+    "pieza",
+    "piezas",
+  );
+  const boxes = show_units(
+    dom.floor_boxes,
+    dom.floor_boxes_unit,
+    dom.floor_boxes_raw,
+    result.boxes,
+    "caja",
+    "cajas",
+  );
+  const glue_bags = show_units(
+    dom.floor_glue,
+    dom.floor_glue_unit,
+    dom.floor_glue_raw,
+    result.glue_bags,
+    `bulto de ${GLUE_BAG_KG} kg`,
+    `bultos de ${GLUE_BAG_KG} kg`,
+  );
+  const grout_kg = show_units(
+    dom.floor_grout,
+    null,
+    dom.floor_grout_raw,
+    result.grout_kg,
+    "",
+    "",
+    GROUT_DECIMALS,
+  );
   dom.copy_floor_button.disabled = false;
-  announce_result("floor", [dom.floor_pieces, dom.floor_boxes, dom.floor_glue, dom.floor_grout].map((element) => element.textContent).join());
-  floor_result = { area, tile, thickness, joint, box_area, waste, pieces, boxes, glue_bags, grout_kg };
+  announce_result(
+    "floor",
+    [dom.floor_pieces, dom.floor_boxes, dom.floor_glue, dom.floor_grout].map((
+      element,
+    ) => element.textContent).join(),
+  );
+  floor_result = {
+    area,
+    tile,
+    thickness,
+    joint,
+    box_area,
+    waste,
+    pieces,
+    boxes,
+    glue_bags,
+    grout_kg,
+  };
 }
 
 // Al cambiar la forma de instalar se propone su desperdicio; después se puede ajustar a mano.
 function apply_floor_layout() {
-  dom.floor_waste.value = String(FLOOR_LAYOUT_WASTE_PERCENT[dom.floor_layout.value]);
+  dom.floor_waste.value = String(
+    FLOOR_LAYOUT_WASTE_PERCENT[dom.floor_layout.value],
+  );
   update_floor();
 }
 
 function get_floor_text() {
-  const { area, tile, thickness, joint, box_area, waste, pieces, boxes, glue_bags, grout_kg } = floor_result;
+  const {
+    area,
+    tile,
+    thickness,
+    joint,
+    box_area,
+    waste,
+    pieces,
+    boxes,
+    glue_bags,
+    grout_kg,
+  } = floor_result;
   return [
-    `Piso de ${format_number(area, 2)} m², baldosa de ${format_number(tile.width_cm, 2)} × ${format_number(tile.length_cm, 2)} cm`,
-    `Espesor ${format_number(thickness, 2)} mm, junta ${format_number(joint, 2)} mm, desperdicio ${format_number(waste, 2)} %`,
-    `Baldosas: ${format_number(pieces, 0)} ${pieces === 1 ? "pieza" : "piezas"}`,
-    `Cajas de ${format_number(box_area, 2)} m²: ${format_number(boxes, 0)} ${boxes === 1 ? "caja" : "cajas"}`,
-    `Pegante: ${format_number(glue_bags, 0)} ${glue_bags === 1 ? "bulto" : "bultos"} de ${GLUE_BAG_KG} kg`,
+    `Piso de ${format_number(area, 2)} m², baldosa de ${
+      format_number(tile.width_cm, 2)
+    } × ${format_number(tile.length_cm, 2)} cm`,
+    `Espesor ${format_number(thickness, 2)} mm, junta ${
+      format_number(joint, 2)
+    } mm, desperdicio ${format_number(waste, 2)} %`,
+    `Baldosas: ${format_number(pieces, 0)} ${
+      pieces === 1 ? "pieza" : "piezas"
+    }`,
+    `Cajas de ${format_number(box_area, 2)} m²: ${format_number(boxes, 0)} ${
+      boxes === 1 ? "caja" : "cajas"
+    }`,
+    `Pegante: ${format_number(glue_bags, 0)} ${
+      glue_bags === 1 ? "bulto" : "bultos"
+    } de ${GLUE_BAG_KG} kg`,
     `Boquilla: ${format_number(grout_kg, GROUT_DECIMALS)} kg`,
   ].join("\n");
 }
@@ -658,7 +1189,9 @@ const reset_copy_floor = setup_copy({
 
 // Las casillas se guardan como "true" o "false"; el resto de campos, con su texto
 function read_field_value(id) {
-  return dom[id].type === "checkbox" ? String(dom[id].checked) : dom[id].value.slice(0, MAX_FIELD_LENGTH);
+  return dom[id].type === "checkbox"
+    ? String(dom[id].checked)
+    : dom[id].value.slice(0, MAX_FIELD_LENGTH);
 }
 
 function write_field_value(id, value) {
@@ -667,7 +1200,9 @@ function write_field_value(id, value) {
 }
 
 function get_current_job() {
-  const active_tab = dom.tabs.find((tab) => tab.getAttribute("aria-selected") === "true");
+  const active_tab = dom.tabs.find((tab) =>
+    tab.getAttribute("aria-selected") === "true"
+  );
   return active_tab ? active_tab.dataset.job : DEFAULT_JOB;
 }
 
@@ -680,8 +1215,13 @@ function sanitize_state(stored) {
     if (typeof value !== "string" || value.length > MAX_FIELD_LENGTH) return;
     const input = dom[id];
     // En las listas desplegables solo vale una opción que exista, y en las casillas, sí o no
-    if (input.tagName === "SELECT" && ![...input.options].some((option) => option.value === value)) return;
-    if (input.type === "checkbox" && value !== "true" && value !== "false") return;
+    if (
+      input.tagName === "SELECT" &&
+      ![...input.options].some((option) => option.value === value)
+    ) return;
+    if (input.type === "checkbox" && value !== "true" && value !== "false") {
+      return;
+    }
     fields[id] = value;
   });
   return { job: jobs.includes(stored?.job) ? stored.job : DEFAULT_JOB, fields };
@@ -698,7 +1238,12 @@ function load_state() {
 }
 
 function save_state() {
-  const state = { job: get_current_job(), fields: Object.fromEntries(FIELD_IDS.map((id) => [id, read_field_value(id)])) };
+  const state = {
+    job: get_current_job(),
+    fields: Object.fromEntries(
+      FIELD_IDS.map((id) => [id, read_field_value(id)]),
+    ),
+  };
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
@@ -716,13 +1261,16 @@ function select_job(job_key) {
     tab.setAttribute("aria-selected", String(is_active));
     // Solo la pestaña activa entra en el orden de Tab; con las flechas se pasa a las demás.
     tab.tabIndex = is_active ? 0 : -1;
-    document.getElementById(tab.getAttribute("aria-controls")).hidden = !is_active;
+    document.getElementById(tab.getAttribute("aria-controls")).hidden =
+      !is_active;
   });
   save_state();
 }
 
 function handle_tab_keydown(event) {
-  const current_index = dom.tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true");
+  const current_index = dom.tabs.findIndex((tab) =>
+    tab.getAttribute("aria-selected") === "true"
+  );
   const last_index = dom.tabs.length - 1;
   const next_index = {
     ArrowRight: current_index === last_index ? 0 : current_index + 1,
@@ -741,28 +1289,60 @@ function handle_tab_keydown(event) {
 // ---------------------------------------------------------------------------
 
 function setup_events() {
-  dom.tabs.forEach((tab) => tab.addEventListener("click", () => select_job(tab.dataset.job)));
+  dom.tabs.forEach((tab) =>
+    tab.addEventListener("click", () => select_job(tab.dataset.job))
+  );
   dom.tab_list.addEventListener("keydown", handle_tab_keydown);
 
-  JOB_FIELD_IDS.wall.forEach((id) => dom[id].addEventListener("input", update_wall));
-  JOB_FIELD_IDS.concrete.forEach((id) => dom[id].addEventListener("input", update_concrete));
-  JOB_FIELD_IDS.finish.forEach((id) => dom[id].addEventListener("input", update_finish));
+  JOB_FIELD_IDS.wall.forEach((id) =>
+    dom[id].addEventListener("input", update_wall)
+  );
+  JOB_FIELD_IDS.concrete.forEach((id) =>
+    dom[id].addEventListener("input", update_concrete)
+  );
+  JOB_FIELD_IDS.finish.forEach((id) =>
+    dom[id].addEventListener("input", update_finish)
+  );
   // El desperdicio del piso lo escribe la persona; la forma de instalar solo lo propone
-  JOB_FIELD_IDS.floor.filter((id) => id !== "floor_layout").forEach((id) => dom[id].addEventListener("input", update_floor));
+  JOB_FIELD_IDS.floor.filter((id) => id !== "floor_layout").forEach((id) =>
+    dom[id].addEventListener("input", update_floor)
+  );
   dom.floor_layout.addEventListener("input", apply_floor_layout);
 
-  const parse_helper_side = (zero_message) => (text) => parse_decimal(text, { maximum: MAX_WALL_SIDE_M, unit: "m", zero_message });
+  const parse_helper_side = (zero_message) => (text) =>
+    parse_decimal(text, { maximum: MAX_WALL_SIDE_M, unit: "m", zero_message });
   setup_area_helper({
     specs: [
-      { input: dom.finish_helper_length, parse: parse_helper_side("El largo debe ser mayor que 0.") },
-      { input: dom.finish_helper_height, parse: parse_helper_side("El alto debe ser mayor que 0.") },
-      { input: dom.finish_helper_openings, parse: (text) => parse_decimal(text, { maximum: MAX_WALL_OPENINGS_M2, unit: "m²" }) },
+      {
+        input: dom.finish_helper_length,
+        parse: parse_helper_side("El largo debe ser mayor que 0."),
+      },
+      {
+        input: dom.finish_helper_height,
+        parse: parse_helper_side("El alto debe ser mayor que 0."),
+      },
+      {
+        input: dom.finish_helper_openings,
+        parse: (text) =>
+          parse_decimal(text, { maximum: MAX_WALL_OPENINGS_M2, unit: "m²" }),
+      },
     ],
     compute: ([length, height, openings]) => {
       if (length * height > MAX_FINISH_AREA_M2) {
-        return { error: `El área no puede pasar de ${format_number(MAX_FINISH_AREA_M2, 0)}${NBSP}m².`, invalid_inputs: [dom.finish_helper_length, dom.finish_helper_height] };
+        return {
+          error: `El área no puede pasar de ${
+            format_number(MAX_FINISH_AREA_M2, 0)
+          }${NBSP}m².`,
+          invalid_inputs: [dom.finish_helper_length, dom.finish_helper_height],
+        };
       }
-      if (openings >= length * height) return { error: "Las puertas y ventanas deben ser menores que el área de las paredes.", invalid_inputs: [dom.finish_helper_openings] };
+      if (openings >= length * height) {
+        return {
+          error:
+            "Las puertas y ventanas deben ser menores que el área de las paredes.",
+          invalid_inputs: [dom.finish_helper_openings],
+        };
+      }
       return { area: length * height - openings };
     },
     area_element: dom.finish_helper_area,
@@ -773,12 +1353,23 @@ function setup_events() {
   });
   setup_area_helper({
     specs: [
-      { input: dom.floor_helper_length, parse: parse_helper_side("El largo debe ser mayor que 0.") },
-      { input: dom.floor_helper_width, parse: parse_helper_side("El ancho debe ser mayor que 0.") },
+      {
+        input: dom.floor_helper_length,
+        parse: parse_helper_side("El largo debe ser mayor que 0."),
+      },
+      {
+        input: dom.floor_helper_width,
+        parse: parse_helper_side("El ancho debe ser mayor que 0."),
+      },
     ],
     compute: ([length, width]) => {
       if (length * width > MAX_FLOOR_AREA_M2) {
-        return { error: `El área no puede pasar de ${format_number(MAX_FLOOR_AREA_M2, 0)}${NBSP}m².`, invalid_inputs: [dom.floor_helper_length, dom.floor_helper_width] };
+        return {
+          error: `El área no puede pasar de ${
+            format_number(MAX_FLOOR_AREA_M2, 0)
+          }${NBSP}m².`,
+          invalid_inputs: [dom.floor_helper_length, dom.floor_helper_width],
+        };
       }
       return { area: length * width };
     },
@@ -791,7 +1382,9 @@ function setup_events() {
 }
 
 const saved_state = load_state();
-Object.entries(saved_state.fields).forEach(([id, value]) => write_field_value(id, value));
+Object.entries(saved_state.fields).forEach(([id, value]) =>
+  write_field_value(id, value)
+);
 setup_events();
 update_wall();
 update_concrete();

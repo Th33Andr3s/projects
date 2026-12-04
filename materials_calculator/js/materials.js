@@ -18,7 +18,10 @@ const MILLIMETERS_PER_CENTIMETER = 10;
 const MORTAR_1_4 = { cement_bags: 8, sand_m3: 1.1 };
 
 function mortar_materials(volume_m3) {
-  return { cement_bags: volume_m3 * MORTAR_1_4.cement_bags, sand_m3: volume_m3 * MORTAR_1_4.sand_m3 };
+  return {
+    cement_bags: volume_m3 * MORTAR_1_4.cement_bags,
+    sand_m3: volume_m3 * MORTAR_1_4.sand_m3,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -39,17 +42,26 @@ export const WALL_PIECES = {
 
 // Piezas por metro cuadrado: cada pieza ocupa su cara más la junta.
 function pieces_per_square_meter(piece) {
-  return SQUARE_CENTIMETERS_PER_SQUARE_METER / ((piece.length_cm + WALL_JOINT_CM) * (piece.height_cm + WALL_JOINT_CM));
+  return SQUARE_CENTIMETERS_PER_SQUARE_METER /
+    ((piece.length_cm + WALL_JOINT_CM) * (piece.height_cm + WALL_JOINT_CM));
 }
 
 // Mortero de pega por metro cuadrado: lo que no ocupan las piezas, en todo el espesor del muro. Para los bloques
 // huecos da un poco más del que se gasta de verdad, lo que va del lado de comprar de más.
 function mortar_per_square_meter(piece) {
-  const face_area_m2 = (piece.length_cm * piece.height_cm) / SQUARE_CENTIMETERS_PER_SQUARE_METER;
-  return (piece.wall_thickness_cm / PERCENT) * (1 - pieces_per_square_meter(piece) * face_area_m2);
+  const face_area_m2 = (piece.length_cm * piece.height_cm) /
+    SQUARE_CENTIMETERS_PER_SQUARE_METER;
+  return (piece.wall_thickness_cm / PERCENT) *
+    (1 - pieces_per_square_meter(piece) * face_area_m2);
 }
 
-export function calculate_wall(length_m, height_m, openings_m2, piece_key, waste_percent) {
+export function calculate_wall(
+  length_m,
+  height_m,
+  openings_m2,
+  piece_key,
+  waste_percent,
+) {
   const piece = WALL_PIECES[piece_key];
   const net_area_m2 = length_m * height_m - openings_m2;
   const waste_factor = 1 + waste_percent / PERCENT;
@@ -68,14 +80,41 @@ export function calculate_wall(length_m, height_m, openings_m2, piece_key, waste
 
 // Por metro cúbico de concreto. usage dice para qué sirve cada dosificación.
 export const CONCRETE_MIXES = {
-  mix_1_2_3: { cement_bags: 8.5, sand_m3: 0.55, gravel_m3: 0.8, water_liters: 190, usage: "Para losas, columnas y vigas: concreto de unos 21 MPa (3000 psi)." },
-  mix_1_2_4: { cement_bags: 7, sand_m3: 0.55, gravel_m3: 0.9, water_liters: 180, usage: "Para vigas y zapatas corrientes: concreto de unos 17,5 MPa (2500 psi)." },
-  mix_1_3_5: { cement_bags: 5, sand_m3: 0.6, gravel_m3: 0.95, water_liters: 170, usage: "Para pisos y solados: concreto de unos 14 MPa (2000 psi)." },
+  mix_1_2_3: {
+    cement_bags: 8.5,
+    sand_m3: 0.55,
+    gravel_m3: 0.8,
+    water_liters: 190,
+    usage: "Para losas, columnas y vigas: concreto de unos 21 MPa (3000 psi).",
+  },
+  mix_1_2_4: {
+    cement_bags: 7,
+    sand_m3: 0.55,
+    gravel_m3: 0.9,
+    water_liters: 180,
+    usage:
+      "Para vigas y zapatas corrientes: concreto de unos 17,5 MPa (2500 psi).",
+  },
+  mix_1_3_5: {
+    cement_bags: 5,
+    sand_m3: 0.6,
+    gravel_m3: 0.95,
+    water_liters: 170,
+    usage: "Para pisos y solados: concreto de unos 14 MPa (2000 psi).",
+  },
 };
 
-export function calculate_concrete(length_m, width_m, height_m, quantity, mix_key, waste_percent) {
+export function calculate_concrete(
+  length_m,
+  width_m,
+  height_m,
+  quantity,
+  mix_key,
+  waste_percent,
+) {
   const mix = CONCRETE_MIXES[mix_key];
-  const volume_m3 = length_m * width_m * height_m * quantity * (1 + waste_percent / PERCENT);
+  const volume_m3 = length_m * width_m * height_m * quantity *
+    (1 + waste_percent / PERCENT);
   return {
     volume_m3,
     cement_bags: volume_m3 * mix.cement_bags,
@@ -93,13 +132,22 @@ export function calculate_concrete(length_m, width_m, height_m, quantity, mix_ke
 export const PAINT_BUCKET_GALLONS = 5;
 
 export function calculate_plaster(area_m2, thickness_cm, waste_percent) {
-  const volume_m3 = area_m2 * (thickness_cm / PERCENT) * (1 + waste_percent / PERCENT);
+  const volume_m3 = area_m2 * (thickness_cm / PERCENT) *
+    (1 + waste_percent / PERCENT);
   return { volume_m3, ...mortar_materials(volume_m3) };
 }
 
 // Rendimiento: metros cuadrados que cubre un galón en una mano, como dice el envase
-export function calculate_paint(area_m2, coats, yield_m2_per_gallon, waste_percent) {
-  return { gallons: ((area_m2 * coats) / yield_m2_per_gallon) * (1 + waste_percent / PERCENT) };
+export function calculate_paint(
+  area_m2,
+  coats,
+  yield_m2_per_gallon,
+  waste_percent,
+) {
+  return {
+    gallons: ((area_m2 * coats) / yield_m2_per_gallon) *
+      (1 + waste_percent / PERCENT),
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -125,14 +173,27 @@ export const GLUE_BAG_KG = 25;
 // Densidad de la boquilla (la lechada) en kilos por litro, de la fórmula habitual de los fabricantes
 const GROUT_DENSITY_KG_PER_LITER = 1.6;
 
-export function calculate_floor(area_m2, tile_width_cm, tile_length_cm, thickness_mm, joint_mm, box_area_m2, waste_percent) {
+export function calculate_floor(
+  area_m2,
+  tile_width_cm,
+  tile_length_cm,
+  thickness_mm,
+  joint_mm,
+  box_area_m2,
+  waste_percent,
+) {
   const waste_factor = 1 + waste_percent / PERCENT;
-  const tile_area_m2 = (tile_width_cm * tile_length_cm) / SQUARE_CENTIMETERS_PER_SQUARE_METER;
+  const tile_area_m2 = (tile_width_cm * tile_length_cm) /
+    SQUARE_CENTIMETERS_PER_SQUARE_METER;
   const width_mm = tile_width_cm * MILLIMETERS_PER_CENTIMETER;
   const length_mm = tile_length_cm * MILLIMETERS_PER_CENTIMETER;
   // Boquilla por m² = (A + B) / (A × B) × espesor × junta × densidad, con los lados A y B en milímetros
-  const grout_kg_per_m2 = ((width_mm + length_mm) / (width_mm * length_mm)) * thickness_mm * joint_mm * GROUT_DENSITY_KG_PER_LITER;
-  const glue_kg_per_m2 = Math.max(tile_width_cm, tile_length_cm) <= SMALL_TILE_MAX_SIDE_CM ? GLUE_KG_PER_M2_SMALL_TILE : GLUE_KG_PER_M2_LARGE_TILE;
+  const grout_kg_per_m2 = ((width_mm + length_mm) / (width_mm * length_mm)) *
+    thickness_mm * joint_mm * GROUT_DENSITY_KG_PER_LITER;
+  const glue_kg_per_m2 =
+    Math.max(tile_width_cm, tile_length_cm) <= SMALL_TILE_MAX_SIDE_CM
+      ? GLUE_KG_PER_M2_SMALL_TILE
+      : GLUE_KG_PER_M2_LARGE_TILE;
   return {
     pieces: (area_m2 * waste_factor) / tile_area_m2,
     boxes: (area_m2 * waste_factor) / box_area_m2,
