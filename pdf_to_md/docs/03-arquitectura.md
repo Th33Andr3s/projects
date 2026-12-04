@@ -1,9 +1,9 @@
 # Arquitectura y sistema de diseño — Convertidor de PDF a Markdown
 
-Última actualización: 2026-12-03 (pulido de D-38: sección 5.9 y resultado de la política de seguridad en la sección 6; antes, propuesta de la fase 2: lectura ampliada de pdf.js, formato, índice, imágenes, tablas y notas al pie; avisos de D-31 a D-33)
-Estado: refleja la propuesta técnica y de diseño de la fase 1, aprobada el 2026-12-02 (D-07 en `02-decisiones-tecnicas.md`), y la de la fase 2, aprobada el 2026-12-03 (D-24), con las respuestas del titular a sus dudas (D-25 a D-29 y D-31 a D-33). La fase 2 está aprobada pero no implementada: lo que este documento dice de ella es el diseño. La fase 3 tendrá su propia propuesta.
+Última actualización: 2026-12-03 (propuesta de la fase 3, D-50: fondo 3D con Three.js, con las respuestas D-42 a D-49; antes, pulido de D-38: sección 5.9 y resultado de la política de seguridad en la sección 6; antes, propuesta de la fase 2: lectura ampliada de pdf.js, formato, índice, imágenes, tablas y notas al pie; avisos de D-31 a D-33)
+Estado: refleja la propuesta técnica y de diseño de la fase 1, aprobada el 2026-12-02 (D-07 en `02-decisiones-tecnicas.md`); la de la fase 2, aprobada el 2026-12-03 (D-24), con las respuestas del titular a sus dudas (D-25 a D-29 y D-31 a D-33); y la de la fase 3, aprobada el 2026-12-03 (D-50), con las respuestas del titular a sus dudas (D-42 a D-49). Las fases 1 y 2 están implementadas y cerradas (D-22 y D-37), y el pulido terminó (D-40); sus resultados medidos están en los informes de `pruebas/`. La fase 3 está aprobada pero no implementada: lo que este documento dice de ella es el diseño.
 
-Fuentes: `01-plan-de-trabajo.md` (RF-01 a RF-15, RNF-01 a RNF-09), `02-decisiones-tecnicas.md` (D-01 a D-07, D-24 a D-29 y D-31 a D-33) y `../../CLAUDE.md`.
+Fuentes: `01-plan-de-trabajo.md` (RF-01 a RF-16, RNF-01 a RNF-10), `02-decisiones-tecnicas.md` (D-01 a D-07, D-24 a D-29, D-31 a D-33, D-38, D-39 y D-41 a D-50) y `../../CLAUDE.md`.
 
 En este documento, **comprobado** quiere decir que se ejecutó o se midió; **leído**, que se dedujo del código o de la documentación; **hipótesis**, que falta probarlo.
 
@@ -14,13 +14,14 @@ En este documento, **comprobado** quiere decir que se ejecutó o se midió; **le
 | HTML5, CSS3, JavaScript (módulos ES) | — | — | Toda la web. Sin frameworks ni compilación |
 | pdf.js (`pdfjs-dist`), compilación `legacy` | 6.5.438 | Apache 2.0 | Leer el PDF en el navegador. Por jsDelivr |
 | Font Awesome Free | 6.7.2 | Iconos CC BY 4.0, fuentes OFL 1.1, código MIT | Iconos. Por cdnjs |
+| Three.js (`three`) | 0.170.0 | MIT | Fase 3: el fondo 3D. Por jsDelivr |
 | Deno | 2.9.8 | MIT | Solo desarrollo: formato y análisis. No se publica ni entra al repositorio |
 | Python | 3.14 (el del equipo) | — | Solo desarrollo: `../dev_server.py` y el lanzador de pruebas |
 | Chrome | El del equipo (158 el 2026-12-02) | — | Solo desarrollo: ejecutar las pruebas sin ventana |
 
 Versiones y licencias verificadas el 2026-12-02 en el registro npm, en las publicaciones oficiales de GitHub de cada proyecto, en jsDelivr y en cdnjs.
 
-Las fases 1 y 2 no usan Three.js, Lottie, Inter ni Supabase. Tampoco `localStorage` ni ningún otro almacenamiento (RNF-02).
+Las fases 1 y 2 no usan Three.js. La fase 3 lo añade para el fondo (D-50). Ninguna fase usa Lottie, Inter ni Supabase. Tampoco `localStorage` ni ningún otro almacenamiento (RNF-02).
 
 **La fase 2 no añade ninguna pieza ni cambia ninguna versión** (D-24). Todo sale de pdf.js 6.5.438. Comprobado de nuevo el 2026-12-03: en el registro npm sigue siendo la última versión, no está retirada y su licencia es Apache 2.0; el archivo de la versión fijada sigue en jsDelivr.
 
@@ -68,6 +69,49 @@ Comprobado el 2026-12-03 con sondas temporales fuera del repositorio, en Chrome 
 
 No comprobado: el tiempo y la memoria en un celular, y la memoria que ocupan las imágenes dentro del hilo de lectura (sección 10).
 
+### Carga de Three.js (fase 3, D-50)
+
+Es la versión que ya fija 2.3 de `../../CLAUDE.md` para todo el repositorio. No entra ninguna dependencia nueva al repositorio ni ningún servidor nuevo: sale de jsDelivr, como pdf.js.
+
+Las dos claves de 2.3 se añaden al `importmap` de `index.html`, junto a las de pdf.js:
+
+```
+"three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+"three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+```
+
+- La versión se escribe **solo ahí**.
+- La librería se carga con `import("three")` **dentro** de `js/animations.js`, nunca con un `import` al inicio del archivo. Si el CDN falla, el convertidor no se entera: la web queda como hoy, sin fondo (2.10 de `../../CLAUDE.md`).
+- Se descarga después de pintar la página, no antes.
+- **Antes de cargarla se comprueba que hay WebGL**, con un lienzo de prueba. Sin WebGL no se descarga la librería ni se crea el dibujo.
+- Peso: 207 KB comprimidos (1,3 MB sin comprimir) en cada primera visita, aunque no se convierta nada.
+
+Verificado el 2026-12-03, dos veces (al proponer y al escribir este documento):
+
+- Registro npm: `three` 0.170.0 existe, licencia MIT, no retirada, publicada el 2024-10-31. La última es 0.187.0. No se sube: 0.170.0 es la versión del repositorio y cambiarla es otra decisión.
+- jsDelivr: `three.module.js` de 0.170.0 responde 200; 207.048 bytes comprimido con Brotli.
+- Vulnerabilidades: consulta a OSV (`api.osv.dev`) para `three` 0.170.0: ninguna conocida.
+- Leído en su código publicado: Three.js 0.170.0 no usa `eval` ni `new Function`.
+
+Comprobado el 2026-12-03 con un prototipo temporal fuera del repositorio (copia del proyecto con un `animations.js` de prueba, Chrome 158 sin ventana, `../dev_server.py`, libro de 142 páginas del titular leído desde su equipo, sin copiarlo):
+
+- **Con la política de la sección 6, sin tocarla:** cero errores, avisos e infracciones al cargar Three.js, dibujar y convertir el libro. Solo peticiones GET al servidor local, a jsDelivr y a cdnjs.
+- **Con las banderas de las pruebas del proyecto (`--disable-gpu`)** WebGL funciona por software y la consola queda limpia.
+- **Sin WebGL (`--disable-3d-apis`):** con la comprobación previa, cero mensajes y Three.js no se descarga. Sin ella, Three.js escribe 3 errores en la consola (RNF-09).
+- **Se detiene:** 0 cuadros dibujados durante la conversión del libro; vuelve a moverse al mostrar el resultado.
+- **Movimiento reducido:** dos capturas con un segundo de diferencia, idénticas. Sin esa preferencia, distintas.
+- **Tiempo del libro**, mediana de 7 conversiones por serie (se descartan las 2 primeras):
+
+| Serie | Sin tarjeta gráfica | Con tarjeta gráfica |
+|---|---|---|
+| Sin fondo | 1250 y 1238 ms | 1241 ms |
+| Fondo detenido | 1322 y 1152 ms | 1203 ms |
+| Fondo sin detener | 1399 ms | 1194 ms |
+
+En ese computador no hay diferencia medible: las series varían entre sí unos 100 ms por ruido. Detener el fondo lo pide RF-16; donde puede pesar es en un celular (hipótesis, no medido).
+
+**El prototipo no es el código final.** Las cifras son indicativas: Violeta mide sobre lo que escriba Damián (sección 8.2).
+
 ## 2. Componentes
 
 ```mermaid
@@ -81,8 +125,11 @@ flowchart TD
     CONV --> INLINE[js/inline_text.js<br/>negrita, cursiva, URL, guiones e índice]
     CONV --> SET[js/conversion_settings.js<br/>umbrales y palabras con nombre]
     READER --> PDFJS[(pdf.js por CDN<br/>hilo de lectura aparte)]
+    MAIN --> ANIM[js/animations.js<br/>fondo 3D, fase 3:<br/>único módulo que conoce Three.js]
+    ANIM --> THREE[(Three.js por CDN<br/>carga bajo demanda)]
     TESTS[tests/] --> CONV
     TESTS --> READER
+    TESTS --> ANIM
 ```
 
 `page_regions.js`, `footnotes.js` e `inline_text.js` son de la fase 2 (D-24). Son lógica pura, como `markdown_converter.js`: no conocen pdf.js ni la pantalla, y cada uno tiene su archivo de pruebas. Leen sus umbrales de `conversion_settings.js`. Se separan porque `markdown_converter.js` ya tiene 730 líneas; 2.5 de `../../CLAUDE.md` permite dividir la lógica en más archivos dentro de `js/`.
@@ -98,6 +145,42 @@ La fase 2 mantiene las cuatro reglas. Dos consecuencias:
 
 - **Las marcas son textos.** `[Imagen: …]`, `[Imagen]` y `[Tabla: no se pudo reconstruir]` viven en `texts.js`. `main.js` se las pasa al conversor; la lógica no las escribe.
 - **Las palabras que reconocen un título de figura o de tabla** (figura, tabla, cuadro, gráfico, ilustración y sus formas en inglés) viven en `conversion_settings.js`, escritas sin tildes y comparadas sin tildes.
+
+### El fondo 3D (fase 3, D-50) — `animations.js`
+
+Toda la animación vive en `js/animations.js` (2.10 de `../../CLAUDE.md`). Es el único módulo que conoce Three.js. Exporta tres funciones:
+
+| Función | Qué hace |
+|---|---|
+| `shouldAnimate(conditions)` | La única regla. Pura: no toca la pantalla ni Three.js |
+| `startBackground(canvas)` | Comprueba WebGL, carga Three.js, arma la escena y arranca |
+| `setBackgroundConverting(converting)` | Avisa de que la conversión empieza o termina |
+
+- **Una sola regla, pura y probada:** `shouldAnimate({ reducedMotion, pageHidden, converting, contextLost })` devuelve verdadero solo si las cuatro son falsas. Se prueba sin WebGL y sin cargar Three.js.
+- **`main.js` solo hace tres llamadas:** arrancar el fondo, avisar al entrar al estado Convirtiendo y avisar al salir de él (a Resultado, a Error o a Inicio por Cancelar). Sigue sin contener reglas.
+- **El convertidor no depende del fondo.** Si Three.js no carga, no hay WebGL o el dibujo falla, la conversión funciona igual y la consola queda limpia (RNF-09).
+
+Cuándo se mueve y cuándo no:
+
+| Situación | Qué pasa |
+|---|---|
+| Convirtiendo (RF-16) | Se **cancela el bucle de dibujo** (`requestAnimationFrame`); no basta con ocultarlo. El lienzo conserva el último cuadro. Vuelve a moverse al salir del estado Convirtiendo |
+| Movimiento reducido (RNF-10) | Un solo cuadro quieto, como en la colección |
+| Pestaña oculta (RNF-10) | Bucle cancelado |
+| Sin WebGL | No hay fondo y Three.js no se descarga |
+| Llega un PDF antes de que Three.js termine de bajar | La escena se arma al acabar la conversión |
+
+Límites de la colección, que se mantienen: 30 cuadros por segundo como máximo, `pixelRatio` hasta 2, ajuste al cambiar el tamaño de la ventana, 16 piezas en escritorio y 8 en celular.
+
+**Estado observable para las pruebas:** el lienzo lleva el atributo `data-animation`, con uno de tres valores.
+
+| Valor | Significado |
+|---|---|
+| `off` | No hay fondo: sin WebGL, o la librería aún no cargó o no pudo cargar |
+| `still` | Hay escena dibujada y el bucle está detenido |
+| `running` | El bucle dibuja |
+
+Violeta lo lee sin depender de la tarjeta gráfica.
 
 ### Flujo de una conversión
 
@@ -131,7 +214,7 @@ El PDF sin texto no es un error de lectura: lo decide `main.js` con el resultado
 
 ## 3. Estructura de carpetas
 
-La de 2.5 de `../../CLAUDE.md`. Archivos de las fases 1 y 2:
+La de 2.5 de `../../CLAUDE.md`. Archivos de las fases 1, 2 y 3:
 
 ```
 pdf_to_md/
@@ -153,6 +236,7 @@ pdf_to_md/
 │   ├── page_regions.js       # Fase 2
 │   ├── footnotes.js          # Fase 2
 │   ├── inline_text.js        # Fase 2
+│   ├── animations.js         # Fase 3
 │   └── conversion_settings.js
 ├── tests/
 │   ├── index.html            # Página de pruebas
@@ -167,9 +251,9 @@ pdf_to_md/
 ```
 
 - Cada módulo nuevo de la fase 2 lleva su archivo `*.test.js` en `tests/`.
-- `js/animations.js` no se crea en las fases 1 y 2: no hay animación hasta la fase 3.
+- `js/animations.js` se crea en la fase 3, con su archivo `tests/animations.test.js`. Las fases 1 y 2 no tienen animación.
 - `js/config.js` no se crea: es solo para Supabase.
-- `CREDITS.md` registra pdf.js y Font Awesome.
+- `CREDITS.md` registra pdf.js y Font Awesome. En la fase 3 se le añade la fila de Three.js 0.170.0, MIT.
 - Las muestras del titular no entran al repositorio. Los PDF de `tests/` se hacen para el proyecto, con contenido inventado y sin datos de nadie.
 
 ## 4. Modelo de datos
@@ -228,6 +312,8 @@ Además de las páginas, la lectura y la conversión entregan dos cuentas para l
 
 Estado de la interfaz, también solo en memoria: pantalla actual (sección 7.5) y si el resultado ya se copió o se descargó (RF-07).
 
+La fase 3 no cambia el modelo de datos. El fondo solo guarda en memoria sus cuatro condiciones (movimiento reducido, pestaña oculta, convirtiendo y contexto de dibujo perdido), y no guarda nada entre visitas.
+
 ## 5. Cómo se cumple cada requisito
 
 | Requisito | Solución |
@@ -247,12 +333,14 @@ Estado de la interfaz, también solo en memoria: pantalla actual (sección 7.5) 
 | RF-13 | Una marca por imagen, con su pie de figura si lo tiene (5.6, D-27, D-28) |
 | RF-14 | Tablas por líneas dibujadas, con respaldo por título (5.7). Aproximación |
 | RF-15 | Llamadas y notas de Markdown, numeradas seguidas (5.8, D-26). Aproximación |
+| RF-16 | Tarjeta central (7.1) y fondo 3D con Three.js que cancela su bucle de dibujo mientras convierte (sección 2, 7.8, D-50) |
 | RNF-01 | pdf.js no envía datos. La política de la sección 6 limita las conexiones a los dos CDN |
 | RNF-02 | No se usa ningún almacenamiento |
 | RNF-03 | Lectura en hilo aparte, página a página. El tiempo se mide con el libro |
 | RNF-04 a RNF-07 | Sistema de diseño, sección 7 |
 | RNF-08 | Todos los textos en `js/texts.js` |
-| RNF-09 | Sin `console` en el código; rutas de recursos de pdf.js declaradas; política comprobada sin infracciones |
+| RNF-09 | Sin `console` en el código; rutas de recursos de pdf.js declaradas; política comprobada sin infracciones. Fase 3: WebGL se comprueba antes de cargar Three.js |
+| RNF-10 | `shouldAnimate` (sección 2): con movimiento reducido, un solo cuadro quieto; con la pestaña oculta, bucle cancelado |
 
 ### 5.1 Reglas de títulos, párrafos y listas (RF-08)
 
@@ -272,7 +360,7 @@ Los umbrales de 5.1 y 5.2 (cuánto más grande es un título, alto de las franja
 
 **Estas reglas son una hipótesis** hasta probarlas con las tres muestras del titular.
 
-Las reglas de 5.3 a 5.8 son de la fase 2 (D-24 a D-29). El formato de salida de cada una es parte de lo aprobado. Su viabilidad se comprobó con sondas sobre las muestras; el conversor final no existe todavía, así que **sus umbrales son una hipótesis** hasta la prueba de Violeta. Los umbrales nuevos son constantes con nombre en `conversion_settings.js`.
+Las reglas de 5.3 a 5.8 son de la fase 2 (D-24 a D-29). El formato de salida de cada una es parte de lo aprobado. Su viabilidad se comprobó con sondas sobre las muestras antes de implementar. La fase 2 ya está implementada y probada (D-37): los aciertos y fallos medidos con el conversor final están en los informes de `pruebas/`. Los umbrales nuevos son constantes con nombre en `conversion_settings.js`.
 
 ### 5.3 Negrita y cursiva (RF-10) — `inline_text.js`
 
@@ -365,7 +453,7 @@ Reglas que se añaden a 5.1, 5.4 y 5.6. Sus umbrales son constantes con nombre e
 ## 6. Privacidad y seguridad
 
 - El PDF se lee con `file.arrayBuffer()` y se entrega a pdf.js. No hay ninguna petición de red con datos del PDF.
-- Las únicas peticiones son descargas desde dos servidores: `cdn.jsdelivr.net` (pdf.js) y `cdnjs.cloudflare.com` (Font Awesome).
+- Las únicas peticiones son descargas desde dos servidores: `cdn.jsdelivr.net` (pdf.js y, desde la fase 3, Three.js) y `cdnjs.cloudflare.com` (Font Awesome).
 - El texto del PDF se muestra como valor de un área de texto, nunca como HTML (guía I.4, W-44).
 - pdf.js 6.5.438 no usa `eval` (leído en su código publicado).
 
@@ -393,11 +481,19 @@ Comprobado el 2026-12-02 en Chrome 158 con una página temporal: cero infraccion
 - **No comprobado: un PDF con imágenes JPEG 2000 o JBIG2.** pdf.js puede decodificarlas con WebAssembly (carpeta `wasm/`) y la política no lo permite expresamente. No había un PDF así para probarlo. **Es la primera comprobación de Damián en el paso 2.3.** Si sale un error de consola, vale la condición aprobada: la política se retira y se informa; cualquier otro ajuste es una decisión nueva del titular.
 - Las marcas y las tablas son texto dentro del área de texto, nunca HTML. El `<br>` de una celda es texto del Markdown; la página no lo interpreta (guía I.4, W-44).
 
+### Fase 3: la política no cambia
+
+- El fondo no cambia la política (D-39 y D-50). Three.js sale de `cdn.jsdelivr.net`, que `script-src` ya permite.
+- **Una petición más al abrir la página:** la descarga de Three.js desde jsDelivr. Hasta la fase 2, la página inicial solo pedía Font Awesome. No lleva datos del PDF: RNF-01 no cambia.
+- Comprobado el 2026-12-03 con el prototipo de la sección 1 y la política actual: cero errores, avisos e infracciones al cargar Three.js, dibujar y convertir el libro.
+- Sigue valiendo la condición aprobada: si la política produce algún error de consola, en local o publicada, se retira y se informa.
+- **No comprobado: la política en la web publicada.** Nunca se ha visto publicada. La comprueba el titular o el responsable técnico al publicar (D-49, sección 8.5).
+
 ## 7. Sistema de diseño
 
 ### 7.1 Identidad
 
-Sobria y de confianza. Una tarjeta central sobre un fondo liso con un degradado suave. El modo oscuro reutiliza los colores de la colección; el claro es nuevo. Sigue el modo del equipo con `prefers-color-scheme`, sin botón (RNF-07). El fondo 3D llega en la fase 3.
+Sobria y de confianza. Una tarjeta central sobre un fondo liso con un degradado suave. El modo oscuro reutiliza los colores de la colección; el claro es nuevo. Sigue el modo del equipo con `prefers-color-scheme`, sin botón (RNF-07). El fondo 3D es de la fase 3 (7.8).
 
 **La fase 2 no cambia el sistema de diseño** (D-24): no hay pantallas, componentes, colores ni estados nuevos, y no hace falta muestra visual. Solo añade textos (7.6). El aviso de D-29 usa el mensaje de estado de tipo aviso que ya existe (7.4), en el estado Resultado, igual que el de D-12. Cuando coinciden los dos (D-32), se muestran en un solo recuadro de aviso, cada frase en su línea: no cambia el HTML ni se añaden componentes (D-33).
 
@@ -546,6 +642,37 @@ Textos de la fase 2, todos en `js/texts.js`:
 - La página sigue usable con el zoom al 200 %.
 - Lo que no se pruebe con un lector de pantalla real se declara como no probado (guía D.3).
 
+### 7.8 Fondo 3D (fase 3, D-42 y D-50)
+
+**Motivo (D-42):** hojas con renglones y signos `#` en contorno, translúcidos, que flotan despacio. Son el PDF y el Markdown. El titular lo eligió tras ver cuatro capturas del prototipo, en claro y en oscuro, a 1440 × 900 y a 390 × 844.
+
+- **Es decoración.** No lleva información, no recibe clics ni foco y se oculta a los lectores de pantalla (`aria-hidden="true"`).
+- **El aspecto sin fondo es el de hoy.** El degradado del `body` se queda y la tarjeta sigue opaca. Sin WebGL, sin la librería o con el fondo detenido, la página se ve y se usa igual.
+- **No cambia nada más del sistema de diseño:** ni pantallas, ni componentes de la tarjeta, ni textos. `js/texts.js` no cambia.
+- **Sin destello** al terminar la conversión. Otros proyectos de la colección lo tienen; RF-16 no lo pide.
+- **Sin Lottie ni Inter.**
+
+En el HTML: un `<canvas id="scene_canvas" class="scene_canvas" aria-hidden="true">` al inicio del `body`. En el CSS: `.scene_canvas` fijo, a pantalla completa y sin recibir clics; `.page` por encima.
+
+**Los colores de la escena son tokens de CSS, no valores del JavaScript.** Es el primer proyecto de la colección con modo claro, y el fondo debe cambiar con el modo del equipo (RNF-07). `animations.js` los lee de los tokens.
+
+| Token | Claro | Oscuro |
+|---|---|---|
+| `--color_scene` | `#1d4ed8` (el acento) | `#60a5fa` (el acento) |
+| `--scene_opacity` | 0,22 | 0,40 |
+
+Contraste de una pieza contra el color de fondo, calculado el 2026-12-03 con la fórmula de WCAG 2.x (la pieza mezclada con el fondo según su opacidad): **1,40 en claro y 2,18 en oscuro**. Es bajo a propósito: es decoración y no lleva información (guía D.3). **Ningún contraste de 7.2 cambia**, porque todo el texto está sobre la tarjeta opaca.
+
+Estados del fondo:
+
+| Estado | Qué se ve |
+|---|---|
+| Sin fondo (`off`) | El degradado de hoy |
+| Quieto (`still`) | Las piezas dibujadas, sin moverse: mientras convierte, con movimiento reducido o con la pestaña oculta |
+| En movimiento (`running`) | Las piezas flotan despacio |
+
+Cuándo pasa de uno a otro lo fija la sección 2.
+
 ## 8. Calidad: formato, análisis y pruebas
 
 ### 8.1 Formato y análisis estático (Deno 2.9.8)
@@ -603,6 +730,32 @@ Las pruebas de lectura descargan pdf.js del CDN: necesitan internet. Las de lóg
 
 **Orden para Damián:** la ampliación del lector (`pdf_reader.js` y `tests/pdf_builder.js`) va primero, dentro del paso 2.2, porque la usan los pasos 2.2, 2.3 y 2.4. La primera comprobación del paso 2.3 es la del PDF con JPEG 2000 o JBIG2 (sección 6).
 
+**Fase 3:**
+
+| Tipo | Con qué |
+|---|---|
+| Lógica de `animations.js` | `tests/animations.test.js`: `shouldAnimate` con sus cuatro condiciones. Sin WebGL y sin cargar Three.js, así `tests/index.html` no carga la librería |
+| El fondo en la página real | Pruebas de extremo a extremo de Violeta, leyendo `data-animation` del lienzo |
+
+- **Movimiento reducido se emula en los dos sentidos.** Chrome sin ventana hereda de Windows `prefers-reduced-motion: reduce` en este equipo. Sin emular la preferencia, el fondo parece roto o la prueba pasa sin vigilar nada.
+- Con las banderas del lanzador (`--disable-gpu`) WebGL funciona por software: las pruebas existentes no deberían romperse (comprobado con el prototipo, no con el código final).
+
+Cómo se comprueba cada criterio de la fase 3:
+
+| Criterio | Cómo | Quién |
+|---|---|---|
+| 1. Quieto al convertir | `data-animation` pasa a `still` y no se dibuja ningún cuadro durante la conversión del libro | Violeta |
+| 1. No más lenta (D-48) | 7 conversiones del libro con fondo y 7 sin él, alternadas. Pasa si la mediana con fondo queda dentro del rango de las conversiones sin fondo, de la más rápida a la más lenta | Violeta |
+| 2. Movimiento reducido | Emulando la preferencia: dos capturas con un segundo de diferencia, iguales. Sin la preferencia, distintas | Violeta |
+| 3. Checklist 2.11 | Punto por punto, con evidencia | Violeta |
+| 4. Sección 6 del plan | Pruebas de extremo a extremo con las muestras A, B y C | Violeta |
+| 5. Tres `.md` | Lectura del titular | Titular |
+| 6. Copiar en celular (D-21) | Web publicada en `https` | Titular o responsable técnico |
+| Consola de la web publicada, con la política (D-49) | Abrir la web publicada, convertir una muestra y revisar la consola | Titular o responsable técnico |
+| El fondo en un celular (D-49) | Celular real con la web publicada: el fondo se ve y se queda quieto mientras convierte | Titular o responsable técnico |
+
+**Orden de entrega de la fase 3:** Damián hace los pasos 3.2 y 3.3 (sección 8.6) → Violeta prueba → el titular sube los commits (publica él) → el titular o el responsable técnico hacen las comprobaciones en la web publicada y el titular da el visto bueno a los tres `.md` → cierre. GitHub Pages puede tardar hasta 10 minutos en mostrar lo nuevo (2.8 de `../../CLAUDE.md`).
+
 ### 8.3 Contrato de la página de pruebas
 
 `tests/index.html` carga `tests/test_runner.js` y los archivos `*.test.js`. Al terminar:
@@ -656,8 +809,51 @@ Comprobado el 2026-12-02 con un prototipo temporal de este lanzador, Chrome 158 
 - **La pestaña de red** (RNF-01) y **la consola de la página real** (RNF-09): son revisiones aparte.
 - **Otros navegadores.** Solo se ejecuta en Chrome.
 - **El aviso al salir** (RF-07): lo muestra el navegador y exige una persona.
+- **La web publicada** (fase 3, D-21 y D-49): Copiar con `https`, la consola con la política de la sección 6, y el fondo en un celular. Publica el titular.
 
 Quién comprueba cada uno lo fija el plan de trabajo.
+
+### 8.6 Cambios de la fase 3, archivo por archivo (pasos 3.2 y 3.3)
+
+Paso 3.2, dentro del proyecto:
+
+| Archivo | Cambio |
+|---|---|
+| `js/animations.js` (nuevo) | Toda la animación (sección 2) |
+| `index.html` | Las dos claves de Three.js en el `importmap` (sección 1) y el lienzo al inicio del `body` (7.8) |
+| `css/styles.css` | Tokens `--color_scene` y `--scene_opacity` en claro y oscuro; `.scene_canvas`; `.page` por encima (7.8) |
+| `js/main.js` | Tres llamadas (sección 2). Ninguna regla |
+| `tests/animations.test.js` (nuevo) | Pruebas de `shouldAnimate` (8.2) |
+| `CREDITS.md` | Fila de Three.js 0.170.0, MIT |
+| `README.md` | Solo el párrafo de la descripción, con el texto exacto de D-46 |
+
+Paso 3.3, fuera del proyecto. Son los únicos archivos de la raíz que toca la fase, y cada uno con el texto exacto que aprobó el titular: se escribe solo eso.
+
+| Archivo | Cambio | Texto exacto en |
+|---|---|---|
+| `../../CLAUDE.md`, tabla 2.12 | Fila de `pdf_to_md`, entre `password_generator` y `quotes_and_bills` | D-43 |
+| `../../CLAUDE.md`, árbol de 2.4 | Línea `├── pdf_to_md/`, entre `├── password_generator/` y `├── quotes_and_bills/` | D-45 |
+| `../../index.html` (portal) | Tarjeta al final de la lista, después de la de `generator_barcodes_qr` | D-44 y el bloque de abajo |
+| `../../.gitignore` | Al final: una línea en blanco, el comentario `# Caché de Python de las pruebas` y la línea `__pycache__/` | D-47 |
+
+Los archivos de la raíz del repositorio se escriben aquí como `../../…`, igual que `../../CLAUDE.md` en el resto de este documento.
+
+Marcado exacto de la tarjeta del portal (D-44). El icono `fa-file-pdf` es el que ya usa la página del proyecto:
+
+```html
+        <li class="project_card">
+          <a class="project_link" href="./pdf_to_md/">
+            <span class="project_icon" aria-hidden="true"
+              ><i class="fa-solid fa-file-pdf"></i
+            ></span>
+            <span class="project_name">Convertidor de PDF a Markdown</span>
+            <span class="project_description"
+              >Convierte un PDF en un archivo .md listo para una IA, sin que
+              salga de tu equipo.</span
+            >
+          </a>
+        </li>
+```
 
 ## 9. Decisiones de arquitectura
 
@@ -705,6 +901,43 @@ Alternativas descartadas en la fase 2:
 
 Viabilidad de la fase 2 (guía C.5): **viable con condiciones**. Coste inicial, mensual y anual: 0. Condiciones: RF-10, RF-11, RF-14 y RF-15 siguen siendo aproximaciones, y el tiempo en un celular se vuelve a comprobar al cierre.
 
+### Fase 3 (D-42 a D-50)
+
+Decisión importante: con qué se hace el fondo. Alternativas comparadas (plantilla 20.2 de la guía):
+
+| Criterio | A. Three.js 0.170.0 (colección) | B. Sin librería (lienzo 2D o CSS) | C. Three.js, archivo minificado |
+|---|---|---|---|
+| Ajuste al objetivo | RF-16 pide el estilo de la colección: es este | Imita el 3D, no es el de la colección | Igual que A |
+| Complejidad | Baja: 13 proyectos ya lo hacen así | Media: perspectiva a mano | Igual que A |
+| Rendimiento | 207 KB comprimidos (medido) | 0 KB | 139 KB comprimidos (medido) |
+| Coste | 0 | 0 | 0 |
+| Mantenimiento | El mismo patrón en todo el repositorio | Código propio distinto al resto | Rompe la URL fijada en 2.3 |
+| Escalabilidad | No aplica | No aplica | No aplica |
+| Seguridad | Mismo servidor que pdf.js; política sin cambios | Ninguna petición más | Igual que A |
+| Curva de aprendizaje | Ninguna | Baja | Ninguna |
+| Compatibilidad | Sin WebGL, la web sigue igual | Total | Igual que A |
+| Ecosistema y licencia | MIT | — | MIT |
+| Margen de crecimiento | No hace falta | No hace falta | No hace falta |
+
+**Aprobada: A (D-50).** Es lo que pide RF-16 y lo que permite 2.2 de `../../CLAUDE.md`. B ahorra 207 KB pero deja este proyecto distinto al resto. C obliga a cambiar 2.3 en todos los proyectos a la vez.
+
+| Decisión | Motivo | Consecuencia |
+|---|---|---|
+| Three.js 0.170.0 para el fondo (D-50) | Es el estilo de la colección que pide RF-16 y la versión que fija 2.3 | Cada primera visita descarga 207 KB más, aunque no se convierta nada. Una petición más a jsDelivr al abrir la página, sin datos del PDF. 0.170.0 es de octubre de 2024 y la última es 0.187.0: no se sube, es la versión del repositorio; sin vulnerabilidades conocidas |
+| `import("three")` dentro de `animations.js` (D-50) | Si el CDN falla, el convertidor no se entera (2.10) | El fondo aparece un momento después de pintarse la página |
+| Comprobar WebGL antes de crear el dibujo (D-50) | Sin esa comprobación, Three.js escribe 3 errores en la consola (RNF-09) | Sin WebGL tampoco se descarga la librería |
+| Al convertir se cancela el bucle de dibujo (D-50) | RF-16: el fondo se detiene de verdad, no solo se oculta | El lienzo conserva el último cuadro |
+| Una sola regla pura, `shouldAnimate` (D-50) | Se prueba sin WebGL ni Three.js (guía C.3 y H.1) | `tests/index.html` no carga la librería |
+| `data-animation` en el lienzo (D-50) | Las pruebas leen el estado sin depender de la tarjeta gráfica | Un atributo más en el HTML |
+| Colores de la escena en tokens de CSS (D-50) | Primer proyecto de la colección con modo claro: el fondo cambia con el modo del equipo (RNF-07). Una sola fuente por dato | `animations.js` lee los tokens; no lleva colores escritos |
+| La política de seguridad no cambia (D-39, D-50) | Three.js sale de un servidor que ya está permitido | — |
+| Sin destello, Lottie ni Inter (D-50) | RF-16 no los pide (guía A.3, principio 3) | — |
+| Motivo: hojas con renglones y signos `#` (D-42) | Elección del titular sobre las capturas del prototipo | — |
+| Criterio 1 con series alternadas y mediana (D-48) | El ruido entre series iguales es de unos 100 ms sobre 1250: una corrida contra otra no dice nada | Violeta hace 14 conversiones del libro |
+| Comprobaciones en la web publicada (D-49) | Es la primera vez que la web se publica con su política y su fondo | Dos filas más en «Criterios que no comprueba Violeta» del plan |
+
+Viabilidad de la fase 3 (guía C.5): **viable**. Coste inicial, mensual y anual: 0. Trabajo estimado: dentro de las 3 a 6 horas del plan (estimación).
+
 ## 10. Límites conocidos
 
 - **RF-03 no se puede garantizar al 100 %.** Si el celular cierra la pestaña por falta de memoria, ninguna página web puede mostrar un aviso. El aviso cubre los fallos que el navegador sí comunica.
@@ -726,6 +959,15 @@ Viabilidad de la fase 2 (guía C.5): **viable con condiciones**. Coste inicial, 
 - **Memoria de las imágenes en el hilo de lectura:** no se pudo medir. Sigue valiendo el aviso de equipo sin memoria (RF-03), con el límite ya descrito arriba.
 - **Imágenes JPEG 2000 o JBIG2:** sin comprobar con la política de la sección 6.
 - **Otros navegadores:** la lectura ampliada solo se probó en Chrome 158.
+
+### Límites que añade la fase 3
+
+- **El fondo en un celular real:** tiempo, batería y fluidez sin medir. Se comprueba con la web publicada (D-49).
+- **La web publicada:** la política de seguridad, la consola y Copiar con `https` no se han visto nunca publicados. Publica el titular (D-21, D-49).
+- **Otros navegadores:** el fondo solo se probó en Chrome 158.
+- **Las cifras del prototipo son indicativas.** No es el código final.
+- **El aspecto** se juzgó sobre cuatro capturas del prototipo. Las capturas estaban en una carpeta temporal y no entran al repositorio: el titular revisa el aspecto final sobre la web construida.
+- **Peso:** 207 KB más en cada primera visita, aunque no se convierta nada.
 
 ## 11. Dudas de producto
 
@@ -755,9 +997,25 @@ El titular respondió las cinco primeras el 2026-12-03. La sexta la responde el 
 | 8 | Si en el mismo PDF coinciden el aviso de D-12 y el de D-29, ¿se muestran los dos o solo uno? | D-32: se muestran los dos |
 | 9 | Cuando coinciden los dos avisos, ¿van en un solo recuadro con dos líneas o en dos recuadros separados? | D-33: en un solo recuadro de aviso, cada frase en su línea; no cambia el HTML ni añade componentes |
 
+### Dudas de la fase 3
+
+El titular respondió las siete el 2026-12-03, antes de aprobar la propuesta (D-50). El texto literal de cada respuesta está en `02-decisiones-tecnicas.md`.
+
+| N.º | Duda | Respuesta |
+|---|---|---|
+| 1 | Motivo del fondo: (1) hojas con renglones y signos `#`; (2) puntos de luz; (3) hojas lisas | D-42: opción 1 |
+| 2 | Muestra antes de implementar | El titular vio las cuatro capturas del prototipo y eligió el motivo con ellas (D-42). No se crea `docs/diseno/muestras/` |
+| 3 | Texto exacto de la fila de la tabla 2.12 de `../../CLAUDE.md` | D-43: aprobado |
+| 4 | Texto, icono y posición de la tarjeta del portal | D-44: aprobados |
+| 5a | Añadir `├── pdf_to_md/` al árbol de 2.4 de `../../CLAUDE.md` | D-45: sí |
+| 5b | Nueva descripción del `README.md` del proyecto | D-46: aprobada |
+| 5c | Añadir `__pycache__/` al `.gitignore` de la raíz | D-47: sí |
+| 6 | Cómo se juzga «no es más lenta» en el criterio 1 | D-48: series alternadas de 7 conversiones; pasa si la mediana con fondo queda dentro del rango sin fondo |
+| 7 | Comprobaciones en la web publicada: la consola con la política, y el fondo en un celular | D-49: se añaden a «Criterios que no comprueba Violeta» |
+
 ## 12. Queda fuera de este documento
 
-- RF-16: el fondo 3D, de la fase 3.
+- De la fase 3: el destello al terminar la conversión, Lottie, Inter, cambiar la versión de Three.js, tocar la política de seguridad y guardar algo entre visitas.
 - Un aviso en pantalla con el recuento de tablas o notas fallidas. El criterio 4 de la fase 2 pide informarlo en las pruebas, no en la web.
 - Quitar `'unsafe-inline'` de la política: el titular decidió dejarlo (D-39, sección 6). E-003, E-004, E-007, E-012 y O-5 se corrigieron en el pulido de D-38 (sección 5.9).
 - Cualquier almacenamiento, cuentas o servidor.
