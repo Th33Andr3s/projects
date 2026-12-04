@@ -102,6 +102,7 @@ Cada fase se aprueba por separado. Cerrar una fase no autoriza la siguiente. La 
 
 **Objetivo:** que imágenes, tablas, notas al pie, formato e índice lleguen bien a la IA.
 **Aprobada el:** 2026-12-03 — «Arrancar fase 2» (D-23)
+**Cerrada el:** 2026-12-03 — «Apruebo» (D-37)
 
 | Paso | Tarea | Estado |
 |---|---|---|
@@ -110,7 +111,7 @@ Cada fase se aprueba por separado. Cerrar una fase no autoriza la siguiente. La 
 | 2.3 | Marcas de imagen con su pie de figura (RF-13) | [x] |
 | 2.4 | Tablas (RF-14) | [x] |
 | 2.5 | Notas al pie (RF-15) | [x] |
-| 2.6 | Pruebas, prueba de Violeta y cierre | [ ] |
+| 2.6 | Pruebas, prueba de Violeta y cierre | [x] |
 
 **Criterios de aceptación**
 1. Con la muestra B, cada imagen deja su marca con su pie de figura, y cada tabla sale armada o con la marca `[Tabla: no se pudo reconstruir]`.

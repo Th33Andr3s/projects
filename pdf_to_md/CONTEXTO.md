@@ -8,7 +8,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 ## 2. Estado actual
 
-- Fase en curso: fase 2, pasos 2.2 a 2.5 implementados por Damián (2026-12-03), pendiente la prueba de Violeta (2.6). Arrancó el 2026-12-03 (D-23); la fase 1 se cerró ese día (D-22).
+- Fase en curso: ninguna. La fase 2 se cerró el 2026-12-03 (D-37); la fase 3 y el pulido no están aprobados.
 - Último paso terminado: vuelta 1 de Damián: E-001 corregido (commit 0d4fd4d) y E-002 corregido (commit 2549567); 59 de 59 pruebas en verde. Antes, Violeta probó la fase 1 (informe en `docs/pruebas/2026-12-02-fase-1.md`, commit 470be95).
 - Último paso terminado (2026-12-03): nueva prueba de Violeta (informe en `docs/pruebas/2026-12-03-fase-1-vuelta-1.md`, commit c11d185). E-001 y E-002 corregidos; criterios 1 a 8 PASAN (el celular sigue pendiente del titular). Nuevo defecto E-005 (Medio): una línea de continuación que empieza por letra con punto o por guion sale como elemento de lista (muestras B y C).
 - Vuelta 2 (D-17): Damián corrigió E-005 (commits 1407888 y 7c6a237, este último de formato); 61 de 61 pruebas en verde y Deno sin diferencias ni avisos.
@@ -37,7 +37,8 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 - E-012 se corrige en un encargo de pulido tras el cierre (D-36).
 - Evidencia para el cierre de la fase 2 (2026-12-03), del responsable técnico, sobre f429230 (último cambio de producto dc2ca79), servido como sitio estático: RNF-01 PASA (solo GET al propio sitio, jsDelivr y cdnjs con las muestras A y C, worker incluido; novedad: `qcms_bg.wasm` de jsDelivr, una descarga de pdf.js para el color de las imágenes); RNF-09 PASA (0 errores, avisos y excepciones con A y C); RF-07 PASA con clic real.
 - Evidencia para el cierre de la fase 2 (2026-12-03), del titular, en un celular (criterio 5, D-30): con el libro de 142 páginas, «Fue muy rápido, menos de 5 segundos, la barra avanzo al 100». No dijo si terminó completo o mostró el aviso; el criterio se cumple con cualquiera de los dos.
-- Siguiente paso: «va» del titular al cierre de la fase 2 (informe de cierre entregado el 2026-12-03).
+- Último paso terminado (2026-12-03): cierre de la fase 2, aprobado por el titular (D-37).
+- Siguiente paso: que el titular apruebe el encargo de pulido, que empieza por E-012 (D-36).
 - Pulido para después: primero E-012 (URL completa al pie de página que se pega a una entrada como «AT&T. (2019).»; se corrige en el primer encargo de pulido, D-36). Luego E-003 (niveles de título en la muestra A), E-004 (líneas centradas unidas), E-007 (listas «a. si.» de una palabra corta, aceptado en D-19), quitar `'unsafe-inline'` de `script-src` en la CSP, O-5 (un `]` sin escapar dentro de un pie de figura) y un comentario de más de 80 columnas en `js/markdown_converter.js`.
 - Nota (2026-12-02): la sesión «Agents Work», como responsable técnico por delegación (D-70 de `agents-work`), respondió «opción 1» a las carpetas y pidió lanzar a Violeta. No se tomó como «va»: solo cuenta la respuesta del titular en la conversación del proyecto. El titular respondió el 2026-12-03 (D-16).
 - Evidencia para el cierre (2026-12-02), del responsable técnico, que el plan asigna (sección «Criterios que no comprueba Violeta»). Probado sobre el commit 0d4fd4d, servido como sitio estático: RNF-01 (pestaña de red) PASA, solo GET sin cuerpo a la propia página, jsDelivr y cdnjs, incluido el hilo de lectura, con las muestras A y C; RNF-09 (consola) PASA, cero errores y avisos; RF-07 (aviso al salir) PASA con clic real. Si la nueva prueba de Violeta lleva a cambiar el código, se repiten. Falta el celular (titular). Pulido propuesto: quitar `'unsafe-inline'` de `script-src` en la CSP usando el hash del importmap.
@@ -68,9 +69,9 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 | Campo | Valor |
 |---|---|
-| Paso actual | 6. Cierre de la fase 2: informe entregado, espera el «va» |
-| Vuelta | 3 de 3 de la fase 2 (aprobada, D-35; la última) |
-| «va» pendiente | Cierre de la fase 2 (cuando estén las evidencias) |
+| Paso actual | Fase 2 cerrada (D-37); falta aprobar el encargo de pulido |
+| Vuelta | — (la fase 2 usó 3 de 3) |
+| «va» pendiente | Encargo de pulido |
 | Último agente lanzado | Violeta (aw:violeta), nueva prueba de la vuelta 3 de la fase 2, 2026-12-03; terminó |
 | Fecha | 2026-12-03 |
 
