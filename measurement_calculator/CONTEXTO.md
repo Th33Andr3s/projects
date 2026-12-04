@@ -16,9 +16,9 @@ Una página para convertir un valor entre unidades de medida (longitud, masa, vo
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 3 del encargo 2: propuesta técnica de Thiago |
+| Paso actual | Fase 3 del encargo 2: Thiago prepara el texto de la sección de calidad de la arquitectura |
 | Vuelta | — |
-| «Va» pendiente | Propuesta de Thiago para la fase 3 |
+| «Va» pendiente | Texto exacto de la arquitectura |
 | Último agente lanzado | Thiago |
 | Fecha | 2026-12-04 |
 
