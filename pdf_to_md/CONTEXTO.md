@@ -59,10 +59,10 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 | Campo | Valor |
 |---|---|
-| Paso actual | 5. Vuelta 1 de la fase 2: Damián corrige E-008 |
+| Paso actual | 5. Vuelta 1 de la fase 2: E-008 corregido (ad55faf); Violeta prueba de nuevo |
 | Vuelta | 1 de 3 de la fase 2 (automática) |
 | «va» pendiente | Ninguno |
-| Último agente lanzado | Damián (aw:damian), vuelta 1 de la fase 2 (E-008), 2026-12-03; en curso |
+| Último agente lanzado | Violeta (aw:violeta), nueva prueba de la vuelta 1 de la fase 2, 2026-12-03; en curso |
 | Fecha | 2026-12-03 |
 
 ## 3. Pendiente del titular
