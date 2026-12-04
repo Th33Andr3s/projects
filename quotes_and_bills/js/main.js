@@ -75,7 +75,7 @@ function setup_events() {
   by_id("storage_export_button").addEventListener("click", () => export_data());
   by_id("reminder_export_button").addEventListener("click", () => export_data());
   // Lo último que se escribió se guarda aunque se cierre la pestaña antes de los 300 ms de espera
-  window.addEventListener("pagehide", save_now);
+  globalThis.addEventListener("pagehide", save_now);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) save_now();
   });

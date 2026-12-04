@@ -26,10 +26,10 @@ export function announce(message) {
 
 // Un texto único para cada cliente, producto o documento. No es un secreto: solo tiene que no repetirse.
 export function make_id() {
-  if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
   const bytes = new Uint8Array(12);
   try {
-    window.crypto.getRandomValues(bytes);
+    globalThis.crypto.getRandomValues(bytes);
   } catch {
     bytes.forEach((_, index) => (bytes[index] = Math.floor(Math.random() * 256)));
   }

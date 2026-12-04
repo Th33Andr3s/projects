@@ -494,12 +494,12 @@ function handle_print() {
   if (!ensure_valid()) return;
   mark_sent();
   set_preview(true);
-  window.print();
+  globalThis.print();
 }
 
 function handle_whatsapp() {
   if (!ensure_valid()) return;
-  window.open(whatsapp_url(current, state.data.business), "_blank", "noopener");
+  globalThis.open(whatsapp_url(current, state.data.business), "_blank", "noopener");
   mark_sent();
   show_message(current.client.phone.trim() ? "Se abrió WhatsApp con el resumen. Recuerda adjuntar el PDF." : "Se abrió WhatsApp con el resumen; el cliente no tiene teléfono guardado, elige el chat tú. Recuerda adjuntar el PDF.", true);
   announce("Se abrió WhatsApp con el resumen del documento.");
@@ -512,7 +512,7 @@ function handle_email() {
   show_message("Se abrió tu programa de correo con el resumen. Recuerda adjuntar el PDF.", true);
   announce("Se abrió el programa de correo con el resumen del documento.");
   flash_scene();
-  window.location.href = mailto_url(current, state.data.business);
+  globalThis.location.href = mailto_url(current, state.data.business);
 }
 
 // ---------------------------------------------------------------------------
@@ -548,7 +548,7 @@ export function open_editor(id) {
   by_id("documents_screen").hidden = true;
   by_id("editor_screen").hidden = false;
   render_all();
-  window.scrollTo({ top: 0 });
+  globalThis.scrollTo({ top: 0 });
   by_id("editor_back_button").focus();
 }
 
