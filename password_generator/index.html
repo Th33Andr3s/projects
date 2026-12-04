@@ -20,10 +20,10 @@
     </head>
     
     <body>
-        <!-- Enlace para saltar directo al contenido con teclado -->
+        <!-- Link to jump straight to the content with the keyboard -->
         <a class="skip_link" href="#main_content">Ir al contenido</a>
 
-    <!-- Fondo animado: solo decoración, detrás de todo y sin recibir toques -->
+    <!-- Animated background: decoration only, behind everything and not receiving touches -->
     <canvas id="scene_canvas" aria-hidden="true"></canvas>
 
     <main id="main_content" class="page">
@@ -38,7 +38,7 @@
         </p>
         </header>
 
-        <!-- Resultado: lo primero que se ve, porque es lo que la persona vino a buscar -->
+        <!-- Result: the first thing seen, because it is what the person came for -->
         <div class="result">
         <div id="password_output" class="password_output" role="textbox" aria-readonly="true" aria-label="Contraseña generada"
             tabindex="0">
@@ -54,7 +54,7 @@
                 <i class="fa-solid fa-rotate" aria-hidden="true"></i> Generar otra
             </button>
             </div>
-            <!-- Avisa a lectores de pantalla cuando se copia, sin repetir la contraseña -->
+            <!-- Tells screen readers when it is copied, without repeating the password -->
             <p id="copy_status" class="visually_hidden" role="status"></p>
 
         <div id="strength" class="strength" data-level="0">
@@ -68,7 +68,7 @@
             </div>
             </div>
 
-        <!-- Opciones: cualquier cambio genera una contraseña nueva -->
+        <!-- Options: any change generates a new password -->
         <form id="options_form" class="options" novalidate>
             <div class="length_group">
                 <div class="length_header">

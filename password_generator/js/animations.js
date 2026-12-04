@@ -1,12 +1,14 @@
-// Animación de fondo: partículas tenues que flotan detrás de la tarjeta y hacen un leve destello cada vez que
-// se genera una contraseña. Es solo decoración: nunca bloquea ni retrasa nada de lo que hace la persona.
+// Background animation: faint particles that float behind the card and flash
+// slightly each time a password is generated. It is only decoration: it never
+// blocks or delays anything the person does.
 //
-// Reglas de CLAUDE.md 2.10: bucle con requestAnimationFrame, tope de 30 cuadros por segundo, pixelRatio máximo
-// de 2, se ajusta al tamaño de la ventana, se pausa con la pestaña oculta y, con movimiento reducido, queda
-// como una imagen quieta.
+// Rules of CLAUDE.md 2.10: loop with requestAnimationFrame, cap of 30 frames
+// per second, pixelRatio of 2 at most, it adjusts to the window size, it pauses
+// when the tab is hidden and, with reduced motion, it stays as a still image.
 //
-// Three.js se carga con import() dentro de start_scene, no con un import estático arriba: si la CDN falla o el
-// navegador no tiene WebGL, el generador sigue funcionando igual y este archivo no lo rompe.
+// Three.js is loaded with import() inside start_scene, not with a static import
+// at the top: if the CDN fails or the browser has no WebGL, the generator keeps
+// working and this file does not break it.
 
 const MIN_FRAME_MILLISECONDS = 1000 / 30;
 const MAX_DELTA_SECONDS = 0.1;
@@ -17,14 +19,15 @@ const PARTICLES_LARGE_SCREEN = 140;
 
 const CAMERA_FOV = 60;
 const CAMERA_Z = 22;
-// Cuánto más grande que la pantalla es el campo de partículas, y cuánta profundidad tiene
+// How much larger than the screen the particle field is, and how deep it is
 const FIELD_MARGIN = 1.15;
 const FIELD_DEPTH = 9;
 
 const PARTICLE_COLOR = 0x2dd4bf;
 const BASE_OPACITY = 0.5;
 const BASE_SIZE = 0.45;
-// Destello: sube a 1 al generar y se apaga solo, más rápido cuanto mayor es este número
+// Flash: it rises to 1 when generating and fades out by itself, faster the
+// higher this number is
 const FLASH_DECAY_PER_SECOND = 3.2;
 const FLASH_OPACITY = 0.4;
 const FLASH_SIZE = 0.7;
@@ -34,7 +37,8 @@ const FLASH_WHITENING = 0.7;
 let scene_state = null;
 let is_started = false;
 
-// Prepara la escena en el lienzo dado. Si algo falla, no pasa nada: la página se ve y funciona sin el fondo.
+// Prepares the scene on the given canvas. If anything fails, nothing happens:
+// the page looks and works without the background.
 export async function start_scene(canvas) {
   if (is_started || !canvas) return;
   is_started = true;
@@ -46,12 +50,13 @@ export async function start_scene(canvas) {
   }
 }
 
-// Destello breve de las partículas. Sin escena o con movimiento reducido no hace nada.
+// Short flash of the particles. With no scene or with reduced motion it does
+// nothing.
 export function flash_scene() {
   if (scene_state) scene_state.flash();
 }
 
-// Punto redondo y suave, para que las partículas parezcan luces y no cuadrados.
+// Soft round dot, so the particles look like lights and not squares.
 function make_dot_texture(THREE) {
   const canvas = document.createElement("canvas");
   canvas.width = 64;
@@ -85,8 +90,9 @@ function build_scene(THREE, canvas) {
   const camera = new THREE.PerspectiveCamera(CAMERA_FOV, 1, 0.1, 100);
   camera.position.z = CAMERA_Z;
 
-  // Las partículas viven en un cubo de lado 2 y el objeto se estira para cubrir la pantalla: así al cambiar el
-  // tamaño de la ventana basta con cambiar la escala, sin recalcular cada posición.
+  // The particles live in a cube of side 2 and the object is stretched to cover
+  // the screen: this way, when the window is resized, only the scale has to
+  // change, without recalculating every position.
   const particle_count = globalThis.innerWidth < SMALL_SCREEN_WIDTH
     ? PARTICLES_SMALL_SCREEN
     : PARTICLES_LARGE_SCREEN;
@@ -126,7 +132,8 @@ function build_scene(THREE, canvas) {
 
   function update(time, delta) {
     if (!reduced_motion_query.matches) {
-      // Las partículas suben despacio y, al salir por arriba, vuelven a entrar por abajo
+      // The particles rise slowly and, on leaving through the top, come back in
+      // from the bottom
       for (let index = 0; index < particle_count; index += 1) {
         const y_index = index * 3 + 1;
         positions[y_index] += drift_speeds[index] * delta;
@@ -153,14 +160,15 @@ function build_scene(THREE, canvas) {
     renderer.render(scene, camera);
   }
 
-  // Con movimiento reducido se dibuja un solo cuadro quieto.
+  // With reduced motion a single still frame is drawn.
   function render_once() {
     render_frame(1.5, 0);
   }
 
   function frame(now) {
     frame_id = requestAnimationFrame(frame);
-    // Se salta el cuadro si todavía no toca: así la animación corre a 30 cuadros por segundo como máximo.
+    // The frame is skipped if it is not time yet: this way the animation runs
+    // at 30 frames per second at most.
     const interval = now - last_render_time;
     if (interval < MIN_FRAME_MILLISECONDS - 2) return;
     last_render_time = now;
@@ -193,11 +201,13 @@ function build_scene(THREE, canvas) {
       half_height * FIELD_MARGIN,
       FIELD_DEPTH,
     );
-    // Si el bucle no está corriendo (movimiento reducido), se redibuja una vez con el nuevo tamaño.
+    // If the loop is not running (reduced motion), it is redrawn once with the
+    // new size.
     if (!frame_id) render_once();
   }
 
-  // Si el navegador pierde el contexto gráfico (memoria, cambio de tarjeta), se pausa y se retoma al volver.
+  // If the browser loses the graphics context (memory, graphics card change),
+  // it pauses and resumes on return.
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
     stop_loop();
@@ -208,7 +218,7 @@ function build_scene(THREE, canvas) {
   });
 
   globalThis.addEventListener("resize", resize);
-  // Pausa al ocultar la pestaña para no gastar batería.
+  // Pauses when the tab is hidden, to save battery.
   document.addEventListener(
     "visibilitychange",
     () => (document.hidden ? stop_loop() : start_loop()),

@@ -1,5 +1,6 @@
-// Generador de contraseñas: opciones, generación segura, fortaleza y copiar al portapapeles.
-// Lo único que se guarda en el equipo son las opciones elegidas; ninguna contraseña se guarda.
+// Password generator: options, secure generation, strength and copy to the
+// clipboard. The only thing saved on the device is the chosen options; no
+// password is saved.
 
 import { flash_scene, start_scene } from "./animations.js";
 
@@ -7,7 +8,7 @@ const STORAGE_KEY = "password_generator_options";
 const MIN_LENGTH = 8;
 const MAX_LENGTH = 64;
 const COPIED_MILLISECONDS = 2000;
-// Caracteres que se confunden al leerlos o dictarlos
+// Characters that get mixed up when read or dictated
 const CONFUSING_CHARACTERS = "0Oo1lI|";
 
 const CHARACTER_SETS = {
@@ -27,7 +28,8 @@ const DEFAULT_OPTIONS = {
   avoid_confusing: true,
 };
 
-// Niveles según los bits de entropía. Se recorren de mayor a menor y gana el primero que se alcanza.
+// Levels by bits of entropy. They are checked from highest to lowest and the
+// first one reached wins.
 const STRENGTH_LEVELS = [
   { min_bits: 90, level: 4, label: "Muy fuerte" },
   { min_bits: 60, level: 3, label: "Fuerte" },
@@ -59,12 +61,13 @@ let current_password = "";
 let copied_timer = 0;
 
 // ---------------------------------------------------------------------------
-// Generación segura
+// Secure generation
 // ---------------------------------------------------------------------------
 
-// Número entero al azar de 0 a limit - 1, sin sesgo. Se usa el generador del navegador (crypto) y se descartan
-// los valores que caen en el resto de la división: así todos los caracteres tienen exactamente la misma
-// probabilidad. Math.random no sirve para contraseñas porque es predecible.
+// Random integer from 0 to limit - 1, without bias. The browser generator
+// (crypto) is used and the values that fall in the remainder of the division
+// are discarded: this way every character has exactly the same probability.
+// Math.random is not suitable for passwords because it is predictable.
 function random_index(limit) {
   const buffer = new Uint32Array(1);
   const max_valid = Math.floor(0x100000000 / limit) * limit;
@@ -78,7 +81,8 @@ function pick_character(characters) {
   return characters[random_index(characters.length)];
 }
 
-// Un alfabeto por cada tipo activo, sin los caracteres confusos si la persona lo pidió.
+// One alphabet for each active type, without the confusing characters if the
+// person asked for that.
 function get_active_alphabets(options) {
   return TYPE_NAMES.filter((type) => options[type]).map((type) =>
     options.avoid_confusing
@@ -89,8 +93,9 @@ function get_active_alphabets(options) {
   );
 }
 
-// Garantiza al menos un carácter de cada tipo activo, completa con el alfabeto entero y baraja todo
-// (Fisher-Yates con el mismo generador seguro) para que los obligatorios no queden siempre al principio.
+// Guarantees at least one character of each active type, fills up with the
+// whole alphabet and shuffles everything (Fisher-Yates with the same secure
+// generator) so the mandatory ones do not always end up at the start.
 function generate_password(options) {
   const alphabets = get_active_alphabets(options);
   const all_characters = alphabets.join("");
@@ -119,10 +124,11 @@ function get_strength(bits) {
 }
 
 // ---------------------------------------------------------------------------
-// Opciones recordadas
+// Remembered options
 // ---------------------------------------------------------------------------
 
-// Acepta solo valores válidos de lo guardado: si alguien lo editó a mano, se usan las opciones iniciales.
+// Accepts only valid values from what was saved: if someone edited it by hand,
+// the initial options are used.
 function sanitize_options(stored) {
   const is_valid_length = Number.isInteger(stored?.length) &&
     stored.length >= MIN_LENGTH && stored.length <= MAX_LENGTH;
@@ -140,7 +146,8 @@ function sanitize_options(stored) {
   return options;
 }
 
-// El almacenamiento puede fallar (modo privado, bloqueado): la página funciona igual con las opciones iniciales.
+// Storage can fail (private mode, blocked): the page works the same with the
+// initial options.
 function load_options() {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
@@ -156,7 +163,7 @@ function save_options(options) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(options));
   } catch {
-    // Sin almacenamiento las opciones solo duran mientras la página está abierta.
+    // Without storage the options only last while the page is open.
   }
 }
 
@@ -181,12 +188,13 @@ function apply_options_to_form(options) {
 }
 
 // ---------------------------------------------------------------------------
-// Pantalla
+// Screen
 // ---------------------------------------------------------------------------
 
-// Los números y los símbolos van en otro color para distinguir caracteres parecidos. Todo va dentro de un solo
-// elemento: el recuadro usa flex, y sin él cada carácter coloreado sería un bloque aparte y, al copiar a mano,
-// se colarían saltos de línea en la contraseña.
+// Numbers and symbols get another color to tell similar characters apart.
+// Everything goes inside a single element: the box uses flex, and without it
+// every colored character would be a separate block and, when copying by hand,
+// line breaks would sneak into the password.
 function render_password(password) {
   const nodes = [...password].map((character) => {
     if (/[A-Za-z]/.test(character)) return document.createTextNode(character);
@@ -225,7 +233,8 @@ function hide_notice() {
   dom.notice.hidden = true;
 }
 
-// Genera una contraseña nueva con las opciones de la pantalla y recuerda esas opciones.
+// Generates a new password with the options on the screen and remembers those
+// options.
 function refresh() {
   const options = read_options();
   save_options(options);
@@ -237,7 +246,7 @@ function refresh() {
 }
 
 // ---------------------------------------------------------------------------
-// Copiar
+// Copy
 // ---------------------------------------------------------------------------
 
 function select_password_text() {
@@ -265,7 +274,8 @@ async function copy_password() {
       "Contraseña copiada al portapapeles.",
     );
   } catch {
-    // El navegador no deja copiar (por ejemplo, página sin https): se deja la contraseña seleccionada para copiarla a mano.
+    // The browser does not allow copying (for example, a page without https):
+    // the password is left selected so it can be copied by hand.
     select_password_text();
     show_copy_result(
       "Copia a mano",
@@ -276,7 +286,7 @@ async function copy_password() {
 }
 
 // ---------------------------------------------------------------------------
-// Eventos
+// Events
 // ---------------------------------------------------------------------------
 
 function handle_slider_input() {
@@ -284,7 +294,8 @@ function handle_slider_input() {
   refresh();
 }
 
-// Mientras se escribe en el campo, solo se aplica lo que ya es válido: "5" a medio escribir no debe cambiar nada.
+// While typing in the field, only what is already valid is applied: a
+// half-typed "5" must not change anything.
 function handle_length_input() {
   const length = Number(dom.length_input.value);
   if (!Number.isInteger(length) || length < MIN_LENGTH || length > MAX_LENGTH) {
@@ -294,7 +305,8 @@ function handle_length_input() {
   refresh();
 }
 
-// Al terminar de escribir, un valor vacío o fuera de rango se corrige al más cercano.
+// When typing ends, an empty or out-of-range value is corrected to the nearest
+// one.
 function handle_length_change() {
   const typed = Number.parseInt(dom.length_input.value, 10);
   const length = Number.isNaN(typed)
@@ -305,7 +317,8 @@ function handle_length_change() {
   refresh();
 }
 
-// La última casilla de tipo activa no se puede desactivar: sin tipos no habría con qué armar la contraseña.
+// The last active type checkbox cannot be switched off: with no types there
+// would be nothing to build the password from.
 function handle_type_change(event) {
   if (!TYPE_NAMES.some((type) => dom.type_checkboxes[type].checked)) {
     event.target.checked = true;
@@ -326,12 +339,13 @@ function setup_events() {
   dom.avoid_confusing.addEventListener("change", refresh);
   dom.regenerate_button.addEventListener("click", refresh);
   dom.copy_button.addEventListener("click", copy_password);
-  // Enter dentro del campo de longitud no debe enviar el formulario ni recargar la página.
+  // Enter inside the length field must not submit the form or reload the page.
   dom.form.addEventListener("submit", (event) => event.preventDefault());
 }
 
 apply_options_to_form(load_options());
 setup_events();
 refresh();
-// El fondo es decorativo: se prepara sin esperar y la página ya funciona mientras carga.
+// The background is decorative: it is set up without waiting and the page
+// already works while it loads.
 start_scene(document.getElementById("scene_canvas"));
