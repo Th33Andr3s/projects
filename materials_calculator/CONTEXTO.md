@@ -16,9 +16,9 @@ Calculadora de cuánto material comprar para obras pequeñas con las presentacio
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 3 del encargo 2: informe de cierre presentado al titular |
-| Vuelta | 1, terminada |
-| «Va» pendiente | Cierre de la fase 3 del encargo 2 |
+| Paso actual | Ninguna fase en curso: fase 3 del encargo 2 cerrada («Si») |
+| Vuelta | — |
+| «Va» pendiente | Ninguno |
 | Último agente lanzado | Violeta |
 | Fecha | 2026-12-04 |
 
