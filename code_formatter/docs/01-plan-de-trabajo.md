@@ -1,0 +1,152 @@
+# Plan de trabajo — Formateador de código
+
+Última actualización: 2026-12-04
+Estado: fases 1 a 5 hechas, según el `PLAN.md` original. Documentación migrada el 2026-12-04 (D-16).
+
+Fuente: `PLAN.md` original (commit 227b178, 2026-10-10), con su redacción. Las decisiones están en `02-decisiones-tecnicas.md` y el detalle técnico en `03-arquitectura.md`.
+
+El `PLAN.md` decía: «Se rige por las reglas de [CLAUDE.md](../../CLAUDE.md). Cada fase termina con una revisión en el navegador y la aprobación de la persona dueña antes de pasar a la siguiente.»
+
+## 1. Visión
+
+Una página para pegar código y dejarlo ordenado: **CSS**, **HTML** y **SQL** con sangría y saltos de línea en su sitio, o comprimidos en una sola línea; y cualquier otro texto limpio de espacios sobrantes. Pensada para quien copia un estilo de una herramienta, una consulta de un registro o un trozo de HTML de una respuesta y necesita leerlo o pegarlo limpio, desde el computador o el celular. Es el hermano del Formateador de JSON: misma pantalla, misma forma de trabajar.
+
+Funciona así:
+
+1. **Pegar el código** en el cuadro de entrada. La página detecta si es CSS, HTML o SQL; si se equivoca, se elige el lenguaje en la lista.
+2. **Ver el resultado al instante**, formateado o minificado según el modo, con la sangría que se prefiera. Si algo no cuadra (una llave sin cerrar, un texto sin cerrar), un aviso lo dice con su línea, pero el resultado se muestra igual.
+3. **Copiar o descargar** el resultado.
+
+**No usa servidor ni cuentas.** Nada de lo que se pega sale del navegador. Lo único que se recuerda en el equipo son las opciones y el último texto (si no es muy grande).
+
+## 2. Objetivos y criterio de éxito
+
+Sin registro en el PLAN.md original de objetivos medibles aparte de la visión. Las metas medidas al cierre (exactitud, velocidad, contraste y límites) están en la sección 6.
+
+## 3. Alcance
+
+### 3.1 Pantalla
+
+Todo vive en un solo `index.html`, en una sola pantalla, con la misma disposición que `json_formatter`.
+
+**Entrada**
+- **Cuadro de texto** grande ("Pega aquí tu código"), monoespaciado, que crece con el contenido hasta un máximo y luego se desplaza. Botón **Limpiar**.
+- Debajo, el **estado en vivo**: "Listo · CSS" en verde, o un aviso en el color de atención ("Aviso: hay una llave sin cerrar desde la línea 14") con el botón **Ir a la línea**, que pone el cursor al inicio de esa línea. Con el cuadro vacío no se muestra nada.
+
+**Opciones**
+- **Lenguaje:** lista con Detectar (por defecto), CSS, HTML, SQL y Texto. En Detectar, la lista muestra entre paréntesis lo que se detectó: "Detectar (CSS)".
+- **Modo:** Formateado / Minificado (botones con `role="tab"`). En Texto, Minificado queda desactivado.
+- **Sangría:** lista con 2 espacios, 4 espacios y tabulación. Desactivada en Minificado.
+- **Palabras clave en mayúscula:** casilla, marcada por defecto. Solo se ve con SQL.
+
+**Resultado**
+- Cuadro de solo lectura, monoespaciado. Si la entrada está vacía, muestra un texto atenuado ("Aquí aparece el resultado").
+- Botones **Copiar** y **Descargar**, desactivados cuando no hay resultado.
+- **Estadísticas** en una línea: "CSS · Entrada 1,2 KB · Salida 1,6 KB · 48 líneas".
+
+**Comportamiento común**
+- Lo que se recuerda va en `localStorage` con la clave `code_formatter_last`, en `try/catch`: lenguaje elegido, modo, sangría, mayúsculas en SQL y el texto de entrada si pesa 200 KB o menos. Si el almacenamiento falla, la página funciona igual.
+- Teclado: Tab recorre Limpiar, entrada, estado, opciones, resultado y botones; en el modo, las flechas, Inicio y Fin cambian entre Formateado y Minificado. Dentro del cuadro de entrada Tab sigue siendo la tecla para moverse. Foco siempre visible.
+- Copiar y Descargar: el botón dice "Copiado" dos segundos; se avisa a lectores de pantalla.
+- Sin `console.log` ni errores en consola.
+
+### 3.2 Cómo se muestran los números
+
+- Tamaños con una cifra decimal y coma ("1,2 KB"); bytes enteros ("850 B").
+- Líneas con punto de miles si pasan de 999 ("1.250 líneas").
+- Las líneas de los avisos se cuentan desde 1, como en los editores.
+
+### 3.3 Queda fuera
+
+- **No formatea JavaScript, Python ni otros lenguajes de programación.** Formatearlos bien exige entender su gramática completa (cadenas, plantillas, expresiones regulares, comentarios, inserción de puntos y coma); hacerlo "a ojo" por las llaves rompe código real, y las librerías que lo hacen bien (Prettier, Black) están fuera del stack de CLAUDE.md 2.2. Si más adelante se quiere JavaScript, será un proyecto aparte con un analizador propio, como se hizo con el JSON.
+- **No es un validador.** Los avisos ayudan a encontrar un error evidente, pero un CSS o un HTML "aceptados" no son necesariamente correctos.
+- **No formatea JSON:** para eso está `json_formatter`.
+
+## 4. Fases
+
+| Fase | Contenido | Estado |
+|---|---|---|
+| 1 | Renombrar la carpeta a `code_formatter`, estructura de carpetas (con el favicon y el pie de copyright), `index.html` estático con entrada, opciones, resultado y estado de ejemplo, `css/styles.css` responsive y README | Hecha |
+| 2 | Limpieza común, detección de lenguaje y formateador de CSS (`js/formatters.js`) con su prueba de valores conocidos, y la pantalla en vivo (`js/main.js`): entrada, lenguaje, modo, sangría, resultado y avisos con "Ir a la línea". Se adelantaron de la fase 4 el tope de 2 MB y el límite de 20.000 líneas mostradas | Hecha |
+| 3 | Formateadores de HTML y SQL con sus pruebas, la casilla de mayúsculas (solo visible con SQL) y los dos lenguajes de vuelta en la lista | Hecha |
+| 4 | Estadísticas, Copiar, Descargar (con la extensión del lenguaje), Limpiar, valores recordados y animación 3D de fondo (`js/animations.js`); con Copiar y Descargar, el aviso del resultado demasiado largo pasa a decir que se puede copiar o descargar completo | Hecha |
+| 5 | Cierre: checklist de CLAUDE.md 2.11, tarjeta en el portal, fila en CLAUDE.md 2.12, prueba en celular y en GitHub Pages | Hecha |
+
+El `PLAN.md` original no registra la fecha de cierre de cada fase ni el texto de la aprobación de la persona dueña.
+
+## 5. Criterios de aceptación
+
+Sin registro en el PLAN.md original de criterios de aceptación por fase. El cierre se comprobó contra el checklist de CLAUDE.md 2.11 (sección 6) y contra los valores de comprobación de `03-arquitectura.md`, 4.6.
+
+## 6. Cierre: checklist de CLAUDE.md 2.11
+
+Revisión técnica hecha con la aplicación corriendo, servida desde el portal en una subcarpeta (`/code_formatter/`), como quedará en GitHub Pages.
+
+| Punto | Estado |
+|---|---|
+| Estructura como en 2.5 | Cumple: `index.html`, `README.md`, `css/styles.css`, `js/main.js`, `js/animations.js` y `assets/icons/favicon.ico`. Sin `config.js` (no usa Supabase) y sin `lottie/` ni `img/` (no los necesita). Además de `main.js` y `animations.js` lleva `js/formatters.js` (detección y los cuatro formateadores), que 2.5 permite al dividir la lógica, y este `PLAN.md` |
+| `README.md` con título, descripción y ejecución local | Cumple, con el comando `python ../dev_server.py` |
+| 360 px hasta escritorio | Cumple: sin desplazamiento horizontal desde 320 hasta 1920 px, ni vacío, ni con resultado, ni con aviso. En 1366×768 y 1920×950 la página entera cabe sin desplazarse vertical (ver la tabla de abajo) |
+| Teclado y foco visible | Cumple: Tab recorre el enlace de salto, Limpiar, entrada, "Ir a la línea" (si hay aviso), modo, lenguaje, sangría, mayúsculas (con SQL), resultado, Copiar y Descargar (los desactivados se saltan); las flechas, Inicio y Fin cambian de modo saltándose Minificado cuando está desactivado; Espacio marca la casilla. Todos los controles tienen contorno cian de 3 px y nombre accesible, sin ids repetidos ni referencias rotas; el modo usa `role="tablist"`, `tab` y `tabpanel`, y el estado y los avisos de copiar, descargar y limpiar se anuncian con `role="status"` |
+| Sin errores en la consola | Cumple: limpia al cargar y al usar, y también con Three.js caído, con el almacenamiento bloqueado y con datos guardados dañados (se descarta cada campo malo por separado) |
+| Rutas relativas con `./` | Cumple. Ninguna ruta absoluta; probado servido desde `/code_formatter/` y abierto desde la tarjeta del portal |
+| Librerías por CDN y versiones de 2.3 | Cumple: Font Awesome 6.7.2 y Three.js 0.170.0 (con importmap). No se carga Lottie porque no se usa. Three.js se importa con `import()` dentro de `animations.js` para que su caída no rompa el formateador |
+| `prefers-reduced-motion` y pausa con pestaña oculta | Cumple por construcción: `animations.js` es el mismo de `json_formatter` con otros símbolos y color (quieto con movimiento reducido, bucle cancelado con la pestaña oculta, 30 cuadros por segundo como máximo, `pixelRatio` máximo 2). En el navegador de pruebas la ventana está oculta, así que el dibujo en sí no se pudo mirar: solo se comprobó que la escena se crea, el lienzo toma el tamaño de la ventana y el contexto no se pierde |
+| `localStorage` con prefijo y `try/catch` | Cumple: una sola clave, `code_formatter_last`, con lectura y escritura dentro de `try/catch`. El texto solo se guarda si pesa 200 KB o menos (comprobado con 351 KB: no se guarda) y Limpiar lo borra |
+| Código en inglés, comentarios en español, snake_case | Cumple. Sin `console.*`, TODO, `eval` ni `innerHTML`. Sin constantes, funciones ni importaciones sin uso (se dejó de exportar `clean_text`, que solo usa `formatters.js`). Los tres módulos pasan `node --check` |
+| Favicon y copyright (2.16) | Cumple: `assets/icons/favicon.ico` enlazado en el `<head>` (responde 200 servido desde la subcarpeta) y pie `© 2026 Andres Felipe Olaya - Dev Layer` al final de la tarjeta |
+| Agregado al portal | Cumple: tarjeta en el `index.html` de la raíz (abre `./code_formatter/`), fila nueva en la tabla 2.12 de CLAUDE.md y carpeta en el árbol de 2.4 (que también recibió `json_formatter`, que faltaba) |
+| Una persona sin contexto lo entiende | Una sola pantalla con un cuadro para pegar y otro con el resultado, que aparece solo; el estado dice "Listo · CSS" o el aviso con su línea y un botón que lleva hasta ella; los botones desactivados dejan claro cuándo hay algo que copiar; un texto arriba explica que nada sale del navegador |
+
+Nota de la migración (2026-12-04): la fila «Estructura como en 2.5» es el registro del cierre tal como se escribió; hoy el proyecto ya no tiene `PLAN.md` sino `CONTEXTO.md` y `docs/` (D-16).
+
+### Cuánto hay que desplazarse (píxeles extra de alto de la página)
+
+Medido con la entrada vacía, con un CSS corto y con un aviso (llave sin cerrar). En pantallas anchas la página tampoco se desplaza con un resultado largo: el cuadro llega a su máximo y el contenido se mueve dentro de él.
+
+| Pantalla | Vacío | CSS corto | Con aviso |
+|---|---|---|---|
+| 320×640 | 450 | 492 | 566 |
+| 360×740 | 466 | 393 | 466 |
+| 768×1024 | 148 | 98 | 148 |
+| 1366×768 | 0 | 0 | 0 |
+| 1920×950 | 0 | 0 | 0 |
+
+Con SQL, la casilla de mayúsculas suma una fila de opciones en pantallas anchas. Los cuadros ceden ese alto y en 1366×768, 1440×900 y 1920×950 la página sigue cabiendo; en pantallas más bajas hay un desplazamiento pequeño (6 px en 1280×720 y 22 px en 1100×700).
+
+Además:
+- **Exactitud:** los formateadores pasan los valores de comprobación de 4.6 (`03-arquitectura.md`) y unas 190 comprobaciones más (134 de CSS y Texto, 60 de HTML y SQL, y 40 muestras de uso real que se formatean y minifican dos veces sin cambiar). Formatear lo ya formateado no cambia nada en ningún lenguaje, y quitando los espacios el SQL sin comentarios sale igual que entró.
+- **Velocidad:** 3,8 MB de CSS se formatean en 0,45 s, 1,5 MB de HTML en 0,3 s y 2,3 MB de SQL en 1,3 s. Un HTML o SQL con miles de niveles anidados se devuelve sin cambios con un aviso, en vez de fallar.
+- **Contraste de colores (WCAG AA):** todos los textos superan 4,5 a 1 (el más bajo, el texto atenuado sobre la pestaña, da 6,3). El foco, los bordes de los controles y el acento superan 3 a 1 (el más bajo, el borde de los controles sobre la tarjeta, da 4,0).
+- **Límites:** 2 MB de entrada (por encima, un aviso y Copiar y Descargar desactivados) y 20.000 líneas mostradas; por encima, un aviso, con Copiar y Descargar entregando el resultado completo.
+- **Sin secretos ni datos personales:** el proyecto no usa claves, servidores ni cuentas. Nada de lo que se pega sale del navegador.
+
+### Pruebas que solo se pueden hacer a mano
+
+1. En **uno o dos celulares** (uno con iPhone si es posible): pegar CSS, HTML y SQL desde el menú del teléfono, mirar que el teclado no tape los cuadros, usar **Ir a la línea**, cambiar de modo y tocar **Copiar** y pegar en otra aplicación. Mirar que el fondo se vea fluido.
+2. **Copiar y descargar de verdad:** comprobar que **Copiar** deja el resultado en el portapapeles (en el navegador de pruebas el portapapeles no se pudo usar y entró el aviso "Copia a mano") y que **Descargar** guarda `resultado.css`, `.html`, `.sql` o `.txt` donde esperas.
+3. En **GitHub Pages**, tras publicar: abrir `https://<usuario>.github.io/projects/code_formatter/` y comprobar que carga sin errores, con iconos y fondo, y que Copiar funciona (el portapapeles solo funciona con https). Si se ve una versión vieja, recargar con Ctrl y F5.
+4. Activar "reducir movimiento" en el sistema y comprobar que el fondo queda quieto, y mirar el fondo a simple vista en un monitor (símbolos ámbar tenues detrás de la tarjeta, sin tapar el texto).
+5. **Comparar con código real tuyo:** pegar una hoja de estilos, una página y una consulta que uses, formatearlas y compararlas con otra herramienta; el contenido debe ser idéntico salvo los espacios (y las mayúsculas de las palabras clave de SQL).
+6. Probar con un archivo de más de 1 MB en el celular: debe responder en pocos segundos o avisar que el resultado es demasiado largo para mostrarlo.
+
+El `PLAN.md` original no registra el resultado de estas seis pruebas.
+
+## 7. Riesgos
+
+| Riesgo | Manejo |
+|---|---|
+| El formateador cambia el contenido (una cadena, un atributo, un comentario) | Tokenizadores que tratan cadenas y comentarios como bloques intocables, y pruebas de ida y vuelta: minificar lo formateado devuelve el original compacto |
+| HTML con etiquetas que el formateador no conoce (componentes, SVG interno) | Las desconocidas se tratan como de bloque si están solas en su línea en la entrada y como de línea si están junto a texto; los atributos nunca se tocan |
+| SQL de un dialecto con palabras clave que no están en la lista | Solo cambia la caja de las que conoce; las demás salen como entraron. Se pueden agregar a la lista en un solo lugar |
+| Alguien espera que se formatee JavaScript | La lista de lenguajes no lo ofrece, y el texto de la página lo dice; con Detectar cae en Texto, que solo limpia espacios |
+| Un texto muy grande congela el celular | Tope de 2 MB, espera de 150 ms al escribir, y tokenizadores de una sola pasada |
+| El portapapeles no funciona (http sin https) | Se selecciona el resultado y se avisa para copiar a mano. En GitHub Pages hay https |
+| El 3D pesa en un equipo lento | Pocas piezas, tope de cuadros, y la página funciona sin 3D |
+
+## 8. Registro de cambios
+
+| Fecha | Cambio | Aprobado |
+|---|---|---|
+| 2026-10-10 | Proyecto y `PLAN.md` en el repositorio (commit 227b178) | Sin registro en el PLAN.md original |
+| 2026-12-04 | Documentación migrada desde `PLAN.md` por encargo del titular (ver D-16) | 2026-12-04, D-16 |
