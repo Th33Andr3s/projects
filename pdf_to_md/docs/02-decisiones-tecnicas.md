@@ -1,6 +1,6 @@
 # Decisiones técnicas — Convertidor de PDF a Markdown
 
-Última actualización: 2026-12-03
+Última actualización: 2026-12-04
 
 Registro de decisiones y aprobaciones del titular (guía F.4, plantilla 20.3). Las aprobaciones se citan con fecha y texto literal.
 
@@ -58,6 +58,7 @@ Registro de decisiones y aprobaciones del titular (guía F.4, plantilla 20.3). L
 | D-48 | 2026-12-03 | Cómo se mide el criterio 1 de la fase 3: 7 conversiones del libro con fondo y 7 sin él, alternadas; pasa si la mediana con fondo queda dentro del rango de las conversiones sin fondo, de la más rápida a la más lenta. Se cambia el texto del criterio 1 en el plan. Aprobado, en respuesta a «¿Cómo se mide que la conversión con fondo no es más lenta: 1, 2 o 3?»: «Opción 1» | Propuesta de Thiago (duda 6); recomendación de Antonella: opción 1, porque usa la variación que ya existe sin fondo | Violeta mide así en la prueba de la fase 3 | — |
 | D-49 | 2026-12-03 | Se añaden dos filas a «Criterios que no comprueba Violeta» del plan: la consola de la web publicada con la CSP (RNF-09) y el fondo en un celular con la web publicada (criterios 1 y 2 de la fase 3), las dos a cargo del titular o del responsable técnico. Aprobado, en respuesta a «¿Apruebas añadir estas dos filas a «Criterios que no comprueba Violeta»?»: «Si, añadirlas» | Propuesta de Thiago (duda 7); recomendación de Antonella: añadirlas, porque es la primera vez que la web se publica con su CSP y su fondo | Se comprueban junto con Copiar en el celular (D-21) | — |
 | D-50 | 2026-12-03 | Se aprueba la propuesta técnica y de diseño de la fase 3 de Thiago (paso 3.1): fondo con Three.js 0.170.0 cargado con `import("three")` desde `js/animations.js`, comprobación de WebGL previa, se detiene al convertir, con movimiento reducido y con la pestaña oculta, colores en tokens de CSS para claro y oscuro, CSP sin cambios, sin destello, Lottie ni Inter; con las respuestas D-42 a D-49. Aprobado, en respuesta a «¿Apruebas la propuesta técnica y de diseño de Thiago para la fase 3?»: «Si, apruebo» | Recomendación de Antonella: aprobarla; cubre los seis criterios y no mete nada de «Queda fuera» | Thiago actualiza `docs/03-arquitectura.md` antes de lanzar a Damián | — |
+| D-51 | 2026-12-04 | Se encarga a Thiago poner al día en `docs/03-arquitectura.md` las frases que quedaron de antes de implementar (secciones 5.2, 5.9, 6, 8.1 y 10) y el árbol de la sección 3 (añadir `tests/e2e/` y `docs/pruebas/`). Primero propone el texto exacto de cada cambio; se escribe solo lo que el titular apruebe. Aprobado, en respuesta a «¿Encargo a Thiago poner al día esas frases viejas y el árbol de carpetas del documento de arquitectura?»: «Sí, encárgaselo» | Propuesta de Thiago (dudas 1 y 2 de su informe de arquitectura de la fase 3); recomendación de Antonella: encargarlo | No cambia el producto | — |
 
 ## Decisiones abiertas
 

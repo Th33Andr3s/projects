@@ -81,8 +81,8 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 |---|---|
 | Paso actual | Fase 3: Violeta da por buenos los criterios 1 a 4 (informe `docs/pruebas/2026-12-03-fase-3.md`); faltan los criterios 5 y 6 y D-49, del titular |
 | Vuelta | — |
-| «va» pendiente | Encargo a Thiago para poner al día frases viejas y el árbol de `03-arquitectura.md` |
-| Último agente lanzado | Violeta (aw:violeta), prueba de la fase 3, 2026-12-03; terminada |
+| «va» pendiente | Textos exactos que proponga Thiago para `03-arquitectura.md` (D-51); visto bueno de los tres `.md` y comprobaciones del titular |
+| Último agente lanzado | Thiago (aw:thiago), propuesta de textos para `03-arquitectura.md` (D-51), 2026-12-04; en curso |
 | Fecha | 2026-12-04 |
 
 ## 3. Pendiente del titular
