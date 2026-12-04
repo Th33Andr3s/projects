@@ -1,0 +1,29 @@
+# Decisiones técnicas — Formateador de JSON (`json_formatter`)
+
+Última actualización: 2026-12-04
+
+D-01 viene del aviso «Nombre de la carpeta» del principio del `PLAN.md` original, y D-02 a D-14 de su sección «Decisiones tomadas», en su orden y con su redacción. El PLAN.md no les ponía fecha: se usa la del commit que lo introdujo (`6eab36e`, 2026-10-09). Cuando el PLAN.md daba el motivo o la consecuencia, van en su columna.
+
+## Decisiones tomadas
+
+| ID | Fecha | Decisión | Motivo | Consecuencia | Reemplaza a |
+|---|---|---|---|---|---|
+| D-01 | 2026-10-09 (commit; sin fecha en el PLAN.md) | **Nombre de la carpeta:** la carpeta se creó como `JSON_Formatter` y en la Fase 1 se renombró a `json_formatter`, que es el nombre que usa el plan, el portal y la tabla 2.12 de CLAUDE.md | CLAUDE.md 1.3 pide snake_case en minúscula para carpetas y archivos, y 2.7 recuerda que GitHub Pages distingue mayúsculas en las direcciones | Sin registro en el PLAN.md original | — |
+| D-02 | 2026-10-09 (commit; sin fecha en el PLAN.md) | **Stack:** HTML, CSS, JS vanilla, Three.js, Font Awesome. Todo por CDN según CLAUDE.md 2.3. Sin Lottie | Sin registro en el PLAN.md original | Sin registro en el PLAN.md original | — |
+| D-03 | 2026-10-09 (commit; sin fecha en el PLAN.md) | **Datos:** ninguno en servidor. Las opciones y el último texto en `localStorage` | Sin registro en el PLAN.md original | Sin registro en el PLAN.md original | — |
+| D-04 | 2026-10-09 (commit; sin fecha en el PLAN.md) | **Análisis del JSON:** un analizador propio en `js/json_tools.js`, no `JSON.parse` | `JSON.parse` da mensajes de error distintos en cada navegador y sin línea ni columna fiables, cambia los números grandes (`12345678901234567890` pierde cifras), reordena las claves que parecen números y normaliza los textos con escapes. Un formateador no debe cambiar nada del contenido | El analizador propio conserva cada número y cada texto tal como se escribieron y solo cambia los espacios | — |
+| D-05 | 2026-10-09 (commit; sin fecha en el PLAN.md) | **Qué acepta:** JSON estricto (RFC 8259): comillas dobles, sin comas finales, sin comentarios, sin `NaN` ni `Infinity`. Lo que no cumple se reporta como error, con un mensaje claro de qué se esperaba | Sin registro en el PLAN.md original | Sin registro en el PLAN.md original | — |
+| D-06 | 2026-10-09 (commit; sin fecha en el PLAN.md) | **Modos:** **Formateado** (una clave o elemento por línea, con sangría) y **Minificado** (todo en una línea, sin espacios). Se elige con dos botones tipo pestaña y el resultado se actualiza solo | Sin registro en el PLAN.md original | Sin registro en el PLAN.md original | — |
+| D-07 | 2026-10-09 (commit; sin fecha en el PLAN.md) | **Sangría:** 2 espacios (por defecto), 4 espacios o tabulación. Los arreglos y objetos vacíos quedan como `[]` y `{}` en una sola línea | Sin registro en el PLAN.md original | Sin registro en el PLAN.md original | — |
+| D-08 | 2026-10-09 (commit; sin fecha en el PLAN.md) | **Ordenar claves:** casilla, apagada por defecto, que ordena las claves de todos los objetos alfabéticamente (orden estable; las claves repetidas se conservan). Los arreglos nunca se reordenan | Sin registro en el PLAN.md original | Sin registro en el PLAN.md original | — |
+| D-09 | 2026-10-09 (commit; sin fecha en el PLAN.md) | **Resultado en vivo:** el resultado se recalcula al escribir, con una pequeña espera (150 ms). Entradas de hasta 2 MB; por encima se avisa y no se procesa. Un resultado de más de 20.000 líneas tampoco se muestra en el cuadro: se avisa y, con Copiar y Descargar, se puede sacar completo | La espera es para no trabajar en cada tecla; el tope de 2 MB, para que el celular no se congele; el de 20.000 líneas, porque un cuadro de texto tarda unos 3 segundos en dibujar 130.000 líneas | Sin registro en el PLAN.md original | — |
+| D-10 | 2026-10-09 (commit; sin fecha en el PLAN.md) | **Copiar y descargar:** **Copiar** copia el resultado; si el navegador no deja, lo selecciona y avisa para copiarlo a mano. **Descargar** guarda `resultado.json` | Sin registro en el PLAN.md original | Sin registro en el PLAN.md original | — |
+| D-11 | 2026-10-09 (commit; sin fecha en el PLAN.md) | **Error:** línea y columna (contando desde 1), un mensaje en español ("Falta una coma entre los elementos", "Las comillas deben ser dobles"…) y el botón **Ir al error**, que pone el cursor en ese punto del cuadro de entrada | Sin registro en el PLAN.md original | Sin registro en el PLAN.md original | — |
+| D-12 | 2026-10-09 (commit; sin fecha en el PLAN.md) | **Estadísticas:** bajo el resultado: tamaño de entrada y de salida, líneas del resultado, número de claves, de elementos de arreglo y profundidad máxima | Sin registro en el PLAN.md original | Sin registro en el PLAN.md original | — |
+| D-13 | 2026-10-09 (commit; sin fecha en el PLAN.md) | **Estética:** propia, limpia y sobria, como las otras herramientas, con acento violeta. Animación 3D sutil de fondo | Sin registro en el PLAN.md original | Sin registro en el PLAN.md original | — |
+| D-14 | 2026-10-09 (commit; sin fecha en el PLAN.md) | **Idioma:** interfaz en español. Los mensajes de error son propios | Así se leen igual en cualquier navegador | Sin registro en el PLAN.md original | — |
+| D-15 | 2026-12-04 | **Migración de la documentación:** el `PLAN.md` se reparte en `CONTEXTO.md`, `docs/01-plan-de-trabajo.md`, `docs/02-decisiones-tecnicas.md` y `docs/03-arquitectura.md`, y se borra. El titular eligió migrar los 14 proyectos con `PLAN.md` a la vez: «Opcion 3». Después aprobó el plan del encargo: «Sí, apruebo» | Auditoría del repositorio del 2026-12-04: faltaban `CONTEXTO.md` y el registro de decisiones, obligatorios según la guía (F.4) | El `PLAN.md` deja de existir; git conserva el original | `PLAN.md` |
+
+## Decisiones abiertas
+
+Ninguna registrada en el PLAN.md original.

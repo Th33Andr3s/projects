@@ -1,12 +1,14 @@
-# Plan de trabajo: Formateador de JSON (`json_formatter`)
+# Plan de trabajo — Formateador de JSON (`json_formatter`)
 
-Documento de planificación del proyecto. Se rige por las reglas de [CLAUDE.md](../CLAUDE.md). Cada fase termina con una revisión en el navegador y la aprobación de la persona dueña antes de pasar a la siguiente.
+Última actualización: 2026-12-04
 
-> **Nombre de la carpeta.** CLAUDE.md 1.3 pide snake_case en minúscula para carpetas y archivos, y 2.7 recuerda que GitHub Pages distingue mayúsculas en las direcciones. La carpeta se creó como `JSON_Formatter` y en la Fase 1 se renombró a `json_formatter`, que es el nombre que usa este plan, el portal y la tabla 2.12 de CLAUDE.md.
+Documento de planificación del proyecto. Se rige por las reglas de [CLAUDE.md](../../CLAUDE.md). Cada fase termina con una revisión en el navegador y la aprobación de la persona dueña antes de pasar a la siguiente.
+
+Este plan viene del `PLAN.md` original, migrado el 2026-12-04 (D-15). El contenido conserva su redacción; las decisiones están en [02-decisiones-tecnicas.md](./02-decisiones-tecnicas.md) (el nombre de la carpeta, en D-01) y el analizador y el escritor en [03-arquitectura.md](./03-arquitectura.md).
 
 ---
 
-## 1. Qué es este proyecto
+## 1. Visión
 
 Una página para pegar un JSON y dejarlo legible: lo ordena con sangría, lo comprime en una sola línea, avisa en qué línea y columna está el error cuando no es válido y deja copiar o descargar el resultado. Pensada para quien trabaja con respuestas de una API, archivos de configuración o datos exportados y necesita leerlos o arreglarlos rápido, desde el computador o el celular.
 
@@ -18,75 +20,75 @@ Funciona así:
 
 **No usa servidor ni cuentas.** Nada de lo que se pega sale del navegador. Lo único que se recuerda en el equipo son las opciones y el último texto (si no es muy grande).
 
----
+## 2. Objetivos y criterio de éxito
 
-## 2. Decisiones tomadas
+Sin registro en el PLAN.md original de objetivos medibles aparte de la visión. El criterio de cierre que se usó fue el checklist de CLAUDE.md 2.11 (sección 7 de este documento).
 
-| Tema | Decisión |
-|---|---|
-| Stack | HTML, CSS, JS vanilla, Three.js, Font Awesome. Todo por CDN según CLAUDE.md 2.3. Sin Lottie |
-| Datos | Ninguno en servidor. Las opciones y el último texto en `localStorage` |
-| Análisis del JSON | Un analizador propio en `js/json_tools.js`, no `JSON.parse`. Razones: `JSON.parse` da mensajes de error distintos en cada navegador y sin línea ni columna fiables, cambia los números grandes (`12345678901234567890` pierde cifras), reordena las claves que parecen números y normaliza los textos con escapes. Un formateador no debe cambiar nada del contenido: el analizador propio conserva cada número y cada texto tal como se escribieron y solo cambia los espacios |
-| Qué acepta | JSON estricto (RFC 8259): comillas dobles, sin comas finales, sin comentarios, sin `NaN` ni `Infinity`. Lo que no cumple se reporta como error, con un mensaje claro de qué se esperaba |
-| Modos | **Formateado** (una clave o elemento por línea, con sangría) y **Minificado** (todo en una línea, sin espacios). Se elige con dos botones tipo pestaña y el resultado se actualiza solo |
-| Sangría | 2 espacios (por defecto), 4 espacios o tabulación. Los arreglos y objetos vacíos quedan como `[]` y `{}` en una sola línea |
-| Ordenar claves | Casilla, apagada por defecto, que ordena las claves de todos los objetos alfabéticamente (orden estable; las claves repetidas se conservan). Los arreglos nunca se reordenan |
-| Resultado en vivo | El resultado se recalcula al escribir, con una pequeña espera (150 ms) para no trabajar en cada tecla. Entradas de hasta 2 MB; por encima se avisa y no se procesa, para que el celular no se congele. Un resultado de más de 20.000 líneas tampoco se muestra en el cuadro (un cuadro de texto tarda unos 3 segundos en dibujar 130.000 líneas): se avisa y, con Copiar y Descargar, se puede sacar completo |
-| Copiar y descargar | **Copiar** copia el resultado; si el navegador no deja, lo selecciona y avisa para copiarlo a mano. **Descargar** guarda `resultado.json` |
-| Error | Línea y columna (contando desde 1), un mensaje en español ("Falta una coma entre los elementos", "Las comillas deben ser dobles"…) y el botón **Ir al error**, que pone el cursor en ese punto del cuadro de entrada |
-| Estadísticas | Bajo el resultado: tamaño de entrada y de salida, líneas del resultado, número de claves, de elementos de arreglo y profundidad máxima |
-| Estética | Propia, limpia y sobria, como las otras herramientas, con acento violeta. Animación 3D sutil de fondo |
-| Idioma | Interfaz en español. Los mensajes de error son propios, así se leen igual en cualquier navegador |
+## 3. Alcance
 
----
-
-## 3. Pantalla
+### 3.1 Pantalla
 
 Todo vive en un solo `index.html`, en una sola pantalla.
 
-### 3.1 Entrada
+**Entrada**
 - **Cuadro de texto** grande ("Pega aquí tu JSON"), de fuente monoespaciada, que crece con el contenido hasta un máximo y luego se desplaza. Acepta pegar con Ctrl+V o con el menú del celular.
 - Debajo, el **estado en vivo**: "JSON válido" en verde con un resumen corto ("2 claves · 1,2 KB"), o el error en el color de aviso: "Línea 4, columna 12: falta una coma entre las propiedades", con el botón **Ir al error**. Con el cuadro vacío no se muestra nada.
 - Botón **Limpiar**, que vacía la entrada y el resultado (con el foco de vuelta en el cuadro).
 
-### 3.2 Opciones
+**Opciones**
 - **Modo:** Formateado / Minificado (dos botones con `role="tab"`, como las pestañas de las otras herramientas).
 - **Sangría:** lista desplegable con 2 espacios, 4 espacios y tabulación. Solo aplica al modo formateado; en minificado queda desactivada.
 - **Ordenar claves:** casilla.
 
-### 3.3 Resultado
+**Resultado**
 - Cuadro de solo lectura, monoespaciado, con el resultado. Se puede seleccionar con el dedo o el mouse. Si la entrada no es válida o está vacía, muestra un texto atenuado ("Aquí aparece el resultado").
 - Botones **Copiar** y **Descargar**, desactivados cuando no hay resultado.
 - **Estadísticas** en una línea: "Entrada 1,2 KB · Salida 1,6 KB · 48 líneas · 12 claves · 5 elementos · profundidad 3".
 
-### 3.4 Comportamiento común
+**Comportamiento común**
 - Lo que se recuerda va en `localStorage` con la clave `json_formatter_last`, en `try/catch`: modo, sangría, ordenar claves y el texto de entrada si pesa 200 KB o menos. Si el almacenamiento falla, la página funciona igual.
 - Teclado: Tab recorre entrada, estado, opciones, resultado y botones; en el modo, las flechas, Inicio y Fin cambian entre Formateado y Minificado. Dentro del cuadro de entrada Tab no inserta tabulaciones (sigue siendo la tecla para moverse, por accesibilidad). Foco siempre visible.
 - Copiar: el botón dice "Copiado" dos segundos y vuelve a su texto; se avisa a lectores de pantalla.
 - Sin `console.log` ni errores en consola.
 
----
+### 3.2 Cómo se muestran los números
 
-## 4. Análisis y escritura del JSON
+- Tamaños con una cifra decimal y coma ("1,2 KB"); bytes enteros ("850 B").
+- Conteos enteros, con punto de miles si pasan de 999 ("1.250 claves").
+- Líneas y columnas contadas desde 1, como en los editores.
 
-Toda la lógica vive en `js/json_tools.js` como funciones puras, sin tocar la pantalla, para probarlas con valores conocidos.
+### 3.3 Diseño visual y animación
 
-### 4.1 Analizador
-- Recorre el texto carácter por carácter siguiendo la gramática de RFC 8259 y produce un árbol: objetos (lista de pares clave-valor, en el orden del texto), arreglos, y valores hoja que guardan el **texto original**: `"é"` sigue siendo `"é"`, `1.50` sigue siendo `1.50`, `1e5` sigue siendo `1e5`.
-- Lleva la cuenta de línea y columna. Al primer error se detiene y devuelve `{ line, column, message }`. La columna cuenta caracteres desde 1; un tabulador cuenta como un carácter.
-- Mensajes (los más comunes): "Falta una coma entre las propiedades", "Falta una coma entre los elementos", "Sobra una coma antes de }" (o de `]`), "Las comillas deben ser dobles", "Falta cerrar el texto con comillas", "Faltan los dos puntos después de la clave", "Se esperaba un valor", "Los números no pueden empezar por 0", "Hay texto después del final del JSON", "Falta cerrar el objeto con }" (o el arreglo con `]`), "Carácter no permitido dentro del texto" (saltos de línea o controles sin escapar), "Escape no válido".
-- Acepta `true`, `false` y `null`; cualquier otra palabra ("undefined", "True", "NaN") es "Se esperaba un valor".
+- Fondo oscuro neutro con un acento violeta para el modo activo, el estado "JSON válido" (en verde, el único color aparte del acento) y los botones principales. Buen contraste en todo (WCAG AA, 4,5 a 1 en textos). El contorno de foco es cian, para no confundirse con el violeta.
+- Tarjeta central de hasta 720 px de ancho (más ancha que las calculadoras porque el JSON se lee mejor con líneas largas), a todo el ancho en celular. Entrada arriba, opciones en una fila que se parte en celular, resultado abajo. A partir de 1100 px de ancho la tarjeta crece a 1200 px y entrada y resultado quedan lado a lado.
+- Cuadros de texto monoespaciados, de 16 px para que iOS no haga zoom, con alto mínimo de 10 líneas y máximo de 60 % del alto de la pantalla.
+- **Animación 3D (Three.js):** llaves y corchetes translúcidos (`{ } [ ]`), planos y dibujados solo con su contorno (8 en pantallas pequeñas y 20 en las grandes), que flotan y giran despacio detrás de la tarjeta y hacen un leve destello cuando el texto pasa de ser un JSON válido a uno con error o al revés, y al copiar el resultado con éxito. No destellan al seguir escribiendo algo válido, al cambiar las opciones ni al limpiar. Decorativa: la página funciona igual si no carga. Three.js se importa con `import()` dentro de `animations.js`, como en las otras herramientas.
+- Según CLAUDE.md 2.10: `requestAnimationFrame`, tope de 30 cuadros por segundo, `pixelRatio` máximo 2, se ajusta al cambiar el tamaño, se pausa con la pestaña oculta y con `prefers-reduced-motion` se queda quieta.
 
-### 4.2 Escritor
-- **Formateado:** cada par o elemento en su propia línea, con la sangría elegida por nivel, `"clave": valor` con un espacio tras los dos puntos, y `[]` y `{}` para los vacíos. Termina sin salto de línea final.
-- **Minificado:** sin ningún espacio fuera de los textos.
-- **Ordenar claves:** orden alfabético por el texto de la clave con `localeCompare` en español, estable, aplicado a todos los niveles.
+### 3.4 Queda fuera
 
-### 4.3 Estadísticas
-- Tamaño en bytes UTF-8 de entrada y salida, mostrado como "850 B", "1,2 KB" o "3,4 MB" (con coma decimal).
-- Claves: total de pares en todos los objetos. Elementos: total de valores en todos los arreglos. Profundidad: niveles de anidación (un valor suelto es 0; `{"a":[1]}` es 2).
+El PLAN.md original no tenía una sección «Qué no es» o «Queda fuera». Lo único que declaraba fuera de alcance estaba en su tabla de riesgos (sección 6 de este documento):
 
-### 4.4 Valores de comprobación
+- JSON5 (comentarios o comas finales): «Fuera de alcance: el proyecto es un formateador de JSON estricto, y el error lo dice con claridad. Si más adelante se quiere un modo "reparar", se agrega como opción aparte».
+
+## 4. Fases
+
+| Fase | Contenido | Estado |
+|---|---|---|
+| 1 | Renombrar la carpeta a `json_formatter`, estructura de carpetas, `index.html` estático con entrada, opciones, resultado y estado de ejemplo, `css/styles.css` responsive y README | Hecha |
+| 2 | Analizador y escritor (`js/json_tools.js`) con su prueba de valores conocidos, y la pantalla en vivo (`js/main.js`): entrada, modo, sangría, resultado y estado de error con "Ir al error". Se adelantaron de la fase 3 el orden de las claves y el tope de 2 MB | Hecha |
+| 3 | Estadísticas bajo el resultado, Copiar, Descargar, Limpiar y valores recordados (el orden de las claves y el tope de 2 MB ya están hechos) | Hecha |
+| 4 | Animación 3D de fondo (`js/animations.js`) | Hecha |
+| 5 | Cierre: checklist de CLAUDE.md 2.11, tarjeta en el portal, fila en CLAUDE.md 2.12, prueba en celular y en GitHub Pages | Hecha (las pruebas en celular, de copiar y descargar y en GitHub Pages quedan para la persona dueña, sección 7) |
+
+Fechas de aprobación de cada fase: sin registro en el PLAN.md original.
+
+## 5. Criterios de aceptación
+
+Sin registro en el PLAN.md original de criterios por fase, salvo los valores de comprobación de la fase 2:
+
+### Valores de comprobación (fase 2)
+
 La fase 2 corre una prueba automática con estos casos, calculados aparte:
 - `{"a":1,"b":[true,null,"x"]}` formateado con 2 espacios es:
   ```
@@ -106,63 +108,7 @@ La fase 2 corre una prueba automática con estos casos, calculados aparte:
 - Errores: `{"a":1,}` → línea 1, columna 8, "Sobra una coma antes de }". `{'a':1}` → línea 1, columna 2, "Las comillas deben ser dobles". `[1 2]` → línea 1, columna 4, "Falta una coma entre los elementos". `{"a":01}` → línea 1, columna 6, "Los números no pueden empezar por 0". `{"a":"sin cerrar}` → línea 1, columna 6, "Falta cerrar el texto con comillas". `{"a":1}x` → línea 1, columna 8, "Hay texto después del final del JSON". Un error en la segunda línea de `{\n"a" 1}` → línea 2, columna 5, "Faltan los dos puntos después de la clave".
 - Texto vacío o solo espacios no es un error: no hay resultado y no se muestra estado.
 
----
-
-## 5. Cómo se muestran los números
-- Tamaños con una cifra decimal y coma ("1,2 KB"); bytes enteros ("850 B").
-- Conteos enteros, con punto de miles si pasan de 999 ("1.250 claves").
-- Líneas y columnas contadas desde 1, como en los editores.
-
----
-
-## 6. Diseño visual y animación
-
-- Fondo oscuro neutro con un acento violeta para el modo activo, el estado "JSON válido" (en verde, el único color aparte del acento) y los botones principales. Buen contraste en todo (WCAG AA, 4,5 a 1 en textos). El contorno de foco es cian, para no confundirse con el violeta.
-- Tarjeta central de hasta 720 px de ancho (más ancha que las calculadoras porque el JSON se lee mejor con líneas largas), a todo el ancho en celular. Entrada arriba, opciones en una fila que se parte en celular, resultado abajo. A partir de 1100 px de ancho la tarjeta crece a 1200 px y entrada y resultado quedan lado a lado.
-- Cuadros de texto monoespaciados, de 16 px para que iOS no haga zoom, con alto mínimo de 10 líneas y máximo de 60 % del alto de la pantalla.
-- **Animación 3D (Three.js):** llaves y corchetes translúcidos (`{ } [ ]`), planos y dibujados solo con su contorno (8 en pantallas pequeñas y 20 en las grandes), que flotan y giran despacio detrás de la tarjeta y hacen un leve destello cuando el texto pasa de ser un JSON válido a uno con error o al revés, y al copiar el resultado con éxito. No destellan al seguir escribiendo algo válido, al cambiar las opciones ni al limpiar. Decorativa: la página funciona igual si no carga. Three.js se importa con `import()` dentro de `animations.js`, como en las otras herramientas.
-- Según CLAUDE.md 2.10: `requestAnimationFrame`, tope de 30 cuadros por segundo, `pixelRatio` máximo 2, se ajusta al cambiar el tamaño, se pausa con la pestaña oculta y con `prefers-reduced-motion` se queda quieta.
-
----
-
-## 7. Fases de desarrollo
-
-| Fase | Contenido | Estado |
-|---|---|---|
-| 1 | Renombrar la carpeta a `json_formatter`, estructura de carpetas, `index.html` estático con entrada, opciones, resultado y estado de ejemplo, `css/styles.css` responsive y README | Hecha |
-| 2 | Analizador y escritor (`js/json_tools.js`) con su prueba de valores conocidos, y la pantalla en vivo (`js/main.js`): entrada, modo, sangría, resultado y estado de error con "Ir al error". Se adelantaron de la fase 3 el orden de las claves y el tope de 2 MB | Hecha |
-| 3 | Estadísticas bajo el resultado, Copiar, Descargar, Limpiar y valores recordados (el orden de las claves y el tope de 2 MB ya están hechos) | Hecha |
-| 4 | Animación 3D de fondo (`js/animations.js`) | Hecha |
-| 5 | Cierre: checklist de CLAUDE.md 2.11, tarjeta en el portal, fila en CLAUDE.md 2.12, prueba en celular y en GitHub Pages | Hecha (las pruebas en celular, de copiar y descargar y en GitHub Pages quedan para la persona dueña, sección 11) |
-
----
-
-## 8. Estructura de archivos del proyecto
-
-```
-json_formatter/
-├── index.html
-├── README.md
-├── PLAN.md                  # Este documento
-├── css/
-│   └── styles.css
-└── js/
-    ├── main.js              # Pantalla: entrada, opciones, resultado, estado, copiar, descargar y memoria
-    ├── json_tools.js        # Analizador, escritor y estadísticas del JSON
-    └── animations.js        # Llaves y corchetes 3D de fondo
-```
-
-`json_tools.js` es un archivo de lógica importado desde `main.js`, como permite CLAUDE.md 2.5. Sin carpeta `assets/`: no hay imágenes, iconos propios ni Lottie.
-
----
-
-## 9. Ejecución local
-
-Desde esta carpeta, `python ../dev_server.py` y abrir http://localhost:8080 (ver CLAUDE.md 2.8).
-
----
-
-## 10. Riesgos y cómo se manejan
+## 6. Riesgos
 
 | Riesgo | Manejo |
 |---|---|
@@ -174,11 +120,9 @@ Desde esta carpeta, `python ../dev_server.py` y abrir http://localhost:8080 (ver
 | Alguien espera que se acepten comentarios o comas finales (JSON5) | Fuera de alcance: el proyecto es un formateador de JSON estricto, y el error lo dice con claridad. Si más adelante se quiere un modo "reparar", se agrega como opción aparte |
 | El 3D pesa en un equipo lento | Pocas piezas, tope de cuadros, y la página funciona sin 3D |
 
----
+## 7. Cierre: checklist de CLAUDE.md 2.11
 
-## 11. Cierre: checklist de CLAUDE.md 2.11
-
-Revisión técnica hecha con la aplicación corriendo, también servida desde el portal en una subcarpeta, como quedará en GitHub Pages.
+Revisión técnica hecha con la aplicación corriendo, también servida desde el portal en una subcarpeta, como quedará en GitHub Pages. Fecha del cierre: sin registro en el PLAN.md original.
 
 | Punto | Estado |
 |---|---|
@@ -194,6 +138,8 @@ Revisión técnica hecha con la aplicación corriendo, también servida desde el
 | Código en inglés, comentarios en español, snake_case | Cumple. Sin `console.*`, TODO, `eval` ni `innerHTML`. Sin constantes, funciones ni importaciones sin uso (se dejó de exportar `MAX_DEPTH`, que solo usa `json_tools.js`). Los tres módulos pasan `node --check` |
 | Agregado al portal | Cumple: tarjeta en el `index.html` de la raíz y fila nueva en la tabla 2.12 de CLAUDE.md |
 | Una persona sin contexto lo entiende | Una sola pantalla con un cuadro para pegar y otro con el resultado, que aparece solo; el estado dice "JSON válido" o el error con su línea y columna y un botón que lleva hasta él; los botones desactivados dejan claro cuándo hay algo que copiar; un texto arriba explica que nada sale del navegador |
+
+Nota de la migración: la fila «Estructura como en 2.5» describe el estado al cierre. Después se agregó `assets/icons/favicon.ico` (ver «Actualización posterior» más abajo) y, el 2026-12-04, `CONTEXTO.md` y `docs/` ocuparon el lugar de `PLAN.md` (D-15).
 
 ### Cuánto hay que desplazarse (píxeles extra de alto de la página)
 
@@ -211,7 +157,7 @@ Medido con la entrada vacía, con un JSON de 16 líneas de resultado y con un er
 En celular y tableta, con un resultado muy largo la página crece hasta el 60 % del alto de la pantalla por cuadro y el resto se desplaza dentro del cuadro.
 
 Además:
-- **Exactitud:** el analizador y el escritor pasan los valores de comprobación de 4.4 y unas 70 variantes más (cada tipo de error con su línea y columna, saltos `\r\n` y `\r`, emojis, claves repetidas y ordenadas, ida y vuelta exacta, 1000 niveles de anidación). Un JSON de 5,5 MB se analiza en 139 ms.
+- **Exactitud:** el analizador y el escritor pasan los valores de comprobación de la sección 5 y unas 70 variantes más (cada tipo de error con su línea y columna, saltos `\r\n` y `\r`, emojis, claves repetidas y ordenadas, ida y vuelta exacta, 1000 niveles de anidación). Un JSON de 5,5 MB se analiza en 139 ms.
 - **Contenido intacto:** `12345678901234567890`, `1.50`, `1e5`, `"é"` y el orden de `{"2":..,"1":..}` salen exactamente como entraron.
 - **Contraste de colores (WCAG AA):** todos los textos superan 4,5 a 1 (el más bajo, el texto atenuado sobre la pestaña, da 6,3). El foco, los bordes de los controles y el acento superan 3 a 1 (el más bajo, el borde de los controles sobre la tarjeta, da 4,0).
 - **Límites:** 2 MB de entrada (probado al byte y con texto de varios bytes por carácter) y 20.000 líneas mostradas; por encima, un aviso, con Copiar y Descargar entregando el resultado completo.
@@ -219,6 +165,7 @@ Además:
 - **Cuidado al probar:** si se sirve otra carpeta en el mismo puerto de `localhost`, el navegador puede mostrar archivos guardados de la carpeta anterior. `dev_server.py` no tiene este problema porque no deja guardar copias.
 
 ### Pruebas que solo se pueden hacer a mano
+
 1. En **uno o dos celulares** (uno con iPhone si es posible): pegar un JSON desde el menú del teléfono, mirar que el teclado no tape los cuadros, usar **Ir al error**, cambiar de modo y tocar **Copiar** y pegar en otra aplicación. Mirar que el fondo se vea fluido.
 2. **Copiar y descargar de verdad:** comprobar que **Copiar** deja el resultado en el portapapeles (en el navegador de pruebas el portapapeles no se pudo usar y entró el aviso "Copia a mano") y que **Descargar** guarda `resultado.json` donde esperas.
 3. En **GitHub Pages**, tras publicar: abrir `https://<usuario>.github.io/projects/json_formatter/` y comprobar que carga sin errores, con iconos y fondo, y que Copiar funciona (el portapapeles solo funciona con https).
@@ -226,7 +173,16 @@ Además:
 5. **Comparar con un JSON real tuyo:** pegar una respuesta de una API o un archivo de configuración, formatearlo y compararlo con otra herramienta; el contenido debe ser idéntico salvo los espacios.
 6. Probar con un JSON de más de 1 MB en el celular: debe responder en pocos segundos o avisar que el resultado es demasiado largo para mostrarlo.
 
+Si estas pruebas a mano se hicieron y con qué resultado: sin registro en el PLAN.md original.
+
 ### Actualización posterior: favicon y copyright
 
 Se agregó el favicon de la marca (`assets/icons/favicon.ico`, enlazado en el `<head>`) y el pie de copyright con el texto de CLAUDE.md 2.16. El pie suma unos 30 px de alto (el doble de línea en pantallas muy angostas, donde el texto se parte en dos), así que los píxeles de desplazamiento medidos antes en este documento aumentan en esa medida. En 1366×768 y 1920×950 la página sigue cabiendo entera sin desplazarse.
 
+## 8. Registro de cambios
+
+| Fecha | Cambio |
+|---|---|
+| 2026-10-09 | Proyecto agregado al repositorio con su `PLAN.md` (commit `6eab36e`) |
+| 2026-10-10 | Cambios en el proyecto y en su `PLAN.md` (commit `227b178`); sin registro en el PLAN.md original de qué cambió ese día. La «Actualización posterior: favicon y copyright» no tiene fecha propia |
+| 2026-12-04 | Documentación migrada desde PLAN.md por encargo del titular (ver D-15) |
