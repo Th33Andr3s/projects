@@ -1,6 +1,6 @@
 # Arquitectura y sistema de diseño — Convertidor de PDF a Markdown
 
-Última actualización: 2026-12-03 (propuesta de la fase 2: lectura ampliada de pdf.js, formato, índice, imágenes, tablas y notas al pie; avisos de D-31 a D-33)
+Última actualización: 2026-12-03 (pulido de D-38: sección 5.9 y resultado de la política de seguridad en la sección 6; antes, propuesta de la fase 2: lectura ampliada de pdf.js, formato, índice, imágenes, tablas y notas al pie; avisos de D-31 a D-33)
 Estado: refleja la propuesta técnica y de diseño de la fase 1, aprobada el 2026-12-02 (D-07 en `02-decisiones-tecnicas.md`), y la de la fase 2, aprobada el 2026-12-03 (D-24), con las respuestas del titular a sus dudas (D-25 a D-29 y D-31 a D-33). La fase 2 está aprobada pero no implementada: lo que este documento dice de ella es el diseño. La fase 3 tendrá su propia propuesta.
 
 Fuentes: `01-plan-de-trabajo.md` (RF-01 a RF-15, RNF-01 a RNF-09), `02-decisiones-tecnicas.md` (D-01 a D-07, D-24 a D-29 y D-31 a D-33) y `../../CLAUDE.md`.
@@ -352,6 +352,16 @@ Comprobado el 2026-12-03 con una sonda de 40 líneas: las 5 tablas de las muestr
 
 Salida: `calentó[^1]` en el texto y `[^1]: Reicholf, Joseph, *L’émergence…*` antes del siguiente título.
 
+### 5.9 Pulido tras la fase 2 (D-38)
+
+Reglas que se añaden a 5.1, 5.4 y 5.6. Sus umbrales son constantes con nombre en `conversion_settings.js` y siguen siendo hipótesis hasta la prueba de Violeta.
+
+- **Título del documento (E-003):** el primer bloque, si es un título por fuente (no por tamaño), de una sola línea y centrado en la página, es el nivel 1 y el resto baja un nivel (siempre que haya más títulos). Un título más grande justo debajo de un título con rótulo de sección («A. …», «2. …») queda un nivel por debajo de ese título.
+- **Líneas centradas (E-004):** una línea centrada en la página (su punto medio a menos de 0,5 % del ancho de la página del medio, y a 4,5 tamaños de cuerpo o más del borde izquierdo de la página) forma su propio párrafo, y también la línea que le sigue. No cuenta si solo continúa una línea llena de arriba. Las líneas justificadas y las primeras líneas con sangría no cuentan.
+- **Lista con letras seguidas (E-007):** dos líneas seguidas cuyas letras se siguen («a.» y «b.») son elementos de lista aunque parezcan una abreviatura («a. si.»). Una línea suelta sigue leyéndose como abreviatura. Límite: una lista de un solo elemento con una palabra corta («a. si.») se lee como abreviatura.
+- **Entrada tras una URL completa (E-012):** tras una URL que termina en `/`, `?x=` o similar, una pieza cuya primera palabra lleva marca de URL y que trae un año entre paréntesis («AT&T. (2019).») es una entrada nueva, no el resto de la URL.
+- **Corchete en un pie de figura (O-5):** un `]` dentro del pie sale como `\]` en la marca `[Imagen: …]`.
+
 ## 6. Privacidad y seguridad
 
 - El PDF se lee con `file.arrayBuffer()` y se entrega a pdf.js. No hay ninguna petición de red con datos del PDF.
@@ -373,6 +383,8 @@ default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net b
 - **Condición aprobada:** si la política produce algún error de consola, en local o publicada, se retira y se informa.
 
 Comprobado el 2026-12-02 en Chrome 158 con una página temporal: cero infracciones al cargar pdf.js y leer un PDF. Falta comprobarlo con la página real y con Font Awesome.
+
+**Quitar `'unsafe-inline'` (D-38): no se aplicó.** Comprobado el 2026-12-03 en Chrome con una copia del proyecto que sustituye `'unsafe-inline'` por el hash SHA-256 del `importmap` (`sha256-6Eu3mTVp5mvxDcpqTtDuK0zs/EtOg1q0fkg/lWWM8ic=`): el `importmap` funciona, pero `../dev_server.py` agrega a cada página HTML su propio script en línea y la política lo bloquea con un error de consola («Executing inline script violates the following Content Security Policy directive»). Eso incumple la condición de arriba en local. Publicada no se pudo comprobar (publica el titular), pero allí no existe ese script. Las salidas posibles son una decisión del titular, no de Damián.
 
 ### Fase 2: la política no cambia
 
@@ -747,6 +759,6 @@ El titular respondió las cinco primeras el 2026-12-03. La sexta la responde el 
 
 - RF-16: el fondo 3D, de la fase 3.
 - Un aviso en pantalla con el recuento de tablas o notas fallidas. El criterio 4 de la fase 2 pide informarlo en las pruebas, no en la web.
-- El pulido pendiente: E-003, E-004, E-007 y quitar `'unsafe-inline'` de la política.
+- El pulido pendiente: quitar `'unsafe-inline'` de la política (ver la sección 6). E-003, E-004, E-007, E-012 y O-5 se corrigieron en el pulido de D-38 (sección 5.9).
 - Cualquier almacenamiento, cuentas o servidor.
 - OCR, varios PDF a la vez y lo demás de «Después» en el plan.
