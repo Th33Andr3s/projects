@@ -16,10 +16,10 @@ Calculadora de cuánto material comprar para obras pequeñas con las presentacio
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 3 del encargo 2: Violeta prueba lo que entregó Damián (12 commits, de 93d814f a 15e08ed) |
-| Vuelta | — |
+| Paso actual | Fase 3 del encargo 2: vuelta 1 de corrección, Damián corrige E-002 y registra las pruebas de Violeta en `TEST_FILES` |
+| Vuelta | 1 (automática) |
 | «Va» pendiente | Ninguno |
-| Último agente lanzado | Violeta |
+| Último agente lanzado | Damián |
 | Fecha | 2026-12-04 |
 
 ## 3. Pendiente del titular
