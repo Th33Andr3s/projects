@@ -1,10 +1,10 @@
-/* Estilo sobrio: fondo oscuro neutro con un solo acento naranja. */
+/* Sober style: neutral dark background with a single orange accent. */
 :root {
   --color_background: #0f1720;
   --color_background_glow: #3a2410;
   --color_card: #17212c;
   --color_card_edge: #263443;
-  /* Borde de los controles (campos, listas y botones): más claro que el de la tarjeta para que se distingan bien */
+  /* Border of the controls (fields, lists and buttons): lighter than the card's so they stand out well */
   --color_control_edge: #6a8094;
   --color_field: #0f1720;
   --color_chip: #202d3b;
@@ -17,7 +17,7 @@
   --color_error: #fbbf77;
   --radius: 16px;
   --font_ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  /* Hace que las listas desplegables nativas también salgan oscuras */
+  /* Makes native dropdown lists also come out dark */
   color-scheme: dark;
 }
 
@@ -29,7 +29,7 @@
   padding: 0;
 }
 
-/* El atributo hidden siempre gana, aunque otra regla defina display */
+/* The hidden attribute always wins, even if another rule defines display */
 [hidden] {
   display: none !important;
 }
@@ -61,7 +61,7 @@ body {
   top: 16px;
 }
 
-/* Texto solo para lectores de pantalla */
+/* Text only for screen readers */
 .visually_hidden {
   position: absolute;
   width: 1px;
@@ -71,7 +71,7 @@ body {
   white-space: nowrap;
 }
 
-/* Lienzo 3D de fondo: decorativo, nunca recibe toques */
+/* 3D background canvas: decorative, never receives touches */
 #scene_canvas {
   position: fixed;
   inset: 0;
@@ -87,7 +87,7 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;
-  /* La columna nunca pasa del ancho de la pantalla: así, un contenido ancho no estira la página en celular */
+  /* The column never goes past the width of the screen: this way, wide content does not stretch the page on a phone */
   grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: 24px 16px;
@@ -124,7 +124,7 @@ body {
   color: var(--color_text_muted);
 }
 
-/* Trabajos: cuatro pestañas del mismo ancho, con el icono sobre el nombre. "Pañete y pintura" puede partirse en dos líneas. */
+/* Jobs: four tabs of the same width, with the icon above the name. "Pañete y pintura" may break into two lines. */
 .tabs {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -166,7 +166,7 @@ body {
   font-size: 1.1rem;
 }
 
-/* Campos */
+/* Fields */
 .field {
   margin-bottom: 16px;
 }
@@ -175,7 +175,7 @@ body {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0 12px;
-  /* Si una etiqueta se parte en dos líneas (pantallas muy angostas), las cajas siguen alineadas abajo */
+  /* If a label breaks into two lines (very narrow screens), the boxes stay aligned at the bottom */
   align-items: end;
 }
 
@@ -192,7 +192,7 @@ label {
   color: var(--color_text_muted);
 }
 
-/* Ayuda justo debajo de una lista desplegable: ocupa el lugar del margen de abajo del campo */
+/* Help right below a dropdown list: it takes the place of the field's bottom margin */
 .field_hint_below {
   margin: 6px 0 0;
   font-size: 0.85rem;
@@ -212,7 +212,7 @@ select {
   min-height: 48px;
   padding: 10px 14px;
   font: inherit;
-  /* 16px evita que iOS haga zoom al enfocar el campo */
+  /* 16px keeps iOS from zooming when the field is focused */
   font-size: 1rem;
   color: var(--color_text);
   cursor: pointer;
@@ -232,11 +232,11 @@ input[type="text"] {
   border: 0;
 }
 
-/* Campo con unidad al final (m, cm, %…). La unidad va dentro del borde del campo. */
+/* Field with a unit at the end (m, cm, %…). The unit goes inside the field's border. */
 .input_group {
   display: flex;
   align-items: stretch;
-  /* La misma altura que una lista desplegable, para que ambos queden alineados */
+  /* The same height as a dropdown list, so both end up aligned */
   min-height: 48px;
   background: var(--color_field);
   border: 1.5px solid var(--color_control_edge);
@@ -257,12 +257,12 @@ input[type="text"] {
   white-space: nowrap;
 }
 
-/* Un campo con un valor que no sirve se marca en el color de aviso, además del mensaje bajo los campos */
+/* A field with a value that does not work is marked in the warning color, besides the message below the fields */
 .input_group.is_invalid {
   border-color: var(--color_error);
 }
 
-/* Campo que no se usa en este cálculo (por ejemplo, la pintura cuando solo se pide el pañete) */
+/* Field that is not used in this calculation (for example, the paint when only the plaster is asked for) */
 .input_group:has(input:disabled) {
   opacity: 0.5;
 }
@@ -271,7 +271,7 @@ input[type="text"]:disabled {
   cursor: not-allowed;
 }
 
-/* El foco se dibuja en el grupo entero, no solo en el campo de adentro */
+/* The focus is drawn on the whole group, not only on the field inside */
 .input_group:focus-within {
   outline: 3px solid var(--color_focus);
   outline-offset: 2px;
@@ -281,7 +281,7 @@ input[type="text"]:focus-visible {
   outline: none;
 }
 
-/* Casillas: cada opción mide al menos 48 px de alto para tocarla con el dedo */
+/* Checkboxes: each option is at least 48 px tall so it can be tapped with a finger */
 .options {
   margin-bottom: 8px;
   border: 0;
@@ -311,7 +311,7 @@ input[type="text"]:focus-visible {
   cursor: pointer;
 }
 
-/* Ayuda plegable para calcular un área a partir de las medidas */
+/* Foldable helper to calculate an area from the measures */
 .helper {
   margin: -4px 0 16px;
   background: var(--color_field);
@@ -334,7 +334,7 @@ input[type="text"]:focus-visible {
   display: none;
 }
 
-/* Flecha que indica que se despliega, y que gira al abrir */
+/* Arrow that shows it unfolds, and that turns when opened */
 .helper summary::after {
   content: "";
   width: 9px;
@@ -355,7 +355,7 @@ input[type="text"]:focus-visible {
   padding: 4px 14px 14px;
 }
 
-/* Botones */
+/* Buttons */
 .button {
   min-height: 48px;
   display: inline-flex;
@@ -405,7 +405,7 @@ input[type="text"]:focus-visible {
   border-color: var(--color_accent);
 }
 
-/* Foco siempre visible con teclado */
+/* Focus always visible with the keyboard */
 .tab:focus-visible,
 .button:focus-visible,
 select:focus-visible,
@@ -416,7 +416,7 @@ summary:focus-visible,
   outline-offset: 2px;
 }
 
-/* Lista de materiales */
+/* List of materials */
 .result {
   margin: 4px 0 12px;
   padding: 16px;
@@ -495,7 +495,7 @@ summary:focus-visible,
   color: var(--color_text_muted);
 }
 
-/* Pantallas bajas (portátiles, celulares): menos aire para que todo entre sin desplazarse de más */
+/* Short screens (laptops, phones): less air so everything fits without scrolling more than needed */
 @media (max-height: 880px) {
   .page {
     padding-block: 12px;
@@ -526,7 +526,7 @@ summary:focus-visible,
   }
 }
 
-/* Movimiento reducido: sin transiciones */
+/* Reduced motion: no transitions */
 @media (prefers-reduced-motion: reduce) {
   .tab,
   .button,
@@ -539,7 +539,7 @@ summary:focus-visible,
   }
 }
 
-/* Derechos de autor: una línea discreta al pie de la tarjeta */
+/* Copyright: a discreet line at the foot of the card */
 .copyright {
   margin-top: 12px;
   font-size: 0.8rem;

@@ -1,5 +1,6 @@
-// Calculadora de materiales: pestañas, lectura de lo que se escribe, formato de números colombiano, cálculo y lista
-// de cada trabajo, copiar y la memoria de los últimos valores. Las tablas y fórmulas viven en materials.js.
+// Materials calculator: tabs, reading what is typed, Colombian number format,
+// calculation and list of each job, copying, and the memory of the last values.
+// The tables and formulas live in materials.js.
 import { flash_scene, start_scene } from "./animations.js";
 import {
   calculate_concrete,
@@ -21,13 +22,15 @@ const MAX_FIELD_LENGTH = 12;
 const NBSP = " ";
 const EMPTY_VALUE = "—";
 const COPIED_MILLISECONDS = 2000;
-// Margen para que un resultado que en teoría es entero (como 8 bultos) no suba un número por culpa de los decimales
+// Margin so a result that in theory is a whole number (like 8 bags) does not go
+// up by one because of decimals
 const ROUNDING_TOLERANCE = 1e-9;
 const MAX_RAW_DECIMALS = 3;
 
 const MAX_WALL_SIDE_M = 1000;
 const MAX_WALL_OPENINGS_M2 = 1_000_000;
-// Topes del total, para que dos medidas dentro de su rango no den una obra imposible
+// Caps on the total, so two measures within their range do not give an
+// impossible job
 const MAX_WALL_AREA_M2 = 100_000;
 const MAX_CONCRETE_VOLUME_M3 = 10_000;
 const MAX_CONCRETE_SIDE_M = 100;
@@ -50,8 +53,9 @@ const dom = {
   copy_status: document.getElementById("copy_status"),
 };
 
-// Los campos de cada trabajo, por su id: se leen de aquí, se recuerdan y se conectan sus eventos. Los campos de las
-// ayudas para calcular el área no se recuerdan.
+// The fields of each job, by their id: they are read from here, remembered and
+// their events connected. The fields of the helpers to calculate the area are
+// not remembered.
 const JOB_FIELD_IDS = {
   wall: [
     "wall_length",
@@ -101,7 +105,7 @@ const HELPER_FIELD_IDS = [
   id,
 ) => (dom[id] = document.getElementById(id)));
 
-// Resto de elementos de cada trabajo (resultados, avisos y botón de copiar)
+// The rest of the elements of each job (results, warnings and copy button)
 const RESULT_IDS = {
   wall: [
     "wall_area",
@@ -174,20 +178,23 @@ Object.values(RESULT_IDS)
   .flat()
   .forEach((id) => (dom[id] = document.getElementById(id)));
 
-// Lo último calculado en cada trabajo, que es lo que se copia
+// The last thing calculated in each job, which is what gets copied
 let wall_result = null;
 let concrete_result = null;
 let finish_result = null;
 let floor_result = null;
-// Último resultado mostrado en cada trabajo: el fondo solo hace su destello cuando el resultado cambia de verdad
+// Last result shown in each job: the background only flashes when the result
+// really changes
 const last_results = {};
 
 // ---------------------------------------------------------------------------
-// Leer lo que se escribe. Cada función devuelve { is_empty }, { error } o { value }.
+// Reading what is typed. Each function returns { is_empty }, { error } or {
+// value }.
 // ---------------------------------------------------------------------------
 
-// Número con coma o punto decimal. Son medidas pequeñas, así que no hay separador de miles: "1.250" es 1,25.
-// zero_message dice qué avisar si escriben 0; si no se pasa, el 0 es válido.
+// Number with a decimal comma or dot. They are small measures, so there is no
+// thousands separator: "1.250" is 1,25. zero_message says what to warn if they
+// type 0; if it is not passed, 0 is valid.
 function parse_decimal(text, { maximum, unit, zero_message }) {
   const cleaned = text.replace(/\s/g, "").replace(",", ".");
   if (cleaned === "") return { is_empty: true };
@@ -224,8 +231,9 @@ function parse_waste(text) {
   return parse_decimal(text, { maximum: MAX_WASTE_PERCENT, unit: "%" });
 }
 
-// Lee un conjunto de campos, marca los que tienen un valor que no sirve y muestra el primer mensaje bajo ellos.
-// Devuelve los valores en el mismo orden y si todo está listo para calcular (nada vacío ni con error).
+// Reads a set of fields, marks the ones with a value that does not work and
+// shows the first message below them. Returns the values in the same order and
+// whether everything is ready to calculate (nothing empty or with an error).
 function read_fields(specs, error_element) {
   const fields = specs.map(({ input, parse }) => ({
     input,
@@ -254,11 +262,12 @@ function show_error(error_element, message) {
 }
 
 // ---------------------------------------------------------------------------
-// Mostrar números
+// Showing numbers
 // ---------------------------------------------------------------------------
 
-// Coma decimal y puntos en los miles, sin ceros sobrantes: 1234.5 → "1.234,5". Se arma a mano para no depender
-// del idioma ni de la versión del navegador.
+// Decimal comma and dots for the thousands, with no extra zeros: 1234.5 →
+// "1.234,5". It is built by hand so it does not depend on the language or the
+// browser version.
 function format_number(value, max_decimals) {
   const [whole, fraction = ""] = value.toFixed(max_decimals).split(".");
   const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
@@ -266,14 +275,16 @@ function format_number(value, max_decimals) {
   return trimmed_fraction ? `${grouped},${trimmed_fraction}` : grouped;
 }
 
-// Lo que se compra siempre se redondea hacia arriba, a enteros o a los decimales que se indiquen (la boquilla, a décimas)
+// What is bought is always rounded up, to whole numbers or to the decimals
+// indicated (the grout, to tenths)
 function round_up(value, decimals = 0) {
   const factor = 10 ** decimals;
   return Math.ceil(value * factor - ROUNDING_TOLERANCE) / factor;
 }
 
-// El cálculo sin redondear que se muestra entre paréntesis, con los decimales justos para que se vea distinto al
-// redondeado: 594,3 y no 594; 3,02 y no 3,0. Si ya coincide con el redondeado no se muestra.
+// The unrounded calculation shown in parentheses, with just enough decimals to
+// look different from the rounded one: 594,3 and not 594; 3,02 and not 3,0. If
+// it already matches the rounded one it is not shown.
 function raw_text(value, rounded_decimals = 0) {
   if (
     Math.abs(value - round_up(value, rounded_decimals)) < ROUNDING_TOLERANCE
@@ -286,7 +297,8 @@ function raw_text(value, rounded_decimals = 0) {
   return `(${format_number(value, decimals)})`;
 }
 
-// Metros cúbicos con dos decimales; una cantidad pequeña no se muestra como 0 para que no parezca que no hace falta
+// Cubic meters with two decimals; a small amount is not shown as 0 so it does
+// not look like it is not needed
 function format_cubic_meters(value) {
   return format_number(Math.max(value, value > 0 ? 0.01 : 0), 2);
 }
@@ -299,8 +311,9 @@ function format_volume(value) {
   return `${format_number(value, 2)}${NBSP}m³`;
 }
 
-// Escribe una cantidad que se compra: el número redondeado hacia arriba, su unidad (en singular si es 1, si la
-// tiene) y el cálculo sin redondear. Devuelve el número redondeado.
+// Writes an amount that is bought: the number rounded up, its unit (in singular
+// if it is 1, if it has one) and the unrounded calculation. Returns the rounded
+// number.
 function show_units(
   strong,
   unit_element,
@@ -328,7 +341,7 @@ function clear_units(strong, raw_element) {
 }
 
 // ---------------------------------------------------------------------------
-// Copiar
+// Copying
 // ---------------------------------------------------------------------------
 
 function select_node_text(node) {
@@ -339,9 +352,10 @@ function select_node_text(node) {
   selection.addRange(range);
 }
 
-// Conecta un botón de copiar. get_text devuelve lo que se copia; si el navegador no deja copiar, get_fallback_node
-// devuelve el elemento que se deja seleccionado para copiarlo a mano. Devuelve la función que vuelve el botón a su
-// estado normal, para llamarla cuando cambia el resultado.
+// Connects a copy button. get_text returns what is copied; if the browser does
+// not allow copying, get_fallback_node returns the element that is left
+// selected so it can be copied by hand. Returns the function that puts the
+// button back in its normal state, to be called when the result changes.
 function setup_copy(
   { button, label, idle_label, get_text, get_fallback_node },
 ) {
@@ -368,7 +382,8 @@ function setup_copy(
       await navigator.clipboard.writeText(get_text());
       show("Copiado", "fa-solid fa-check", "Copiado al portapapeles.");
     } catch {
-      // El navegador no deja copiar (por ejemplo, página sin https): se deja seleccionado para copiarlo a mano.
+      // The browser does not allow copying (for example, a page without https):
+      // the text is left selected to copy it by hand.
       select_node_text(get_fallback_node());
       show(
         "Copia a mano",
@@ -380,14 +395,15 @@ function setup_copy(
   return reset;
 }
 
-// El fondo hace su destello cuando el resultado de un trabajo cambia (no si se vuelve a escribir lo mismo).
+// The background flashes when the result of a job changes (not when the same
+// thing is typed again).
 function announce_result(job, result_text) {
   if (last_results[job] !== result_text) flash_scene();
   last_results[job] = result_text;
 }
 
 // ---------------------------------------------------------------------------
-// Muro
+// Wall
 // ---------------------------------------------------------------------------
 
 function describe_wall_piece(piece_key) {
@@ -410,7 +426,7 @@ function clear_wall_result() {
   dom.copy_wall_button.disabled = true;
 }
 
-// Recalcula el muro con lo que hay en pantalla.
+// Recalculates the wall with what is on screen.
 function update_wall() {
   save_state();
   const piece_key = dom.wall_piece.value;
@@ -468,7 +484,7 @@ function update_wall() {
     clear_wall_result();
     return;
   }
-  // Los vanos no pueden dejar el muro sin área
+  // The openings cannot leave the wall without area
   if (openings >= length * height) {
     mark_invalid(dom.wall_openings, true);
     show_error(
@@ -518,7 +534,7 @@ function update_wall() {
   };
 }
 
-// El texto que se copia: una línea por material, para que se lea bien en un chat
+// The text that is copied: one line per material, so it reads well in a chat
 function get_wall_text() {
   const {
     length,
@@ -558,7 +574,7 @@ const reset_copy_wall = setup_copy({
 });
 
 // ---------------------------------------------------------------------------
-// Concreto
+// Concrete
 // ---------------------------------------------------------------------------
 
 function clear_concrete_result() {
@@ -733,11 +749,12 @@ const reset_copy_concrete = setup_copy({
 });
 
 // ---------------------------------------------------------------------------
-// Ayuda para calcular un área a partir de las medidas (pañete y piso)
+// Helper to calculate an area from the measures (plaster and floor)
 // ---------------------------------------------------------------------------
 
-// specs son los campos de la ayuda; compute recibe sus valores y devuelve { area } o { error, invalid_inputs }.
-// "Usar esta área" la escribe en el campo de área, cierra la ayuda y deja el foco en ese campo.
+// specs are the fields of the helper; compute receives their values and returns
+// { area } or { error, invalid_inputs }. "Usar esta área" writes it in the area
+// field, closes the helper and leaves the focus on that field.
 function setup_area_helper(
   {
     specs,
@@ -780,10 +797,11 @@ function setup_area_helper(
 }
 
 // ---------------------------------------------------------------------------
-// Pañete y pintura
+// Plaster and paint
 // ---------------------------------------------------------------------------
 
-// "Equivale a 2 cuñetes de 5 galones y 3 galones." Solo cuando pasa de un cuñete.
+// "Equivale a 2 cuñetes de 5 galones y 3 galones." Only when it goes over one
+// bucket.
 function describe_buckets(gallons) {
   if (gallons <= PAINT_BUCKET_GALLONS) return "";
   const buckets = Math.floor(gallons / PAINT_BUCKET_GALLONS);
@@ -811,7 +829,8 @@ function update_finish() {
   save_state();
   const include_plaster = dom.finish_include_plaster.checked;
   const include_paint = dom.finish_include_paint.checked;
-  // Lo que no se calcula no se pide: sus campos quedan desactivados y no se validan
+  // What is not calculated is not asked for: its fields are left disabled and
+  // are not validated
   dom.finish_thickness.disabled = !include_plaster;
   dom.finish_coats.disabled = !include_paint;
   dom.finish_yield.disabled = !include_paint;
@@ -983,7 +1002,7 @@ const reset_copy_finish = setup_copy({
 });
 
 // ---------------------------------------------------------------------------
-// Piso
+// Floor
 // ---------------------------------------------------------------------------
 
 function clear_floor_result() {
@@ -1134,7 +1153,8 @@ function update_floor() {
   };
 }
 
-// Al cambiar la forma de instalar se propone su desperdicio; después se puede ajustar a mano.
+// When the way of installing changes its waste is proposed; after that it can
+// be adjusted by hand.
 function apply_floor_layout() {
   dom.floor_waste.value = String(
     FLOOR_LAYOUT_WASTE_PERCENT[dom.floor_layout.value],
@@ -1184,10 +1204,10 @@ const reset_copy_floor = setup_copy({
 });
 
 // ---------------------------------------------------------------------------
-// Memoria de los últimos valores
+// Memory of the last values
 // ---------------------------------------------------------------------------
 
-// Las casillas se guardan como "true" o "false"; el resto de campos, con su texto
+// Checkboxes are saved as "true" or "false"; the other fields, with their text
 function read_field_value(id) {
   return dom[id].type === "checkbox"
     ? String(dom[id].checked)
@@ -1206,7 +1226,8 @@ function get_current_job() {
   return active_tab ? active_tab.dataset.job : DEFAULT_JOB;
 }
 
-// Acepta solo valores válidos de lo guardado: si alguien lo editó a mano, se usan los iniciales.
+// Accepts only valid values from what was saved: if someone edited it by hand,
+// the initial ones are used.
 function sanitize_state(stored) {
   const jobs = dom.tabs.map((tab) => tab.dataset.job);
   const fields = {};
@@ -1214,7 +1235,8 @@ function sanitize_state(stored) {
     const value = stored?.fields?.[id];
     if (typeof value !== "string" || value.length > MAX_FIELD_LENGTH) return;
     const input = dom[id];
-    // En las listas desplegables solo vale una opción que exista, y en las casillas, sí o no
+    // In dropdown lists only an option that exists is valid, and in checkboxes,
+    // yes or no
     if (
       input.tagName === "SELECT" &&
       ![...input.options].some((option) => option.value === value)
@@ -1227,7 +1249,8 @@ function sanitize_state(stored) {
   return { job: jobs.includes(stored?.job) ? stored.job : DEFAULT_JOB, fields };
 }
 
-// El almacenamiento puede fallar (modo privado, bloqueado): la página funciona igual con lo inicial.
+// Storage can fail (private mode, blocked): the page works the same with the
+// initial values.
 function load_state() {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
@@ -1247,19 +1270,20 @@ function save_state() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
-    // Sin almacenamiento los valores solo duran mientras la página está abierta.
+    // Without storage the values only last while the page is open.
   }
 }
 
 // ---------------------------------------------------------------------------
-// Pestañas
+// Tabs
 // ---------------------------------------------------------------------------
 
 function select_job(job_key) {
   dom.tabs.forEach((tab) => {
     const is_active = tab.dataset.job === job_key;
     tab.setAttribute("aria-selected", String(is_active));
-    // Solo la pestaña activa entra en el orden de Tab; con las flechas se pasa a las demás.
+    // Only the active tab is in the Tab order; the arrow keys move to the
+    // others.
     tab.tabIndex = is_active ? 0 : -1;
     document.getElementById(tab.getAttribute("aria-controls")).hidden =
       !is_active;
@@ -1285,7 +1309,7 @@ function handle_tab_keydown(event) {
 }
 
 // ---------------------------------------------------------------------------
-// Eventos
+// Events
 // ---------------------------------------------------------------------------
 
 function setup_events() {
@@ -1303,7 +1327,8 @@ function setup_events() {
   JOB_FIELD_IDS.finish.forEach((id) =>
     dom[id].addEventListener("input", update_finish)
   );
-  // El desperdicio del piso lo escribe la persona; la forma de instalar solo lo propone
+  // The waste of the floor is written by the person; the way of installing only
+  // proposes it
   JOB_FIELD_IDS.floor.filter((id) => id !== "floor_layout").forEach((id) =>
     dom[id].addEventListener("input", update_floor)
   );
@@ -1391,5 +1416,6 @@ update_concrete();
 update_finish();
 update_floor();
 select_job(saved_state.job);
-// El fondo es decorativo: se prepara sin esperar y la calculadora ya funciona mientras carga.
+// The background is decorative: it is prepared without waiting and the
+// calculator already works while it loads.
 start_scene(document.getElementById("scene_canvas"));

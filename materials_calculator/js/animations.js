@@ -1,13 +1,12 @@
-// Animación de fondo: bloques translúcidos con forma de ladrillo que flotan y giran despacio detrás de la tarjeta y
-// hacen un leve destello cada vez que cambia el resultado. Es solo decoración: nunca bloquea ni retrasa nada de lo
-// que hace la persona.
-//
-// Reglas de CLAUDE.md 2.10: bucle con requestAnimationFrame, tope de 30 cuadros por segundo, pixelRatio máximo
-// de 2, se ajusta al tamaño de la ventana, se pausa con la pestaña oculta y, con movimiento reducido, queda
-// como una imagen quieta.
-//
-// Three.js se carga con import() dentro de start_scene, no con un import estático arriba: si la CDN falla o el
-// navegador no tiene WebGL, la calculadora sigue funcionando igual y este archivo no la rompe.
+// Background animation: translucent brick-shaped blocks that float and slowly
+// turn behind the card and flash slightly every time the result changes. It is
+// only decoration: it never blocks or delays anything the person does. Rules of
+// CLAUDE.md 2.10: loop with requestAnimationFrame, cap of 30 frames per second,
+// pixelRatio of 2 at most, it adjusts to the window size, it pauses when the
+// tab is hidden and, with reduced motion, it stays as a still image. Three.js
+// is loaded with import() inside start_scene, not with a static import at the
+// top: if the CDN fails or the browser has no WebGL, the calculator keeps
+// working the same and this file does not break it.
 
 const MIN_FRAME_MILLISECONDS = 1000 / 30;
 const MAX_DELTA_SECONDS = 0.1;
@@ -18,27 +17,30 @@ const BLOCKS_LARGE_SCREEN = 26;
 
 const CAMERA_FOV = 60;
 const CAMERA_Z = 22;
-// Cuánto más grande que la pantalla es la zona donde viven los bloques, y cuánta profundidad tiene
+// How much bigger than the screen the area where the blocks live is, and how
+// deep it is
 const FIELD_MARGIN = 1.1;
 const FIELD_DEPTH = 6;
 
-// Un ladrillo mide el doble de largo que de alto; el tamaño de cada bloque varía un poco
+// A brick is twice as long as it is tall; the size of each block varies a
+// little
 const BRICK_LENGTH = 2.6;
 const BRICK_HEIGHT = 1.3;
 const BRICK_DEPTH = 1.3;
 const MIN_BLOCK_SCALE = 0.7;
 const MAX_BLOCK_SCALE = 1.6;
-// Velocidad de giro de cada bloque, en radianes por segundo
+// Turning speed of each block, in radians per second
 const MIN_SPIN = 0.05;
 const MAX_SPIN = 0.2;
-// Los bloques flotan: suben y bajan un poco, sin salir de su sitio
+// The blocks float: they rise and fall a little, without leaving their place
 const FLOAT_AMPLITUDE = 0.9;
 const MIN_FLOAT_SPEED = 0.2;
 const MAX_FLOAT_SPEED = 0.5;
 
 const BLOCK_COLOR = 0xfb923c;
 const BASE_OPACITY = 0.4;
-// Destello: sube a 1 al cambiar el resultado y se apaga solo, más rápido cuanto mayor es este número
+// Flash: rises to 1 when the result changes and fades out by itself, faster the
+// bigger this number is
 const FLASH_DECAY_PER_SECOND = 3;
 const FLASH_OPACITY = 0.3;
 const FLASH_GROWTH = 0.25;
@@ -47,7 +49,8 @@ const FLASH_WHITENING = 0.6;
 let scene_state = null;
 let is_started = false;
 
-// Prepara la escena en el lienzo dado. Si algo falla, no pasa nada: la página se ve y funciona sin el fondo.
+// Sets up the scene on the given canvas. If something fails, nothing happens:
+// the page looks and works without the background.
 export async function start_scene(canvas) {
   if (is_started || !canvas) return;
   is_started = true;
@@ -59,12 +62,14 @@ export async function start_scene(canvas) {
   }
 }
 
-// Destello breve de los bloques. Sin escena o con movimiento reducido no hace nada.
+// Brief flash of the blocks. With no scene or with reduced motion it does
+// nothing.
 export function flash_scene() {
   if (scene_state) scene_state.flash();
 }
 
-// Textura de cada cara: un velo tenue con el borde marcado, para que el bloque se lea como un ladrillo de vidrio.
+// Texture of each face: a faint veil with a marked edge, so the block reads as
+// a glass brick.
 function make_block_texture(THREE) {
   const canvas = document.createElement("canvas");
   canvas.width = 64;
@@ -89,7 +94,7 @@ function build_scene(THREE, canvas) {
     "(prefers-reduced-motion: reduce)",
   );
 
-  // Los bloques son cajas de colores suaves: no necesitan suavizado de bordes.
+  // The blocks are boxes of soft colors: they do not need edge smoothing.
   const renderer = new THREE.WebGLRenderer({
     canvas,
     alpha: true,
@@ -120,7 +125,7 @@ function build_scene(THREE, canvas) {
     phase: random_between(0, Math.PI * 2),
   }));
 
-  // Todos los bloques se dibujan de una vez (una sola llamada).
+  // All the blocks are drawn at once (a single call).
   const material = new THREE.MeshBasicMaterial({
     map: make_block_texture(THREE),
     color: BLOCK_COLOR,
@@ -135,7 +140,8 @@ function build_scene(THREE, canvas) {
     block_count,
   );
   blocks.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  // Las posiciones cambian cada cuadro: el cálculo de visibilidad por caja no sirve, así que se dibuja siempre
+  // The positions change every frame: the per-box visibility calculation is of
+  // no use, so it is always drawn
   blocks.frustumCulled = false;
   scene.add(blocks);
 
@@ -197,14 +203,15 @@ function build_scene(THREE, canvas) {
     renderer.render(scene, camera);
   }
 
-  // Con movimiento reducido se dibuja un solo cuadro quieto.
+  // With reduced motion a single still frame is drawn.
   function render_once() {
     render_frame(1.5, 0);
   }
 
   function frame(now) {
     frame_id = requestAnimationFrame(frame);
-    // Se salta el cuadro si todavía no toca: así la animación corre a 30 cuadros por segundo como máximo.
+    // The frame is skipped if it is not yet time: this way the animation runs
+    // at 30 frames per second at most.
     const interval = now - last_render_time;
     if (interval < MIN_FRAME_MILLISECONDS - 2) return;
     last_render_time = now;
@@ -234,13 +241,16 @@ function build_scene(THREE, canvas) {
     half_height = Math.tan((CAMERA_FOV * Math.PI) / 360) * CAMERA_Z *
       FIELD_MARGIN;
     half_width = half_height * camera.aspect;
-    // En pantallas estrechas los bloques se achican en proporción, para que no tapen todo el fondo
+    // On narrow screens the blocks shrink in proportion, so they do not cover
+    // the whole background
     size_factor = Math.min(1, camera.aspect);
-    // Si el bucle no está corriendo (movimiento reducido), se redibuja una vez con el nuevo tamaño.
+    // If the loop is not running (reduced motion), it is redrawn once with the
+    // new size.
     if (!frame_id) render_once();
   }
 
-  // Si el navegador pierde el contexto gráfico (memoria, cambio de tarjeta), se pausa y se retoma al volver.
+  // If the browser loses the graphics context (memory, graphics card change),
+  // it pauses and resumes on return.
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
     stop_loop();
@@ -251,7 +261,7 @@ function build_scene(THREE, canvas) {
   });
 
   globalThis.addEventListener("resize", resize);
-  // Pausa al ocultar la pestaña para no gastar batería.
+  // Pauses when the tab is hidden so it does not use up battery.
   document.addEventListener(
     "visibilitychange",
     () => (document.hidden ? stop_loop() : start_loop()),

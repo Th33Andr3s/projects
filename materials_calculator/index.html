@@ -20,10 +20,10 @@
     </head>
     
     <body>
-        <!-- Enlace para saltar directo al contenido con teclado -->
+        <!-- Link to jump straight to the content with the keyboard -->
         <a class="skip_link" href="#main_content">Ir al contenido</a>
 
-    <!-- Fondo animado: solo decoración, detrás de todo y sin recibir toques -->
+    <!-- Animated background: only decoration, behind everything and receiving no touches -->
     <canvas id="scene_canvas" aria-hidden="true"></canvas>
 
     <main id="main_content" class="page">
@@ -38,7 +38,7 @@
         </p>
         </header>
 
-        <!-- Trabajo. El valor de data-job es el nombre de la pestaña en js/main.js -->
+        <!-- Job. The value of data-job is the name of the tab in js/main.js -->
         <div class="tabs" role="tablist" aria-label="Trabajo">
         <button id="tab_wall" class="tab" type="button" role="tab" aria-selected="true" aria-controls="panel_wall"
             data-job="wall">
@@ -59,7 +59,7 @@
         </button>
         </div>
 
-        <!-- ===== Muro ===== -->
+        <!-- ===== Wall ===== -->
         <div id="panel_wall" class="panel" role="tabpanel" aria-labelledby="tab_wall">
             <div class="field_row">
                 <div class="field">
@@ -152,7 +152,7 @@
         </button>
         </div>
 
-        <!-- ===== Concreto ===== -->
+        <!-- ===== Concrete ===== -->
         <div id="panel_concrete" class="panel" role="tabpanel" aria-labelledby="tab_concrete" hidden>
             <div class="field_row">
                 <div class="field">
@@ -257,7 +257,7 @@
         </button>
         </div>
 
-        <!-- ===== Pañete y pintura ===== -->
+        <!-- ===== Plaster and paint ===== -->
         <div id="panel_finish" class="panel" role="tabpanel" aria-labelledby="tab_finish" hidden>
             <fieldset class="options">
                 <legend>Qué calcular</legend>
@@ -398,7 +398,7 @@
         </button>
         </div>
 
-        <!-- ===== Piso ===== -->
+        <!-- ===== Floor ===== -->
         <div id="panel_floor" class="panel" role="tabpanel" aria-labelledby="tab_floor" hidden>
             <div class="field">
                 <label for="floor_area">Área del piso</label>
@@ -447,7 +447,7 @@
                 <option value="custom">Otro tamaño</option>
             </select>
         </div>
-        <!-- Solo se ve con "Otro tamaño" -->
+        <!-- Only shown with "Otro tamaño" -->
         <div id="floor_custom_tile" class="field_row" hidden>
             <div class="field">
                 <label for="floor_tile_width">Ancho de la baldosa</label>
@@ -553,7 +553,7 @@
         </button>
         </div>
 
-        <!-- Avisa a lectores de pantalla cuando se copia algo -->
+        <!-- Warns screen readers when something is copied -->
         <p id="copy_status" class="visually_hidden" role="status"></p>
 <footer class="copyright">
     <p>© 2026 Andres Felipe Olaya - Dev Layer</p>

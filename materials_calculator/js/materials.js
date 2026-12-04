@@ -1,20 +1,23 @@
-// Tablas de obra y fórmulas de cada trabajo: muro, concreto, pañete, pintura y piso. Son funciones puras: reciben
-// números y devuelven cantidades sin redondear, sin tocar la pantalla. Así se pueden probar con valores conocidos
-// (ver docs/01-plan-de-trabajo.md, sección 5) y ajustar los rendimientos en un solo lugar.
-//
-// Todos los valores son de referencia, los habituales en obras pequeñas en Colombia. Dependen del material, de la
-// mano de obra y del proveedor, por eso la pantalla siempre avisa que son aproximados y deja editar el desperdicio.
-// El redondeo hacia arriba a lo que se compra (bultos, cajas, galones) lo hace la pantalla, no este archivo.
+// Building tables and formulas for each job: wall, concrete, plaster, paint and
+// floor. They are pure functions: they receive numbers and return unrounded
+// quantities, without touching the screen. This way they can be tested with
+// known values (see docs/01-plan-de-trabajo.md, section 5) and the yields
+// adjusted in a single place. All the values are reference ones, the usual ones
+// in small works in Colombia. They depend on the material, the labor and the
+// supplier, which is why the screen always warns that they are approximate and
+// lets the waste be edited. Rounding up to what is bought (bags, boxes,
+// gallons) is done by the screen, not by this file.
 
 const PERCENT = 100;
 const SQUARE_CENTIMETERS_PER_SQUARE_METER = 10000;
 const MILLIMETERS_PER_CENTIMETER = 10;
 
 // ---------------------------------------------------------------------------
-// Mortero (pega y pañete)
+// Mortar (bedding and plaster)
 // ---------------------------------------------------------------------------
 
-// Por metro cúbico de mortero 1:4, que es el habitual para pegar muros y para pañetar.
+// Per cubic meter of 1:4 mortar, which is the usual one for laying walls and
+// for plastering.
 const MORTAR_1_4 = { cement_bags: 8, sand_m3: 1.1 };
 
 function mortar_materials(volume_m3) {
@@ -25,13 +28,14 @@ function mortar_materials(volume_m3) {
 }
 
 // ---------------------------------------------------------------------------
-// Muro de ladrillo o bloque
+// Brick or block wall
 // ---------------------------------------------------------------------------
 
-// Junta entre piezas, en centímetros
+// Joint between pieces, in centimeters
 const WALL_JOINT_CM = 1.5;
 
-// Medidas de la cara que queda a la vista y espesor del muro, en centímetros
+// Measures of the face that stays in view and thickness of the wall, in
+// centimeters
 export const WALL_PIECES = {
   common_brick: { length_cm: 25, height_cm: 6.5, wall_thickness_cm: 12 },
   clay_block_4: { length_cm: 30, height_cm: 20, wall_thickness_cm: 10 },
@@ -40,14 +44,15 @@ export const WALL_PIECES = {
   concrete_block_15: { length_cm: 40, height_cm: 20, wall_thickness_cm: 15 },
 };
 
-// Piezas por metro cuadrado: cada pieza ocupa su cara más la junta.
+// Pieces per square meter: each piece takes up its face plus the joint.
 function pieces_per_square_meter(piece) {
   return SQUARE_CENTIMETERS_PER_SQUARE_METER /
     ((piece.length_cm + WALL_JOINT_CM) * (piece.height_cm + WALL_JOINT_CM));
 }
 
-// Mortero de pega por metro cuadrado: lo que no ocupan las piezas, en todo el espesor del muro. Para los bloques
-// huecos da un poco más del que se gasta de verdad, lo que va del lado de comprar de más.
+// Bedding mortar per square meter: what the pieces do not take up, over the
+// whole thickness of the wall. For hollow blocks it gives a little more than is
+// really used, which is on the side of buying too much.
 function mortar_per_square_meter(piece) {
   const face_area_m2 = (piece.length_cm * piece.height_cm) /
     SQUARE_CENTIMETERS_PER_SQUARE_METER;
@@ -75,10 +80,10 @@ export function calculate_wall(
 }
 
 // ---------------------------------------------------------------------------
-// Concreto
+// Concrete
 // ---------------------------------------------------------------------------
 
-// Por metro cúbico de concreto. usage dice para qué sirve cada dosificación.
+// Per cubic meter of concrete. usage says what each mix is for.
 export const CONCRETE_MIXES = {
   mix_1_2_3: {
     cement_bags: 8.5,
@@ -125,10 +130,10 @@ export function calculate_concrete(
 }
 
 // ---------------------------------------------------------------------------
-// Pañete y pintura
+// Plaster and paint
 // ---------------------------------------------------------------------------
 
-// Un cuñete de pintura son 5 galones
+// A bucket of paint is 5 gallons
 export const PAINT_BUCKET_GALLONS = 5;
 
 export function calculate_plaster(area_m2, thickness_cm, waste_percent) {
@@ -137,7 +142,8 @@ export function calculate_plaster(area_m2, thickness_cm, waste_percent) {
   return { volume_m3, ...mortar_materials(volume_m3) };
 }
 
-// Rendimiento: metros cuadrados que cubre un galón en una mano, como dice el envase
+// Yield: square meters that one gallon covers in one coat, as the container
+// says
 export function calculate_paint(
   area_m2,
   coats,
@@ -151,7 +157,7 @@ export function calculate_paint(
 }
 
 // ---------------------------------------------------------------------------
-// Piso de baldosa
+// Tile floor
 // ---------------------------------------------------------------------------
 
 export const FLOOR_TILES = {
@@ -162,15 +168,17 @@ export const FLOOR_TILES = {
   tile_20_60: { width_cm: 20, length_cm: 60 },
 };
 
-// Desperdicio sugerido según cómo se instala la baldosa
+// Suggested waste according to how the tile is installed
 export const FLOOR_LAYOUT_WASTE_PERCENT = { straight: 10, diagonal: 15 };
 
-// Pegante: 5 kg por m² para baldosas de hasta 33 cm de lado y 6 kg por m² para las más grandes, en bultos de 25 kg
+// Glue: 5 kg per m² for tiles up to 33 cm on a side and 6 kg per m² for larger
+// ones, in 25 kg bags
 const SMALL_TILE_MAX_SIDE_CM = 33;
 const GLUE_KG_PER_M2_SMALL_TILE = 5;
 const GLUE_KG_PER_M2_LARGE_TILE = 6;
 export const GLUE_BAG_KG = 25;
-// Densidad de la boquilla (la lechada) en kilos por litro, de la fórmula habitual de los fabricantes
+// Density of the grout (the slurry) in kilos per liter, from the formula the
+// manufacturers usually give
 const GROUT_DENSITY_KG_PER_LITER = 1.6;
 
 export function calculate_floor(
@@ -187,7 +195,8 @@ export function calculate_floor(
     SQUARE_CENTIMETERS_PER_SQUARE_METER;
   const width_mm = tile_width_cm * MILLIMETERS_PER_CENTIMETER;
   const length_mm = tile_length_cm * MILLIMETERS_PER_CENTIMETER;
-  // Boquilla por m² = (A + B) / (A × B) × espesor × junta × densidad, con los lados A y B en milímetros
+  // Grout per m² = (A + B) / (A × B) × thickness × joint × density, with the
+  // sides A and B in millimeters
   const grout_kg_per_m2 = ((width_mm + length_mm) / (width_mm * length_mm)) *
     thickness_mm * joint_mm * GROUT_DENSITY_KG_PER_LITER;
   const glue_kg_per_m2 =
