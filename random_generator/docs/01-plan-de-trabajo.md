@@ -107,14 +107,14 @@ La fase 2 corre una prueba automática con una fuente fija (una lista de valores
 | Riesgo | Manejo |
 |---|---|
 | Unos números salen más que otros (sesgo del módulo) | Fuente por rechazo sobre 32 bits y prueba estadística automática en la fase 2 |
-| Pedir muchos números sin repetir en un rango justo (1.000 de 1.000) se queda dando vueltas | Si la cantidad pasa de la mitad del rango se mezcla el rango entero en vez de sacar y descartar |
+| Pedir muchos números sin repetir en un rango justo (1.000 de 1.000) se queda dando vueltas | Si el rango tiene 2.000 valores o menos se mezcla el rango entero en vez de sacar y descartar (`MAX_SHUFFLED_RANGE` en `js/random_tools.js`) |
 | Un rango enorme (mil millones) con Sin repetir y mezcla del rango entero agotaría la memoria | La mezcla del rango entero solo se usa cuando el rango tiene como mucho 2.000 valores; con rangos grandes la cantidad (máximo 1.000) siempre es pequeña respecto al rango y se saca y descarta |
 | Alguien pega una lista con comas dentro de los nombres | Solo se parte por comas cuando no hay ningún salto de línea; con saltos, la coma es parte del nombre. El contador de elementos deja ver enseguida cuántos entendió la página |
 | Se recarga la página en mitad de una rifa y se pierde quién salió | El historial se guarda en el equipo y vuelve al recargar; la lista también (con los elegidos ya quitados, si se marcó esa casilla) |
 | La animación de tirada confunde a un lector de pantalla o marea | Se anuncia solo el resultado final; con movimiento reducido no hay animación |
 | El 3D pesa en un equipo lento | Pocas piezas, tope de cuadros, y la página funciona sin 3D |
 
-Nota de la migración: el manejo del segundo riesgo («si la cantidad pasa de la mitad del rango») no coincide con [03-arquitectura.md](./03-arquitectura.md), sección 1.2, ni con el código (`js/random_tools.js`, `MAX_SHUFFLED_RANGE = 2000`), que mezclan el rango entero cuando tiene 2.000 valores o menos. Se deja tal cual estaba en el PLAN.md original.
+Corrección del 2026-12-04: hasta la migración, esta fila decía «si la cantidad pasa de la mitad del rango», que no coincidía con [03-arquitectura.md](./03-arquitectura.md), sección 1.2, ni con el código. Se ajustó al criterio real por decisión del titular.
 
 ## 7. Cierre: checklist de CLAUDE.md 2.11
 
@@ -175,3 +175,4 @@ Si estas pruebas a mano se hicieron y con qué resultado: sin registro en el PLA
 |---|---|
 | 2026-10-10 | Proyecto agregado al repositorio con su `PLAN.md` (commit `227b178`). Fases 1 a 5 hechas; sin registro en el PLAN.md original de la fecha de cada una |
 | 2026-12-04 | Documentación migrada desde PLAN.md por encargo del titular (ver D-13) |
+| 2026-12-04 | Fila 2 de riesgos ajustada al criterio real del código (2.000 valores o menos), por decisión del titular |

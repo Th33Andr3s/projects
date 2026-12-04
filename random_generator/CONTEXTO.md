@@ -50,5 +50,5 @@ Antes de cambiar algo, leer las reglas del repositorio ([CLAUDE.md](../CLAUDE.md
 ## 7. Notas técnicas que no son obvias
 
 - Toda la lógica de azar recibe la fuente como parámetro (D-03), para probarla con una fuente fija.
-- La mezcla del rango entero en «Sin repetir» se usa con rangos de 2.000 valores o menos ([03-arquitectura.md](./docs/03-arquitectura.md), sección 1.2). La tabla de riesgos del plan describe otro criterio; ver la nota en su sección 6.
+- La mezcla del rango entero en «Sin repetir» se usa con rangos de 2.000 valores o menos ([03-arquitectura.md](./docs/03-arquitectura.md), sección 1.2).
 - `Math.random` solo se usa en los valores de adorno de la animación, nunca para el resultado (sección 7 del plan).
