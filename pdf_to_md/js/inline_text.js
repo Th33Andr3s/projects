@@ -28,12 +28,17 @@ const URL_STRONG_END_PATTERN = /[/_=&?#%~-]$/u;
 const URL_DOT_END_PATTERN = /\.$/u;
 const URL_CONTINUATION_PATTERN = /^[\p{Ll}\p{N}]/u;
 // An uppercase piece after a URL that ends in a strong character may be the
-// rest of the URL or a new entry. It is the rest only if its first word has a
-// URL mark: a slash, a query sign, or a dot between letters ("Final.html").
-// A hyphen or a closing dot alone do not count: surnames such as "Garcia-Perez"
-// and abbreviations such as "Dr." open real entries (E-009).
+// rest of the URL or a new entry. It is the rest when it is one word on its
+// own ("Japon", "Xy3QaB9"), or when its first word has a URL mark: a slash, a
+// query sign, or a dot between letters ("Final.html"), and no uppercase word
+// follows it. A hyphen or a closing dot alone do not count: surnames such as
+// "Garcia-Perez" and abbreviations such as "Dr." open real entries (E-009).
+// A name with a mark followed by an uppercase word ("I/O Systems", "AT&T Corp.",
+// "McDonald.com Inc.") is an entry too (E-011).
 const URL_PIECE_MARK_PATTERN = /[/_=&?#%~]|\p{L}\.\p{Ll}/u;
 const FIRST_TOKEN_PATTERN = /^\S+/u;
+const SECOND_TOKEN_PATTERN = /^\S+\s+(\S+)/u;
+const UPPERCASE_START_PATTERN = /^\p{Lu}/u;
 
 const HYPHEN_AFTER_LETTER_PATTERN = /\p{L}-$/u;
 const HYPHEN_AFTER_DIGIT_PATTERN = /\p{N}-$/u;
@@ -170,8 +175,13 @@ export function continuesUrl(previousText, nextText) {
       !LOWERCASE_START_PATTERN.test(nextText) &&
       !LEADING_DIGIT_PATTERN.test(nextText)
     ) {
-      const firstToken = FIRST_TOKEN_PATTERN.exec(nextText)?.[0] ?? "";
-      return URL_PIECE_MARK_PATTERN.test(firstToken);
+      const trimmed = nextText.trim();
+      const secondToken = SECOND_TOKEN_PATTERN.exec(trimmed)?.[1];
+      // One word on its own is the end of the URL (E-010).
+      if (secondToken === undefined) return trimmed !== "";
+      const firstToken = FIRST_TOKEN_PATTERN.exec(trimmed)?.[0] ?? "";
+      return URL_PIECE_MARK_PATTERN.test(firstToken) &&
+        !UPPERCASE_START_PATTERN.test(secondToken);
     }
     return true;
   }

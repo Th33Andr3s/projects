@@ -120,6 +120,32 @@ test("a URL ending in a slash takes an uppercase piece that looks like a URL (E-
   );
 });
 
+test("a URL ending in a slash or a query sign takes a single uppercase word or code (E-010)", () => {
+  assertEqual(
+    join("ver https://example.org/wiki/", "Japon"),
+    "ver https://example.org/wiki/Japon",
+  );
+  assertEqual(
+    join("ver https://example.org/watch?v=", "Xy3QaB9"),
+    "ver https://example.org/watch?v=Xy3QaB9",
+  );
+});
+
+test("a URL ending in a slash does not take an entry whose first word has a slash or a dot (E-011)", () => {
+  assertEqual(
+    join("ver https://example.org/a/", "I/O Systems Inc. (2019). Titulo."),
+    "ver https://example.org/a/ I/O Systems Inc. (2019). Titulo.",
+  );
+  assertEqual(
+    join("ver https://example.org/a/", "McDonald.com Inc. (2019). Titulo."),
+    "ver https://example.org/a/ McDonald.com Inc. (2019). Titulo.",
+  );
+  assertEqual(
+    join("ver https://example.org/a/", "AT&T Corp. (2019). Titulo."),
+    "ver https://example.org/a/ AT&T Corp. (2019). Titulo.",
+  );
+});
+
 test("a line that is not a URL and ends in a slash keeps its space", () => {
   assertEqual(join("si/", "no"), "si/ no");
 });

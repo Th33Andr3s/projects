@@ -363,6 +363,29 @@ test("a complete URL ending in a slash at the end of a page does not take the ne
   );
 });
 
+test("a URL cut after a slash by a page break goes on with a single uppercase word (E-010)", () => {
+  const pages = [
+    bodyPage(1, ["Source: https://en.example-site.org/wiki/"]),
+    bodyPage(2, ["Japan"]),
+  ];
+  assertEqual(
+    convert(pages),
+    "Source: https://en.example-site.org/wiki/Japan\n",
+  );
+});
+
+test("a complete URL at the end of a page does not take an entry whose first word has a slash (E-011)", () => {
+  const pages = [
+    bodyPage(1, ["Reference: https://www.example-site.org/article/"]),
+    bodyPage(2, ["I/O Systems Inc. (2019). A long title that goes on."]),
+  ];
+  assertEqual(
+    convert(pages),
+    "Reference: https://www.example-site.org/article/\n\n" +
+      "I/O Systems Inc. (2019). A long title that goes on.\n",
+  );
+});
+
 test("a URL cut after a dot inside a hanging-indent entry goes on in the same paragraph (E-008)", () => {
   const hangingIndent = 36;
   const items = [
