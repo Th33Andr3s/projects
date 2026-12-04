@@ -177,3 +177,4 @@ Las pruebas que solo se pueden hacer a mano están en [CONTEXTO.md](../CONTEXTO.
 | Sin fecha en el PLAN.md | Se eliminaron los borradores y la pantalla de curaduría; los borradores pendientes se copiaron al libro y la tabla se renombró a `drafts_archive` (D-14) |
 | Sin fecha en el PLAN.md | Actualización posterior al cierre: se agregó el favicon de la marca (`assets/icons/favicon.ico`, enlazado en el `<head>`) y el pie de copyright con el texto de CLAUDE.md 2.16. El pie suma unos 30 px de alto (el doble de línea en pantallas muy angostas, donde el texto se parte en dos), así que los píxeles de desplazamiento medidos antes aumentan en esa medida. En la pantalla de acceso, que es donde va el pie, no hay desplazamiento a 1366×768 ni a 390×844 |
 | 2026-12-04 | Documentación migrada desde PLAN.md por encargo del titular (ver D-16) |
+| 2026-12-04 | Plan del encargo 2 aprobado: pruebas en `tests/` y `CREDITS.md` (ver D-17) |

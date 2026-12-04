@@ -161,3 +161,4 @@ Nota de la migración: «arriba» se refiere a las secciones del `PLAN.md` origi
 |---|---|---|
 | 2026-10-10 | Proyecto y `PLAN.md` en el repositorio (commit f602aa5) | Sin registro en el PLAN.md original |
 | 2026-12-04 | Documentación migrada desde `PLAN.md` por encargo del titular (ver D-12) | 2026-12-04, D-12 |
+| 2026-12-04 | Plan del encargo 2 aprobado: pruebas en `tests/` y `CREDITS.md` (ver D-13) |

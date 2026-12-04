@@ -467,3 +467,4 @@ La persona pidió seis cosas. Antes de empezar se le preguntó lo ambiguo: el OT
 | 2026-10-11 | Rondas de ajustes, secciones originales 13 a 20 (commit 234e73d) |
 | 2026-10-12 | Entregas y rondas, secciones originales 21 a 29 (commit da328f7) |
 | 2026-12-04 | Documentación migrada desde PLAN.md por encargo del titular (ver D-36) |
+| 2026-12-04 | Plan del encargo 2 aprobado: pruebas en `tests/` y `CREDITS.md` (ver D-37) |

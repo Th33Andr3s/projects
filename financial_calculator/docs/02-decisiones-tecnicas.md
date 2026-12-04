@@ -19,6 +19,7 @@ Las decisiones D-01 a D-10 vienen de la tabla «Decisiones tomadas» del `PLAN.m
 | D-09 | Sin fecha en el PLAN.md | Estética propia, limpia y sobria, como las otras calculadoras, con acento verde. Animación 3D sutil de fondo | Sin registro en el PLAN.md original | Sin registro en el PLAN.md original | — |
 | D-10 | Sin fecha en el PLAN.md | Idioma: interfaz en español | Sin registro en el PLAN.md original | Sin registro en el PLAN.md original | — |
 | D-11 | 2026-12-04 | La documentación de este proyecto se migra de `PLAN.md` a `CONTEXTO.md` y `docs/`, junto con los otros 13 proyectos antiguos, en un solo encargo. El titular eligió migrar los 14 a la vez: «Opcion 3». Aprobó el plan del encargo: «Sí, apruebo» | Auditoría del repositorio del 2026-12-04: la guía exige `CONTEXTO.md` y registro de decisiones (F.4) | `PLAN.md` se borra; su contenido está en `CONTEXTO.md` y `docs/01` a `docs/03` | `PLAN.md` |
+| D-12 | 2026-12-04 | **Encargo 2: pruebas en `tests/` y `CREDITS.md`.** Plan aprobado por el titular el 2026-12-04: «Sí, apruebo». Fase 1: `CREDITS.md` en los 14 proyectos. Las pruebas de la lógica de este proyecto van en la fase 3 del encargo. Cada fase se aprueba por separado | Auditoría del repositorio del 2026-12-04: pruebas fuera del repositorio y sin `CREDITS.md` (`GUIA_PROYECTOS.md` H.1.1 y F.5; `CLAUDE.md` 2.5) | Si una prueba descubre un fallo real, se presenta al titular como hallazgo; reorganizar el código para poder probarlo necesita su aprobación (guía G.1.3) | — |
 
 ## Decisiones abiertas
 

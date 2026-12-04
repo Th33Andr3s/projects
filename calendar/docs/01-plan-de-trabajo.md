@@ -160,3 +160,4 @@ Se agregó el favicon de la marca (`assets/icons/favicon.ico`, enlazado en el `<
 | 2026-10-08 | Proyecto y `PLAN.md` en el repositorio (commit 16e9251) | Sin registro en el PLAN.md original |
 | 2026-10-10 | Favicon de la marca y pie de copyright (commit 227b178; «Actualización posterior» de la sección 6) | Sin registro en el PLAN.md original |
 | 2026-12-04 | Documentación migrada desde `PLAN.md` por encargo del titular (ver D-14) | 2026-12-04, D-14 |
+| 2026-12-04 | Plan del encargo 2 aprobado: pruebas en `tests/` y `CREDITS.md` (ver D-15) |

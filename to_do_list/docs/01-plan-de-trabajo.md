@@ -183,3 +183,4 @@ Si estas pruebas a mano se hicieron y con qué resultado: sin registro en el PLA
 |---|---|
 | 2026-10-10 | Proyecto agregado al repositorio (commit `227b178`). Fases 1 a 5 hechas; sin registro en el PLAN.md original de la fecha de cada una |
 | 2026-12-04 | Documentación migrada desde PLAN.md por encargo del titular (ver D-16) |
+| 2026-12-04 | Plan del encargo 2 aprobado: pruebas en `tests/` y `CREDITS.md` (ver D-17) |

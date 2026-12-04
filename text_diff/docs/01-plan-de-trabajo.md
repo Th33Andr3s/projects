@@ -152,3 +152,4 @@ El `PLAN.md` original no registra el resultado de estas seis pruebas.
 |---|---|---|
 | 2026-10-10 | Proyecto y `PLAN.md` en el repositorio (commit 227b178) | Sin registro en el PLAN.md original |
 | 2026-12-04 | Documentación migrada desde `PLAN.md` por encargo del titular (ver D-16) | 2026-12-04, D-16 |
+| 2026-12-04 | Plan del encargo 2 aprobado: pruebas en `tests/` y `CREDITS.md` (ver D-17) |

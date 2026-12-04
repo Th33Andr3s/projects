@@ -127,3 +127,4 @@ Además:
 | 2026-10-08 | Plan inicial y fases 1 a 4 (commit 16e9251; el PLAN.md original no fecha las fases) |
 | 2026-10-10 | Actualización posterior: favicon y copyright (commit 227b178). Se agregó el favicon de la marca (`assets/icons/favicon.ico`, enlazado en el `<head>`) y el pie de copyright con el texto de CLAUDE.md 2.16. El pie suma unos 30 px de alto (el doble de línea en pantallas muy angostas, donde el texto se parte en dos), así que los píxeles de desplazamiento medidos antes en este documento aumentan en esa medida. En 1366×768 sigue sin necesitar desplazamiento vertical |
 | 2026-12-04 | Documentación migrada desde PLAN.md por encargo del titular (ver D-09) |
+| 2026-12-04 | Plan del encargo 2 aprobado: pruebas en `tests/` y `CREDITS.md` (ver D-10) |
