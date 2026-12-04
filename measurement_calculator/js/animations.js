@@ -75,16 +75,35 @@ function make_dial_geometry(THREE) {
   for (let index = 0; index < RING_SEGMENTS; index += 1) {
     const start_angle = (index / RING_SEGMENTS) * Math.PI * 2;
     const end_angle = ((index + 1) / RING_SEGMENTS) * Math.PI * 2;
-    points.push(Math.cos(start_angle), Math.sin(start_angle), 0, Math.cos(end_angle), Math.sin(end_angle), 0);
+    points.push(
+      Math.cos(start_angle),
+      Math.sin(start_angle),
+      0,
+      Math.cos(end_angle),
+      Math.sin(end_angle),
+      0,
+    );
   }
   for (let index = 0; index < TICK_COUNT; index += 1) {
     const angle = (index / TICK_COUNT) * Math.PI * 2;
-    const length = index % LONG_TICK_EVERY === 0 ? LONG_TICK_LENGTH : SHORT_TICK_LENGTH;
+    const length = index % LONG_TICK_EVERY === 0
+      ? LONG_TICK_LENGTH
+      : SHORT_TICK_LENGTH;
     const inner_radius = 1 - length;
-    points.push(Math.cos(angle), Math.sin(angle), 0, Math.cos(angle) * inner_radius, Math.sin(angle) * inner_radius, 0);
+    points.push(
+      Math.cos(angle),
+      Math.sin(angle),
+      0,
+      Math.cos(angle) * inner_radius,
+      Math.sin(angle) * inner_radius,
+      0,
+    );
   }
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(points, 3));
+  geometry.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(points, 3),
+  );
   return geometry;
 }
 
@@ -93,11 +112,18 @@ function random_between(minimum, maximum) {
 }
 
 function build_scene(THREE, canvas) {
-  const reduced_motion_query = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
+  const reduced_motion_query = globalThis.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  );
 
   // Las líneas finas se ven dentadas sin suavizado. En pantallas de alta densidad ya no se nota, y ahí el
   // suavizado costaría memoria de más en los equipos justos, así que solo se activa en las de densidad normal.
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: globalThis.devicePixelRatio < 2, powerPreference: "low-power" });
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    alpha: true,
+    antialias: globalThis.devicePixelRatio < 2,
+    powerPreference: "low-power",
+  });
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
@@ -118,10 +144,16 @@ function build_scene(THREE, canvas) {
 
   // Cada dial es un grupo (posición, inclinación y tamaño) con las líneas dentro, que son las que giran.
   // La posición se guarda en coordenadas de -1 a 1 y se convierte a la pantalla en resize().
-  const dial_count = globalThis.innerWidth < SMALL_SCREEN_WIDTH ? DIALS_SMALL_SCREEN : DIALS_LARGE_SCREEN;
+  const dial_count = globalThis.innerWidth < SMALL_SCREEN_WIDTH
+    ? DIALS_SMALL_SCREEN
+    : DIALS_LARGE_SCREEN;
   const dials = Array.from({ length: dial_count }, () => {
     const group = new THREE.Group();
-    group.rotation.set(random_between(-MAX_TILT, MAX_TILT), random_between(-MAX_TILT, MAX_TILT), 0);
+    group.rotation.set(
+      random_between(-MAX_TILT, MAX_TILT),
+      random_between(-MAX_TILT, MAX_TILT),
+      0,
+    );
     const lines = new THREE.LineSegments(geometry, material);
     lines.rotation.z = random_between(0, Math.PI * 2);
     group.add(lines);
@@ -146,7 +178,11 @@ function build_scene(THREE, canvas) {
   let flash_level = 0;
 
   function place_dial(dial) {
-    dial.group.position.set(dial.unit_x * half_width, dial.unit_y * half_height, dial.unit_z * FIELD_DEPTH);
+    dial.group.position.set(
+      dial.unit_x * half_width,
+      dial.unit_y * half_height,
+      dial.unit_z * FIELD_DEPTH,
+    );
   }
 
   function update(delta) {
@@ -163,8 +199,15 @@ function build_scene(THREE, canvas) {
     flash_level *= Math.exp(-FLASH_DECAY_PER_SECOND * delta);
     if (flash_level < 0.002) flash_level = 0;
     material.opacity = BASE_OPACITY + FLASH_OPACITY * flash_level;
-    material.color.copy(base_color).lerp(flash_color, flash_level * FLASH_WHITENING);
-    dials.forEach((dial) => dial.group.scale.setScalar(dial.base_scale * (1 + FLASH_SCALE * flash_level)));
+    material.color.copy(base_color).lerp(
+      flash_color,
+      flash_level * FLASH_WHITENING,
+    );
+    dials.forEach((dial) =>
+      dial.group.scale.setScalar(
+        dial.base_scale * (1 + FLASH_SCALE * flash_level),
+      )
+    );
   }
 
   function render_frame(delta) {
@@ -200,11 +243,14 @@ function build_scene(THREE, canvas) {
   function resize() {
     const width = globalThis.innerWidth;
     const height = globalThis.innerHeight;
-    renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, MAX_PIXEL_RATIO));
+    renderer.setPixelRatio(
+      Math.min(globalThis.devicePixelRatio || 1, MAX_PIXEL_RATIO),
+    );
     renderer.setSize(width, height);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    half_height = Math.tan((CAMERA_FOV * Math.PI) / 360) * CAMERA_Z * FIELD_MARGIN;
+    half_height = Math.tan((CAMERA_FOV * Math.PI) / 360) * CAMERA_Z *
+      FIELD_MARGIN;
     half_width = half_height * camera.aspect;
     // En pantallas estrechas los diales se achican en proporción, para que no tapen todo el fondo
     const size_factor = Math.min(1, camera.aspect);
@@ -228,7 +274,10 @@ function build_scene(THREE, canvas) {
 
   globalThis.addEventListener("resize", resize);
   // Pausa al ocultar la pestaña para no gastar batería.
-  document.addEventListener("visibilitychange", () => (document.hidden ? stop_loop() : start_loop()));
+  document.addEventListener(
+    "visibilitychange",
+    () => (document.hidden ? stop_loop() : start_loop()),
+  );
   reduced_motion_query.addEventListener("change", () => {
     if (reduced_motion_query.matches) {
       stop_loop();

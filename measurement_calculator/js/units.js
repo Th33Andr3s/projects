@@ -16,7 +16,14 @@ function capitalize(text) {
 // - singular y plural: para escribir la frase ("1 metro", "12 metros").
 // - symbol: lo que se ve junto al resultado; null si no hay un símbolo conocido (entonces se usa la palabra).
 // - name: cómo aparece en la lista; note: aclaración opcional que se añade entre paréntesis.
-function unit(key, singular, plural, symbol, factor, { name = capitalize(singular), note = "" } = {}) {
+function unit(
+  key,
+  singular,
+  plural,
+  symbol,
+  factor,
+  { name = capitalize(singular), note = "" } = {},
+) {
   return {
     key,
     singular,
@@ -33,7 +40,9 @@ function unit(key, singular, plural, symbol, factor, { name = capitalize(singula
 // Cómo se muestra la unidad en una lista desplegable: "Kilómetro (km)", "Gibibyte (GiB, ×1024)".
 export function get_unit_label(unit_item) {
   if (!unit_item.symbol) return unit_item.name;
-  return `${unit_item.name} (${unit_item.symbol}${unit_item.note ? `, ${unit_item.note}` : ""})`;
+  return `${unit_item.name} (${unit_item.symbol}${
+    unit_item.note ? `, ${unit_item.note}` : ""
+  })`;
 }
 
 // Lo que se escribe junto a un número: el símbolo, o la palabra (en singular o plural) si no hay símbolo.
@@ -70,7 +79,8 @@ const TEMPERATURE_UNITS = [
     note: "",
     zero_tolerance: 1e-9,
     to_base: (value) => ((value - 32) * 5) / 9 + KELVIN_AT_ZERO_CELSIUS,
-    from_base: (base_value) => ((base_value - KELVIN_AT_ZERO_CELSIUS) * 9) / 5 + 32,
+    from_base: (base_value) =>
+      ((base_value - KELVIN_AT_ZERO_CELSIUS) * 9) / 5 + 32,
   },
   {
     key: "kelvin",
@@ -97,6 +107,8 @@ export const TEMPERATURE_FORMULAS = {
 
 // allows_negative: en la temperatura un valor negativo tiene sentido; en las demás magnitudes no.
 // default_from y default_to: el par más común, con el que se abre la magnitud la primera vez.
+// One line per unit keeps its columns (key, singular, plural, symbol, factor) readable.
+// deno-fmt-ignore
 export const MAGNITUDES = {
   length: {
     allows_negative: false,
@@ -278,7 +290,9 @@ function make_gram_unit(density) {
 export function get_unit_list(magnitude_key, ingredient_key = "") {
   const units = MAGNITUDES[magnitude_key].units;
   const density = INGREDIENT_DENSITIES[ingredient_key];
-  if (magnitude_key === "cooking" && density) return [...units, make_gram_unit(density)];
+  if (magnitude_key === "cooking" && density) {
+    return [...units, make_gram_unit(density)];
+  }
   return units;
 }
 

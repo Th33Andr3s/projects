@@ -1,15 +1,15 @@
 // Calculadora de medidas: pestañas de magnitud, conversión al instante, formato de números, copiar y memoria
 // de la última conversión. Las unidades y la conversión viven en units.js.
-import { start_scene, flash_scene } from "./animations.js";
+import { flash_scene, start_scene } from "./animations.js";
 import {
-  MAGNITUDES,
-  INGREDIENT_DENSITIES,
-  TEMPERATURE_FORMULAS,
-  get_unit_list,
+  convert_value,
   get_unit_label,
+  get_unit_list,
   get_unit_text,
   get_unit_word,
-  convert_value,
+  INGREDIENT_DENSITIES,
+  MAGNITUDES,
+  TEMPERATURE_FORMULAS,
 } from "./units.js";
 
 const STORAGE_KEY = "measurement_calculator_last";
@@ -51,7 +51,12 @@ const dom = {
 dom.copy_icon = dom.copy_button.querySelector("i");
 
 // magnitude: la magnitud activa. pairs: el último par de unidades usado en cada magnitud.
-let state = { magnitude: DEFAULT_MAGNITUDE, value: DEFAULT_VALUE, ingredient: "", pairs: {} };
+let state = {
+  magnitude: DEFAULT_MAGNITUDE,
+  value: DEFAULT_VALUE,
+  ingredient: "",
+  pairs: {},
+};
 let copied_timer = 0;
 // Último resultado mostrado: el fondo solo hace su destello cuando el resultado cambia de verdad
 let last_result_text = "";
@@ -71,7 +76,9 @@ function parse_number(text) {
   const commas = (cleaned.match(/,/g) || []).length;
   const dots = (cleaned.match(/\./g) || []).length;
   if (commas && dots) {
-    const decimal = cleaned.lastIndexOf(",") > cleaned.lastIndexOf(".") ? "," : ".";
+    const decimal = cleaned.lastIndexOf(",") > cleaned.lastIndexOf(".")
+      ? ","
+      : ".";
     const thousands = decimal === "," ? "." : ",";
     cleaned = cleaned.split(thousands).join("").replace(decimal, ".");
   } else if (commas > 1) {
@@ -84,7 +91,9 @@ function parse_number(text) {
 
   if (!NUMBER_PATTERN.test(cleaned)) return { error: "Escribe un número." };
   const value = Number(cleaned);
-  if (!Number.isFinite(value)) return { error: "Ese número es demasiado grande." };
+  if (!Number.isFinite(value)) {
+    return { error: "Ese número es demasiado grande." };
+  }
   return { value };
 }
 
@@ -94,11 +103,17 @@ function format_number(value, significant_digits = RESULT_SIGNIFICANT_DIGITS) {
   if (value === 0) return "0";
   const absolute = Math.abs(value);
   if (absolute >= EXPONENT_ABOVE || absolute < EXPONENT_BELOW) {
-    const [mantissa, exponent] = value.toExponential(significant_digits - 1).split("e");
-    const trimmed = mantissa.includes(".") ? mantissa.replace(/0+$/, "").replace(/\.$/, "") : mantissa;
+    const [mantissa, exponent] = value.toExponential(significant_digits - 1)
+      .split("e");
+    const trimmed = mantissa.includes(".")
+      ? mantissa.replace(/0+$/, "").replace(/\.$/, "")
+      : mantissa;
     return `${trimmed.replace(".", ",")}e${exponent}`;
   }
-  return Number(value.toPrecision(significant_digits)).toLocaleString(NUMBER_LOCALE, { maximumFractionDigits: 20 });
+  return Number(value.toPrecision(significant_digits)).toLocaleString(
+    NUMBER_LOCALE,
+    { maximumFractionDigits: 20 },
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -106,21 +121,35 @@ function format_number(value, significant_digits = RESULT_SIGNIFICANT_DIGITS) {
 // ---------------------------------------------------------------------------
 
 function is_valid_pair(magnitude_key, ingredient_key, pair) {
-  const keys = get_unit_list(magnitude_key, ingredient_key).map((unit_item) => unit_item.key);
-  return typeof pair?.from === "string" && typeof pair?.to === "string" && keys.includes(pair.from) && keys.includes(pair.to);
+  const keys = get_unit_list(magnitude_key, ingredient_key).map((unit_item) =>
+    unit_item.key
+  );
+  return typeof pair?.from === "string" && typeof pair?.to === "string" &&
+    keys.includes(pair.from) && keys.includes(pair.to);
 }
 
 // Acepta solo valores válidos de lo guardado: si alguien lo editó a mano, se usan los iniciales.
 function sanitize_state(stored) {
-  const ingredient = typeof stored?.ingredient === "string" && stored.ingredient in INGREDIENT_DENSITIES ? stored.ingredient : "";
+  const ingredient = typeof stored?.ingredient === "string" &&
+      stored.ingredient in INGREDIENT_DENSITIES
+    ? stored.ingredient
+    : "";
   const pairs = {};
   Object.keys(MAGNITUDES).forEach((magnitude_key) => {
     const pair = stored?.pairs?.[magnitude_key];
-    if (is_valid_pair(magnitude_key, ingredient, pair)) pairs[magnitude_key] = { from: pair.from, to: pair.to };
+    if (is_valid_pair(magnitude_key, ingredient, pair)) {
+      pairs[magnitude_key] = { from: pair.from, to: pair.to };
+    }
   });
   return {
-    magnitude: typeof stored?.magnitude === "string" && stored.magnitude in MAGNITUDES ? stored.magnitude : DEFAULT_MAGNITUDE,
-    value: typeof stored?.value === "string" && stored.value.length <= MAX_VALUE_LENGTH ? stored.value : DEFAULT_VALUE,
+    magnitude:
+      typeof stored?.magnitude === "string" && stored.magnitude in MAGNITUDES
+        ? stored.magnitude
+        : DEFAULT_MAGNITUDE,
+    value: typeof stored?.value === "string" &&
+        stored.value.length <= MAX_VALUE_LENGTH
+      ? stored.value
+      : DEFAULT_VALUE,
     ingredient,
     pairs,
   };
@@ -165,7 +194,9 @@ function render_units() {
   const magnitude = MAGNITUDES[state.magnitude];
   const units = get_unit_list(state.magnitude, state.ingredient);
   const stored_pair = state.pairs[state.magnitude];
-  const pair = is_valid_pair(state.magnitude, state.ingredient, stored_pair) ? stored_pair : { from: magnitude.default_from, to: magnitude.default_to };
+  const pair = is_valid_pair(state.magnitude, state.ingredient, stored_pair)
+    ? stored_pair
+    : { from: magnitude.default_from, to: magnitude.default_to };
   fill_select(dom.from_select, units, pair.from);
   fill_select(dom.to_select, units, pair.to);
 }
@@ -203,25 +234,37 @@ function clear_result(message = "") {
 
 // Avisa si el valor no tiene sentido en la magnitud: negativo donde no cabe, o por debajo del cero absoluto.
 function get_range_error(magnitude, from_unit, value) {
-  if (!magnitude.allows_negative && value < 0) return "En esta magnitud el valor no puede ser negativo.";
-  if (magnitude.allows_negative && from_unit.to_base(value) < -ABSOLUTE_ZERO_TOLERANCE) return "Eso es menos que el cero absoluto.";
+  if (!magnitude.allows_negative && value < 0) {
+    return "En esta magnitud el valor no puede ser negativo.";
+  }
+  if (
+    magnitude.allows_negative &&
+    from_unit.to_base(value) < -ABSOLUTE_ZERO_TOLERANCE
+  ) return "Eso es menos que el cero absoluto.";
   return "";
 }
 
 function get_formula(from_unit, to_unit) {
   if (from_unit.key === to_unit.key) return "Es la misma unidad.";
-  const temperature_formula = TEMPERATURE_FORMULAS[`${from_unit.key}>${to_unit.key}`];
+  const temperature_formula =
+    TEMPERATURE_FORMULAS[`${from_unit.key}>${to_unit.key}`];
   if (temperature_formula) return temperature_formula;
   const one_converted = convert_value(from_unit, to_unit, 1);
-  return `1 ${get_unit_text(from_unit, 1)} = ${format_number(one_converted)} ${get_unit_text(to_unit, one_converted)}`;
+  return `1 ${get_unit_text(from_unit, 1)} = ${format_number(one_converted)} ${
+    get_unit_text(to_unit, one_converted)
+  }`;
 }
 
 // Recalcula el resultado con lo que hay en pantalla y recuerda la conversión.
 function update() {
   const magnitude = MAGNITUDES[state.magnitude];
   const units = get_unit_list(state.magnitude, state.ingredient);
-  const from_unit = units.find((unit_item) => unit_item.key === dom.from_select.value);
-  const to_unit = units.find((unit_item) => unit_item.key === dom.to_select.value);
+  const from_unit = units.find((unit_item) =>
+    unit_item.key === dom.from_select.value
+  );
+  const to_unit = units.find((unit_item) =>
+    unit_item.key === dom.to_select.value
+  );
   state.value = dom.value_input.value.slice(0, MAX_VALUE_LENGTH);
   state.pairs[state.magnitude] = { from: from_unit.key, to: to_unit.key };
   save_state();
@@ -251,7 +294,11 @@ function update() {
   dom.value_hint.hidden = true;
   dom.result_number.textContent = result_text;
   dom.result_symbol.textContent = get_unit_text(to_unit, rounded);
-  dom.result_sentence.textContent = `${format_number(parsed.value, ECHO_SIGNIFICANT_DIGITS)} ${get_unit_word(from_unit, parsed.value)} ${verb} ${result_text} ${get_unit_word(to_unit, rounded)}`;
+  dom.result_sentence.textContent = `${
+    format_number(parsed.value, ECHO_SIGNIFICANT_DIGITS)
+  } ${get_unit_word(from_unit, parsed.value)} ${verb} ${result_text} ${
+    get_unit_word(to_unit, rounded)
+  }`;
   dom.result_formula.textContent = get_formula(from_unit, to_unit);
   dom.copy_button.disabled = false;
   reset_copy_state();
@@ -283,11 +330,19 @@ function show_copy_result(label, icon_class, status) {
 async function copy_result() {
   try {
     await navigator.clipboard.writeText(dom.result_number.textContent);
-    show_copy_result("Copiado", "fa-solid fa-check", "Resultado copiado al portapapeles.");
+    show_copy_result(
+      "Copiado",
+      "fa-solid fa-check",
+      "Resultado copiado al portapapeles.",
+    );
   } catch {
     // El navegador no deja copiar (por ejemplo, página sin https): se deja el número seleccionado para copiarlo a mano.
     select_result_text();
-    show_copy_result("Copia a mano", "fa-regular fa-copy", "No se pudo copiar solo. El número quedó seleccionado: cópialo con Ctrl y C, o mantén pulsado sobre él.");
+    show_copy_result(
+      "Copia a mano",
+      "fa-regular fa-copy",
+      "No se pudo copiar solo. El número quedó seleccionado: cópialo con Ctrl y C, o mantén pulsado sobre él.",
+    );
   }
 }
 
@@ -298,18 +353,25 @@ async function copy_result() {
 // Cambia de magnitud: se guarda el par que se estaba usando y se abre el último par usado en la nueva.
 function select_magnitude(magnitude_key) {
   if (magnitude_key === state.magnitude) return;
-  state.pairs[state.magnitude] = { from: dom.from_select.value, to: dom.to_select.value };
+  state.pairs[state.magnitude] = {
+    from: dom.from_select.value,
+    to: dom.to_select.value,
+  };
   state.magnitude = magnitude_key;
   render_tabs();
   render_units();
   update();
   // La pestaña activa siempre queda a la vista, aunque la fila esté desplazada
-  const active_tab = dom.tabs.find((tab) => tab.dataset.magnitude === magnitude_key);
+  const active_tab = dom.tabs.find((tab) =>
+    tab.dataset.magnitude === magnitude_key
+  );
   active_tab.scrollIntoView({ inline: "center", block: "nearest" });
 }
 
 function handle_tab_keydown(event) {
-  const current_index = dom.tabs.findIndex((tab) => tab.dataset.magnitude === state.magnitude);
+  const current_index = dom.tabs.findIndex((tab) =>
+    tab.dataset.magnitude === state.magnitude
+  );
   const last_index = dom.tabs.length - 1;
   const next_index = {
     ArrowRight: current_index === last_index ? 0 : current_index + 1,
@@ -340,7 +402,9 @@ function handle_swap() {
 }
 
 function setup_events() {
-  dom.tabs.forEach((tab) => tab.addEventListener("click", () => select_magnitude(tab.dataset.magnitude)));
+  dom.tabs.forEach((tab) =>
+    tab.addEventListener("click", () => select_magnitude(tab.dataset.magnitude))
+  );
   dom.tab_list.addEventListener("keydown", handle_tab_keydown);
   dom.ingredient_select.addEventListener("change", handle_ingredient_change);
   dom.value_input.addEventListener("input", update);
