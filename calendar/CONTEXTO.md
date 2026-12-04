@@ -16,9 +16,9 @@ Una agenda personal: calendario de mes con eventos por día (título, hora, colo
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 4 del encargo 2: Thiago prepara el texto exacto de la arquitectura (propuesta aprobada el 2026-12-04, «Apruebo») |
+| Paso actual | Fase 4 del encargo 2: Thiago escribe el texto aprobado de la arquitectura (aprobado el 2026-12-04, «Apruebo») |
 | Vuelta | — |
-| «Va» pendiente | Texto exacto de la arquitectura de la fase 4 |
+| «Va» pendiente | Ninguno: al terminar Thiago, empieza Damián |
 | Último agente lanzado | Thiago |
 | Fecha | 2026-12-04 |
 
