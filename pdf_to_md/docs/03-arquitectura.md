@@ -384,7 +384,7 @@ default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net b
 
 Comprobado el 2026-12-02 en Chrome 158 con una página temporal: cero infracciones al cargar pdf.js y leer un PDF. Falta comprobarlo con la página real y con Font Awesome.
 
-**Quitar `'unsafe-inline'` (D-38): no se aplicó.** Comprobado el 2026-12-03 en Chrome con una copia del proyecto que sustituye `'unsafe-inline'` por el hash SHA-256 del `importmap` (`sha256-6Eu3mTVp5mvxDcpqTtDuK0zs/EtOg1q0fkg/lWWM8ic=`): el `importmap` funciona, pero `../dev_server.py` agrega a cada página HTML su propio script en línea y la política lo bloquea con un error de consola («Executing inline script violates the following Content Security Policy directive»). Eso incumple la condición de arriba en local. Publicada no se pudo comprobar (publica el titular), pero allí no existe ese script. Las salidas posibles son una decisión del titular, no de Damián.
+**Quitar `'unsafe-inline'` (D-38): no se aplicó.** Comprobado el 2026-12-03 en Chrome con una copia del proyecto que sustituye `'unsafe-inline'` por el hash SHA-256 del `importmap` (`sha256-6Eu3mTVp5mvxDcpqTtDuK0zs/EtOg1q0fkg/lWWM8ic=`): el `importmap` funciona, pero `../dev_server.py` agrega a cada página HTML su propio script en línea y la política lo bloquea con un error de consola («Executing inline script violates the following Content Security Policy directive»). Eso incumple la condición de arriba en local. Publicada no se pudo comprobar (publica el titular), pero allí no existe ese script. El titular decidió dejar la política como está (D-39).
 
 ### Fase 2: la política no cambia
 
@@ -759,6 +759,6 @@ El titular respondió las cinco primeras el 2026-12-03. La sexta la responde el 
 
 - RF-16: el fondo 3D, de la fase 3.
 - Un aviso en pantalla con el recuento de tablas o notas fallidas. El criterio 4 de la fase 2 pide informarlo en las pruebas, no en la web.
-- El pulido pendiente: quitar `'unsafe-inline'` de la política (ver la sección 6). E-003, E-004, E-007, E-012 y O-5 se corrigieron en el pulido de D-38 (sección 5.9).
+- Quitar `'unsafe-inline'` de la política: el titular decidió dejarlo (D-39, sección 6). E-003, E-004, E-007, E-012 y O-5 se corrigieron en el pulido de D-38 (sección 5.9).
 - Cualquier almacenamiento, cuentas o servidor.
 - OCR, varios PDF a la vez y lo demás de «Después» en el plan.

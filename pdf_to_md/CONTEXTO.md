@@ -8,7 +8,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 ## 2. Estado actual
 
-- Fase en curso: ninguna. La fase 2 se cerró el 2026-12-03 (D-37); la fase 3 y el pulido no están aprobados.
+- Fase en curso: ninguna. La fase 2 se cerró el 2026-12-03 (D-37). El pulido (D-38) está en pruebas; la fase 3 no está aprobada.
 - Último paso terminado: vuelta 1 de Damián: E-001 corregido (commit 0d4fd4d) y E-002 corregido (commit 2549567); 59 de 59 pruebas en verde. Antes, Violeta probó la fase 1 (informe en `docs/pruebas/2026-12-02-fase-1.md`, commit 470be95).
 - Último paso terminado (2026-12-03): nueva prueba de Violeta (informe en `docs/pruebas/2026-12-03-fase-1-vuelta-1.md`, commit c11d185). E-001 y E-002 corregidos; criterios 1 a 8 PASAN (el celular sigue pendiente del titular). Nuevo defecto E-005 (Medio): una línea de continuación que empieza por letra con punto o por guion sale como elemento de lista (muestras B y C).
 - Vuelta 2 (D-17): Damián corrigió E-005 (commits 1407888 y 7c6a237, este último de formato); 61 de 61 pruebas en verde y Deno sin diferencias ni avisos.
@@ -40,8 +40,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 - Último paso terminado (2026-12-03): cierre de la fase 2, aprobado por el titular (D-37).
 - Encargo de pulido aprobado (D-38): E-012, E-003, E-004, E-007, la CSP, O-5 y el comentario largo.
 - Pulido de D-38 implementado por Damián (2026-12-03), seis de siete puntos: E-012 (commit 1f6c3c6), E-003 y E-004 (f6c8cc1), E-007 (8e26790), O-5 (dff513d) y el comentario largo (90db7c3). La CSP no se tocó: sin `'unsafe-inline'` y con el hash del `importmap`, el script en línea que `../dev_server.py` agrega a cada página queda bloqueado y la consola da un error en local, así que no se cumple la condición de la sección 6 de `docs/03-arquitectura.md`. Pruebas: 171 de 171 con `python tests/run_tests.py`; 144 de 144 de extremo a extremo; Deno sin diferencias ni avisos. Las salidas de A y B cambian como se espera (título del documento, líneas centradas); la de C no cambia.
-- Siguiente paso: prueba de Violeta del pulido. Decisión del titular sobre la CSP (ver 4. Decisiones abiertas).
-- Pulido para después: solo quitar `'unsafe-inline'` de `script-src` en la CSP, que depende de cómo se resuelva el script en línea de `../dev_server.py`.
+- Siguiente paso: prueba de Violeta del pulido. La CSP se deja como está (D-39).
 - Nota (2026-12-02): la sesión «Agents Work», como responsable técnico por delegación (D-70 de `agents-work`), respondió «opción 1» a las carpetas y pidió lanzar a Violeta. No se tomó como «va»: solo cuenta la respuesta del titular en la conversación del proyecto. El titular respondió el 2026-12-03 (D-16).
 - Evidencia para el cierre (2026-12-02), del responsable técnico, que el plan asigna (sección «Criterios que no comprueba Violeta»). Probado sobre el commit 0d4fd4d, servido como sitio estático: RNF-01 (pestaña de red) PASA, solo GET sin cuerpo a la propia página, jsDelivr y cdnjs, incluido el hilo de lectura, con las muestras A y C; RNF-09 (consola) PASA, cero errores y avisos; RF-07 (aviso al salir) PASA con clic real. Si la nueva prueba de Violeta lleva a cambiar el código, se repiten. Falta el celular (titular). Pulido propuesto: quitar `'unsafe-inline'` de `script-src` en la CSP usando el hash del importmap.
 
@@ -71,9 +70,9 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Pulido (D-38): Damián terminó 6 de 7 puntos; Violeta prueba. La CSP espera decisión del titular |
+| Paso actual | Pulido (D-38): Damián terminó 6 de 7 puntos; Violeta prueba. La CSP se deja como está (D-39) |
 | Vuelta | — (la fase 2 usó 3 de 3) |
-| «va» pendiente | Qué hacer con la CSP (punto 5 del pulido) |
+| «va» pendiente | Ninguno hasta el informe de Violeta |
 | Último agente lanzado | Violeta (aw:violeta), prueba del pulido (D-38), 2026-12-03; en curso |
 | Fecha | 2026-12-03 |
 
@@ -85,7 +84,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 Ver `docs/02-decisiones-tecnicas.md`.
 
-CSP sin `'unsafe-inline'` (pendiente de decisión del titular): el script en línea que `../dev_server.py` agrega a las páginas se bloquea. Opciones: (1) dejar `'unsafe-inline'` como está; (2) añadir a la CSP el hash de ese script, que ata la política publicada a un detalle de la herramienta local; (3) cambiar `../dev_server.py` (archivo de la raíz, común a todos los proyectos) para que sirva ese aviso como archivo propio y no en línea. Recomendación de Damián: (3) si el titular quiere quitar `'unsafe-inline'`; si no, (1).
+Ninguna. La CSP se resolvió el 2026-12-03: se deja con `'unsafe-inline'` (D-39).
 
 ## 5. Mapa de documentos
 
