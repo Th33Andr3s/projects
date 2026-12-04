@@ -1,6 +1,7 @@
-// Calculadora financiera: pestañas, lectura de lo que se escribe, formato en pesos, los cuatro cálculos (préstamo
-// con su tabla, interés simple y compuesto, ahorro con su gráfico y conversión de tasas), copiar y la memoria de los
-// últimos valores. Las fórmulas viven en finance.js.
+// Financial calculator: tabs, reading what is typed, formatting in pesos, the
+// four calculations (loan with its table, simple and compound interest, savings
+// with its chart, and rate conversion), copying, and the memory of the last
+// values. The formulas live in finance.js.
 import { flash_scene, start_scene } from "./animations.js";
 import {
   build_amortization,
@@ -25,7 +26,8 @@ const MONTHS_PER_YEAR = 12;
 const COPIED_MILLISECONDS = 2000;
 const EMPTY_VALUE = "—";
 
-// Cómo se llama cada capitalización y su "vencida" en la jerga bancaria colombiana (N.A.M.V., N.A.T.V., etc.)
+// What each compounding is called, and its "vencida" (paid in arrears) form, in
+// Colombian banking jargon (N.A.M.V., N.A.T.V., etc.)
 const COMPOUNDINGS = {
   12: { period_adjective: "mensual", matured: "mes vencido" },
   6: { period_adjective: "bimestral", matured: "bimestre vencido" },
@@ -33,7 +35,8 @@ const COMPOUNDINGS = {
   2: { period_adjective: "semestral", matured: "semestre vencido" },
 };
 
-// Medidas del gráfico del ahorro (el SVG se dibuja en un espacio de 320 por 170 y se escala a la pantalla)
+// Dimensions of the savings chart (the SVG is drawn in a 320 by 170 space and
+// scaled to the screen)
 const CHART = {
   width: 320,
   height: 170,
@@ -44,16 +47,17 @@ const CHART = {
 };
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 const MAX_CHART_LABELS = 10;
-// Separación mínima entre dos etiquetas del eje, en unidades del gráfico, para que no se pisen
+// Minimum gap between two axis labels, in chart units, so they do not overlap
 const MIN_LABEL_GAP = 22;
-// Un punto muy arriba abriría su globo fuera del gráfico: en ese caso el globo va debajo del punto
+// A point very high up would open its balloon outside the chart: in that case
+// the balloon goes below the point
 const TOOLTIP_BELOW_UNDER_Y = 70;
 
 const dom = {
   tabs: [...document.querySelectorAll(".tab")],
   tab_list: document.querySelector(".tabs"),
   copy_status: document.getElementById("copy_status"),
-  // Préstamo
+  // Loan
   loan_amount: document.getElementById("loan_amount"),
   loan_rate: document.getElementById("loan_rate"),
   loan_months: document.getElementById("loan_months"),
@@ -70,7 +74,7 @@ const dom = {
   table: document.getElementById("amortization_table"),
   copy_table_button: document.getElementById("copy_table_button"),
   copy_table_label: document.getElementById("copy_table_label"),
-  // Interés
+  // Interest
   interest_capital: document.getElementById("interest_capital"),
   interest_rate: document.getElementById("interest_rate"),
   interest_months: document.getElementById("interest_months"),
@@ -85,7 +89,7 @@ const dom = {
   copy_simple_label: document.getElementById("copy_simple_label"),
   copy_compound_button: document.getElementById("copy_compound_button"),
   copy_compound_label: document.getElementById("copy_compound_label"),
-  // Ahorro
+  // Savings
   saving_initial: document.getElementById("saving_initial"),
   saving_monthly: document.getElementById("saving_monthly"),
   saving_rate: document.getElementById("saving_rate"),
@@ -98,14 +102,14 @@ const dom = {
   copy_saving_label: document.getElementById("copy_saving_label"),
   saving_chart: document.getElementById("saving_chart"),
   chart_tooltip: document.getElementById("chart_tooltip"),
-  // Tasas
+  // Rates
   rates_value: document.getElementById("rates_value"),
   rates_type: document.getElementById("rates_type"),
   rates_compounding: document.getElementById("rates_compounding"),
   rates_error: document.getElementById("rates_error"),
 };
 
-// Las tres tasas equivalentes de la pestaña Tasas, con sus elementos
+// The three equivalent rates of the Tasas tab, with their elements
 const RATE_KINDS = ["effective_annual", "nominal_annual", "effective_period"];
 const rate_dom = Object.fromEntries(
   RATE_KINDS.map((kind) => [
@@ -121,22 +125,26 @@ const rate_dom = Object.fromEntries(
   ]),
 );
 
-// Lo último calculado en cada pestaña. La tabla del préstamo solo se dibuja cuando se abre, porque con 480 meses
-// pesaría en celular.
+// The last thing calculated in each tab. The loan table is only drawn when it
+// is opened, because with 480 months it would weigh on a phone.
 let loan_result = null;
 let is_table_stale = true;
 let interest_result = null;
 let saving_result = null;
-// Último resultado mostrado en cada pestaña: el fondo solo hace su destello cuando el resultado cambia de verdad
+// Last result shown in each tab: the background only flashes when the result
+// really changes
 const last_results = {};
 
 // ---------------------------------------------------------------------------
-// Leer lo que se escribe. Cada función devuelve { is_empty }, { error } o { value }.
+// Reading what is typed. Each function returns { is_empty }, { error } or {
+// value }.
 // ---------------------------------------------------------------------------
 
-// Dinero. Acepta "1250000", "1.250.000" y "1,250,000". Un solo punto o coma seguido de exactamente tres cifras
-// es un separador de miles ("1.250"); seguido de otra cantidad es el decimal ("1250,5"). Si aparecen los dos
-// signos, el último es el decimal. name es cómo se llama el campo en los mensajes ("monto", "capital"...).
+// Money. Accepts "1250000", "1.250.000" and "1,250,000". A single dot or comma
+// followed by exactly three digits is a thousands separator ("1.250"); followed
+// by any other count it is the decimal ("1250,5"). If both signs appear, the
+// last one is the decimal. name is what the field is called in the messages
+// ("monto", "capital"...).
 function parse_money(text, name = "monto", allow_zero = false) {
   const cleaned = text.replace(/[\s$]/g, "");
   if (cleaned === "") return { is_empty: true };
@@ -179,7 +187,8 @@ function parse_money(text, name = "monto", allow_zero = false) {
   return { value };
 }
 
-// Porcentaje, con coma o punto decimal. Devuelve el porcentaje tal cual se escribió (18 para 18 %).
+// Percentage, with a decimal comma or dot. Returns the percentage as it was
+// typed (18 for 18 %).
 function parse_percent(text) {
   const cleaned = text.replace(/[\s%]/g, "").replace(",", ".");
   if (cleaned === "") return { is_empty: true };
@@ -235,8 +244,9 @@ function parse_years(text) {
   );
 }
 
-// Lee un conjunto de campos, marca los que tienen un valor que no sirve y muestra el primer mensaje bajo ellos.
-// Devuelve los valores en el mismo orden y si todo está listo para calcular (nada vacío ni con error).
+// Reads a set of fields, marks the ones with a value that does not work and
+// shows the first message below them. Returns the values in the same order and
+// whether everything is ready to calculate (nothing empty or with an error).
 function read_fields(specs, error_element) {
   const fields = specs.map(({ input, parse }) => ({
     input,
@@ -265,11 +275,11 @@ function show_error(error_element, message) {
 }
 
 // ---------------------------------------------------------------------------
-// Mostrar números
+// Showing numbers
 // ---------------------------------------------------------------------------
 
-// Puntos para los miles, como en Colombia: 1250000 → "1.250.000". Se arma a mano para no depender del idioma
-// ni de la versión del navegador.
+// Dots for the thousands, as in Colombia: 1250000 → "1.250.000". It is built by
+// hand so it does not depend on the language or the browser version.
 function group_thousands(whole_number) {
   return String(Math.round(whole_number)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 }
@@ -278,7 +288,7 @@ function format_money(value) {
   return `$${NBSP}${group_thousands(value)}`;
 }
 
-// 16,67 % (con punto en los miles si hiciera falta: 6.402,14 %)
+// 16,67 % (with a dot for the thousands if needed: 6.402,14 %)
 function format_percent(value, decimals) {
   const [whole, fraction] = value.toFixed(decimals).split(".");
   const grouped = group_thousands(Number(whole));
@@ -297,14 +307,15 @@ function describe_months(months) {
   return `${months} meses = ${years_text}${months_text}`;
 }
 
-// Al salir de un campo de dinero se ordena con puntos y se descartan los centavos que se hubieran escrito.
+// On leaving a money field it is tidied with dots and any cents that were typed
+// are dropped.
 function format_money_field(input, name, allow_zero) {
   const parsed = parse_money(input.value, name, allow_zero);
   if (parsed.value !== undefined) input.value = group_thousands(parsed.value);
 }
 
 // ---------------------------------------------------------------------------
-// Copiar
+// Copying
 // ---------------------------------------------------------------------------
 
 function select_node_text(node) {
@@ -315,9 +326,11 @@ function select_node_text(node) {
   selection.addRange(range);
 }
 
-// Conecta un botón de copiar. get_text devuelve lo que se copia; si el navegador no deja copiar, get_fallback_node
-// devuelve el elemento que se deja seleccionado para copiarlo a mano. Los botones solo con icono no llevan label.
-// Devuelve la función que vuelve el botón a su estado normal, para llamarla cuando cambia el resultado.
+// Connects a copy button. get_text returns what is copied; if the browser does
+// not allow copying, get_fallback_node returns the element that is left
+// selected so it can be copied by hand. Buttons with only an icon have no
+// label. Returns the function that puts the button back in its normal state, to
+// be called when the result changes.
 function setup_copy(
   { button, label, idle_label, get_text, get_fallback_node },
 ) {
@@ -344,7 +357,8 @@ function setup_copy(
       await navigator.clipboard.writeText(get_text());
       show("Copiado", "fa-solid fa-check", "Copiado al portapapeles.");
     } catch {
-      // El navegador no deja copiar (por ejemplo, página sin https): se deja seleccionado para copiarlo a mano.
+      // The browser does not allow copying (for example, a page without https):
+      // the text is left selected to copy it by hand.
       select_node_text(get_fallback_node());
       show(
         "Copia a mano",
@@ -356,24 +370,27 @@ function setup_copy(
   return reset;
 }
 
-// Lo que se copia de un resultado de dinero: el número solo, sin símbolo ni puntos, para pegarlo en cualquier parte
+// What is copied from a money result: the number alone, with no symbol or dots,
+// to paste anywhere
 function money_text(value) {
   return String(Math.round(value));
 }
 
-// Lo que se copia de una tasa: el número como se ve, sin el símbolo de porcentaje
+// What is copied from a rate: the number as it looks, without the percent
+// symbol
 function rate_text(element) {
   return element.textContent.replace(`${NBSP}%`, "");
 }
 
-// El fondo hace su destello cuando el resultado de una pestaña cambia (no si se vuelve a escribir lo mismo).
+// The background flashes when the result of a tab changes (not when the same
+// thing is typed again).
 function announce_result(calculation, result_text) {
   if (last_results[calculation] !== result_text) flash_scene();
   last_results[calculation] = result_text;
 }
 
 // ---------------------------------------------------------------------------
-// Préstamo
+// Loan
 // ---------------------------------------------------------------------------
 
 function render_table() {
@@ -396,7 +413,8 @@ function render_table() {
   is_table_stale = false;
 }
 
-// Dibuja la tabla solo si está abierta. Si está plegada, la vacía y la deja pendiente para cuando se abra.
+// Draws the table only if it is open. If it is folded, it empties it and leaves
+// it pending for when it is opened.
 function refresh_table() {
   if (loan_result && dom.table_panel.open) {
     render_table();
@@ -406,7 +424,8 @@ function refresh_table() {
   is_table_stale = true;
 }
 
-// Texto de la tabla para pegar en una hoja de cálculo: columnas separadas por tabulaciones, cifras sin símbolo.
+// Table text to paste in a spreadsheet: columns separated by tabs, figures
+// without a symbol.
 function get_table_text() {
   const header = ["Mes", "Cuota", "Interés", "Abono a capital", "Saldo"].join(
     "\t",
@@ -431,7 +450,7 @@ function clear_loan_result() {
   refresh_table();
 }
 
-// Recalcula el préstamo con lo que hay en pantalla.
+// Recalculates the loan with what is on screen.
 function update_loan() {
   save_state();
   const { values, is_ready } = read_fields(
@@ -480,7 +499,7 @@ const reset_copy_table = setup_copy({
   label: dom.copy_table_label,
   idle_label: "Copiar tabla",
   get_text: get_table_text,
-  // Si no se pudo copiar, se muestra la tabla y se deja seleccionada
+  // If it could not be copied, the table is shown and left selected
   get_fallback_node: () => {
     dom.table_panel.open = true;
     if (is_table_stale) render_table();
@@ -489,11 +508,12 @@ const reset_copy_table = setup_copy({
 });
 
 // ---------------------------------------------------------------------------
-// Interés simple y compuesto
+// Simple and compound interest
 // ---------------------------------------------------------------------------
 
-// La frase que explica la diferencia. Con menos de un año el compuesto gana menos que el simple, y a un año exacto
-// dan lo mismo, así que "el compuesto gana más" no siempre es cierto.
+// The sentence that explains the difference. With less than a year compound
+// earns less than simple, and at exactly one year they are the same, so
+// "compound earns more" is not always true.
 function describe_interest_difference(rate, months, difference) {
   if (rate === 0) return "Con tasa 0 no se generan intereses.";
   if (months === MONTHS_PER_YEAR) {
@@ -589,7 +609,7 @@ const reset_copy_compound = setup_copy({
 });
 
 // ---------------------------------------------------------------------------
-// Ahorro y su gráfico
+// Savings and its chart
 // ---------------------------------------------------------------------------
 
 function svg_element(name, attributes = {}) {
@@ -604,7 +624,8 @@ function hide_tooltip() {
   dom.chart_tooltip.hidden = true;
 }
 
-// Muestra el globo con los datos de un año, sobre su punto (o debajo, si el punto está muy arriba).
+// Shows the balloon with the data of a year, above its point (or below, if the
+// point is very high up).
 function show_tooltip(year_data, x, y) {
   const title = document.createElement("strong");
   title.textContent = `Año ${year_data.year}`;
@@ -622,7 +643,7 @@ function show_tooltip(year_data, x, y) {
   );
 
   const horizontal_share = x / CHART.width;
-  // Cerca de los bordes el globo se corre para no salirse del gráfico
+  // Near the edges the balloon shifts so it does not leave the chart
   const horizontal_shift = horizontal_share < 0.2
     ? "-10%"
     : horizontal_share > 0.8
@@ -638,8 +659,9 @@ function show_tooltip(year_data, x, y) {
   dom.chart_tooltip.hidden = false;
 }
 
-// Dibuja el gráfico del ahorro: una curva de lo aportado y otra de lo acumulado. Los puntos de algunos años (como
-// mucho unos diez, para que las etiquetas no se amontonen) son enfocables y muestran sus datos.
+// Draws the savings chart: one curve for what was contributed and another for
+// what has accumulated. The points of some years (at most about ten, so the
+// labels do not pile up) can be focused and show their data.
 function render_chart(saving) {
   const { width, height, left, right, top, bottom } = CHART;
   const years = saving.yearly.length - 1;
@@ -650,7 +672,8 @@ function render_chart(saving) {
   const marked_years = saving.yearly.filter((year_data) =>
     year_data.year % step === 0
   );
-  // El último año siempre se marca, porque es la cifra del resumen. Si queda pegado al anterior, se quita el anterior.
+  // The last year is always marked, because it is the figure in the summary. If
+  // it ends up next to the previous one, the previous one is removed.
   if (marked_years[marked_years.length - 1].year !== years) {
     if (
       x_at(years) - x_at(marked_years[marked_years.length - 1].year) <
@@ -695,7 +718,8 @@ function render_chart(saving) {
       svg_element("circle", { class: "chart_dot", cx: x, cy: y, r: 4 }),
       svg_element("circle", { class: "chart_hit", cx: x, cy: y, r: 14 }),
     );
-    // Con el mouse el globo sigue al puntero; con el dedo o el teclado aparece al enfocar el punto
+    // With a mouse the balloon follows the pointer; with a finger or the
+    // keyboard it appears when the point is focused
     point.addEventListener(
       "pointerenter",
       (event) => event.pointerType === "mouse" && show_tooltip(year_data, x, y),
@@ -761,7 +785,7 @@ function update_saving() {
     clear_saving_result();
     return;
   }
-  // Sin ningún aporte no hay nada que acumular
+  // With no contribution there is nothing to accumulate
   if (initial === 0 && monthly === 0) {
     [dom.saving_initial, dom.saving_monthly].forEach((input) =>
       mark_invalid(input, true)
@@ -789,10 +813,10 @@ const reset_copy_saving = setup_copy({
 });
 
 // ---------------------------------------------------------------------------
-// Tasas
+// Rates
 // ---------------------------------------------------------------------------
 
-// Escribe una fórmula; una parte puede ser un texto o un exponente ({ sup: "12" }).
+// Writes a formula; a part can be a text or an exponent ({ sup: "12" }).
 function set_formula(element, parts) {
   const nodes = parts.map((part) => {
     if (typeof part === "string") return document.createTextNode(part);
@@ -803,7 +827,8 @@ function set_formula(element, parts) {
   element.replaceChildren(...nodes);
 }
 
-// Nombres, fórmulas y la marca de "la que escribiste". Dependen del tipo de tasa y de la capitalización, no del valor.
+// Names, formulas and the mark of "the one you typed". They depend on the type
+// of rate and the compounding, not on the value.
 function render_rate_labels(type, periods) {
   const { period_adjective, matured } = COMPOUNDINGS[periods];
   rate_dom.effective_annual.name.textContent = "Efectiva anual";
@@ -883,10 +908,10 @@ const reset_copy_rates = RATE_KINDS.map((kind) =>
 );
 
 // ---------------------------------------------------------------------------
-// Memoria de los últimos valores
+// Memory of the last values
 // ---------------------------------------------------------------------------
 
-// Todos los campos que se recuerdan, por su id
+// All the fields that are remembered, by their id
 const FIELD_IDS = [
   "loan_amount",
   "loan_rate",
@@ -910,7 +935,8 @@ function get_current_calculation() {
   return active_tab ? active_tab.dataset.calculation : DEFAULT_CALCULATION;
 }
 
-// Acepta solo valores válidos de lo guardado: si alguien lo editó a mano, se usan los iniciales.
+// Accepts only valid values from what was saved: if someone edited it by hand,
+// the initial ones are used.
 function sanitize_state(stored) {
   const calculations = dom.tabs.map((tab) => tab.dataset.calculation);
   const fields = {};
@@ -918,7 +944,7 @@ function sanitize_state(stored) {
     const value = stored?.fields?.[id];
     if (typeof value !== "string" || value.length > MAX_FIELD_LENGTH) return;
     const input = dom[id];
-    // En las listas desplegables solo vale una opción que exista
+    // In dropdown lists only an option that exists is valid
     if (
       input.tagName === "SELECT" &&
       ![...input.options].some((option) => option.value === value)
@@ -933,7 +959,8 @@ function sanitize_state(stored) {
   };
 }
 
-// El almacenamiento puede fallar (modo privado, bloqueado): la página funciona igual con lo inicial.
+// Storage can fail (private mode, blocked): the page works the same with the
+// initial values.
 function load_state() {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
@@ -953,19 +980,20 @@ function save_state() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
-    // Sin almacenamiento los valores solo duran mientras la página está abierta.
+    // Without storage the values only last while the page is open.
   }
 }
 
 // ---------------------------------------------------------------------------
-// Pestañas
+// Tabs
 // ---------------------------------------------------------------------------
 
 function select_calculation(calculation_key) {
   dom.tabs.forEach((tab) => {
     const is_active = tab.dataset.calculation === calculation_key;
     tab.setAttribute("aria-selected", String(is_active));
-    // Solo la pestaña activa entra en el orden de Tab; con las flechas se pasa a las demás.
+    // Only the active tab is in the Tab order; the arrow keys move to the
+    // others.
     tab.tabIndex = is_active ? 0 : -1;
     document.getElementById(tab.getAttribute("aria-controls")).hidden =
       !is_active;
@@ -992,7 +1020,7 @@ function handle_tab_keydown(event) {
 }
 
 // ---------------------------------------------------------------------------
-// Eventos
+// Events
 // ---------------------------------------------------------------------------
 
 function setup_events() {
@@ -1048,5 +1076,6 @@ update_interest();
 update_saving();
 update_rates();
 select_calculation(saved_state.calculation);
-// El fondo es decorativo: se prepara sin esperar y la calculadora ya funciona mientras carga.
+// The background is decorative: it is prepared without waiting and the
+// calculator already works while it loads.
 start_scene(document.getElementById("scene_canvas"));

@@ -1,10 +1,10 @@
-/* Estilo sobrio: fondo oscuro neutro con un solo acento verde. */
+/* Sober style: neutral dark background with a single green accent. */
 :root {
   --color_background: #0f1720;
   --color_background_glow: #123228;
   --color_card: #17212c;
   --color_card_edge: #263443;
-  /* Borde de los controles (campos, listas y botones): más claro que el de la tarjeta para que se distingan bien */
+  /* Border of the controls (fields, lists and buttons): lighter than the card's so they stand out well */
   --color_control_edge: #6a8094;
   --color_field: #0f1720;
   --color_chip: #202d3b;
@@ -19,7 +19,7 @@
   --radius: 16px;
   --font_ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font_code: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
-  /* Hace que las listas desplegables nativas también salgan oscuras */
+  /* Makes native dropdown lists also come out dark */
   color-scheme: dark;
 }
 
@@ -31,7 +31,7 @@
   padding: 0;
 }
 
-/* El atributo hidden siempre gana, aunque otra regla defina display */
+/* The hidden attribute always wins, even if another rule defines display */
 [hidden] {
   display: none !important;
 }
@@ -47,7 +47,7 @@ body {
     var(--color_background);
 }
 
-/* Lienzo 3D de fondo: decorativo, nunca recibe toques */
+/* 3D background canvas: decorative, never receives touches */
 #scene_canvas {
   position: fixed;
   inset: 0;
@@ -73,7 +73,7 @@ body {
   top: 16px;
 }
 
-/* Texto solo para lectores de pantalla */
+/* Text only for screen readers */
 .visually_hidden {
   position: absolute;
   width: 1px;
@@ -89,8 +89,9 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;
-  /* La columna nunca pasa del ancho de la pantalla: la tabla de amortización es muy ancha y, sin esto,
-     estiraría la columna y en celular la página se achicaría para caber. */
+  /* The column never goes past the width of the screen: the amortization table
+     is very wide and, without this, it would stretch the column and on a phone
+     the page would shrink to fit. */
   grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: 24px 16px;
@@ -127,7 +128,7 @@ body {
   color: var(--color_text_muted);
 }
 
-/* Cálculos: cuatro pestañas del mismo ancho, con el icono sobre el nombre */
+/* Calculations: four tabs of the same width, with the icon above the name */
 .tabs {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -167,17 +168,17 @@ body {
   font-size: 1.1rem;
 }
 
-/* Campos */
+/* Fields */
 .field {
   margin-bottom: 16px;
 }
 
-/* Tasa y plazo (o tasa y tiempo) van lado a lado: caben incluso en 320 px */
+/* Rate and term (or rate and time) go side by side: they fit even in 320 px */
 .field_row {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0 12px;
-  /* Si una etiqueta se parte en dos líneas (pantallas muy angostas), las cajas siguen alineadas abajo */
+  /* If a label breaks into two lines (very narrow screens), the boxes stay aligned at the bottom */
   align-items: end;
 }
 
@@ -205,7 +206,7 @@ select {
   min-height: 48px;
   padding: 10px 14px;
   font: inherit;
-  /* 16px evita que iOS haga zoom al enfocar el campo */
+  /* 16px keeps iOS from zooming when the field is focused */
   font-size: 1rem;
   color: var(--color_text);
   background: var(--color_field);
@@ -217,11 +218,11 @@ select {
   cursor: pointer;
 }
 
-/* Campo con símbolo delante ($) o detrás (%, meses). El símbolo va dentro del borde del campo. */
+/* Field with a symbol in front ($) or behind (%, months). The symbol goes inside the field's border. */
 .input_group {
   display: flex;
   align-items: stretch;
-  /* La misma altura que una lista desplegable, para que ambos queden alineados */
+  /* The same height as a dropdown list, so both end up aligned */
   min-height: 48px;
   background: var(--color_field);
   border: 1.5px solid var(--color_control_edge);
@@ -249,12 +250,12 @@ select {
   white-space: nowrap;
 }
 
-/* Un campo con un valor que no sirve se marca en el color de aviso, además del mensaje bajo los campos */
+/* A field with a value that does not work is marked in the warning color, besides the message below the fields */
 .input_group.is_invalid {
   border-color: var(--color_error);
 }
 
-/* El foco se dibuja en el grupo entero, no solo en el campo de adentro */
+/* The focus is drawn on the whole group, not only on the field inside */
 .input_group:focus-within {
   outline: 3px solid var(--color_focus);
   outline-offset: 2px;
@@ -264,7 +265,7 @@ select {
   outline: none;
 }
 
-/* Botones */
+/* Buttons */
 .button {
   min-height: 48px;
   display: inline-flex;
@@ -335,7 +336,7 @@ select {
   border-color: var(--color_accent);
 }
 
-/* Foco siempre visible con teclado */
+/* Focus always visible with the keyboard */
 .tab:focus-visible,
 .button:focus-visible,
 select:focus-visible,
@@ -346,7 +347,7 @@ summary:focus-visible,
   outline-offset: 2px;
 }
 
-/* Resultados */
+/* Results */
 .result {
   margin: 4px 0 12px;
   padding: 16px;
@@ -409,7 +410,7 @@ summary:focus-visible,
   overflow-wrap: anywhere;
 }
 
-/* Interés: simple y compuesto, uno sobre otro en celular y lado a lado desde 480 px */
+/* Interest: simple and compound, one above the other on a phone and side by side from 480 px */
 .result_pair {
   display: grid;
   grid-template-columns: 1fr;
@@ -422,7 +423,7 @@ summary:focus-visible,
   color: var(--color_text_muted);
 }
 
-/* Tabla de amortización: se pliega y se desplaza en horizontal sin estirar la página */
+/* Amortization table: it folds and scrolls horizontally without stretching the page */
 .table_panel {
   margin-top: 16px;
   border-top: 1px solid var(--color_card_edge);
@@ -442,7 +443,7 @@ summary:focus-visible,
   display: none;
 }
 
-/* Flecha que indica que se despliega, y que gira al abrir */
+/* Arrow that shows it unfolds, and that turns when opened */
 .table_panel summary::after {
   content: "";
   width: 9px;
@@ -497,7 +498,7 @@ summary:focus-visible,
   background: rgba(255, 255, 255, 0.03);
 }
 
-/* Gráfico del ahorro */
+/* Savings chart */
 .chart {
   margin-top: 18px;
 }
@@ -535,7 +536,7 @@ summary:focus-visible,
   stroke: var(--color_accent);
 }
 
-/* Cada punto del gráfico es un grupo enfocable: un punto visible y un círculo transparente más grande para tocarlo */
+/* Each point of the chart is a focusable group: a visible point and a larger transparent circle to tap it */
 .chart_point {
   cursor: pointer;
   outline: none;
@@ -565,7 +566,7 @@ summary:focus-visible,
   position: relative;
 }
 
-/* Globo con los datos del año: lo posiciona el código sobre el punto */
+/* Balloon with the data of the year: the code positions it over the point */
 .chart_tooltip {
   position: absolute;
   z-index: 2;
@@ -620,7 +621,7 @@ summary:focus-visible,
   margin-left: auto;
 }
 
-/* Tasas: una fila por tasa equivalente, con su fórmula y su botón de copiar */
+/* Rates: one row per equivalent rate, with its formula and its copy button */
 .rates_list {
   display: grid;
   gap: 8px;
@@ -677,7 +678,7 @@ summary:focus-visible,
   }
 }
 
-/* Pantallas bajas (portátiles, celulares): menos aire para que todo entre sin desplazarse de más */
+/* Short screens (laptops, phones): less air so everything fits without scrolling more than needed */
 @media (max-height: 880px) {
   .page {
     padding-block: 12px;
@@ -708,7 +709,7 @@ summary:focus-visible,
   }
 }
 
-/* Portátiles de 768 px de alto: un poco más de aire recortado para que la pestaña de préstamo entre sin desplazarse */
+/* Laptops 768 px tall: a little more air trimmed so the loan tab fits without scrolling */
 @media (max-height: 800px) and (min-width: 700px) {
   .tab {
     min-height: 48px;
@@ -728,7 +729,7 @@ summary:focus-visible,
   }
 }
 
-/* Movimiento reducido: sin transiciones */
+/* Reduced motion: no transitions */
 @media (prefers-reduced-motion: reduce) {
   .tab,
   .button,
@@ -741,7 +742,7 @@ summary:focus-visible,
   }
 }
 
-/* Derechos de autor: una línea discreta al pie de la tarjeta */
+/* Copyright: a discreet line at the foot of the card */
 .copyright {
   margin-top: 12px;
   font-size: 0.8rem;

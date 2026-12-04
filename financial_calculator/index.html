@@ -20,10 +20,10 @@
     </head>
     
     <body>
-        <!-- Enlace para saltar directo al contenido con teclado -->
+        <!-- Link to jump straight to the content with the keyboard -->
         <a class="skip_link" href="#main_content">Ir al contenido</a>
 
-    <!-- Fondo animado: solo decoración, detrás de todo y sin recibir toques -->
+    <!-- Animated background: only decoration, behind everything and receiving no touches -->
     <canvas id="scene_canvas" aria-hidden="true"></canvas>
 
     <main id="main_content" class="page">
@@ -38,7 +38,7 @@
         </p>
         </header>
 
-        <!-- Cálculo. El valor de data-calculation es el nombre de la pestaña en js/main.js -->
+        <!-- Calculation. The value of data-calculation is the name of the tab in js/main.js -->
         <div class="tabs" role="tablist" aria-label="Cálculo">
         <button id="tab_loan" class="tab" type="button" role="tab" aria-selected="true" aria-controls="panel_loan"
             data-calculation="loan">
@@ -59,7 +59,7 @@
         </button>
         </div>
 
-        <!-- ===== Préstamo ===== -->
+        <!-- ===== Loan ===== -->
         <div id="panel_loan" class="panel" role="tabpanel" aria-labelledby="tab_loan">
             <div class="field">
                 <label for="loan_amount">Monto del préstamo</label>
@@ -228,7 +228,7 @@
             </details>
             </div>
 
-        <!-- ===== Interés simple y compuesto ===== -->
+        <!-- ===== Simple and compound interest ===== -->
         <div id="panel_interest" class="panel" role="tabpanel" aria-labelledby="tab_interest" hidden>
             <div class="field">
                 <label for="interest_capital">Capital</label>
@@ -290,7 +290,7 @@
         </p>
         </div>
 
-        <!-- ===== Ahorro ===== -->
+        <!-- ===== Savings ===== -->
         <div id="panel_saving" class="panel" role="tabpanel" aria-labelledby="tab_saving" hidden>
             <div class="field">
                 <label for="saving_initial">Aporte inicial</label>
@@ -367,7 +367,7 @@
             </figure>
             </div>
 
-        <!-- ===== Tasas ===== -->
+        <!-- ===== Rates ===== -->
         <div id="panel_rates" class="panel" role="tabpanel" aria-labelledby="tab_rates" hidden>
             <div class="field_row">
                 <div class="field">
@@ -455,7 +455,7 @@
         </p>
         </div>
 
-        <!-- Avisa a lectores de pantalla cuando se copia algo -->
+        <!-- Warns screen readers when something is copied -->
         <p id="copy_status" class="visually_hidden" role="status"></p>
 <footer class="copyright">
     <p>© 2026 Andres Felipe Olaya - Dev Layer</p>

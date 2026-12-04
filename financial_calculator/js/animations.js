@@ -1,13 +1,13 @@
-// Animación de fondo: barras finas y translúcidas, agrupadas como pequeños gráficos de crecimiento (cada grupo sube
-// en escalera), que ascienden despacio detrás de la tarjeta y hacen un leve destello cada vez que cambia el resultado.
-// Es solo decoración: nunca bloquea ni retrasa nada de lo que hace la persona.
-//
-// Reglas de CLAUDE.md 2.10: bucle con requestAnimationFrame, tope de 30 cuadros por segundo, pixelRatio máximo
-// de 2, se ajusta al tamaño de la ventana, se pausa con la pestaña oculta y, con movimiento reducido, queda
-// como una imagen quieta.
-//
-// Three.js se carga con import() dentro de start_scene, no con un import estático arriba: si la CDN falla o el
-// navegador no tiene WebGL, la calculadora sigue funcionando igual y este archivo no la rompe.
+// Background animation: thin, translucent bars, grouped like small growth
+// charts (each group rises as a staircase), that slowly ascend behind the card
+// and flash slightly every time the result changes. It is only decoration: it
+// never blocks or delays anything the person does. Rules of CLAUDE.md 2.10:
+// loop with requestAnimationFrame, cap of 30 frames per second, pixelRatio of 2
+// at most, it adjusts to the window size, it pauses when the tab is hidden and,
+// with reduced motion, it stays as a still image. Three.js is loaded with
+// import() inside start_scene, not with a static import at the top: if the CDN
+// fails or the browser has no WebGL, the calculator keeps working the same and
+// this file does not break it.
 
 const MIN_FRAME_MILLISECONDS = 1000 / 30;
 const MAX_DELTA_SECONDS = 0.1;
@@ -20,29 +20,33 @@ const BARS_PER_CLUSTER_LARGE_SCREEN = 6;
 
 const CAMERA_FOV = 60;
 const CAMERA_Z = 22;
-// Cuánto más grande que la pantalla es la zona donde viven los grupos, y cuánta profundidad tiene
+// How much bigger than the screen the area where the groups live is, and how
+// deep it is
 const FIELD_MARGIN = 1.1;
 const FIELD_DEPTH = 6;
 
-// Medidas de un grupo, en unidades de la escena: ancho y separación de las barras, y alto del grupo
+// Dimensions of a group, in scene units: width and spacing of the bars, and
+// height of the group
 const BAR_WIDTH = 0.55;
 const BAR_SPACING = 1;
 const MIN_CLUSTER_HEIGHT = 3;
 const MAX_CLUSTER_HEIGHT = 9;
-// Cuánto varía al azar la altura de cada barra respecto a la escalera perfecta
+// How much the height of each bar varies at random from the perfect staircase
 const BAR_HEIGHT_JITTER = 0.12;
-// Velocidad a la que sube un grupo, como fracción del alto de la pantalla por segundo
+// Speed at which a group rises, as a fraction of the screen height per second
 const MIN_DRIFT = 0.008;
 const MAX_DRIFT = 0.02;
-// Un grupo sube hasta quedar un poco por encima del borde y vuelve a entrar desde abajo
+// A group rises until it is a little above the edge and comes back in from
+// below
 const EDGE_MARGIN = 1.05;
-// Las barras "respiran" despacio: su altura sube y baja un poco
+// The bars "breathe" slowly: their height rises and falls a little
 const BREATH_AMPLITUDE = 0.08;
 const BREATH_SPEED = 0.5;
 
 const BAR_COLOR = 0x34d399;
 const BASE_OPACITY = 0.85;
-// Destello: sube a 1 al cambiar el resultado y se apaga solo, más rápido cuanto mayor es este número
+// Flash: rises to 1 when the result changes and fades out by itself, faster the
+// bigger this number is
 const FLASH_DECAY_PER_SECOND = 3;
 const FLASH_OPACITY = 0.15;
 const FLASH_GROWTH = 0.4;
@@ -51,7 +55,8 @@ const FLASH_WHITENING = 0.6;
 let scene_state = null;
 let is_started = false;
 
-// Prepara la escena en el lienzo dado. Si algo falla, no pasa nada: la página se ve y funciona sin el fondo.
+// Sets up the scene on the given canvas. If something fails, nothing happens:
+// the page looks and works without the background.
 export async function start_scene(canvas) {
   if (is_started || !canvas) return;
   is_started = true;
@@ -63,12 +68,14 @@ export async function start_scene(canvas) {
   }
 }
 
-// Destello breve de las barras. Sin escena o con movimiento reducido no hace nada.
+// Brief flash of the bars. With no scene or with reduced motion it does
+// nothing.
 export function flash_scene() {
   if (scene_state) scene_state.flash();
 }
 
-// Textura de una barra: transparente abajo y cada vez más visible hacia arriba, con la punta más marcada.
+// Texture of a bar: transparent at the bottom and more and more visible towards
+// the top, with the tip more marked.
 function make_bar_texture(THREE) {
   const canvas = document.createElement("canvas");
   canvas.width = 8;
@@ -94,7 +101,7 @@ function build_scene(THREE, canvas) {
     "(prefers-reduced-motion: reduce)",
   );
 
-  // Las barras son rectángulos de colores suaves: no necesitan suavizado de bordes.
+  // The bars are rectangles of soft colors: they do not need edge smoothing.
   const renderer = new THREE.WebGLRenderer({
     canvas,
     alpha: true,
@@ -115,7 +122,8 @@ function build_scene(THREE, canvas) {
     ? BARS_PER_CLUSTER_SMALL_SCREEN
     : BARS_PER_CLUSTER_LARGE_SCREEN;
 
-  // Cada grupo: una escalera de barras que sube. Las barras se dibujan todas de una vez (una sola llamada).
+  // Each group: a staircase of bars that rises. All the bars are drawn at once
+  // (a single call).
   const clusters = Array.from({ length: cluster_count }, () => {
     const height = random_between(MIN_CLUSTER_HEIGHT, MAX_CLUSTER_HEIGHT);
     return {
@@ -125,7 +133,8 @@ function build_scene(THREE, canvas) {
       height,
       drift: random_between(MIN_DRIFT, MAX_DRIFT),
       phase: random_between(0, Math.PI * 2),
-      // Altura de cada barra como fracción del grupo: una escalera con un poco de desorden
+      // Height of each bar as a fraction of the group: a staircase with a
+      // little disorder
       steps: Array.from({ length: bars_per_cluster }, (_, index) => {
         const ratio = bars_per_cluster === 1
           ? 1
@@ -150,7 +159,8 @@ function build_scene(THREE, canvas) {
     cluster_count * bars_per_cluster,
   );
   bars.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  // Las posiciones cambian cada cuadro: el cálculo de visibilidad por caja no sirve, así que se dibuja siempre
+  // The positions change every frame: the per-box visibility calculation is of
+  // no use, so it is always drawn
   bars.frustumCulled = false;
   scene.add(bars);
 
@@ -165,7 +175,8 @@ function build_scene(THREE, canvas) {
   let last_render_time = 0;
   let flash_level = 0;
 
-  // Coloca cada barra: parada sobre la base de su grupo, con la altura de su escalón (más la respiración y el destello)
+  // Places each bar: standing on the base of its group, with the height of its
+  // step (plus the breathing and the flash)
   function place_bars(time) {
     const growth = 1 + FLASH_GROWTH * flash_level;
     let index = 0;
@@ -198,7 +209,9 @@ function build_scene(THREE, canvas) {
     if (!reduced_motion_query.matches) {
       clusters.forEach((cluster) => {
         cluster.unit_y += cluster.drift * delta;
-        // Al salir por arriba, el grupo vuelve a entrar desde abajo: empieza con la punta justo bajo el borde, así no aparece de golpe
+        // On leaving through the top, the group comes back in from below: it
+        // starts with its tip just under the edge, so it does not appear
+        // suddenly
         if (cluster.unit_y > EDGE_MARGIN) {
           cluster.unit_y = -EDGE_MARGIN -
             (cluster.height * size_factor * (1 + FLASH_GROWTH)) / half_height;
@@ -221,14 +234,15 @@ function build_scene(THREE, canvas) {
     renderer.render(scene, camera);
   }
 
-  // Con movimiento reducido se dibuja un solo cuadro quieto.
+  // With reduced motion a single still frame is drawn.
   function render_once() {
     render_frame(1.5, 0);
   }
 
   function frame(now) {
     frame_id = requestAnimationFrame(frame);
-    // Se salta el cuadro si todavía no toca: así la animación corre a 30 cuadros por segundo como máximo.
+    // The frame is skipped if it is not yet time: this way the animation runs
+    // at 30 frames per second at most.
     const interval = now - last_render_time;
     if (interval < MIN_FRAME_MILLISECONDS - 2) return;
     last_render_time = now;
@@ -258,13 +272,16 @@ function build_scene(THREE, canvas) {
     half_height = Math.tan((CAMERA_FOV * Math.PI) / 360) * CAMERA_Z *
       FIELD_MARGIN;
     half_width = half_height * camera.aspect;
-    // En pantallas estrechas los grupos se achican en proporción, para que no tapen todo el fondo
+    // On narrow screens the groups shrink in proportion, so they do not cover
+    // the whole background
     size_factor = Math.min(1, camera.aspect);
-    // Si el bucle no está corriendo (movimiento reducido), se redibuja una vez con el nuevo tamaño.
+    // If the loop is not running (reduced motion), it is redrawn once with the
+    // new size.
     if (!frame_id) render_once();
   }
 
-  // Si el navegador pierde el contexto gráfico (memoria, cambio de tarjeta), se pausa y se retoma al volver.
+  // If the browser loses the graphics context (memory, graphics card change),
+  // it pauses and resumes on return.
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
     stop_loop();
@@ -275,7 +292,7 @@ function build_scene(THREE, canvas) {
   });
 
   globalThis.addEventListener("resize", resize);
-  // Pausa al ocultar la pestaña para no gastar batería.
+  // Pauses when the tab is hidden so it does not use up battery.
   document.addEventListener(
     "visibilitychange",
     () => (document.hidden ? stop_loop() : start_loop()),

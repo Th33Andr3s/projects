@@ -1,17 +1,18 @@
-// Fórmulas financieras: tasas, cuota de un préstamo con su tabla de amortización, interés simple y compuesto, y
-// ahorro con aportes mensuales. Son funciones puras: reciben números y devuelven números, sin tocar la pantalla.
-// Así se pueden probar con valores conocidos (ver docs/03-arquitectura.md, sección 3.5).
-//
-// Las tasas se manejan como fracción: 18 % es 0,18. Las fórmulas están explicadas en docs/03-arquitectura.md, sección 3.
+// Financial formulas: rates, the payment of a loan with its amortization table,
+// simple and compound interest, and savings with monthly contributions. They
+// are pure functions: they receive numbers and return numbers, without touching
+// the screen. This way they can be tested with known values (see
+// docs/03-arquitectura.md, section 3.5). Rates are handled as a fraction: 18 %
+// is 0,18. The formulas are explained in docs/03-arquitectura.md, section 3.
 
 const MONTHS_PER_YEAR = 12;
 
 // ---------------------------------------------------------------------------
-// Tasas
+// Rates
 // ---------------------------------------------------------------------------
 
-// Tasa efectiva de un periodo a partir de la efectiva anual. Con 12 periodos por año es la tasa mensual:
-// i = (1 + EA)^(1/m) - 1
+// Effective rate of one period from the effective annual rate. With 12 periods
+// per year it is the monthly rate: i = (1 + EA)^(1/m) - 1
 export function effective_annual_to_period_rate(
   effective_annual,
   periods_per_year = MONTHS_PER_YEAR,
@@ -19,7 +20,7 @@ export function effective_annual_to_period_rate(
   return (1 + effective_annual) ** (1 / periods_per_year) - 1;
 }
 
-// Efectiva anual a partir de la tasa de un periodo: EA = (1 + i)^m - 1
+// Effective annual from the rate of one period: EA = (1 + i)^m - 1
 function period_rate_to_effective_annual(
   period_rate,
   periods_per_year = MONTHS_PER_YEAR,
@@ -27,8 +28,9 @@ function period_rate_to_effective_annual(
   return (1 + period_rate) ** periods_per_year - 1;
 }
 
-// Dada una tasa de cualquiera de los tres tipos, devuelve las tres. type es "effective_annual",
-// "nominal_annual" (se capitaliza periods_per_year veces al año) o "effective_period".
+// Given a rate of any of the three types, returns all three. type is
+// "effective_annual", "nominal_annual" (compounded periods_per_year times a
+// year) or "effective_period".
 export function convert_rates(value, type, periods_per_year = MONTHS_PER_YEAR) {
   let period;
   if (type === "effective_annual") {
@@ -43,17 +45,19 @@ export function convert_rates(value, type, periods_per_year = MONTHS_PER_YEAR) {
 }
 
 // ---------------------------------------------------------------------------
-// Préstamo con cuota fija (sistema francés)
+// Loan with a fixed payment (French system)
 // ---------------------------------------------------------------------------
 
-// Cuota fija: A = P × i / (1 - (1 + i)^-n). Sin interés, el monto se reparte en partes iguales.
+// Fixed payment: A = P × i / (1 - (1 + i)^-n). With no interest, the amount is
+// split into equal parts.
 function calculate_payment(principal, monthly_rate, months) {
   if (monthly_rate === 0) return principal / months;
   return (principal * monthly_rate) / (1 - (1 + monthly_rate) ** -months);
 }
 
-// Tabla de amortización mes a mes. Cada mes el interés es saldo × i y el resto de la cuota abona a capital.
-// El último abono se ajusta para que el saldo final quede en cero exacto, sin residuos de la aritmética decimal.
+// Month-by-month amortization table. Each month the interest is balance × i and
+// the rest of the payment goes to principal. The last payment is adjusted so
+// the final balance is exactly zero, with no residue from decimal arithmetic.
 export function build_amortization(principal, monthly_rate, months) {
   const payment = calculate_payment(principal, monthly_rate, months);
   const rows = [];
@@ -78,10 +82,11 @@ export function build_amortization(principal, monthly_rate, months) {
 }
 
 // ---------------------------------------------------------------------------
-// Interés simple y compuesto
+// Simple and compound interest
 // ---------------------------------------------------------------------------
 
-// Simple: I = P × r × t. Compuesto: M = P × (1 + r)^t. Con r efectiva anual y t en años.
+// Simple: I = P × r × t. Compound: M = P × (1 + r)^t. With r the effective
+// annual rate and t in years.
 export function calculate_simple_interest(capital, effective_annual, years) {
   const interest = capital * effective_annual * years;
   return { interest, final_amount: capital + interest };
@@ -93,19 +98,21 @@ export function calculate_compound_interest(capital, effective_annual, years) {
 }
 
 // ---------------------------------------------------------------------------
-// Ahorro con aporte mensual
+// Savings with a monthly contribution
 // ---------------------------------------------------------------------------
 
-// Valor acumulado tras n meses con aporte inicial y aportes al final de cada mes:
-// FV = P0 × (1 + i)^n + C × ((1 + i)^n - 1) / i. Sin interés, es la suma de lo aportado.
+// Accumulated value after n months with an initial contribution and
+// contributions at the end of each month: FV = P0 × (1 + i)^n + C × ((1 + i)^n
+// - 1) / i. With no interest, it is the sum of what was contributed.
 function accumulated_value(initial, monthly, monthly_rate, months) {
   if (monthly_rate === 0) return initial + monthly * months;
   const growth = (1 + monthly_rate) ** months;
   return initial * growth + (monthly * (growth - 1)) / monthly_rate;
 }
 
-// Devuelve el acumulado final, lo aportado, los intereses y, para el gráfico, el aportado y el acumulado de cada
-// año desde el 0 hasta el último.
+// Returns the final accumulated amount, the amount contributed, the interest
+// and, for the chart, the contributed and accumulated amount of each year from
+// 0 to the last.
 export function calculate_saving(initial, monthly, effective_annual, years) {
   const monthly_rate = effective_annual_to_period_rate(effective_annual);
   const yearly = [];
