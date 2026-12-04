@@ -2,7 +2,7 @@
 
 Última actualización: 2026-12-04
 
-Migrado desde `PLAN.md` el 2026-12-04 (D-21). Se conserva la numeración de secciones del PLAN.md original (4, 5 y 8), porque el plan y las decisiones la citan.
+Migrado desde `PLAN.md` el 2026-12-04 (D-21). Se conserva la numeración de secciones del PLAN.md original (4, 5 y 8), porque el plan y las decisiones la citan. La sección 10 se añadió el 2026-12-04 con la fase 2 del encargo 2 (D-22).
 
 ## 4. Cómo funciona por dentro
 
@@ -101,3 +101,162 @@ Sin `config.js` (no usa Supabase) y sin `lottie/` ni `img/` (el logo lo sube la 
 ## 9. Ejecución local
 
 Desde esta carpeta, `python ../dev_server.py` y abrir http://localhost:8080 (ver CLAUDE.md 2.8).
+
+## 10. Calidad: pruebas, formato y análisis
+
+Diseño aprobado por el titular el 2026-12-04 (fase 2 del encargo 2, D-22; cada decisión está en el registro de cambios de [01-plan-de-trabajo.md](./01-plan-de-trabajo.md)). Los valores que se prueban están en la sección 4.6.
+
+### 10.1 Estructura de `tests/`
+
+```
+quotes_and_bills/tests/
+├── index.html               # Página de resultados
+├── test_runner.js           # Ejecutor propio: test(), comprobaciones y veredicto
+├── run_tests.py             # Lanzador: ejecuta la página sin abrir un navegador a mano
+├── pdf_inspector.js         # Ayudante: lee los bytes del PDF generado
+├── fixtures.js              # Negocio, documentos y logo JPEG de ejemplo, inventados
+├── document_model.test.js
+├── pdf_writer.test.js
+└── document_layout.test.js
+```
+
+- El ejecutor es propio y no usa ninguna librería de pruebas (CLAUDE.md 2.2).
+- Las pruebas importan los módulos de `../js/` tal como están. `document_model.js`, `pdf_writer.js` y `document_layout.js` no tocan la pantalla ni `localStorage`, y reciben la fecha de hoy, el identificador y la hora como parámetros (`today`, `id`, `now`), así que no hizo falta reorganizar nada.
+- Comentarios en inglés y nombres en snake_case, como el resto del proyecto (CLAUDE.md 1.2 y 1.3). Los nombres de las pruebas y los textos de la página van en español, porque se ven en pantalla.
+- Los datos de prueba son inventados. El azar de las pruebas sale de un generador propio con semilla fija, que se imprime si una prueba falla; nunca de `Math.random`. Ninguna prueba depende del día ni de la zona horaria.
+- Las pruebas de validación comprueban el campo (`field`) y no el texto del mensaje.
+
+### 10.2 Contrato de la página de pruebas
+
+`tests/index.html` carga `test_runner.js` y los archivos `*.test.js`. Al terminar:
+
+- Muestra arriba el veredicto y, debajo, primero las pruebas que fallan, con su motivo, y luego el resto, agrupadas por archivo. Cada línea dice `PASS` o `FAIL` en texto, además del color.
+- Pone el veredicto en el **título de la página**: `PASS 14/14` si todas pasan, o `FAIL 2/14: nombre de la prueba; nombre de la otra` si alguna falla. Las cifras son un ejemplo del formato.
+- **Cero pruebas ejecutadas es `FAIL`.** También un error sin capturar, una promesa rechazada sin capturar o un archivo de pruebas que no carga.
+- Cada prueba tiene un tope de 30 segundos.
+
+### 10.3 Lanzador
+
+Un solo comando, desde la carpeta del proyecto:
+
+```
+python tests/run_tests.py
+```
+
+Lo que hace `tests/run_tests.py`, solo con la biblioteca estándar de Python:
+
+1. Pide al sistema un puerto libre y arranca `../dev_server.py` en él.
+2. Arranca Chrome sin ventana, con un perfil temporal fuera del repositorio y `--remote-debugging-port=0`, y lee el puerto de depuración en el archivo `DevToolsActivePort` de ese perfil.
+3. Consulta el título de la página de pruebas por el puerto de depuración hasta que empieza por `PASS` o `FAIL`, y lo imprime.
+4. Detiene Chrome y el servidor que él mismo arrancó, borra el perfil temporal y comprueba que terminaron.
+
+| Código de salida | Significado |
+|---|---|
+| 0 | Todas las pruebas pasan |
+| 1 | Alguna falla, o no se ejecutó ninguna |
+| 2 | Tiempo agotado (60 segundos), no se encontró Chrome o un proceso no terminó |
+
+- Los puertos se eligen en cada corrida: no hay puertos fijos y el lanzador es el mismo archivo en todos los proyectos del repositorio.
+- Chrome se busca en su ruta de instalación habitual. Se puede pasar otra ruta como primer argumento.
+- El lanzador solo detiene los procesos que arrancó.
+- Para ver el detalle de un fallo en pantalla: `python ../dev_server.py` y abrir `http://localhost:8080/tests/`.
+
+### 10.4 Pruebas del PDF
+
+El PDF que generan `pdf_writer.js` y `document_layout.js` se prueba en dos capas:
+
+- **Sus bytes**, con `tests/pdf_inspector.js`: la cabecera `%PDF-1.4` y el final `%%EOF`; cada entrada de la tabla `xref`, de 20 bytes y apuntando al byte exacto de su objeto; cada `/Length`; los bytes del JPEG, idénticos a los originales; y los bytes WinAnsi y los escapes de los textos.
+- **Su lectura**, con pdf.js 6.5.438 (compilación `legacy`, por jsDelivr), como lector independiente: abre el archivo, cuenta las páginas, extrae los textos con su posición y su ancho, y encuentra la imagen del logo.
+
+Hacen falta las dos: pdf.js repara un archivo con la `xref` dañada, así que no vigila la estructura; y un lector propio no demuestra que otro programa lo abra.
+
+- pdf.js lo carga solo `tests/index.html`, con un `importmap`. La página publicada (`index.html` del proyecto) no lo carga. Está permitido por CLAUDE.md 2.2 y registrado en `CREDITS.md`, sección «Solo en las pruebas».
+- Las pruebas de lectura necesitan internet. Sin conexión fallan con un aviso que lo dice; no se saltan.
+- Las funciones internas de `pdf_writer.js` (`text_width`, `encode_winansi`, `pdf_string` y `parse_jpeg`) no se exportan: se prueban por la interfaz pública (`wrap_text`, `create_pdf`, `add_jpeg` y los bytes del PDF).
+
+### 10.5 Control negativo
+
+Para comprobar que las pruebas vigilan algo, se rompe la lógica a propósito sobre una copia fuera del repositorio (la carpeta del proyecto y `dev_server.py`), un defecto cada vez, y el lanzador debe salir con código 1:
+
+- **Modelo:** quitar la mitad del redondeo; calcular la retención sobre el subtotal; no subir el contador; `<` por `<=` en el vencimiento; quitar la comprobación de `app` en el respaldo.
+- **Escritor:** cambiar un ancho de la tabla; quitar el escape de paréntesis; sumar 1 a un desplazamiento de la `xref`; sumar 1 a un `/Length`.
+- **Plantilla:** mover `BOTTOM_LIMIT`; quitar la leyenda; no dibujar el logo.
+- **El propio lanzador:** con cero archivos de prueba debe salir con código 1.
+
+### 10.6 Formato y análisis estático
+
+Las reglas y los comandos están en CLAUDE.md 2.17 (Deno 2.9.8, solo como herramienta de desarrollo, sin archivo de configuración). La ruta donde está instalado va en la sección 6 de [CONTEXTO.md](../CONTEXTO.md). Lo propio de este proyecto:
+
+- Se aplican a `js/` y a `tests/`. El `index.html` y el `css/` del proyecto quedan fuera.
+- El ancho de línea es el de fábrica, 80 caracteres.
+- En el código se escribe `globalThis` en lugar de `window`. Eran 16 sitios en `animations.js`, `view_editor.js`, `ui_helpers.js` y `main.js`. En una página los dos nombres son el mismo objeto.
+- Las dos tablas de anchos de `pdf_writer.js` (`REGULAR_WIDTHS` y `BOLD_WIDTHS`) llevan `// deno-fmt-ignore` para conservar sus 16 columnas, que corresponden a los códigos de carácter. Es la única excepción de formato.
+- No se desactiva ninguna regla de análisis.
+- `tests/run_tests.py` queda fuera de Deno, que no trata Python. Solo se comprueba que compila, con `python -m py_compile tests/run_tests.py`.
+
+### 10.7 Comprobar que un cambio de formato o de comentarios no cambió el código
+
+Antes y después del cambio se genera, en una carpeta temporal fuera del repositorio, el paquete minificado de la página:
+
+```
+deno bundle --no-config --minify --platform browser --external three -o <carpeta temporal>/antes.min.js js/main.js
+```
+
+Los dos archivos deben ser idénticos byte a byte. El minificado quita los comentarios y el formato, así que solo queda el código.
+
+- Se usa en el commit de formato y en el de traducción de comentarios de `js/`.
+- No vale para el cambio a `globalThis`, que sí altera el código: ese se revisa leyendo su diff, que debe tocar solo esos sitios, y con las pruebas y la página.
+- La comprobación tiene su control negativo: al cambiar una constante en la copia, el paquete deja de ser idéntico.
+- `deno bundle` solo se usa para esta comprobación. Nada de lo que genera entra al repositorio ni se publica (CLAUDE.md 2.7).
+
+### 10.8 Traducción de los comentarios al inglés
+
+Los comentarios de `js/`, de `index.html` y de `css/` se traducen al inglés (CLAUDE.md 1.2).
+
+- Solo cambia el texto de los comentarios: ni el código ni los textos en español que ve la persona.
+- Se conserva el porqué de cada comentario. Los nombres de la interfaz se citan tal cual («Mi negocio», «Borrador») y las referencias (`CLAUDE.md 2.2`) se conservan.
+- En `js/`, las líneas de comentario se parten a 80 caracteres, porque el formateador no las reparte.
+
+Cómo se verifica:
+
+1. **El código no cambió.** En `js/`, con la comprobación de 10.7. En `index.html` y `css/`, quitando los comentarios de la copia de antes y de la de después: lo que queda debe ser idéntico.
+2. **No queda español en los comentarios.** Se extraen las líneas de comentario y se buscan tildes, `ñ`, `¿`, `¡` y una lista corta de palabras frecuentes. Es un filtro, no una prueba.
+3. **La traducción es fiel.** Quien prueba lee el diff del commit, que solo tiene comentarios.
+4. El formato y el análisis de 10.6 siguen sin diferencias ni advertencias.
+
+### 10.9 Orden de los commits de la fase
+
+Un cambio lógico por commit, para que cada uno se pueda revisar y comprobar por separado:
+
+1. Las pruebas de `tests/`, en verde sobre el `js/` sin tocar, con la fila de pdf.js en `CREDITS.md`.
+2. `window` por `globalThis`.
+3. El formato de `js/`, con `// deno-fmt-ignore` en las dos tablas.
+4. La traducción de los comentarios.
+5. Los documentos.
+
+Después de cada uno se ejecutan las pruebas. En el 3 y en el 4 se hace además la comprobación de 10.7.
+
+### 10.10 Lo que esta vía no cubre y lo que falta comprobar
+
+No cubre:
+
+- **Otros lectores de PDF.** Que pdf.js abra el archivo no demuestra que lo abran Acrobat, Edge o el visor de un celular. Esas pruebas a mano están en la sección 3 de [CONTEXTO.md](../CONTEXTO.md).
+- **Otros navegadores y el celular.** Las pruebas solo se ejecutan en Chrome de escritorio.
+- **La página real.** Su comportamiento y su consola se revisan aparte, al probar la fase.
+- **La cobertura.** No se mide; la cubren la lista de 4.6 y el control negativo de 10.5.
+
+Comprobado el 2026-12-04, antes de implementar, con prototipos temporales fuera del repositorio (Chrome 158, Python 3.14.7, Deno 2.9.8):
+
+- El lanzador con puertos libres da código 0 con todo en verde y 1 con un fallo o con cero pruebas.
+- pdf.js abre el PDF del proyecto y lee páginas, textos e imagen.
+- El paquete minificado es idéntico antes y después de formatear, y deja de serlo al cambiar una constante.
+- El análisis no da avisos por los nombres en snake_case.
+
+Falta comprobarlo al implementar:
+
+- Los anchos de Helvetica contra pdf.js en regular y en negrita. Antes de implementar solo se midieron dos textos en negrita.
+- Que `// deno-fmt-ignore` conserva las dos tablas.
+- Que el diff de `window` por `globalThis` toca solo esos 16 sitios, y la página real con ese cambio.
+- Los bytes del JPEG y los `/Length` con `pdf_inspector.js`.
+- El aviso de las pruebas de lectura sin internet.
+- El formato y el análisis sobre `tests/`, que aún no existe.
