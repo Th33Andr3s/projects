@@ -1247,7 +1247,7 @@ textarea:focus-visible,
   color: var(--color_text_muted);
 }
 
-/* Print: only the document, in black on the sheet, without the interface */
+/* Print: only the document, in white on the sheet, without the interface */
 @page {
   size: letter;
   margin: 12mm;
