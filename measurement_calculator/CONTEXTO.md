@@ -44,12 +44,15 @@ Sin registro en el PLAN.md original. Ver [docs/02-decisiones-tecnicas.md](./docs
 | [docs/01-plan-de-trabajo.md](./docs/01-plan-de-trabajo.md) | Visión, alcance, fases, riesgos, checklist de cierre y registro de cambios |
 | [docs/02-decisiones-tecnicas.md](./docs/02-decisiones-tecnicas.md) | Decisiones tomadas y abiertas |
 | [docs/03-arquitectura.md](./docs/03-arquitectura.md) | Estructura de archivos, unidades, densidades, cálculo y formato de números |
+| [docs/pruebas/](./docs/pruebas/) | Informes de prueba, uno por fecha |
 
 ## 6. Cómo retomar el trabajo
 
 Desde la carpeta del proyecto, `python ../dev_server.py` y abrir http://localhost:8080 (ver CLAUDE.md 2.8).
 
-Pruebas de la lógica en `tests/`: el proyecto no tiene esa carpeta. El PLAN.md original dice que la fase 2 incluía «una prueba automática de ida y vuelta» y que «5400 conversiones de ida y vuelta devuelven el valor original», pero esa prueba no está en el repositorio.
+Pruebas (no necesitan conexión): desde esta carpeta, `python tests/run_tests.py`. Termina con código 0 (todo en verde), 1 (alguna falla o no se ejecutó ninguna) o 2 (no pudo ejecutarse). Formateador y análisis (CLAUDE.md 2.17): Deno 2.9.8, solo como herramienta de desarrollo, en `C:/Users/ServidorTh3Andr3s/dev_tools/deno-2.9.8/deno.exe`: `deno fmt --no-config --check js tests` y `deno lint --no-config js tests`. Detalle en la sección 3 de `docs/03-arquitectura.md`.
+
+Historial: el PLAN.md original dice que la fase 2 incluía «una prueba automática de ida y vuelta» y que «5400 conversiones de ida y vuelta devuelven el valor original». Esa prueba no está en el repositorio y su cifra no se puede reproducir.
 
 ## 7. Notas técnicas que no son obvias
 

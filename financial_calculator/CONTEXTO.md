@@ -44,14 +44,17 @@ Ver [docs/02-decisiones-tecnicas.md](./docs/02-decisiones-tecnicas.md), sección
 | [docs/01-plan-de-trabajo.md](./docs/01-plan-de-trabajo.md) | Visión, alcance, fases, criterios de cierre, riesgos y registro de cambios |
 | [docs/02-decisiones-tecnicas.md](./docs/02-decisiones-tecnicas.md) | Decisiones tomadas y abiertas |
 | [docs/03-arquitectura.md](./docs/03-arquitectura.md) | Archivos, fórmulas y formato de números |
+| [docs/pruebas/](./docs/pruebas/) | Informes de prueba, uno por fecha |
 
 ## 6. Cómo retomar el trabajo
 
 Desde esta carpeta, `python ../dev_server.py` y abrir http://localhost:8080 (ver CLAUDE.md 2.8). Antes de trabajar, leer `CLAUDE.md` de la raíz, este archivo y el plan.
 
+Pruebas (no necesitan conexión): desde esta carpeta, `python tests/run_tests.py`. Termina con código 0 (todo en verde), 1 (alguna falla o no se ejecutó ninguna) o 2 (no pudo ejecutarse). Formateador y análisis (CLAUDE.md 2.17): Deno 2.9.8, solo como herramienta de desarrollo, en `C:/Users/ServidorTh3Andr3s/dev_tools/deno-2.9.8/deno.exe`: `deno fmt --no-config --check js tests` y `deno lint --no-config js tests`. Detalle en la sección 5 de `docs/03-arquitectura.md`.
+
 ## 7. Notas técnicas que no son obvias
 
 - Todo el cálculo vive en `js/finance.js`, en funciones puras; ver [docs/03-arquitectura.md](./docs/03-arquitectura.md).
-- La prueba automática de la fase 2 se ejecutó en el navegador importando `finance.js` y no se guardó como archivo (ver la sección 3.5 de la arquitectura).
+- Las pruebas están en `tests/` desde la fase 3 del encargo 2: `finance.js` se importa tal cual y `main.js` se prueba por la página real, dentro de un `iframe` (sección 5 de la arquitectura). La prueba original de la fase 2 no se guardó como archivo.
 - Three.js se importa con `import()` dentro de `animations.js`, para que su caída no rompa la calculadora.
 - Tras agregar el pie de copyright, los píxeles de desplazamiento medidos en el cierre aumentan unos 30 px; en 1366×768 la pestaña Préstamo necesita 24 px de desplazamiento.
