@@ -16,10 +16,10 @@ Calculadora de cuánto material comprar para obras pequeñas con las presentacio
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Ninguno: no hay fase en curso |
+| Paso actual | Fase 3 del encargo 2: propuesta técnica de Thiago |
 | Vuelta | — |
-| «va» pendiente | Ninguno |
-| Último agente lanzado | Antonella (migración de la documentación) |
+| «Va» pendiente | Propuesta de Thiago para la fase 3 |
+| Último agente lanzado | Thiago |
 | Fecha | 2026-12-04 |
 
 ## 3. Pendiente del titular

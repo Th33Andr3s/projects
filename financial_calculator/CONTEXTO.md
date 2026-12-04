@@ -16,11 +16,11 @@ Una página para resolver las cuentas de dinero de todos los días: la cuota de 
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Ninguna fase en curso |
+| Paso actual | Fase 3 del encargo 2: propuesta técnica de Thiago |
 | Vuelta | — |
-| «Va» pendiente | Ninguno |
-| Último agente lanzado | Sin registro en el PLAN.md original |
-| Fecha | 2026-12-04: documentación migrada desde `PLAN.md` (D-11) |
+| «Va» pendiente | Propuesta de Thiago para la fase 3 |
+| Último agente lanzado | Thiago |
+| Fecha | 2026-12-04 |
 
 ## 3. Pendiente del titular
 

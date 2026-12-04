@@ -16,10 +16,10 @@ Una página para convertir un valor entre unidades de medida (longitud, masa, vo
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Ninguna fase en curso. Documentación migrada desde PLAN.md el 2026-12-04 |
+| Paso actual | Fase 3 del encargo 2: propuesta técnica de Thiago |
 | Vuelta | — |
-| «Va» pendiente | Ninguno |
-| Último agente lanzado | Ninguno en este proyecto (la migración la hizo Antonella) |
+| «Va» pendiente | Propuesta de Thiago para la fase 3 |
+| Último agente lanzado | Thiago |
 | Fecha | 2026-12-04 |
 
 ## 3. Pendiente del titular
