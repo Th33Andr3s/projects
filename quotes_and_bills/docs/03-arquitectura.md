@@ -22,7 +22,7 @@ Toda la lógica que no toca la pantalla vive en funciones puras para probarla co
 - Total = base + IVA − retención. En pantalla y PDF se muestran todas las líneas que no son cero.
 
 ### 4.2 Numeración y estados
-- `next_number(counters, kind)` devuelve `${prefix}-${String(n).padStart(4, "0")}` e incrementa; con más de 9999 sigue con cinco cifras.
+- `next_number(counters, kind, prefix)` es interna de `document_model.js`: devuelve el número, `${prefix}-${String(n).padStart(4, "0")}`, y los contadores con el de ese tipo ya incrementado; con más de 9999 sigue con cinco cifras. Desde fuera se usa a través de `create_document`, `duplicate_document` y `convert_quote_to_bill`.
 - `effective_status(document, today)`: si el estado guardado es Borrador o Enviada y la fecha de vigencia o vencimiento es anterior a hoy, devuelve Vencida; si no, el guardado. Aceptada, Rechazada y Pagada nunca vencen.
 - Convertir: crea una cuenta de cobro nueva con su propio número, la fecha de hoy, vencimiento a 30 días, el mismo cliente y los mismos renglones, y en la cotización guarda `converted_to` para mostrar el enlace.
 
@@ -43,7 +43,7 @@ Toda la lógica que no toca la pantalla vive en funciones puras para probarla co
 - Importar: se valida que `app` y `version` coincidan y que las listas sean listas; cada documento o cliente mal formado se descarta por separado y se dice cuántos se descartaron. Antes de reemplazar, se descarga el respaldo de lo actual.
 
 ### 4.6 Valores de comprobación
-La fase 2 corre una prueba automática sobre `document_model.js`, y la fase 4 otra sobre `pdf_writer.js` y `document_layout.js` que lee el PDF generado con un lector independiente (PyMuPDF, fuera del proyecto) y compara textos, totales y número de páginas:
+Las pruebas de `tests/` comprueban estos valores en el navegador (`python tests/run_tests.py`): las de `document_model.js`, con valores conocidos; las de `pdf_writer.js` y `document_layout.js`, leyendo el PDF generado de dos formas: sus bytes, con un ayudante propio (`tests/pdf_inspector.js`), y su contenido, con un lector independiente (pdf.js 6.5.438, que solo cargan las pruebas), para comparar textos, totales y número de páginas. Las pruebas originales de las fases 2 y 4 leían el PDF con PyMuPDF, fuera del proyecto, y no están en el repositorio:
 - Renglón 3 × 12.345 con 10 % de descuento → 33.331,5 → **33.332**; IVA 19 % → 6.333,08 → **6.333**; retención 4 % → 1.333,28 → **1.333**; total **38.332**.
 - Cantidad 2,5 × 80.000 → 200.000; cantidad 0,33 × 10.000 → 3.300; 1 × 999 con 100 % de descuento → 0.
 - Descuento general 10 % sobre dos renglones de 100.000 (IVA 19) y 50.000 (IVA 5): descuento 15.000; bases 90.000 y 45.000; IVA 17.100 + 2.250 = 19.350; total 154.350. Con tres renglones de 33.333 (IVA 19) y descuento general 10 %: descuento 10.000, y las bases proporcionales suman exactamente 89.999.
@@ -53,8 +53,8 @@ La fase 2 corre una prueba automática sobre `document_model.js`, y la fase 4 ot
 - Estados: cotización Enviada con vigencia `2026-10-01` y hoy `2026-10-02` → Vencida; Aceptada con la misma vigencia → Aceptada; cuenta de cobro Pagada nunca vence.
 - Convertir una cotización con 3 renglones → cuenta de cobro con número `CC-0001`, 3 renglones iguales, total igual, vencimiento 30 días después de hoy, y la cotización queda con `converted_to`.
 - WinAnsi: `"Año"` → bytes `41 F1 6F`; `"$ 1.250.000"` sale tal cual; `"→"` → `?`; `"("` → `\(`.
-- Anchos: `text_width("Hola", "regular", 10)` coincide con el ancho que calcula PyMuPDF para Helvetica (diferencia menor de 0,01 puntos), lo mismo en negrita y con tildes.
-- PDF: empieza por `%PDF-1.4` y termina en `%%EOF`; la tabla `xref` apunta al byte exacto de cada objeto (se comprueba leyendo los desplazamientos); PyMuPDF abre el archivo, cuenta 1 página con 5 renglones y 2 páginas con 40, extrae el número del documento, el nombre del cliente, "Total" con `$ 38.332` y la leyenda "no es una factura electrónica", y encuentra una imagen cuando hay logo.
+- Anchos: el ancho de `"Hola"` en regular a 10 puntos coincide con el que calcula pdf.js para Helvetica (diferencia menor de 0,01 puntos), lo mismo en negrita y con tildes. `text_width` es interna de `pdf_writer.js`: las pruebas la miden con `wrap_text` (el texto cabe en una línea con ese ancho más 0,01 y se parte con ese ancho menos 0,01) y con el ancho de cada texto que pdf.js lee del PDF.
+- PDF: empieza por `%PDF-1.4` y termina en `%%EOF`; la tabla `xref` apunta al byte exacto de cada objeto (se comprueba leyendo los desplazamientos); pdf.js abre el archivo, cuenta 1 página con 5 renglones y 2 páginas con 40, extrae el número del documento, el nombre del cliente, "Total" con `$ 38.332` y la leyenda "no es una factura electrónica", y encuentra una imagen cuando hay logo.
 - Respaldo: exportar e importar devuelve exactamente los mismos datos; un archivo con `app` distinto se rechaza; un documento sin renglones válidos dentro del archivo se descarta y se avisa.
 
 ## 5. Cómo se muestran los números y las fechas
@@ -73,7 +73,9 @@ quotes_and_bills/
 ├── index.html             # Única página, con las cinco vistas, los diálogos y la hoja de impresión
 ├── README.md              # Título, descripción y ejecución local
 ├── CONTEXTO.md            # Estado y cómo retomar (desde el 2026-12-04, en lugar de PLAN.md)
+├── CREDITS.md             # Librerías y recursos de terceros, con su licencia
 ├── docs/                  # Plan, decisiones y esta arquitectura
+├── tests/                 # Pruebas de la lógica en el navegador y su lanzador (python tests/run_tests.py)
 ├── css/
 │   └── styles.css         # Todos los estilos, incluida la hoja de impresión
 ├── js/
