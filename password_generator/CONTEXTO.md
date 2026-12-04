@@ -16,9 +16,9 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 4 del encargo 2: propuesta técnica de Thiago |
+| Paso actual | Fase 4 del encargo 2: Thiago prepara el texto exacto de la arquitectura (propuesta aprobada el 2026-12-04, «Apruebo») |
 | Vuelta | — |
-| «Va» pendiente | Propuesta de Thiago para la fase 4 |
+| «Va» pendiente | Texto exacto de la arquitectura de la fase 4 |
 | Último agente lanzado | Thiago |
 | Fecha | 2026-12-04 |
 
