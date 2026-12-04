@@ -29,7 +29,8 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 - Último paso terminado (2026-12-03): prueba de Violeta de la fase 2 (informe en `docs/pruebas/2026-12-03-fase-2.md`, commit 3985445). Criterios 1, 2, 3 y 5 PASAN; el 4 FALLA por E-008 (Medio): una URL cortada por el fin de página sale partida en dos párrafos (1 de las 14 URL de la muestra B). Aproximaciones: negrita y cursiva sin pérdidas, URL 13 de 14, guiones 11 de 12, tablas 5 de 5, notas del libro 84 de 88.
 - Vuelta 1 de la fase 2 (automática): Damián corrigió E-008. La causa real no era solo el salto de página: en la muestra B la URL se corta dentro de una misma página, en una entrada con sangría francesa, y la línea que termina en punto se leía como frase cerrada (`js/markdown_converter.js`, `closesSentence`). Se corrigieron las dos vías (esa y la unión entre páginas, `tryJoinAcrossPages`) con `continuesUrl` de `js/inline_text.js`. Pruebas: 149 de 149 con `python tests/run_tests.py`; Deno sin diferencias ni avisos; las de extremo a extremo dan 121 de 122 (falla solo la de E-007, a propósito).
 - Último paso terminado (2026-12-03): nueva prueba de Violeta de la vuelta 1 (informe en `docs/pruebas/2026-12-03-fase-2-vuelta-1.md`, commit f22596a). E-008 corregido; los seis criterios de la fase 2 PASAN (URL de B: 15 de 15). Nuevo defecto E-009 (Medio), efecto de la corrección: una URL completa que termina en `/` o `-` al pie de una página se pega con la primera línea de la página siguiente aunque sea otra entrada en mayúscula. No aparece en las muestras.
-- Siguiente paso: que el titular decida si aprueba una segunda vuelta para E-009 o lo acepta por escrito como pulido. Al cierre: el titular repite el libro en su celular (D-30) y el responsable técnico repite RNF-01, RNF-09 y RF-07 sobre el código final.
+- Vuelta 2 de la fase 2 (D-34): Damián corrige E-009.
+- Siguiente paso: corrección de E-009 y nueva prueba de Violeta, con el tiempo del libro en escritorio. Al cierre: el titular repite el libro en su celular (D-30) y el responsable técnico repite RNF-01, RNF-09 y RF-07 sobre el código final.
 - Pulido para después: E-003 (niveles de título en la muestra A), E-004 (líneas centradas unidas), E-007 (listas «a. si.» de una palabra corta, aceptado en D-19) y quitar `'unsafe-inline'` de `script-src` en la CSP.
 - Nota (2026-12-02): la sesión «Agents Work», como responsable técnico por delegación (D-70 de `agents-work`), respondió «opción 1» a las carpetas y pidió lanzar a Violeta. No se tomó como «va»: solo cuenta la respuesta del titular en la conversación del proyecto. El titular respondió el 2026-12-03 (D-16).
 - Evidencia para el cierre (2026-12-02), del responsable técnico, que el plan asigna (sección «Criterios que no comprueba Violeta»). Probado sobre el commit 0d4fd4d, servido como sitio estático: RNF-01 (pestaña de red) PASA, solo GET sin cuerpo a la propia página, jsDelivr y cdnjs, incluido el hilo de lectura, con las muestras A y C; RNF-09 (consola) PASA, cero errores y avisos; RF-07 (aviso al salir) PASA con clic real. Si la nueva prueba de Violeta lleva a cambiar el código, se repiten. Falta el celular (titular). Pulido propuesto: quitar `'unsafe-inline'` de `script-src` en la CSP usando el hash del importmap.
@@ -60,10 +61,10 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 | Campo | Valor |
 |---|---|
-| Paso actual | 5. Vuelta 1 de la fase 2 terminada; queda E-009 |
-| Vuelta | 1 de 3 de la fase 2 (automática) |
-| «va» pendiente | Segunda vuelta para E-009 o aceptarlo como pulido |
-| Último agente lanzado | Violeta (aw:violeta), nueva prueba de la vuelta 1 de la fase 2, 2026-12-03; terminó |
+| Paso actual | 5. Vuelta 2 de la fase 2: Damián corrige E-009 |
+| Vuelta | 2 de 3 de la fase 2 (aprobada, D-34) |
+| «va» pendiente | Ninguno |
+| Último agente lanzado | Damián (aw:damian), vuelta 2 de la fase 2 (E-009), 2026-12-03; en curso |
 | Fecha | 2026-12-03 |
 
 ## 3. Pendiente del titular
