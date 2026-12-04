@@ -1,239 +1,81 @@
-# Plan de trabajo: Simulador 3D de un centro de distribución (`warehouse_dashboard`)
+# Plan de trabajo — Simulador 3D de un centro de distribución (`warehouse_dashboard`)
 
-Documento de planificación del proyecto. Se rige por las reglas de [CLAUDE.md](../CLAUDE.md). Cada fase termina con una revisión en el navegador y la aprobación de la persona dueña antes de pasar a la siguiente. **Este plan reemplaza al del panel de bodega anterior**, que se había construido en esta misma carpeta; ver la sección 2 para lo que se aprovecha y lo que se descarta.
+Última actualización: 2026-12-04
+
+Documento de planificación del proyecto. Se rige por las reglas de [CLAUDE.md](../../CLAUDE.md). Cada fase termina con una revisión en el navegador y la aprobación de la persona dueña antes de pasar a la siguiente. **Este plan reemplaza al del panel de bodega anterior**, que se había construido en esta misma carpeta; ver la sección 2 (en [02-decisiones-tecnicas.md](./02-decisiones-tecnicas.md), D-01) para lo que se aprovecha y lo que se descarta.
+
+Contenido migrado desde el `PLAN.md` original el 2026-12-04 (ver D-36 en [02-decisiones-tecnicas.md](./02-decisiones-tecnicas.md)). El estado actual está en [CONTEXTO.md](../CONTEXTO.md).
+
+Los números de sección que aparecen en los títulos y en el texto (3.5, 4.3, «sección 18»…) son los del `PLAN.md` original y se conservan para que las referencias internas sigan valiendo. Dónde quedó cada sección original: 1, 3, 7, 10 y 11 a 29 en este plan; 2 en [02-decisiones-tecnicas.md](./02-decisiones-tecnicas.md); 4, 5, 6 y 8 en [03-arquitectura.md](./03-arquitectura.md); 9 en [CONTEXTO.md](../CONTEXTO.md).
 
 ---
 
-## 1. Qué es este proyecto
+## 1. Visión
+
+### 1. Qué es este proyecto (sección original 1)
 
 Un simulador animado en 3D isométrico de un **centro de distribución genérico** que muestra el ciclo completo de la mercancía: llegada de tractomulas → descarga por rieles → reparto 70 % reserva / 30 % activo → montacargas y racks de reserva → picking en un multinivel de 5 pisos → bandas por piso que convergen en una banda principal → muros de consolidación → empaque → despacho → salida de camiones por horario. La prioridad es que **el flujo se entienda y se vea bien**, no la exactitud estadística.
 
 Se puede pausar, acelerar (1×, 2×, 5×, 10×), reiniciar con una semilla (la misma semilla repite exactamente la misma corrida), mover los parámetros con sliders sin reiniciar, provocar cuatro disrupciones (banda caída, montacarga en mantenimiento, pico de pedidos, camión retrasado), tocar cualquier cosa (caja, camión, montacarga, operario) para ver su estado, **cancelar un pedido atascado** (como administrador) para que se vuelva a procesar, y oír un ambiente de bodega generado con Web Audio.
 
-### Qué no es
-- **No es un modelo estadístico ni una herramienta de planeación.** Los números son plausibles, no calibrados. No exporta datos ni compara escenarios.
-- **No usa servidor, cuentas ni datos reales.** Todo es simulado en el navegador. Lo único que se recuerda en el equipo son los valores de los sliders, la semilla, la velocidad y el silencio (`localStorage`).
-- **No usa modelos 3D de terceros ni archivos de sonido.** Todo se dibuja con geometría propia de Three.js y todo el audio se genera con osciladores y ruido.
-- **No tiene rotación libre de cámara.** Solo zoom, paneo y giros de 90° en pasos.
+## 2. Objetivos y criterio de éxito
 
----
+Sin registro en el PLAN.md original como sección propia. La sección original 1 fija la prioridad: que el flujo se entienda y se vea bien, no la exactitud estadística.
 
-## 2. Decisiones tomadas
+## 3. Alcance
 
-| Tema | Decisión |
-|---|---|
-| Qué se hace con lo anterior | Se **reemplaza** el panel de bodega que estaba en `warehouse_dashboard/`, por decisión de la persona dueña y **sin respaldo** (la carpeta nunca se subió a git). Se aprovechan, dentro de esta misma carpeta, solo los archivos que sirven tal cual: el generador con semilla (`random.js`, mulberry32, que pasa a llamarse `rng.js`), el formato de números y horas (`format.js`, que se reescribió). El suavizado de movimiento (`motion.js`) se descartó al final porque los vehículos usan su propio giro suave. El resto (`simulation.js`, `scene.js`, `plan_fallback.js`, `layout.js`, `main.js`, `animations.js`, el HTML y el CSS) se reescribe en la fase 1 |
-| Nombre de la carpeta | Se mantiene `warehouse_dashboard`. En la fase 8 se actualiza el texto de su tarjeta en el portal y de su fila en la tabla 2.12 de CLAUDE.md |
-| Estructura | La de CLAUDE.md 2.5 (no un archivo único): `index.html`, `css/styles.css` y `js/` dividido en módulos con los nombres lógicos que pide el encargo (`rng`, `config`, `sim_clock`, `event_queue`, entidades, `layout`, `renderer`, `ui`, `audio`, `disruptions`), todos importados desde `main.js` |
-| Nombres | Todo en `snake_case` (CLAUDE.md 1.3): `get_info`, `sku_id`, `order_id`, estados como `WAITING_AT_DOOR`. Las clases llevan el nombre en inglés y las constantes en `UPPER_SNAKE_CASE`. Los comentarios van en español |
-| Librerías | Solo Three.js 0.170.0 con el `importmap` de CLAUDE.md 2.3 (más Font Awesome 6.7.2 para los iconos de la interfaz). Si el CDN falla, un mensaje claro lo dice en pantalla (no hay plano 2D de respaldo: sin 3D este proyecto no tiene sentido) |
-| Pantallas | Escritorio como pide el encargo (tres paneles: parámetros, KPIs e inspección) y, en celular, los paneles se pliegan en cajones que se abren con un botón. Todo operable con teclado, con foco visible (CLAUDE.md 1.5) |
-| Aleatoriedad | **Nunca `Math.random`.** Todo pasa por la clase `Rng` con semilla. Cada subsistema (llegadas de camiones, pedidos, reparto 70/30, líneas de pedido) usa su propio flujo derivado de la semilla, para que mover un slider de uno no cambie los números que salen en otro |
-| Reloj | El reloj simulado es independiente del real. A 1× pasan **4 segundos simulados por segundo real** (eran 6 antes de la ronda 14) (`base_time_scale`, ajustable en `config.js`): así la primera tractomula llega en menos de 30 s simulados (unos 5 s reales) y una salida de camión cada 12 minutos simulados se ve cada 2 minutos reales. Las velocidades de bandas, montacargas y personas se escriben en metros por segundo simulado y se eligen para que a 1× se vean a un ritmo agradable |
-| Motor | Híbrido: una **cola de eventos** (llegadas, fin de tareas, salidas por horario, fin de disrupciones) y un **paso continuo de 0,25 s simulados** para lo que se mueve (cajas por bandas y rieles, montacargas, operarios). La lógica no sabe nada de Three.js, así se prueba con valores conocidos en Node (fuera del repositorio) |
-| Render | `OrthographicCamera` isométrica, `MeshStandardMaterial`, luz direccional con sombras suaves, `InstancedMesh` con pooling para cajas, pallets y cubetas (sin crear ni destruir mallas durante la corrida), geometría estática de la bodega unida en pocas mallas |
-| Qué se anima de verdad | Todo el flujo: camiones que llegan, hacen cola, acoplan y abren la puerta trasera; cajas por rieles; montacargas con horquilla que sube y baja, ruedas y luz giratoria ámbar; elevador; operarios de piso, de muro y empacadores; cubetas que se vuelven cajas selladas; camiones que cargan y salen |
-| Datos al abrir | La bodega **arranca con stock**: el activo al 60 % y la reserva al 25 % de su capacidad (configurable), para que los primeros pedidos se puedan pickear de inmediato |
-| Audio | Web Audio API, sin archivos. Empieza tras la primera interacción de la persona (política de autoplay), con volumen bajo y botón de silencio. El estado de silencio se recuerda |
-| Movimiento reducido | Con `prefers-reduced-motion`, la simulación sigue (son datos) pero no se interpola el movimiento entre pasos, la cámara cambia de vista sin deslizarse y no hay destellos; las animaciones decorativas (luz giratoria, rebotes) se detienen |
-| Estética | Tema oscuro minimal para la interfaz (paneles superpuestos sobre el lienzo), maqueta low-poly clara para la bodega. Pedidos completos en verde, parciales en ámbar y bloqueos en rojo |
-| Idioma | Interfaz en español de Colombia: "tractomulas", "muelles", "montacargas", "cubetas", "despacho" |
+La pantalla que sigue es la del plan inicial. Las rondas posteriores (sección 7 de este documento) la cambian; la sección original 13 dice que reemplaza a esta «donde se contradigan».
 
-### Decisiones confirmadas por la persona dueña
-Algunas salieron de una propuesta mía y otras cambiaron al responder:
-
-| # | Decisión |
-|---|---|
-| 1 | **20 SKU, 4 por piso** (el SKU `n` va al piso `n mod 5`). La paleta es de 12 colores (`color = n mod 12`): los SKU 12 a 19 repiten el color de los SKU 0 a 7, pero nunca quedan en el mismo piso (12 no es múltiplo de 5), así que en un piso no hay dos SKU del mismo color |
-| 2 | **Cada caja viene llena de un solo SKU, y las cajas de un mismo camión son de SKU distintos** (5 cajas pueden ser 5 SKU diferentes, repartidos al azar con la semilla). En recibo, las cajas de la reserva se agrupan en pallets **del mismo SKU** (así reabastecer un SKU es llevar un pallet de ese SKU); un pallet incompleto sale igual si pasan 600 s simulados sin llegar más cajas de ese SKU (con 20 SKU, cada camión trae pocas de cada uno; ver las notas de cierre) |
-| 3 | **Un pedido no espera casilla de muro para pickearse.** Se pickea de una vez. Su primera caja que llega al muro toma una casilla libre; si no hay ninguna libre, **la caja se queda en la banda transportadora esperando, aunque se atasque** (decisión expresa de la persona dueña: el atasco es parte de lo que se quiere ver). Detalle en 4.3, 4.4 y 4.9 |
-| 3 bis | **Si algo se bloquea, la alerta le avisa a la persona administradora y esta puede cancelar el pedido** que lo causa. Un pedido se bloquea, por ejemplo, porque a una de sus líneas le falta stock en el activo (el producto puede estar solo en la reserva, o no haber llegado todavía) o porque su caja espera casilla en el muro. Al cancelarlo, sus cajas vuelven al stock del activo, su casilla queda libre y puede **volver a procesarse** como un pedido nuevo con las mismas líneas (botón "Cancelar y reprocesar") o quedar cancelado (botón "Cancelar"). Detalle en 3.5, 4.3 y 4.9 |
-| 4 | Escala de tiempo: 1× = 6 s simulados por segundo real, como está en la sección 2 |
-| 5 | Atajos: `F` (FPS), `Q`/`E` (girar), `Espacio` (pausa), `1`–`4` (velocidad), `M` (silencio), `R` (reiniciar, con confirmación) |
-| 6 | Accesibilidad: además del clic, una lista de entidades con buscador en el panel de inspección, para poder inspeccionar con teclado (CLAUDE.md 1.5) |
-| 7 | Persistencia: se guardan en el equipo los sliders, la semilla, la velocidad y el silencio; "Valores de fábrica" los devuelve |
-
-**Resuelto: qué pasa con un bloqueo (decisión 3 bis).** No hay salida automática ni banda de reciclaje: el sistema muestra la alerta y la administradora decide. Lo que bloquea es siempre un pedido concreto (el que espera casilla en la cabeza de la banda o el que espera una línea sin stock en el activo), así que cancelarlo —o cancelarlo y reprocesarlo— es la salida. Mientras tanto, reponer el SKU desde la reserva sigue ocurriendo solo (4.3, paso 6); si el SKU no existe ni en la reserva, la alerta lo dice con todas sus letras.
-
----
-
-## 3. Pantalla
+### 3. Pantalla
 
 Un solo `index.html`: el lienzo 3D ocupa toda la ventana y los paneles flotan encima.
 
-### 3.1 Barra superior
+#### 3.1 Barra superior
 Reproducir/pausar, velocidad (1×, 2×, 5×, 10× en un `radiogroup`), reloj simulado (HH:MM), semilla editable (número entero), **Reiniciar** (reconstruye con esa semilla), silencio, y rotar ◀ ▶.
 
-### 3.2 Panel izquierdo: parámetros en vivo
+#### 3.2 Panel izquierdo: parámetros en vivo
 Sliders que aplican sin reiniciar (rangos y valores por defecto en la sección 5): intervalo medio de llegada de tractomulas, cajas por camión, tamaño de pallet, número de montacargas, de muelles, capacidad de reserva, umbral de reabasto, tasa de pedidos por minuto, líneas máximas por pedido, velocidad de bandas, número de muros y casillas por muro, estaciones de empaque y tiempo de empaque, puertas de despacho e intervalo de salida de camiones. Cada slider muestra su valor y es operable con flechas.
 
-### 3.3 Panel derecho: KPIs en vivo
+#### 3.3 Panel derecho: KPIs en vivo
 Camiones recibidos, cajas recibidas, ocupación de la reserva (%), ocupación del activo por piso (5 barras), pedidos creados / en picking / en consolidación / empacados / despachados / cancelados, tiempo de ciclo promedio de un pedido (creación → despacho), cajas en bandas, utilización de montacargas y de empacadores (%), camiones despachados y salidas vacías.
 
-### 3.4 Panel de inspección
+#### 3.4 Panel de inspección
 Aparece al elegir una entidad: tipo, id, estado actual, destino, pedido asociado y tiempo en el estado. Se elige con un clic en el 3D o desde una lista con buscador (sección 2, decisión 6).
 
-### 3.5 Disrupciones
+#### 3.5 Disrupciones
 Cuatro botones que se activan y desactivan (`aria-pressed`), cada uno con su banner de alerta mientras está activo: **Caída de banda principal**, **Montacarga en mantenimiento**, **Pico de pedidos** (x5 durante 2 minutos simulados, con cuenta regresiva) y **Camión retrasado** (el siguiente camión de recibo tarda el triple; el muelle queda vacío).
 
-### 3.5 bis Alertas y cancelación de pedidos
+#### 3.5 bis Alertas y cancelación de pedidos
 Un pedido se considera con problema cuando lleva más de `blocked_order_alert_s` (300 s simulados por defecto) sin avanzar: o una de sus líneas espera stock en el activo, o su caja espera casilla de muro en la banda. Eso genera:
 - Un **banner de alerta** (`role="alert"`) con el motivo concreto, por ejemplo "Pedido #123 bloqueado: espera el SKU 07 (sin stock en el activo; 12 cajas en la reserva)" o "Muros llenos: la banda está atascada (pedido #131 espera casilla)", con un botón **Cancelar pedido** (y **Cancelar y reprocesar**).
 - Una lista de **Pedidos con problema** en el panel de inspección, con los mismos botones, para poder cancelar sin hacer clic en el 3D.
 - El botón también aparece al elegir un pedido o una de sus cajas en el panel de inspección, mientras su estado sea `CREATED`, `PICKING` o `CONSOLIDATING` (un pedido ya completo, empacado o despachado no se puede cancelar).
 Hay una confirmación breve antes de cancelar. Cancelar no es una disrupción: es una acción de la persona administradora.
 
-### 3.6 Leyenda y FPS
+#### 3.6 Leyenda y FPS
 Una leyenda de colores plegable y un contador de FPS opcional (tecla `F`). Si los FPS bajan de 40 de forma sostenida, se baja sola la calidad de las sombras y aparece un aviso discreto.
 
-### 3.7 Cámara
+#### 3.7 Cámara
 Zoom con la rueda (o pellizco), paneo arrastrando, giros de 90° con `Q`/`E` o los botones, con transición suave. Al acercarse mucho se ven los `order_id` sobre cajas y cubetas.
 
-### 3.8 Comportamiento común
+#### 3.8 Comportamiento común
 - **Teclado:** Tab recorre los controles; los paneles se pliegan con sus botones; el lienzo recibe foco y se mueve con las flechas (paneo), `+`/`−` (zoom) y `Q`/`E` (giro); Escape cierra cajones y el panel de inspección. Foco siempre visible.
 - **Lectores de pantalla:** las alertas y disrupciones se anuncian con `role="status"` / `role="alert"`; el lienzo tiene un resumen en `aria-label` (por ejemplo "Centro de distribución: 3 camiones en muelle, 42 pedidos en proceso"); la lista de entidades es el equivalente accesible del clic.
 - **Celular (desde 360 px):** los tres paneles se convierten en cajones que se abren desde la barra inferior; el lienzo conserva el gesto de paneo y pellizco.
 - Sin errores ni avisos en consola; `console.log` solo detrás de una constante `DEBUG`.
 
----
+### Queda fuera (sección original 1, «Qué no es»)
 
-## 4. Cómo funciona por dentro
+- **No es un modelo estadístico ni una herramienta de planeación.** Los números son plausibles, no calibrados. No exporta datos ni compara escenarios.
+- **No usa servidor, cuentas ni datos reales.** Todo es simulado en el navegador. Lo único que se recuerda en el equipo son los valores de los sliders, la semilla, la velocidad y el silencio (`localStorage`).
+- **No usa modelos 3D de terceros ni archivos de sonido.** Todo se dibuja con geometría propia de Three.js y todo el audio se genera con osciladores y ruido.
+- **No tiene rotación libre de cámara.** Solo zoom, paneo y giros de 90° en pasos.
 
-### 4.1 Reloj y motor
-- `SimClock`: segundos simulados acumulados, factor de velocidad (1, 2, 5, 10), pausa y `base_time_scale` (6). Entrega cuántos pasos de 0,25 s simulados toca avanzar en cada cuadro (con un tope por cuadro para no congelar la página a 10×).
-- `EventQueue`: montículo binario ordenado por tiempo (y, a igual tiempo, por orden de inserción, para que sea determinista). Eventos: llegada de camión, fin de descarga, fin de tarea de montacarga, creación de pedido, fin de empaque, salida de camión por horario, fin de disrupción.
-- Cada paso: se atienden los eventos que ya tocan y luego se actualiza lo continuo (bandas, rieles, montacargas, operarios) con `dt`. El render guarda la posición anterior y la actual de cada entidad móvil e interpola entre ambas.
-- `Rng`: mulberry32 con `fork(nombre)` que deriva un flujo propio por subsistema. La semilla visible en pantalla es la raíz.
+Nota de la migración (2026-12-04): rondas posteriores cambiaron parte de esta lista. Las secciones originales 18, 20, 25 y 29 añaden descargas en CSV (la lista dice «No exporta datos»); la sección 24 quita la semilla de lo que se guarda; la sección 29 usa productos y precios reales tomados de la web (la lista dice «ni datos reales»). No se corrigió el texto original.
 
-### 4.2 Entidades y máquinas de estados
-Cada entidad es una clase con una **tabla explícita de transiciones válidas** (una transición fuera de la tabla es un error que las pruebas detectan) y un método `get_info()` que devuelve lo que muestra el panel de inspección.
+## 4. Fases
 
-| Entidad | Estados |
-|---|---|
-| `Truck` (recibo) | `ARRIVING → QUEUED → DOCKING → UNLOADING → LEAVING_EMPTY` |
-| `Truck` (despacho) | `WAITING_AT_DOOR → LOADING → DEPARTING → GONE` |
-| `Box` | `IN_TRUCK → ON_RAIL → AT_RECEIVING → ON_PALLET → IN_RESERVE → IN_TOTE → IN_ACTIVE → PICKED → ON_FLOOR_BELT → ON_MAIN_BELT → IN_WALL_SLOT → IN_ORDER_TOTE → PACKING → PACKED → ON_DISPATCH_BELT → LOADED → SHIPPED`; al cancelar un pedido, sus cajas pasan de `PICKED`, `ON_FLOOR_BELT`, `ON_MAIN_BELT` o `IN_WALL_SLOT` a `IN_ACTIVE` (vuelven al stock) (las cajas del 30 % pasan de `AT_RECEIVING` a `IN_TOTE`; las del 70 %, a `ON_PALLET`) |
-| `Pallet` | `FORMING → READY → CARRIED → IN_RESERVE → CARRIED_TO_REPLENISH → UNPACKED` |
-| `Tote` (cubeta) | `FILLING → ON_CONVEYOR → IN_ELEVATOR → AT_FLOOR → EMPTY` (entrada) y `FILLING_ORDER → ON_OUT_BELT → AT_PACK → CONSUMED` (salida) |
-| `Forklift` | `IDLE → GOING_TO_PICKUP → CARRYING → UNLOADING → RETURNING` (más `MAINTENANCE` en la disrupción) |
-| `Worker` | picker de piso: `IDLE → WALKING_TO_SLOT → PICKING → PLACING_ON_BELT`; operario de muro: `IDLE → EMPTYING_SLOT`; empacador: `IDLE → PACKING` |
-| `Order` | `CREATED → PICKING → CONSOLIDATING → COMPLETE → PACKED → DISPATCHED` (pasa a `CONSOLIDATING` cuando su primera caja toma casilla en un muro) y, desde `CREATED`, `PICKING` o `CONSOLIDATING`, `CANCELLED`. Cada línea del pedido tiene además su estado: `PENDING → WAITING_STOCK → PICKED → AT_WALL` |
-| `Belt`, `Wall`, `PackStation`, `DispatchDoor` | con su propio estado (`RUNNING`/`STOPPED`, casillas libres u ocupadas, ocupada/libre, camión asignado) |
-
-### 4.3 El flujo, paso a paso
-1. **Llegada.** Cada tractomula llega con un intervalo aleatorio (media y varianza configurables; la primera, a los 10 s simulados). Si hay un muelle libre se acopla; si no, hace **cola visible en el patio**.
-2. **Descarga por rieles.** Se abre la puerta trasera y las cajas (cada una con `sku_id` y color por SKU) bajan **una detrás de otra** por un riel inclinado hasta la zona de recibo.
-3. **Reparto 70/30 por unidades**, con el flujo aleatorio de la semilla: cada caja va a reserva (70 %) o a activo (30 %). En recibo las de reserva se agrupan en pallets del mismo SKU (tamaño configurable) y las de activo en cubetas.
-4. **Reserva.** Los montacargas toman pallets en recibo y los llevan a una posición libre de los racks (varios niveles, ubicaciones discretas) por pasillos definidos como **grafo de waypoints**, con evitación simple de colisiones (un tramo de pasillo lo usa un montacarga a la vez). Con la reserva llena, el pallet espera en recibo y se muestra una alerta.
-5. **Activo multinivel de 5 pisos.** Una estructura 3D completa y visible, con pasillos y posiciones de picking por SKU en cada piso. Las cubetas del 30 % suben por un **elevador** al piso de su SKU, donde se reponen en su posición.
-6. **Reabasto por umbral.** Cuando el stock de un SKU en activo baja del porcentaje configurado se crea una tarea: un montacarga lleva un pallet de ese SKU desde la reserva al pie del multinivel, se desarma en cubetas y estas suben por el elevador. **Las tareas de reabasto tienen prioridad sobre el guardado de pallets** cuando hay pedidos esperando ese SKU.
-7. **Pedidos.** Se generan con una tasa configurable (flujo propio de la semilla), con 1 a N líneas de SKU distintos. Al crearse aparece un ícono flotante "🛒 pedido web #123" sobre la zona "Clientes / e-commerce", fuera de la bodega, con una línea punteada breve hacia el centro. El pedido no necesita casilla para empezar a pickearse: la toma su primera caja al llegar al muro (paso 9).
-8. **Picking.** Por cada línea, el operario del piso correspondiente va a la posición del SKU, toma la caja y la pone en la **banda de su piso**. Cada banda de piso corre a lo largo del multinivel y baja por una **espiral o rampa** hasta unirse (merge) a la **banda principal** a nivel de piso. Las cajas llevan el `order_id` como etiqueta pequeña, visible al acercarse. **Si el SKU no tiene stock en el activo, la línea queda en `WAITING_STOCK`** (el pedido sigue en `PICKING`) y se crea de inmediato una tarea de reabasto de ese SKU con prioridad (paso 6); si en la reserva tampoco hay, la alerta lo dice. La línea se pickea sola cuando llega la reposición, o se va con el pedido si la administradora lo cancela.
-9. **Muros de consolidación.** La banda principal pasa por M muros de casillas. Cuando llega al muro la primera caja de un pedido, el pedido toma una casilla libre (la de un muro con espacio; si hay varias, la del muro más cercano) y todas sus demás cajas van a esa casilla. **Si no hay casilla libre, la caja se queda esperando en la banda y las que vienen detrás se acumulan** (se atasca a la vista, con alerta). Cada casilla muestra el progreso del pedido (por ejemplo 2/4) con color. **La cubeta del pedido solo sale cuando han llegado todas sus líneas**: entonces un operario del muro vacía la casilla en una cubeta que sale por banda a empaque, y la casilla queda libre para el siguiente pedido que espera.
-10. **Empaque.** K estaciones. La cubeta llega, un empacador la procesa durante el tiempo configurado (la cubeta se convierte en una **caja sellada con cinta**) y la caja sale por banda a despacho.
-11. **Despacho.** Cada puerta tiene su zona de staging y un camión asignado. Las cajas se cargan al camión apenas llegan a la puerta. **Los camiones salen por horario**: cada X minutos simulados el camión cierra y sale, y uno nuevo toma su lugar. Si sale sin cajas se registra como "salida vacía".
-12. **Salida.** El camión recorre la vía de salida, cruza el borde del mapa y desaparece. Sube el contador de pedidos despachados cuando todas las cajas de un pedido están cargadas en un camión que ya salió.
-
-### 4.4 Bandas
-Una banda es un camino de segmentos (con tramos inclinados, la espiral y el elevador) con una velocidad y un **espaciado mínimo entre cajas**. Cada paso, las cajas avanzan sin pasar al anterior; si algo bloquea (banda caída, salida llena), se acumulan visiblemente hacia atrás. La banda principal puede quedar **detenida por delante** de un muro cuando la caja que va primero es de un pedido sin casilla: no se desvía, no da la vuelta y no se retira; espera a que se libere una. En el empalme con la banda principal una caja entra solo cuando hay hueco (se alterna entre las bandas de piso que esperan, para que ninguna se muera de hambre). El zumbido del audio y el LED de la banda dependen de si está corriendo.
-
-### 4.5 Distribución (de izquierda a derecha)
-`Patio de recibo y muelles` → `Recibo (rieles)` → `Racks de reserva` (al fondo) y `Multinivel activo` (centro) → `Muros de consolidación` → `Empaque` → `Despacho y puertas` → `Patio de salida`. Afuera del rectángulo: vía de acceso a la izquierda, zona "Clientes" arriba, vía de salida a la derecha. Cada zona lleva un letrero 3D con su nombre en español. Las medidas y posiciones viven en una tabla (`layout.js`), no repartidas por el código; las cantidades de muelles, puertas, muros y estaciones salen de `Config` y el diseño las acomoda.
-
-### 4.6 Render
-- Geometría estática (piso con cuadrícula sutil, paredes, racks, estructura del multinivel, bandas, muros, estaciones, letreros) unida en pocas mallas; lo que se mueve o cambia de cantidad, en `InstancedMesh` con pool: cajas (hasta 2.000 instancias), pallets, cubetas y partes de operarios. Camiones y montacargas son grupos de pocas mallas (hay pocos).
-- Cajas coloreadas por SKU; pedidos completos en verde, parciales en ámbar, bloqueos en rojo (en las casillas de muro, los LED de banda y los íconos de alerta).
-- Selección por **raycasting**: instancias (`instanceId` → entidad) y grupos; la entidad elegida se resalta con emisión y se abre su panel.
-- Las sombras se activan solo en pantallas anchas y bajan solas si los FPS caen.
-- Un solo `requestAnimationFrame`, tope de 60 cuadros por segundo, `pixelRatio` máximo 2, pausa con la pestaña oculta, tamaño del lienzo que sigue a la ventana.
-
-### 4.7 Audio
-Zumbido grave continuo de bandas (su volumen depende de cuántas están activas); pitido intermitente de reversa cuando un montacarga retrocede; motor de camión al llegar y al salir (ruido filtrado con envolvente); "ding" suave al completar un pedido en el muro y "zip" de cinta en empaque. Volumen general bajo, botón de silencio, inicio tras la primera interacción.
-
-### 4.8 Disrupciones
-Activas o no, las cuatro leen y escriben el mismo estado de la simulación (no hay caminos aparte):
-- **Caída de banda principal:** la banda pasa a `STOPPED`, las cajas se acumulan, el LED se pone rojo; al desactivar se reanuda sola.
-- **Montacarga en mantenimiento:** el montacarga con menos trabajo termina lo que lleva, va a la zona de taller y se detiene con un ícono de llave; al desactivar vuelve a `IDLE`.
-- **Pico de pedidos:** multiplica por 5 la tasa durante 2 minutos simulados y cuenta hacia atrás; vuelve a la tasa normal al terminar (o al desactivar).
-- **Camión retrasado:** el siguiente camión de recibo tarda el triple en llegar y el muelle queda vacío ese rato.
-
-### 4.9 Atasco de muros
-Se detecta cuando hay cajas esperando casilla y no se ha liberado ninguna en 120 s simulados: aparece, con el botón **Cancelar pedido** del pedido que va a la cabeza de la banda, el banner "Muros llenos: la banda está atascada" (`role="alert"`), la banda principal muestra su LED en rojo y el KPI "cajas en bandas" sube. Al liberarse una casilla (o al subir los muros o las casillas desde los sliders) la banda se reanuda sola y el banner se va.
-
-**Qué hace cancelar un pedido.** En un solo paso, sin dejar nada a medias:
-1. El pedido pasa a `CANCELLED` (o, con "Cancelar y reprocesar", se crea además un pedido nuevo con las mismas líneas, que entra al final de la fila de pedidos).
-2. Sus cajas que están en el piso (recién tomadas), en las bandas de piso, en la principal o en una casilla de muro desaparecen de ahí (con un destello breve) y **vuelven al stock del activo** de su SKU.
-3. Si tenía casilla de muro, queda libre y se le da a la siguiente caja que espera en la banda; la banda se reanuda sola si estaba detenida por eso.
-4. Si el pedido tenía una línea esperando stock, esa espera se cancela (la tarea de reabasto ya creada sigue: la reposición sirve igual).
-5. Los KPI cuentan el pedido como cancelado y no como despachado ni creado dos veces (el reprocesado es un pedido nuevo con su propio número).
-
-### 4.10 Valores de comprobación
-La fase 1 y las siguientes corren pruebas de la lógica en Node (scripts fuera del repositorio) sobre `rng`, `event_queue`, `sim_clock` y las máquinas de estados:
-- Dos `Rng` con la misma semilla dan la misma secuencia; `fork("pedidos")` no cambia lo que da `fork("camiones")` aunque se consuman números de uno.
-- El montículo entrega los eventos en orden de tiempo y, a igual tiempo, de inserción, con 10.000 eventos al azar.
-- Repartir 10.000 cajas da entre 68 % y 72 % a reserva.
-- Una banda con espaciado 0,6 m nunca tiene dos cajas a menos de 0,6 m; con la salida bloqueada las cajas se acumulan y nunca se pierden ni se pisan; al desbloquear, salen todas en orden.
-- Un `Box` no acepta ninguna transición fuera de su tabla; lo mismo con `Order`, `Truck`, `Forklift` y `Tote`.
-- Un pedido con 4 líneas **nunca** libera su cubeta antes de la cuarta caja (se revisa a lo largo de 10.000 s simulados).
-- Con 2 casillas en total y 6 pedidos que llegan juntos, la caja que pide una tercera casilla se queda en la banda, las demás se acumulan detrás sin pisarse y, cuando se libera una casilla, se atiende primero la caja que lleva más tiempo esperando.
-- Con los valores por defecto, 36.000 s simulados con cinco semillas distintas no terminan en bloqueo total (nada se mueve durante más de 600 s con pedidos pendientes).
-- Con parámetros extremos que sí provocan bloqueo total (1 muro de 4 casillas y 20 pedidos por minuto), la alerta roja aparece y no se pierde ni se duplica ninguna caja.
-- Cancelar el pedido que bloquea la banda libera su casilla, devuelve sus cajas al stock del activo (la suma de stock más cajas vivas no cambia), reanuda la banda y la alerta desaparece; "Cancelar y reprocesar" crea un pedido nuevo con las mismas líneas y otro número, y ese pedido se completa después de que llegue la reposición.
-- Un pedido sin stock en el activo pero con pallets en la reserva dispara un reabasto prioritario y su línea se pickea cuando llega; un pedido de un SKU sin stock en ninguna parte queda esperando y la alerta lo dice.
-- Un pedido en `COMPLETE`, `PACKED` o `DISPATCHED` no se puede cancelar (la acción se rechaza sin cambiar nada).
-- Cancelar y reiniciar con la misma semilla y la misma secuencia de acciones da los mismos KPI (la cancelación es determinista).
-- Con la misma semilla y los mismos parámetros, dos corridas de 3.600 s simulados terminan con los mismos KPI (comparados campo por campo); con otra semilla, distintos.
-- La primera tractomula llega antes de los 30 s simulados; con 12 minutos de intervalo, los camiones de despacho salen en 720 s, 1.440 s, 2.160 s… exactos.
-- Conservación: en cualquier instante, cajas recibidas = cajas en cada estado sumadas; pedidos despachados ≤ pedidos creados.
-- Cada disrupción, activada y desactivada, deja los KPI sin tocar la conservación y la simulación en marcha; un pico de pedidos dura exactamente 120 s simulados.
-- Rendimiento de la lógica: 3.600 s simulados con 1.000 cajas vivas en menos de 1.500 ms (Node).
-
-La escena se comprueba en el navegador: número de instancias esperado, clic en cada tipo de entidad, giros de 90°, y FPS con 1.000 cajas visibles.
-
----
-
-## 5. Configuración (`config.js`)
-
-Todo valor operativo vive en un único objeto `Config` con su valor por defecto y el rango de su slider. `Config` guarda también las constantes que no tienen slider (paso de simulación, escala de tiempo, SKU, pisos).
-
-| Parámetro | Por defecto | Rango |
-|---|---|---|
-| Intervalo medio de llegada de tractomulas (s simulados) | 570 | 60–900 |
-| Variación del intervalo (± s) | 60 | 0–300 |
-| Cajas por camión | 120 | 20–300 |
-| Tamaño de pallet (cajas) | 12 | 4–24 |
-| Montacargas | 3 | 1–8 |
-| Muelles de recibo | 3 | 1–6 |
-| Capacidad de la reserva (pallets) | 160 | 40–400 |
-| Umbral de reabasto (% del stock máximo de un SKU) | 30 | 5–80 |
-| Pedidos por minuto | 5 | 0,5–20 |
-| Líneas máximas por pedido | 4 | 1–8 |
-| Velocidad de bandas (m/s simulado) | 0,6 | 0,2–1,5 |
-| Muros | 3 | 1–6 |
-| Casillas por muro | 10 | 4–20 |
-| Estaciones de empaque | 3 | 1–8 |
-| Tiempo de empaque (s simulados) | 25 | 5–90 |
-| Puertas de despacho | 3 | 1–6 |
-| Intervalo de salida de camiones (min simulados) | 12 | 3–60 |
-| Pickers por piso | 1 | 1–3 |
-| Relleno inicial del activo / de la reserva (%) | 60 / 25 | 0–100 |
-| Segundos sin avanzar para alertar de un pedido bloqueado (s simulados) | 300 | 60–1.800 |
-
-Constantes fijas: 20 SKU, 5 pisos (4 SKU por piso), 12 colores, 70 % / 30 % de reparto, `base_time_scale` 6, paso 0,25 s, flush de pallet incompleto a los 600 s, 40 cajas por SKU en el activo (más un tercer estante para las que vuelven al cancelar un pedido), cubetas de entrada de 6 cajas.
-
----
-
-## 6. Diseño visual y animación
-
-- **Interfaz:** tema oscuro minimal (fondo casi negro azulado, paneles de vidrio oscuro, un acento cian para lo activo, ámbar y rojo para alertas, verde para completo), con contraste WCAG AA de 4,5 a 1 en textos y de 3 a 1 en bordes y foco; el foco usa un color distinto del acento para no confundirse.
-- **Bodega:** maqueta low-poly clara (suelo gris con cuadrícula sutil, paredes y racks en tonos neutros, estructuras de bandas en azul grisáceo, montacargas ámbar, camiones blancos con cabina de color), cajas con una paleta de 12 colores bien separados (los SKU 12 a 19 repiten color con los SKU 0 a 7, en otros pisos).
-- **Movimiento:** velocidad constante en bandas y rieles; montacargas con peso (se reutiliza `motion.js`), ruedas que giran, horquilla que sube y baja y luz giratoria ámbar; camiones que frenan, maniobran en arco y abren la puerta trasera.
-- **Cámara:** transición suave de 300 ms al girar; sin transición con movimiento reducido.
-- Según CLAUDE.md 2.10: `requestAnimationFrame`, `pixelRatio` máximo 2, ajuste al cambiar el tamaño, pausa con la pestaña oculta y toda la lógica de animación en `animations.js`. Favicon y pie de copyright según CLAUDE.md 2.16.
-
----
-
-## 7. Fases de desarrollo
+### 7. Fases de desarrollo (sección original 7)
 
 | Fase | Contenido | Estado |
 |---|---|---|
@@ -246,68 +88,15 @@ Constantes fijas: 20 SKU, 5 pisos (4 SKU por piso), 12 colores, 70 % / 30 % de r
 | 7 | **Audio.** Zumbido de bandas, pitido de reversa, motores de camión, "ding" y "zip", silencio y política de autoplay | **Hecha** |
 | 8 | **Rendimiento y cierre.** 60 FPS con 1.000 cajas visibles (medido), baja automática de sombras, movimiento reducido, accesibilidad, checklist de CLAUDE.md 2.11, tarjeta del portal y fila de CLAUDE.md actualizadas, sección de cierre de este documento | **Hecha** |
 
----
+Después de la fase 8 hubo rondas de ajustes (secciones originales 13 a 29), en la sección 7 de este documento.
 
-## 8. Estructura de archivos del proyecto
+## 5. Criterios de aceptación
 
-Según CLAUDE.md 2.5 (la división de `main.js` y `animations.js` en más archivos la permite 2.5):
+Los valores de comprobación de la lógica están en [03-arquitectura.md](./03-arquitectura.md), sección 4.10. Cada fase y cada ronda dice cómo se probó en su propio cierre (sección 7 de este documento). Un checklist de CLAUDE.md 2.11 punto por punto: sin registro en el PLAN.md original (la fase 8 lo menciona como hecho).
 
-```
-warehouse_dashboard/
-├── index.html             # Única página
-├── README.md              # Título, descripción y ejecución local
-├── PLAN.md                # Este documento
-├── css/
-│   └── styles.css         # Interfaz oscura, paneles, cajones y responsive
-├── js/
-│   ├── main.js            # Arranque y bucle: une reloj, simulación, escena, interfaz y audio; ajustes guardados
-│   ├── config.js          # Constantes fijas y los 21 parámetros con rangos de sliders (clase Config)
-│   ├── rng.js             # Rng con semilla (mulberry32) y flujos derivados
-│   ├── sim_clock.js       # SimClock: tiempo simulado, velocidad y pausa
-│   ├── event_queue.js     # EventQueue: montículo de eventos discretos
-│   ├── state_machines.js  # Tablas de estados y transiciones válidas de cada entidad
-│   ├── path_tools.js      # Caminos de segmentos: largo, muestreo, punto más cercano
-│   ├── belts.js           # Belt: bandas con espaciado, bloqueo y compuertas
-│   ├── entities.js        # Box, Pallet, Tote, Parcel, Truck, Forklift, Worker, Order, casillas, estaciones, puertas, elevador
-│   ├── layout.js          # La tabla de la bodega: zonas, muelles, racks, pisos, bandas, red de montacargas
-│   ├── simulation.js      # El motor: eventos + paso continuo, relleno inicial, alertas y KPI
-│   ├── sim_receiving.js   # Camiones de recibo, rieles, mesas, reparto 70/30, pallets y cubetas en formación
-│   ├── sim_storage.js     # Reserva, activo, montacargas, elevador y reabasto
-│   ├── sim_orders.js      # Pedidos, operarios de picking, bandas de piso, muros y cancelación
-│   ├── sim_outbound.js    # Operarios de muro, empaque, despacho y camiones de salida
-│   ├── disruptions.js     # Las cuatro disrupciones
-│   ├── camera_rig.js      # Matemática pura de la cámara isométrica: zoom, paneo, giros de 90°
-│   ├── camera_controls.js # Gestos y teclas que mueven la cámara y elegir con un clic
-│   ├── geometry_parts.js  # PartCollector: junta cajas, barras y cilindros en una sola geometría
-│   ├── static_scene.js    # Todo lo que no se mueve: terreno, edificio, racks, estructura, bandas, letreros
-│   ├── scene_entities.js  # Todo lo que se mueve: pools de InstancedMesh, avisos, carritos, etiquetas, elección
-│   ├── renderer.js        # Escena 3D, luces, cámara, rótulos y dibujo
-│   ├── animations.js      # Carga de Three.js, bucle de dibujo, tope de cuadros y pausa
-│   ├── ui.js              # Barra, cajones, atajos, diálogos; arma los paneles
-│   ├── ui_params.js       # Panel de parámetros (sliders)
-│   ├── ui_kpis.js         # Panel de indicadores
-│   ├── ui_inspector.js    # Panel de inspección: detalle, pedidos con problema, lista con buscador
-│   ├── ui_alerts.js       # Avisos sobre la escena y botones de disrupciones
-│   ├── entity_index.js    # Lista de todo lo inspeccionable y su búsqueda
-│   ├── audio.js           # Audio con Web Audio API
-│   ├── settings.js        # Ajustes guardados en localStorage
-│   └── format.js          # Números, horas, duraciones y búsqueda sin tildes
-└── assets/
-    └── icons/
-        └── favicon.ico    # Favicon de la marca (CLAUDE.md 2.16)
-```
+## 6. Riesgos
 
-Se eliminaron en la fase 1 los archivos del panel anterior que ya no aplican (`plan_fallback.js`, `scene.js` y los de ese diseño). Sin `config.js` de Supabase (no usa Supabase), sin `lottie/` ni `img/`. El `config.js` de esta lista es el de la configuración operativa, no el de Supabase de 2.9.
-
----
-
-## 9. Ejecución local
-
-Desde esta carpeta, `python ../dev_server.py` y abrir http://localhost:8080 (ver CLAUDE.md 2.8).
-
----
-
-## 10. Riesgos y cómo se manejan
+### 10. Riesgos y cómo se manejan (sección original 10)
 
 | Riesgo | Manejo |
 |---|---|
@@ -321,9 +110,9 @@ Desde esta carpeta, `python ../dev_server.py` y abrir http://localhost:8080 (ver
 | Accesibilidad de una escena 3D | Lista de entidades con buscador como equivalente del clic, resumen en `aria-label`, alertas con roles, atajos de teclado |
 | Se pierde el trabajo anterior | Se reemplaza **sin respaldo**, por decisión de la persona dueña; solo sobreviven los tres archivos reutilizados |
 
----
+## 7. Cierres y rondas de ajustes
 
-## 11. Cierre de la fase 1 (cimientos)
+### 11. Cierre de la fase 1 (cimientos)
 
 **Qué quedó hecho**
 - Lógica pura: `config.js` (21 parámetros con rango y paso, `Config` con avisos), `rng.js` (mulberry32 con `fork`), `event_queue.js` (montículo, empates por orden de inserción, cancelación), `sim_clock.js` (6 s simulados por segundo real a 1×, paso de 0,25 s, tope de pasos por cuadro) y `state_machines.js` (tablas de transiciones de 17 máquinas, con etiquetas en español).
@@ -347,7 +136,7 @@ Desde esta carpeta, `python ../dev_server.py` y abrir http://localhost:8080 (ver
 
 ---
 
-## 12. Cierre de las fases 2 a 8
+### 12. Cierre de las fases 2 a 8
 
 Las siete fases se hicieron seguidas, por indicación de la persona dueña ("completa todas las fases sin detenerte"), así que las revisiones de cada fase se hicieron al final y no una por una.
 
@@ -381,7 +170,7 @@ Las siete fases se hicieron seguidas, por indicación de la persona dueña ("com
 - Con los valores por defecto la reserva se llena después de unas 22 horas simuladas (unas 3,7 reales a 1×) y aparece la alerta de reserva llena.
 - Con 20 SKU y pallets de 12, mover el tamaño del pallet o los SKU por camión cambia mucho lo llenos que salen.
 
-## 13. Ronda de ajustes del patio de recibo (camiones, parqueadero, talanqueras, inventario)
+### 13. Ronda de ajustes del patio de recibo (camiones, parqueadero, talanqueras, inventario)
 
 Esta sección **reemplaza** lo que digan las secciones 3 (pantalla), 4.3 (recibo), 4.5 (distribución) y 5 (configuración) donde se contradigan. Lo demás sigue igual.
 
@@ -413,7 +202,7 @@ Esta sección **reemplaza** lo que digan las secciones 3 (pantalla), 4.3 (recibo
 
 **Qué no se pudo comprobar.** Los FPS reales en equipos concretos; gestos táctiles reales; lector de pantalla; el aro de foco con Tab en un navegador real; que el sonido suene agradable.
 
-## 14. Ronda de ajustes: titileo, rótulos, velocidad y llegada inmediata
+### 14. Ronda de ajustes: titileo, rótulos, velocidad y llegada inmediata
 
 **La causa del titileo.** El dibujo interpola entre la posición anterior y la actual de cada cosa usando qué tanto va del paso de la simulación (0 a 1, que se repite en cada cuadro). Pero la posición anterior solo se actualizaba cuando algo se movía: un camión ya acoplado, una caja en una banda detenida o un montacargas esperando conservaban una posición anterior vieja (a unos 0,4 m) y se dibujaban "bailando" entre las dos al repetirse la fracción. Medido en el navegador, un camión descargando saltaba entre −59,45 y −59,95 en cada cuadro. Ahora cada cosa recuerda en qué paso se movió por última vez (`step_clock` y `moved_this_step` en `entities.js`) y lo que no se movió en el último paso se dibuja quieto. Después del arreglo el camión queda fijo en −59,40 y el recuadro del camión no cambia ni un píxel entre cuadros.
 
@@ -430,21 +219,21 @@ Esta sección **reemplaza** lo que digan las secciones 3 (pantalla), 4.3 (recibo
 
 **Qué no se pudo comprobar.** Que a 60 FPS reales en un celular ya no se vea ningún titileo (se probó con un arnés que avanza el reloj cuadro a cuadro y compara los píxeles del lienzo).
 
-## 15. Botón "Reiniciar inventario"
+### 15. Botón "Reiniciar inventario"
 
 En la sección Inventario hay un botón "Reiniciar inventario" (con confirmación): vuelve al inicio con la misma semilla y la misma configuración del patio, y pone en 0 los parámetros "Activo lleno al empezar" y "Reserva llena al empezar", para que el inventario empiece de verdad en cero. Hasta que llega el primer camión (a los 40 s simulados) no hay ninguna caja. El botón "Reiniciar" de siempre no cambia esos parámetros: si están por encima de 0, el inventario no empieza en cero, y ahora el diálogo de confirmación lo avisa con los porcentajes y apunta al botón nuevo.
 
-## 16. (Reemplazada por la sección 18) Camiones de despacho sin mercancía
+### 16. (Reemplazada por la sección 18) Camiones de despacho sin mercancía
 
 En esta ronda los camiones se quedaban esperando carga; después se decidió lo contrario (la hora de corte se cumple siempre). Ver sección 18.
 
-## 17. Cancelación masiva y 10 montacargas
+### 17. Cancelación masiva y 10 montacargas
 
 - **Cancelación masiva.** En la sección Inspección hay dos botones: "Cancelar los pedidos con problema (N)" y "Cancelar todos los pedidos (N)". El número se actualiza en vivo y el botón se apaga si no hay ninguno. Piden confirmación (con cuántos pedidos se cancelan). Las cajas vuelven al stock del activo y las casillas del muro quedan libres, igual que al cancelar uno solo; los pedidos ya completos, empacados o despachados no se tocan, y no se reprocesan.
 - **Montacargas.** El parámetro pasa de 3 por defecto (máximo 8) a 10 por defecto (máximo 10; el slider permite bajarlo hasta 1). El taller tiene 10 puestos en cinco columnas y dos filas, que se llenan desde el fondo para que un montacarga que llega a un puesto libre no atraviese a los parqueados. Con 10 montacargas, 5 horas de trabajo con pedidos a 4 por minuto no se traban y la caja se conserva.
 
 
-## 18. Hora de corte, informe de despachos y bodega de recibo
+### 18. Hora de corte, informe de despachos y bodega de recibo
 
 **Hora de corte (despacho).** Cada puerta tiene una hora de corte (cada `truck_departure_minutes`): a esa hora el camión acoplado sale con lo que haya cargado, aunque no lleve nada, y el corte se anota en el informe. La información del camión muestra su "Hora de corte" y la de la puerta, su "Próximo corte". Si en el momento del corte no hay camión acoplado (por ejemplo, con la entrada cerrada) también queda anotado ("Corte sin camión en la puerta"). Los paquetes nuevos solo se mandan a puertas con camión acoplado cuando las hay.
 
@@ -464,7 +253,7 @@ En esta ronda los camiones se quedaban esperando carga; después se decidió lo 
 
 **Qué no se pudo comprobar.** El aspecto con muchas cajas en la bodega a 60 FPS reales y las cajas que "saltan" del final del riel a la bodega (no hay un transportador dibujado entre los dos).
 
-## 19. Dos flotas de montacargas y bodega de stock grande junto a los muelles
+### 19. Dos flotas de montacargas y bodega de stock grande junto a los muelles
 
 **Cambios de diseño** (la persona pidió separar las montacargas y poner la bodega de stock cerca de los muelles y lejos de los racks; eligió la opción "sur, pegada a los muelles 6 a 10" y que las montacargas lleven todo hasta el multinivel, sin banda).
 - **Bodega de recibo (stock).** Ahora es una sala de 34 × 16,5 m (unos 560 m²) al sur de los racks, que empieza donde terminan los rieles (junto a los muelles 6 a 10) y queda separada de los racks por un pasillo de 4 m. Capacidad por defecto 5.000 cajas (de 500 a 8.000). Una pila por producto (20), más grandes (3,4 × 2,2 m, un piso cada 24 cajas, hasta 5 m). Al norte tiene la franja de armado: 10 puestos de pallet y 5 de cubeta. Al oeste, cinco andenes por donde entran las montacargas de muelle a stock.
@@ -482,7 +271,7 @@ En esta ronda los camiones se quedaban esperando carga; después se decidió lo 
 
 **Qué no se pudo comprobar.** El aspecto con 20 montacargas trabajando a 60 FPS reales; que las montacargas no se estorben cuando coinciden varias en el mismo carril de un solo sentido (se midió que casi nunca pasa, pero no hay un control de tráfico).
 
-## 20. Despachos por hora de corte y destino, OTD, inventario con capacidades y velocidades del tiempo
+### 20. Despachos por hora de corte y destino, OTD, inventario con capacidades y velocidades del tiempo
 
 Esta sección **reemplaza** lo de las secciones 16 y 18 sobre los cortes de los camiones de despacho (los camiones ya no salen "cada tantos minutos" ni salen vacíos).
 
@@ -504,7 +293,7 @@ Esta sección **reemplaza** lo de las secciones 16 y 18 sobre los cortes de los 
 
 **Qué no se pudo comprobar.** La sensación de 100× en un equipo real (a esa velocidad los camiones y las montacargas se ven a saltos); que Excel abra el CSV con la configuración regional de cada equipo.
 
-## 21. Entrega 1 de la ronda de correcciones: flujo stock → reserva → activo, capacidades grandes, 8 pisos y e-commerce apagable
+### 21. Entrega 1 de la ronda de correcciones: flujo stock → reserva → activo, capacidades grandes, 8 pisos y e-commerce apagable
 
 Esta sección **reemplaza** lo de las secciones 3, 19 y 20 sobre el reparto 70/30, las cubetas de la bodega de stock, la capacidad de cada lugar y la segunda flota. La persona pidió los cambios y respondió las dudas (capacidades como tope contable con dibujo representativo, empieza siempre vacío, una flota nueva de reserva a activo, coordinador y e-commerce que se explican en las entregas 2 y 3).
 
@@ -526,7 +315,7 @@ Esta sección **reemplaza** lo de las secciones 3, 19 y 20 sobre el reparto 70/3
 
 **Qué no se pudo comprobar.** Una corrida larga con la bodega muy llena en un equipo real a 100×; el aspecto del activo y de la reserva con decenas de miles de cajas (las pruebas de lógica sí llegan, pero el dibujo solo se vio con unos miles). Una decisión que conviene revisar: con los valores por defecto la reserva guarda casi todo y el activo casi nada, porque el reabasto pide pocas cajas por producto.
 
-## 22. Entrega 2: catálogo editable (categorías y productos) y distribución del activo por piso
+### 22. Entrega 2: catálogo editable (categorías y productos) y distribución del activo por piso
 
 **Catálogo dinámico.** `catalog.js` ya no es una lista fija: las categorías y los productos se pueden crear, editar y quitar desde la nueva sección **Mercancía**. Cada producto tiene nombre, color, categoría, unidades por caja, tamaño de caja (pequeña, mediana o grande; los de fábrica traen el suyo propio, "personalizada") y **prioridad por producto** (normal, alta o máxima). De fábrica siguen los mismos 5 categorías y 20 productos en el mismo orden. Máximo 60 productos y 20 categorías, nombres de hasta 40 caracteres. Cada producto y categoría lleva una clave interna estable (por ejemplo `dolls`) para que lo guardado no dependa del número del producto.
 
@@ -546,7 +335,7 @@ En 360 px la distribución por piso se ve sin desbordar la página (los nombres 
 
 **Qué no se pudo comprobar.** La sección Mercancía con teclado completo (se probó con clics y escritura simulados); un catálogo de 60 productos dibujado en la escena (la geometría se probó con números, no a la vista).
 
-## 23. Entrega 3: coordinador de recibo
+### 23. Entrega 3: coordinador de recibo
 
 Un coordinador (`sim_coordinator.js`) pide camiones cuando va a faltar mercancía de un producto. Las respuestas de la persona: convive con los camiones programados por franja y por "Hacer llegar camiones ahora"; se guía solo por la **demanda de pedidos** (con el e-commerce apagado no pide nada); sus camiones urgentes llegan en una hora y hay un tope de urgentes a la vez (3).
 
@@ -566,7 +355,7 @@ Un coordinador (`sim_coordinator.js`) pide camiones cuando va a faltar mercancí
 
 **Qué no se pudo comprobar.** Qué tan realista es la política con otros ritmos de pedidos; que la persona entienda sola cuándo un camión es urgente.
 
-## 24. Entrega 4: parámetros primero, sin semilla, cortes sin tope bajo, tablas con filtros y descargas aparte
+### 24. Entrega 4: parámetros primero, sin semilla, cortes sin tope bajo, tablas con filtros y descargas aparte
 
 **Parámetros primero.** La sección Parámetros pasó a ser la primera debajo de la escena (el botón "Configuración" y la barra de secciones también la ponen primero).
 
@@ -587,7 +376,7 @@ Un coordinador (`sim_coordinator.js`) pide camiones cuando va a faltar mercancí
 
 **Qué no se pudo comprobar.** Las descargas reales de los CSV desde el menú (se comprobó que el menú se abre y que las funciones que arman los renglones no dan error); los filtros con el teclado completo; la vista en 360 px de las tablas nuevas (sí se comprobó que la página no desborda y que el menú de descarga queda dentro de la pantalla).
 
-## 25. Entrega 5: mapa de despachos
+### 25. Entrega 5: mapa de despachos
 
 Una sección nueva, **Mapa de despachos** (después de Despachos), con un mapa esquemático de Colombia dibujado en SVG propio (sin librerías de mapas ni imágenes externas, como pide el stack) y los camiones de despacho que salieron.
 
@@ -601,7 +390,7 @@ Una sección nueva, **Mapa de despachos** (después de Despachos), con un mapa e
 
 **Qué no se pudo comprobar.** Cómo se ve con cientos de camiones a 100× (la lista corta a 60 y los puntos son pocos, pero no se midió); el parecido del contorno con el país real (es aproximado a propósito); el mapa con teclado completo (la tabla es el camino por teclado; los puntos del mapa solo responden al clic).
 
-## 26. Ajuste: el activo se llena (sin llegar al tope) y se pide a la reserva lo que falta
+### 26. Ajuste: el activo se llena (sin llegar al tope) y se pide a la reserva lo que falta
 
 La persona vio la bodega de stock al 100 %, la reserva al 94 % y el activo al 11 % con el e-commerce apagado, y aclaró lo que quería: que el activo esté lleno pero no a tope, con **todos sus productos**, y que si un pedido pide algo que el activo no tiene, se pida a la reserva que lo pase al activo y entonces se venda. Esta sección **reemplaza** lo dicho en la sección 21 sobre el reabasto y sobre qué se puede pedir.
 
@@ -615,7 +404,7 @@ La persona vio la bodega de stock al 100 %, la reserva al 94 % y el activo al 11
 
 **Qué no se pudo comprobar.** Que el 40 % y el 75 % sean los valores que la persona quiere (se ajustan en Parámetros); una corrida de varios días con el coordinador y el e-commerce a la vez.
 
-## 27. Ronda final: optimización para días seguidos, sin scroll horizontal, operarios sin límite, mapa con zoom, rediseño visual y pruebas de estrés
+### 27. Ronda final: optimización para días seguidos, sin scroll horizontal, operarios sin límite, mapa con zoom, rediseño visual y pruebas de estrés
 
 **Optimización (que la página no se vuelva lenta con los días).** El problema real no eran los datos (crecen ≈1,2 MB por día simulado) sino operaciones que se hacían recorriendo todas las listas. Se cambió: sacar una caja o un pedido de su lista ahora es un intercambio con el último (cada uno guarda su `list_index`); los tramos del activo se buscan por piso y producto en una tabla; el OTD se va sumando por día en lugar de recalcularse con todas las entregas; los históricos tienen tope (informe de camiones y viajes 20.000, entregas 60.000) y el calendario de camiones descarta lo ya terminado; las alertas se recalculan cada 5 s simulados y solo recorren las bandas; y los pedidos se **sueltan** a los operarios (`release_orders`) solo si todas sus líneas están en el activo y queda lugar en los muros, revisando 150 por segundo simulado. Nuevo: **tope de 5.000 pedidos esperando turno**; al llegar no entran pedidos nuevos de clientes (se cuentan como "Rechazados por cola llena"), sale una alerta y los indicadores muestran "Esperando turno". Sin ese tope, con 8 pedidos por minuto y 3 operarios por piso la cola crecía ≈1.000 pedidos cada 6 h indefinidamente.
 
@@ -633,7 +422,7 @@ La persona vio la bodega de stock al 100 %, la reserva al 94 % y el activo al 11
 
 **Cierre de pendientes (accesibilidad).** (a) *Sección activa:* enlace marcado con `aria-current`, con la raya de acento ya estilada; al llegar al final de la página queda activa la última sección. (b) *Mapa con teclado:* cada camión del mapa es un botón (`role="button"`, con su nombre y destino); entra un solo camión al orden de Tab (el elegido o el más reciente), con las flechas, Inicio y Fin se pasa de uno a otro en el orden de la tabla, Enter o Espacio lo eligen, el foco no se pierde cuando el mapa se redibuja, y si el mapa está acercado se centra en el camión enfocado; el aro de foco es el trazo ámbar de su punto. El mapa pasó de `role="img"` a `role="group"` para que un lector de pantalla llegue a los camiones. (c) *Tablas apiladas:* se revisaron las seis tablas con 60 camiones en el mapa, 31 en el patio y 21 productos: ninguna celda quedó sin su título de columna, ni siquiera las filas agregadas después; la única columna sin encabezado (la de quitar un producto, en Mercancía) ahora se llama "Acciones". Comprobado en el navegador con el harness (el foco nativo no se dispara allí porque la ventana no tiene foco, así que el centrado del mapa se comprobó disparando el evento a mano). No se probó con un lector de pantalla real.
 
-## 28. Rediseño visual: tema claro tipo panel de control, barra lateral y distribución del activo por piso
+### 28. Rediseño visual: tema claro tipo panel de control, barra lateral y distribución del activo por piso
 
 La persona vio la interfaz oscura "desordenada": tarjetas de tamaños distintos con espacios sobrantes, listas desplegables sin alinear, texto cortado en las tablas, el texto sin ocupar el ancho y la distribución del activo difícil de entender. Pidió tomar como referencia un video de diseño (un dashboard claro: fondo gris muy suave, tarjetas blancas con borde fino, azul como color principal, botones y controles redondeados). El video es de baja resolución, así que los colores exactos son una aproximación mía y se pueden ajustar en los tokens de `styles.css`.
 
@@ -651,7 +440,7 @@ La persona vio la interfaz oscura "desordenada": tarjetas de tamaños distintos 
 
 **Qué no se pudo comprobar.** El parecido exacto con el video (no se pudo extraer el color de un video tan pequeño); con teclado real y lector de pantalla; Firefox y Safari.
 
-## 29. Economía, productos reales, muelles y llegadas, OTD solo de entregas y promedio de ventas
+### 29. Economía, productos reales, muelles y llegadas, OTD solo de entregas y promedio de ventas
 
 La persona pidió seis cosas. Antes de empezar se le preguntó lo ambiguo: el OTD (no tuvo preferencia, se tomó la opción recomendada), si el dinero debe limitar algo (solo seguimiento) y el tamaño del catálogo (mantener 20 productos).
 
@@ -669,3 +458,12 @@ La persona pidió seis cosas. Antes de empezar se le preguntó lo ambiguo: el OT
 
 **Qué no se pudo comprobar.** Los costos de compra y las unidades por caja reales (son estimaciones, y la persona los puede cambiar en Mercancía); precios de otros comercios; que las cifras de dinero (miles de millones por día con 25 camiones) se vean razonables para su caso (el simulador mueve miles de unidades por camión); la interpretación del OTD.
 
+
+## 8. Registro de cambios
+
+| Fecha | Cambio |
+|---|---|
+| 2026-10-11 | Plan inicial y cierres de las fases 1 a 8, secciones originales 1 a 12 (commit 240b97e) |
+| 2026-10-11 | Rondas de ajustes, secciones originales 13 a 20 (commit 234e73d) |
+| 2026-10-12 | Entregas y rondas, secciones originales 21 a 29 (commit da328f7) |
+| 2026-12-04 | Documentación migrada desde PLAN.md por encargo del titular (ver D-36) |
