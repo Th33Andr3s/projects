@@ -71,10 +71,10 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Pulido (D-38): implementado por Damián; falta la prueba de Violeta |
+| Paso actual | Pulido (D-38): Damián terminó 6 de 7 puntos; Violeta prueba. La CSP espera decisión del titular |
 | Vuelta | — (la fase 2 usó 3 de 3) |
-| «va» pendiente | Ninguno |
-| Último agente lanzado | Damián (aw:damian), encargo de pulido (D-38), 2026-12-03; en curso |
+| «va» pendiente | Qué hacer con la CSP (punto 5 del pulido) |
+| Último agente lanzado | Violeta (aw:violeta), prueba del pulido (D-38), 2026-12-03; en curso |
 | Fecha | 2026-12-03 |
 
 ## 3. Pendiente del titular
