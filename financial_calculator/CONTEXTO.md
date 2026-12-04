@@ -1,0 +1,57 @@
+# CONTEXTO — Calculadora financiera
+
+Última actualización: 2026-12-04
+
+## 1. Qué es
+
+Una página para resolver las cuentas de dinero de todos los días: la cuota de un préstamo con su tabla de amortización, el interés simple y compuesto, el ahorro con aportes mensuales y la conversión de tasas, con las tasas como se publican en Colombia (efectivas anuales) y los valores en pesos colombianos. No usa servidor ni cuentas; solo recuerda en el equipo los últimos valores escritos.
+
+## 2. Estado actual
+
+- Fase en curso: ninguna.
+- Último paso terminado: fases 1 a 4 hechas; de la fase 5 (cierre) está hecha la revisión técnica. Después se agregaron el favicon y el pie de copyright (ver el registro de cambios del plan).
+- Siguiente paso: las pruebas a mano de la sección 3, que dependen del titular. Ninguna fase nueva está aprobada.
+
+### Estado de la cadena
+
+| Campo | Valor |
+|---|---|
+| Paso actual | Ninguna fase en curso |
+| Vuelta | — |
+| «Va» pendiente | Ninguno |
+| Último agente lanzado | Sin registro en el PLAN.md original |
+| Fecha | 2026-12-04: documentación migrada desde `PLAN.md` (D-11) |
+
+## 3. Pendiente del titular
+
+Pruebas que solo se pueden hacer a mano (del cierre de la fase 5):
+
+1. En **uno o dos celulares** (uno con iPhone si es posible): recorrer las cuatro pestañas, escribir montos con puntos y con comas, tocar **Copiar** y pegar en otra aplicación, tocar los puntos del gráfico y abrir la tabla mes a mes. Mirar que el fondo se vea fluido.
+2. En **GitHub Pages**, tras publicar: abrir `https://<usuario>.github.io/projects/financial_calculator/` y comprobar que carga sin errores, con iconos y fondo, y que Copiar funciona (el portapapeles solo funciona con https).
+3. Activar "reducir movimiento" en el sistema y comprobar que el fondo queda quieto.
+4. **Comparar con tu banco:** calcular un crédito real tuyo y comparar la cuota. Debe coincidir salvo seguros y comisiones; si la diferencia es mayor, suele deberse a que el banco publica la tasa nominal o a que cobra cuota de manejo.
+
+## 4. Decisiones abiertas
+
+Ver [docs/02-decisiones-tecnicas.md](./docs/02-decisiones-tecnicas.md), sección «Decisiones abiertas».
+
+## 5. Mapa de documentos
+
+| Documento | Para qué sirve |
+|---|---|
+| [README.md](./README.md) | Qué es y cómo se ejecuta en local |
+| `CONTEXTO.md` | Este archivo: estado y cómo retomar |
+| [docs/01-plan-de-trabajo.md](./docs/01-plan-de-trabajo.md) | Visión, alcance, fases, criterios de cierre, riesgos y registro de cambios |
+| [docs/02-decisiones-tecnicas.md](./docs/02-decisiones-tecnicas.md) | Decisiones tomadas y abiertas |
+| [docs/03-arquitectura.md](./docs/03-arquitectura.md) | Archivos, fórmulas y formato de números |
+
+## 6. Cómo retomar el trabajo
+
+Desde esta carpeta, `python ../dev_server.py` y abrir http://localhost:8080 (ver CLAUDE.md 2.8). Antes de trabajar, leer `CLAUDE.md` de la raíz, este archivo y el plan.
+
+## 7. Notas técnicas que no son obvias
+
+- Todo el cálculo vive en `js/finance.js`, en funciones puras; ver [docs/03-arquitectura.md](./docs/03-arquitectura.md).
+- La prueba automática de la fase 2 se ejecutó en el navegador importando `finance.js` y no se guardó como archivo (ver la sección 4.5 de la arquitectura).
+- Three.js se importa con `import()` dentro de `animations.js`, para que su caída no rompa la calculadora.
+- Tras agregar el pie de copyright, los píxeles de desplazamiento medidos en el cierre aumentan unos 30 px; en 1366×768 la pestaña Préstamo necesita 24 px de desplazamiento.

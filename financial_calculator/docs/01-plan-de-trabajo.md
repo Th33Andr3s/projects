@@ -1,10 +1,10 @@
-# Plan de trabajo: Calculadora financiera (`financial_calculator`)
+# Plan de trabajo — Calculadora financiera
 
-Documento de planificación del proyecto. Se rige por las reglas de [CLAUDE.md](../CLAUDE.md). Cada fase termina con una revisión en el navegador y la aprobación de la persona dueña antes de pasar a la siguiente.
+Última actualización: 2026-12-04
 
----
+Se rige por las reglas de [CLAUDE.md](../../CLAUDE.md). Cada fase termina con una revisión en el navegador y la aprobación de la persona dueña antes de pasar a la siguiente. Migrado desde `PLAN.md` el 2026-12-04 (D-11).
 
-## 1. Qué es este proyecto
+## 1. Visión
 
 Una página para resolver las cuentas de dinero de todos los días: cuánto se paga al mes por un préstamo y cuánto se va en intereses, cuánto rinde un capital a interés simple o compuesto, cuánto se junta ahorrando una cuota mensual, y cómo pasar una tasa de efectiva anual a nominal o mensual. Pensada para usarse desde el celular, con las tasas como se publican en Colombia, sin leer instrucciones.
 
@@ -16,26 +16,11 @@ Funciona así:
 
 **No usa servidor ni cuentas.** Lo único que se recuerda en el equipo son los últimos valores escritos, para seguir donde se iba. Es una herramienta de cálculo, no asesoría: la cuota real de un banco puede incluir seguros y comisiones que aquí no entran.
 
----
+## 2. Objetivos y criterio de éxito
 
-## 2. Decisiones tomadas
+Sin registro en el PLAN.md original. El criterio de cierre aplicado fue el checklist de CLAUDE.md 2.11 (sección 5).
 
-| Tema | Decisión |
-|---|---|
-| Stack | HTML, CSS, JS vanilla, Three.js, Font Awesome, SVG inline para el gráfico. Todo por CDN según CLAUDE.md 2.3. Sin Lottie |
-| Datos | Ninguno en servidor. Los últimos valores de cada pestaña en `localStorage` |
-| Cálculos | Cuota de préstamo con tabla de amortización, interés simple y compuesto, ahorro con aporte mensual, y conversión de tasas |
-| Tasas | Se escriben como **efectiva anual (E.A.)**, como se publican en Colombia. La app las convierte por dentro a la tasa del periodo. En la pestaña Tasas se puede partir de cualquiera |
-| Moneda | Pesos colombianos: `$ 1.250.000`, sin decimales. Los centavos solo se usan por dentro |
-| Cuotas | Fijas (sistema francés), vencidas, un pago por mes. Es lo que usan los créditos de consumo y la mayoría de hipotecas |
-| Plazos | En meses, hasta 480 (40 años). Un atajo muestra el equivalente en años |
-| Redondeo | Se calcula con decimales y se redondea solo al mostrar. En la tabla, el último abono se ajusta para que el saldo final sea exactamente cero |
-| Estética | Propia, limpia y sobria, como las otras calculadoras, con acento verde. Animación 3D sutil de fondo |
-| Idioma | Interfaz en español |
-
----
-
-## 3. Pantalla
+## 3. Alcance
 
 Todo vive en un solo `index.html`, en una sola pantalla con cuatro pestañas. Cada pestaña tiene su formulario arriba y su resultado abajo; todo recalcula al instante con cada tecla.
 
@@ -71,56 +56,23 @@ Todo vive en un solo `index.html`, en una sola pantalla con cuatro pestañas. Ca
 - Cada pestaña lleva su botón **Copiar**: copia el resultado principal como número sin formato (en Interés, uno por columna; en Tasas, uno por tasa, con el número como se ve y sin el %). Si el navegador no deja copiar, deja el número seleccionado.
 - Sin `console.log` ni errores en consola.
 
----
-
-## 4. Fórmulas
-
-Todo el cálculo vive en `js/finance.js`, funciones puras sin tocar la pantalla, para poder probarlas con valores conocidos. Las tasas se manejan como fracción (18 % es 0,18).
-
-### 4.1 De efectiva anual a la tasa del periodo
-Con `m` periodos por año (12 para meses): `i = (1 + EA)^(1/m) − 1`. Nominal anual: `NA = i × m`. Al revés: `EA = (1 + NA/m)^m − 1`.
-
-### 4.2 Cuota fija (sistema francés)
-Con monto `P`, tasa mensual `i` y `n` meses: `A = P × i / (1 − (1 + i)^−n)`. Si `i = 0`, `A = P / n`.
-
-Tabla: cada mes, `interés = saldo × i`, `abono = A − interés`, `saldo = saldo − abono`. Total pagado `= A × n`; total de intereses `= A × n − P`.
-
-### 4.3 Interés simple y compuesto
-Con capital `P`, tasa E.A. `r` y `t` años (`meses / 12`):
-- Simple: `I = P × r × t`, monto final `P + I`.
-- Compuesto: monto final `M = P × (1 + r)^t`, intereses `M − P`.
-
-### 4.4 Ahorro con aporte mensual
-Con aporte inicial `P0`, aporte mensual `C` al final de cada mes, tasa mensual `i` y `n` meses:
-`FV = P0 × (1 + i)^n + C × ((1 + i)^n − 1) / i`. Si `i = 0`, `FV = P0 + C × n`. Aportado `= P0 + C × n`; intereses `= FV − aportado`. Para el gráfico se evalúa en cada año (`n = 12, 24, …`).
-
-### 4.5 Valores de comprobación
-La fase 2 corrió una prueba automática con estos casos, calculados aparte. Se ejecuta en el navegador importando `finance.js`, y no se guarda como archivo porque CLAUDE.md 2.5 no prevé archivos de pruebas en el proyecto. Además de estos valores se comprobaron 210 combinaciones de préstamo (los abonos suman el monto, el saldo nunca sube, la tabla cierra en cero), el ahorro contra una simulación mes a mes y la ida y vuelta de todas las tasas:
-- Préstamo de $ 10.000.000 al 18 % E.A. a 12 meses: tasa mensual 1,3888 %, cuota $ 910.464, total pagado $ 10.925.565 e intereses $ 925.565 (8,5 % del total), y la tabla cierra en saldo 0.
-- Préstamo al 0 % de $ 1.200.000 a 12 meses: cuota $ 100.000 exactos.
-- $ 1.000.000 al 10 % E.A. durante 24 meses: simple $ 200.000 de interés; compuesto $ 210.000.
-- Tasa 18 % E.A. con capitalización mensual: nominal 16,67 % N.A.M.V. y mensual 1,389 %.
-- Ahorro de $ 0 inicial más $ 100.000 al mes al 0 % durante 1 año: $ 1.200.000 exactos.
-
----
-
-## 5. Cómo se muestran los números
-- Dinero: `$ 1.250.000`, con punto de miles y sin decimales, siempre en formato español (`toLocaleString("es-CO")`).
-- Porcentajes: hasta 2 decimales en los resultados ("16,67 %") y hasta 4 en la tasa del periodo ("1,3888 %"), con coma decimal.
-- Al copiar se copia solo el número, sin símbolo ni separadores ("909661"), para pegarlo en cualquier parte.
-
----
-
-## 6. Diseño visual y animación
+### 3.6 Diseño visual y animación
 
 - Fondo oscuro neutro con un acento verde para la pestaña activa, el resultado y el botón de copiar. Buen contraste en todo (WCAG AA, 4,5 a 1 en textos).
 - Tarjeta central de hasta 560 px de ancho, a todo el ancho en celular. La tabla de amortización se desplaza en horizontal si no cabe, sin estirar la página.
 - **Animación 3D (Three.js):** barras finas y translúcidas, agrupadas como pequeños gráficos de crecimiento (cada grupo sube en escalera, con 5 o 6 barras), que ascienden despacio detrás de la tarjeta y "respiran" un poco. Hay 3 grupos en pantallas pequeñas y 6 en las grandes. Cuando cambia el resultado de la pestaña que se está usando hacen un leve destello: crecen un 40 % un instante, se iluminan y vuelven a su altura. No destellan si el resultado es el mismo ni si queda vacío. En celular se achican en proporción y quedan al fondo, casi tapadas por la tarjeta. Decorativa: la página funciona igual si no carga. Three.js se importa con `import()` dentro de `animations.js`, como en las otras calculadoras.
 - Según CLAUDE.md 2.10: `requestAnimationFrame`, tope de 30 cuadros por segundo, `pixelRatio` máximo 2, se ajusta al cambiar el tamaño, se pausa con la pestaña oculta y con `prefers-reduced-motion` se queda quieta.
 
----
+### Queda fuera
 
-## 7. Fases de desarrollo
+Lo que el PLAN.md original excluye de forma expresa:
+
+- Servidor y cuentas.
+- Seguros, comisiones y cambios de tasa en la cuota: es una herramienta de cálculo, no asesoría.
+- Tasas anticipadas: solo se manejan tasas vencidas.
+- Librerías de gráficos (el gráfico es SVG propio) y Lottie.
+
+## 4. Fases
 
 | Fase | Contenido | Estado |
 |---|---|---|
@@ -128,52 +80,11 @@ La fase 2 corrió una prueba automática con estos casos, calculados aparte. Se 
 | 2 | Fórmulas (`js/finance.js`) con su prueba de valores conocidos, y la pestaña Préstamo con tabla de amortización (`js/main.js`) | Hecha |
 | 3 | Pestañas Interés, Ahorro con gráfico SVG y Tasas; copiar y valores recordados | Hecha |
 | 4 | Animación 3D de fondo (`js/animations.js`) | Hecha |
-| 5 | Cierre: checklist de CLAUDE.md 2.11, tarjeta en el portal, prueba en celular y en GitHub Pages | Revisión técnica hecha; faltan las pruebas en celular y en GitHub Pages (sección 11) |
+| 5 | Cierre: checklist de CLAUDE.md 2.11, tarjeta en el portal, prueba en celular y en GitHub Pages | Revisión técnica hecha; faltan las pruebas en celular y en GitHub Pages (ver [CONTEXTO.md](../CONTEXTO.md), sección 3) |
 
----
+## 5. Criterios de aceptación y cierre (checklist de CLAUDE.md 2.11)
 
-## 8. Estructura de archivos del proyecto
-
-```
-financial_calculator/
-├── index.html
-├── README.md
-├── PLAN.md                  # Este documento
-├── css/
-│   └── styles.css
-└── js/
-    ├── main.js              # Pantalla, formato de números, gráfico y memoria
-    ├── finance.js           # Fórmulas: tasas, cuota, amortización, interés y ahorro
-    └── animations.js        # Barras 3D de fondo
-```
-
-`finance.js` es un archivo de lógica importado desde `main.js`, como permite CLAUDE.md 2.5. Sin carpeta `assets/`: no hay imágenes, iconos propios ni Lottie.
-
----
-
-## 9. Ejecución local
-
-Desde esta carpeta, `python ../dev_server.py` y abrir http://localhost:8080 (ver CLAUDE.md 2.8).
-
----
-
-## 10. Riesgos y cómo se manejan
-
-| Riesgo | Manejo |
-|---|---|
-| Una fórmula mal escrita da cuotas equivocadas | Cada fórmula se toma de su definición y se comprueba con los valores de 4.5 en una prueba automática |
-| Confundir tasa nominal con efectiva | Toda tasa que se escribe es E.A. y así se etiqueta. La pestaña Tasas muestra las equivalencias con nombre completo |
-| Errores de redondeo que descuadran la tabla | Se calcula con decimales; el último abono se ajusta y el saldo final queda en cero exacto |
-| Creer que la cuota es la del banco | Aviso fijo bajo el resultado: no incluye seguros, comisiones ni cambios de tasa |
-| Una tabla de 480 filas pesa en celular | Va plegada y solo se dibuja al abrirla |
-| El portapapeles no funciona (http sin https) | Se selecciona el número y se avisa para copiar a mano. En GitHub Pages hay https |
-| El 3D pesa en un equipo lento | Pocas barras, tope de cuadros, y la página funciona sin 3D |
-
----
-
-## 11. Cierre: checklist de CLAUDE.md 2.11
-
-Revisión técnica hecha con la aplicación corriendo, también servida desde el portal en una subcarpeta, como quedará en GitHub Pages.
+Revisión técnica hecha con la aplicación corriendo, también servida desde el portal en una subcarpeta, como quedará en GitHub Pages. Estado registrado en el PLAN.md original (antes de la migración).
 
 | Punto | Estado |
 |---|---|
@@ -196,13 +107,23 @@ Además:
 - **Gráfico:** las etiquetas del eje no se pisan en ninguno de los 60 posibles valores de años, ni a 320 px de ancho.
 - **Sin secretos ni datos personales:** el proyecto no usa claves, servidores ni cuentas. Lo único que guarda en el equipo son los últimos valores escritos.
 
-### Pruebas que solo se pueden hacer a mano
-1. En **uno o dos celulares** (uno con iPhone si es posible): recorrer las cuatro pestañas, escribir montos con puntos y con comas, tocar **Copiar** y pegar en otra aplicación, tocar los puntos del gráfico y abrir la tabla mes a mes. Mirar que el fondo se vea fluido.
-2. En **GitHub Pages**, tras publicar: abrir `https://<usuario>.github.io/projects/financial_calculator/` y comprobar que carga sin errores, con iconos y fondo, y que Copiar funciona (el portapapeles solo funciona con https).
-3. Activar "reducir movimiento" en el sistema y comprobar que el fondo queda quieto.
-4. **Comparar con tu banco:** calcular un crédito real tuyo y comparar la cuota. Debe coincidir salvo seguros y comisiones; si la diferencia es mayor, suele deberse a que el banco publica la tasa nominal o a que cobra cuota de manejo.
+Las pruebas que solo se pueden hacer a mano están en [CONTEXTO.md](../CONTEXTO.md), sección 3.
 
-### Actualización posterior: favicon y copyright
+## 6. Riesgos
 
-Se agregó el favicon de la marca (`assets/icons/favicon.ico`, enlazado en el `<head>`) y el pie de copyright con el texto de CLAUDE.md 2.16. El pie suma unos 30 px de alto (el doble de línea en pantallas muy angostas, donde el texto se parte en dos), así que los píxeles de desplazamiento medidos antes en este documento aumentan en esa medida. En 1366×768 la pestaña Préstamo, que antes cabía justa, ahora necesita 24 px de desplazamiento.
+| Riesgo | Manejo |
+|---|---|
+| Una fórmula mal escrita da cuotas equivocadas | Cada fórmula se toma de su definición y se comprueba con los valores de la sección 4.5 de la arquitectura en una prueba automática |
+| Confundir tasa nominal con efectiva | Toda tasa que se escribe es E.A. y así se etiqueta. La pestaña Tasas muestra las equivalencias con nombre completo |
+| Errores de redondeo que descuadran la tabla | Se calcula con decimales; el último abono se ajusta y el saldo final queda en cero exacto |
+| Creer que la cuota es la del banco | Aviso fijo bajo el resultado: no incluye seguros, comisiones ni cambios de tasa |
+| Una tabla de 480 filas pesa en celular | Va plegada y solo se dibuja al abrirla |
+| El portapapeles no funciona (http sin https) | Se selecciona el número y se avisa para copiar a mano. En GitHub Pages hay https |
+| El 3D pesa en un equipo lento | Pocas barras, tope de cuadros, y la página funciona sin 3D |
 
+## 7. Registro de cambios
+
+| Fecha | Cambio |
+|---|---|
+| Sin fecha en el PLAN.md | Actualización posterior al cierre: se agregó el favicon de la marca (`assets/icons/favicon.ico`, enlazado en el `<head>`) y el pie de copyright con el texto de CLAUDE.md 2.16. El pie suma unos 30 px de alto (el doble de línea en pantallas muy angostas, donde el texto se parte en dos), así que los píxeles de desplazamiento medidos antes aumentan en esa medida. En 1366×768 la pestaña Préstamo, que antes cabía justa, ahora necesita 24 px de desplazamiento |
+| 2026-12-04 | Documentación migrada desde PLAN.md por encargo del titular (ver D-11) |
