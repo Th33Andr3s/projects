@@ -43,7 +43,8 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 - Prueba de Violeta del pulido (2026-12-03, informe en `docs/pruebas/2026-12-03-pulido.md`, commit 3abb704): E-012, E-003, E-004, E-007 y O-5 corregidos; comentario largo partido; E-001, E-002, E-005, E-006 y E-008 a E-011 siguen corregidos; criterios de las fases 1 y 2 pasan con las tres muestras; 171 de 171 y 159 de 159 en verde. Cambios en A (3 sitios) y B (1 sitio) juzgados aceptables; C idéntica.
 - Evidencia del responsable técnico tras el pulido (2026-12-03), sobre el commit 3abb704 servido como sitio estático: RNF-01 PASA (solo GET al sitio, a jsDelivr y a cdnjs; ningún POST lleva el PDF ni el resultado), RNF-09 PASA (0 mensajes de consola con A y C) y RF-07 PASA (con clic real: sin resultado sale sin preguntar; con resultado, editado o no, sale el aviso).
 - Último paso terminado (2026-12-03): el titular dio por bueno el pulido (D-40).
-- Fase 3 aprobada (D-41). Siguiente paso: propuesta de Thiago para la fase (paso 3.1). Pendiente en ella: Copiar en un celular con la web en `https` (D-21).
+- Fase 3 aprobada (D-41). Thiago entregó la propuesta de la fase (2026-12-03), sin escribir en el repositorio: fondo con Three.js 0.170.0, CSP sin cambios, textos exactos de la fila de 2.12 y de la tarjeta del portal, y 7 dudas para el titular.
+- Siguiente paso: dudas de la propuesta con el titular, una a una, y luego su aprobación. Pendiente en la fase: Copiar en un celular con la web en `https` (D-21).
 - Nota (2026-12-02): la sesión «Agents Work», como responsable técnico por delegación (D-70 de `agents-work`), respondió «opción 1» a las carpetas y pidió lanzar a Violeta. No se tomó como «va»: solo cuenta la respuesta del titular en la conversación del proyecto. El titular respondió el 2026-12-03 (D-16).
 - Evidencia para el cierre (2026-12-02), del responsable técnico, que el plan asigna (sección «Criterios que no comprueba Violeta»). Probado sobre el commit 0d4fd4d, servido como sitio estático: RNF-01 (pestaña de red) PASA, solo GET sin cuerpo a la propia página, jsDelivr y cdnjs, incluido el hilo de lectura, con las muestras A y C; RNF-09 (consola) PASA, cero errores y avisos; RF-07 (aviso al salir) PASA con clic real. Si la nueva prueba de Violeta lleva a cambiar el código, se repiten. Falta el celular (titular). Pulido propuesto: quitar `'unsafe-inline'` de `script-src` en la CSP usando el hash del importmap.
 
@@ -73,10 +74,10 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 3, paso 3.1: Thiago prepara la propuesta |
+| Paso actual | Fase 3, paso 3.1: propuesta de Thiago entregada; dudas con el titular |
 | Vuelta | — |
-| «va» pendiente | Propuesta de Thiago para la fase 3 |
-| Último agente lanzado | Thiago (aw:thiago), propuesta de la fase 3, 2026-12-03; en curso |
+| «va» pendiente | Dudas 1 a 7 de la propuesta y la propuesta de la fase 3 |
+| Último agente lanzado | Thiago (aw:thiago), propuesta de la fase 3, 2026-12-03; terminada |
 | Fecha | 2026-12-03 |
 
 ## 3. Pendiente del titular

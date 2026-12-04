@@ -1,6 +1,6 @@
 # Decisiones técnicas — Convertidor de PDF a Markdown
 
-Última actualización: 2026-12-02
+Última actualización: 2026-12-03
 
 Registro de decisiones y aprobaciones del titular (guía F.4, plantilla 20.3). Las aprobaciones se citan con fecha y texto literal.
 

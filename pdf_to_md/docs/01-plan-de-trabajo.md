@@ -1,7 +1,7 @@
 # Plan de trabajo — Convertidor de PDF a Markdown
 
-Última actualización: 2026-12-02
-Estado: aprobado el 2026-12-02 (D-06). Fase 1 en curso; las fases 2 y 3 esperan su propia aprobación.
+Última actualización: 2026-12-03
+Estado: aprobado el 2026-12-02 (D-06). Fases 1 y 2 cerradas (D-22 y D-37); fase 3 en curso (D-41).
 
 Fuente: entrevista del 2026-12-02 (respuestas literales en `../CONTEXTO.md`) y resumen de entendimiento confirmado (D-05 en `02-decisiones-tecnicas.md`).
 
