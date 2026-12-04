@@ -53,7 +53,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 - JPEG 2000 o JBIG2 queda como límite conocido (D-55). Thiago escribió en `03-arquitectura.md` los textos aprobados en D-52 a D-54 (commit 2878c6d, 2026-12-04). Al cerrar la fase 3 hay que poner al día lo que ese documento aún da como pendiente de la web publicada (3a, X2, 8.2, 8.5 y sección 10).
 - Evidencia del titular en el celular con la web publicada (2026-12-04): a «¿Confirmas que en el celular, con la web publicada, Copiar funcionó y el fondo se quedó quieto mientras convertía?» respondió «Sí, las dos». Cumple el criterio 6 de la fase 3 y la fila del fondo en el celular de D-49.
 - Visto bueno del titular a los tres `.md` (2026-12-04), criterio 5: a «¿Das tu visto bueno a los tres `.md` de las muestras A, B y C?» respondió «Visto bueno».
-- Textos P1 a P8 para `03-arquitectura.md` aprobados (D-56); Thiago los escribe.
+- Textos P1 a P8 para `03-arquitectura.md` aprobados (D-56) y escritos por Thiago (commit ba155b8, 2026-12-04). Encargado el texto de las frases viejas de la fase 2 sobre el celular (D-57).
 - Siguiente paso: informe de cierre de la fase 3 y «va» del titular.
 - Nota (2026-12-02): la sesión «Agents Work», como responsable técnico por delegación (D-70 de `agents-work`), respondió «opción 1» a las carpetas y pidió lanzar a Violeta. No se tomó como «va»: solo cuenta la respuesta del titular en la conversación del proyecto. El titular respondió el 2026-12-03 (D-16).
 - Evidencia para el cierre (2026-12-02), del responsable técnico, que el plan asigna (sección «Criterios que no comprueba Violeta»). Probado sobre el commit 0d4fd4d, servido como sitio estático: RNF-01 (pestaña de red) PASA, solo GET sin cuerpo a la propia página, jsDelivr y cdnjs, incluido el hilo de lectura, con las muestras A y C; RNF-09 (consola) PASA, cero errores y avisos; RF-07 (aviso al salir) PASA con clic real. Si la nueva prueba de Violeta lleva a cambiar el código, se repiten. Falta el celular (titular). Pulido propuesto: quitar `'unsafe-inline'` de `script-src` en la CSP usando el hash del importmap.
@@ -87,7 +87,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 | Paso actual | Fase 3: Violeta da por buenos los criterios 1 a 4 (informe `docs/pruebas/2026-12-03-fase-3.md`); faltan los criterios 5 y 6 y D-49, del titular |
 | Vuelta | — |
 | «va» pendiente | Textos para poner al día `03-arquitectura.md`; cierre de la fase 3 |
-| Último agente lanzado | Thiago (aw:thiago), escritura de P1 a P8 (D-56) en `03-arquitectura.md`, 2026-12-04; en curso |
+| Último agente lanzado | Thiago (aw:thiago), textos de las frases de la fase 2 sobre el celular (D-57), 2026-12-04; en curso |
 | Fecha | 2026-12-04 |
 
 ## 3. Pendiente del titular
