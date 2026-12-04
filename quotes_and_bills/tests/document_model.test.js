@@ -191,8 +191,8 @@ test("descuento general sobre tres renglones de 33.333: las bases suman exactame
 });
 
 test("el descuento general se reparte por mayor resto con tarifas distintas", () => {
-  // 10.000 se reparte entre tres renglones iguales: 3.333 cada uno y el peso
-  // que sobra va al primero (empate de restos: gana el de menor posición).
+  // 10.000 is split among three equal lines: 3.333 each, and the leftover
+  // peso goes to the first one (a tie in remainders: the lowest position wins).
   const totals = totals_of(
     [
       make_line("A", 1, 33333, 0, 19),
