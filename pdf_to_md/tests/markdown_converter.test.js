@@ -386,6 +386,18 @@ test("a complete URL at the end of a page does not take an entry whose first wor
   );
 });
 
+test("a complete URL at the end of a page does not take a corporate author entry with an ampersand (E-012)", () => {
+  const pages = [
+    bodyPage(1, ["Reference: https://www.example-site.org/article/"]),
+    bodyPage(2, ["AT&T. (2019). A long title that goes on."]),
+  ];
+  assertEqual(
+    convert(pages),
+    "Reference: https://www.example-site.org/article/\n\n" +
+      "AT&T. (2019). A long title that goes on.\n",
+  );
+});
+
 test("a URL cut after a dot inside a hanging-indent entry goes on in the same paragraph (E-008)", () => {
   const hangingIndent = 36;
   const items = [

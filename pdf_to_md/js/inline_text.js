@@ -34,11 +34,14 @@ const URL_CONTINUATION_PATTERN = /^[\p{Ll}\p{N}]/u;
 // follows it. A hyphen or a closing dot alone do not count: surnames such as
 // "Garcia-Perez" and abbreviations such as "Dr." open real entries (E-009).
 // A name with a mark followed by an uppercase word ("I/O Systems", "AT&T Corp.",
-// "McDonald.com Inc.") is an entry too (E-011).
+// "McDonald.com Inc.") is an entry too (E-011). So is one whose second word is
+// not uppercase when the piece has a year in parentheses ("AT&T. (2019).",
+// "I/O de sistemas (2019).", E-012).
 const URL_PIECE_MARK_PATTERN = /[/_=&?#%~]|\p{L}\.\p{Ll}/u;
 const FIRST_TOKEN_PATTERN = /^\S+/u;
 const SECOND_TOKEN_PATTERN = /^\S+\s+(\S+)/u;
 const UPPERCASE_START_PATTERN = /^\p{Lu}/u;
+const PARENTHESIZED_YEAR_PATTERN = /\(\d{4}[\p{Ll}]?\)/u;
 
 const HYPHEN_AFTER_LETTER_PATTERN = /\p{L}-$/u;
 const HYPHEN_AFTER_DIGIT_PATTERN = /\p{N}-$/u;
@@ -181,7 +184,8 @@ export function continuesUrl(previousText, nextText) {
       if (secondToken === undefined) return trimmed !== "";
       const firstToken = FIRST_TOKEN_PATTERN.exec(trimmed)?.[0] ?? "";
       return URL_PIECE_MARK_PATTERN.test(firstToken) &&
-        !UPPERCASE_START_PATTERN.test(secondToken);
+        !UPPERCASE_START_PATTERN.test(secondToken) &&
+        !PARENTHESIZED_YEAR_PATTERN.test(trimmed);
     }
     return true;
   }

@@ -146,6 +146,33 @@ test("a URL ending in a slash does not take an entry whose first word has a slas
   );
 });
 
+test("a URL ending in a slash does not take an entry whose second word is not uppercase (E-012)", () => {
+  assertEqual(
+    join("ver https://example.org/a/", "I/O de sistemas (2019). Titulo."),
+    "ver https://example.org/a/ I/O de sistemas (2019). Titulo.",
+  );
+  assertEqual(
+    join("ver https://example.org/a/", "McDonald.com y Asociados (2019a)."),
+    "ver https://example.org/a/ McDonald.com y Asociados (2019a).",
+  );
+  // The reported case.
+  assertEqual(
+    join("ver https://example.org/a/", "AT&T. (2019). Un titulo largo."),
+    "ver https://example.org/a/ AT&T. (2019). Un titulo largo.",
+  );
+});
+
+test("a URL ending in a slash still takes a URL piece followed by plain words (E-012)", () => {
+  assertEqual(
+    join("ver https://example.org/", "Final.html (consultado el 3 de mayo)"),
+    "ver https://example.org/Final.html (consultado el 3 de mayo)",
+  );
+  assertEqual(
+    join("ver https://example.org/", "Page?id=5 y mas texto"),
+    "ver https://example.org/Page?id=5 y mas texto",
+  );
+});
+
 test("a line that is not a URL and ends in a slash keeps its space", () => {
   assertEqual(join("si/", "no"), "si/ no");
 });
