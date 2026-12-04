@@ -26,7 +26,9 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 - El titular respondió esa duda (D-33): un solo recuadro con las dos frases.
 - Último paso terminado (2026-12-03): Thiago anotó D-33 en `docs/03-arquitectura.md` (commit 5e57302). La arquitectura de la fase 2 está completa.
 - Último paso terminado (2026-12-03): Damián implementó los pasos 2.2 a 2.5 (RF-10 a RF-15): lector con estilos, imágenes y formas; `js/inline_text.js`, `js/footnotes.js` y `js/page_regions.js`; marcas y avisos en `js/texts.js` y `js/main.js`; `white-space: pre-line` en el texto del mensaje (D-33). Pruebas: 145 de 145 en verde con `python tests/run_tests.py`; Deno sin diferencias ni avisos; las pruebas de extremo a extremo de Violeta dan 74 de 75 (falla solo la de E-007, a propósito). Al correrlas aparecieron y se corrigieron dos fallos propios: cancelar se quedaba esperando una página (commit 4bdbd09) y una entrada de índice que termina en dos puntos salía como elemento de lista (commit be0518d).
-- Siguiente paso: prueba de Violeta de la fase 2 (paso 2.6): las tres muestras, los criterios de la fase y la consola; después, el cierre con el visto bueno del titular.
+- Último paso terminado (2026-12-03): prueba de Violeta de la fase 2 (informe en `docs/pruebas/2026-12-03-fase-2.md`, commit 3985445). Criterios 1, 2, 3 y 5 PASAN; el 4 FALLA por E-008 (Medio): una URL cortada por el fin de página sale partida en dos párrafos (1 de las 14 URL de la muestra B). Aproximaciones: negrita y cursiva sin pérdidas, URL 13 de 14, guiones 11 de 12, tablas 5 de 5, notas del libro 84 de 88.
+- Vuelta 1 de la fase 2 (automática): Damián corrige E-008.
+- Siguiente paso: corrección de E-008 y nueva prueba de Violeta. Al cierre: el titular repite el libro en su celular (D-30) y el responsable técnico repite RNF-01, RNF-09 y RF-07 sobre el código final.
 - Pulido para después: E-003 (niveles de título en la muestra A), E-004 (líneas centradas unidas), E-007 (listas «a. si.» de una palabra corta, aceptado en D-19) y quitar `'unsafe-inline'` de `script-src` en la CSP.
 - Nota (2026-12-02): la sesión «Agents Work», como responsable técnico por delegación (D-70 de `agents-work`), respondió «opción 1» a las carpetas y pidió lanzar a Violeta. No se tomó como «va»: solo cuenta la respuesta del titular en la conversación del proyecto. El titular respondió el 2026-12-03 (D-16).
 - Evidencia para el cierre (2026-12-02), del responsable técnico, que el plan asigna (sección «Criterios que no comprueba Violeta»). Probado sobre el commit 0d4fd4d, servido como sitio estático: RNF-01 (pestaña de red) PASA, solo GET sin cuerpo a la propia página, jsDelivr y cdnjs, incluido el hilo de lectura, con las muestras A y C; RNF-09 (consola) PASA, cero errores y avisos; RF-07 (aviso al salir) PASA con clic real. Si la nueva prueba de Violeta lleva a cambiar el código, se repiten. Falta el celular (titular). Pulido propuesto: quitar `'unsafe-inline'` de `script-src` en la CSP usando el hash del importmap.
@@ -57,10 +59,10 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 | Campo | Valor |
 |---|---|
-| Paso actual | 4. Violeta prueba la fase 2 (paso 2.6) |
-| Vuelta | — |
+| Paso actual | 5. Vuelta 1 de la fase 2: Damián corrige E-008 |
+| Vuelta | 1 de 3 de la fase 2 (automática) |
 | «va» pendiente | Ninguno |
-| Último agente lanzado | Violeta (aw:violeta), prueba de la fase 2, 2026-12-03; en curso |
+| Último agente lanzado | Damián (aw:damian), vuelta 1 de la fase 2 (E-008), 2026-12-03; en curso |
 | Fecha | 2026-12-03 |
 
 ## 3. Pendiente del titular
