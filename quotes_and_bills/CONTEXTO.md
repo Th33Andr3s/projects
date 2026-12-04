@@ -16,10 +16,10 @@ Una página para que un negocio pequeño o una persona independiente haga sus co
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Encargo 2, fase 2: Damián implementa (arquitectura escrita en la sección 10, commit c155963) |
+| Paso actual | Encargo 2, fase 2: Violeta prueba lo que entregó Damián (commits d2f0d39, dec5860, 1cf173b y 03e6ef9) |
 | Vuelta | — |
 | «Va» pendiente | Ninguno hasta el cierre de la fase 2 |
-| Último agente lanzado | Damián |
+| Último agente lanzado | Violeta |
 | Fecha | 2026-12-04 |
 
 ## 3. Pendiente del titular
