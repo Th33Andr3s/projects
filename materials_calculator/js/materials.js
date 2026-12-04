@@ -2,11 +2,13 @@
 // floor. They are pure functions: they receive numbers and return unrounded
 // quantities, without touching the screen. This way they can be tested with
 // known values (see docs/01-plan-de-trabajo.md, section 5) and the yields
-// adjusted in a single place. All the values are reference ones, the usual ones
-// in small works in Colombia. They depend on the material, the labor and the
-// supplier, which is why the screen always warns that they are approximate and
-// lets the waste be edited. Rounding up to what is bought (bags, boxes,
-// gallons) is done by the screen, not by this file.
+// adjusted in a single place.
+//
+// All the values are reference ones, the usual ones in small works in Colombia.
+// They depend on the material, the labor and the supplier, which is why the
+// screen always warns that they are approximate and lets the waste be edited.
+// Rounding up to what is bought (bags, boxes, gallons) is done by the screen,
+// not by this file.
 
 const PERCENT = 100;
 const SQUARE_CENTIMETERS_PER_SQUARE_METER = 10000;

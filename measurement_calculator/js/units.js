@@ -1,13 +1,16 @@
 // Table of magnitudes and units, and the conversion between them. It is only
-// data and math: it does not touch the screen. How it converts: each magnitude
-// has a base unit and each unit knows how to turn a value of its own into the
-// base (to_base) and from the base into itself (from_base). Converting is
-// taking the value to the base and from there to the target unit. Proportional
-// units do it with a factor; temperature, which is not proportional (0 °C is
-// not 0 °F), with its own formulas. Adding a unit is adding a line to its
-// magnitude. The factors come from the official definition of each unit (for
-// example, 1 inch = 0,0254 m exactly). The keys of the magnitudes are the same
-// ones each tab carries in data-magnitude in index.html.
+// data and math: it does not touch the screen.
+//
+// How it converts: each magnitude has a base unit and each unit knows how to
+// turn a value of its own into the base (to_base) and from the base into itself
+// (from_base). Converting is taking the value to the base and from there to the
+// target unit. Proportional units do it with a factor; temperature, which is
+// not proportional (0 °C is not 0 °F), with its own formulas. Adding a unit is
+// adding a line to its magnitude.
+//
+// The factors come from the official definition of each unit (for example, 1
+// inch = 0,0254 m exactly). The keys of the magnitudes are the same ones each
+// tab carries in data-magnitude in index.html.
 
 function capitalize(text) {
   return text.charAt(0).toUpperCase() + text.slice(1);

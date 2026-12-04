@@ -1,12 +1,14 @@
 // Background animation: translucent brick-shaped blocks that float and slowly
 // turn behind the card and flash slightly every time the result changes. It is
-// only decoration: it never blocks or delays anything the person does. Rules of
-// CLAUDE.md 2.10: loop with requestAnimationFrame, cap of 30 frames per second,
-// pixelRatio of 2 at most, it adjusts to the window size, it pauses when the
-// tab is hidden and, with reduced motion, it stays as a still image. Three.js
-// is loaded with import() inside start_scene, not with a static import at the
-// top: if the CDN fails or the browser has no WebGL, the calculator keeps
-// working the same and this file does not break it.
+// only decoration: it never blocks or delays anything the person does.
+//
+// Rules of CLAUDE.md 2.10: loop with requestAnimationFrame, cap of 30 frames
+// per second, pixelRatio of 2 at most, it adjusts to the window size, it pauses
+// when the tab is hidden and, with reduced motion, it stays as a still image.
+//
+// Three.js is loaded with import() inside start_scene, not with a static import
+// at the top: if the CDN fails or the browser has no WebGL, the calculator
+// keeps working the same and this file does not break it.
 
 const MIN_FRAME_MILLISECONDS = 1000 / 30;
 const MAX_DELTA_SECONDS = 0.1;

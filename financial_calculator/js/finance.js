@@ -2,8 +2,10 @@
 // simple and compound interest, and savings with monthly contributions. They
 // are pure functions: they receive numbers and return numbers, without touching
 // the screen. This way they can be tested with known values (see
-// docs/03-arquitectura.md, section 3.5). Rates are handled as a fraction: 18 %
-// is 0,18. The formulas are explained in docs/03-arquitectura.md, section 3.
+// docs/03-arquitectura.md, section 3.5).
+//
+// Rates are handled as a fraction: 18 % is 0,18. The formulas are explained in
+// docs/03-arquitectura.md, section 3.
 
 const MONTHS_PER_YEAR = 12;
 
