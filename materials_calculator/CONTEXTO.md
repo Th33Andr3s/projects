@@ -50,5 +50,4 @@ Antes de cambiar algo, leer las reglas del repositorio ([CLAUDE.md](../CLAUDE.md
 ## 7. Notas técnicas que no son obvias
 
 - Rendimientos y dosificaciones viven en un solo lugar, `js/materials.js` (D-07); las tablas de referencia están en [03-arquitectura.md](./docs/03-arquitectura.md).
-- El comentario de la línea 3 de `js/materials.js` remite a «PLAN.md, sección 4.6». Esos valores de comprobación están hoy en [01-plan-de-trabajo.md](./docs/01-plan-de-trabajo.md), sección 5. El código no se tocó en la migración.
 - Si se sirve otra carpeta en el mismo puerto de `localhost` con un servidor que deja guardar copias, el navegador puede mostrar archivos viejos; `dev_server.py` no tiene ese problema (sección 7 del plan).

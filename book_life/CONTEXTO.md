@@ -57,5 +57,4 @@ Antes de trabajar, leer `CLAUDE.md` de la raíz, este archivo y el plan. La URL 
 
 - Sin sesión la página no carga ningún dato; todas las pantallas salvo Acceso exigen sesión.
 - El libro nunca se descarga completo para leerlo ni para listarlo: se pide en trozos (ver la arquitectura, «Uso de recursos»).
-- Los mensajes de `js/chapters.js` y `js/cover.js` que aparecen cuando falta el SQL, y un comentario de `js/pages.js`, todavía remiten al `PLAN.md`. Ese contenido está ahora en [docs/03-arquitectura.md](./docs/03-arquitectura.md).
 - Tipografía Lora: excepción aprobada solo para este proyecto (D-15).

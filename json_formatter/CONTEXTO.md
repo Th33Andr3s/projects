@@ -50,5 +50,4 @@ Antes de cambiar algo, leer las reglas del repositorio ([CLAUDE.md](../CLAUDE.md
 ## 7. Notas técnicas que no son obvias
 
 - No se usa `JSON.parse`: el analizador es propio para no cambiar números grandes, orden de claves ni escapes (D-04).
-- El comentario de la línea 3 de `js/json_tools.js` remite a «PLAN.md, sección 4.4». Esos valores de comprobación están hoy en [01-plan-de-trabajo.md](./docs/01-plan-de-trabajo.md), sección 5. El código no se tocó en la migración.
 - Si se sirve otra carpeta en el mismo puerto de `localhost` con un servidor que deja guardar copias, el navegador puede mostrar archivos viejos; `dev_server.py` no tiene ese problema (sección 7 del plan).

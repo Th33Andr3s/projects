@@ -51,5 +51,4 @@ Pruebas: sin registro en el PLAN.md original de cómo ejecutarlas. El proyecto n
 ## 7. Notas técnicas que no son obvias
 
 - Las fechas son textos `AAAA-MM-DD` en hora local; nunca se usa `new Date("AAAA-MM-DD")`, que lo interpreta en UTC (`docs/03-arquitectura.md`, 4.1).
-- Los comentarios de `js/dates.js` y `js/events.js` citan «PLAN.md, sección 4.4». Ese texto está ahora en `docs/03-arquitectura.md`, con el mismo número. Los comentarios no se cambiaron en la migración, porque no se toca código.
 - Del `PLAN.md` original: «si se sirve otra carpeta en el mismo puerto de `localhost`, el navegador puede mostrar archivos guardados de la carpeta anterior. `dev_server.py` no tiene este problema porque no deja guardar copias.»

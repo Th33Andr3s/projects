@@ -50,5 +50,4 @@ Pruebas: sin registro en el PLAN.md original de cómo ejecutarlas. El proyecto n
 
 ## 7. Notas técnicas que no son obvias
 
-- Los comentarios de `js/formatters.js` citan «PLAN.md, sección 4.6» y «PLAN 4.1», «PLAN 4.2», «PLAN 4.3», «PLAN 4.4» y «PLAN 4.5». Ese texto está ahora en `docs/03-arquitectura.md`, con los mismos números de sección. Los comentarios no se cambiaron en la migración, porque no se toca código.
 - La carpeta se creó como `Code_Formatter` y se renombró a `code_formatter` en la fase 1 (D-01).
