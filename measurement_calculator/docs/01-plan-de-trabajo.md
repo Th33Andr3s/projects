@@ -1,10 +1,14 @@
-# Plan de trabajo: Calculadora de medidas (`measurement_calculator`)
+# Plan de trabajo — Calculadora de medidas (`measurement_calculator`)
 
-Documento de planificación del proyecto. Se rige por las reglas de [CLAUDE.md](../CLAUDE.md). Cada fase termina con una revisión en el navegador y la aprobación de la persona dueña antes de pasar a la siguiente.
+Última actualización: 2026-12-04
+
+Documento de planificación del proyecto. Se rige por las reglas de [CLAUDE.md](../../CLAUDE.md). Cada fase termina con una revisión en el navegador y la aprobación de la persona dueña antes de pasar a la siguiente.
+
+Contenido migrado desde el `PLAN.md` original el 2026-12-04 (ver [D-11](./02-decisiones-tecnicas.md)). Las decisiones están en [02-decisiones-tecnicas.md](./02-decisiones-tecnicas.md), las unidades y el cálculo en [03-arquitectura.md](./03-arquitectura.md) y el estado actual en [CONTEXTO.md](../CONTEXTO.md).
 
 ---
 
-## 1. Qué es este proyecto
+## 1. Visión
 
 Una página para convertir un valor entre unidades de medida: metros a pies, kilos a libras, grados Celsius a Fahrenheit, tazas a mililitros, gigabytes a gibibytes. Pensada para resolver la duda en el momento, desde el celular, sin leer instrucciones.
 
@@ -16,26 +20,11 @@ Funciona así:
 
 **No usa servidor ni cuentas.** Lo único que se recuerda en el equipo es la última conversión, para seguir donde se iba.
 
----
+## 2. Objetivos y criterio de éxito
 
-## 2. Decisiones tomadas
+Sin registro en el PLAN.md original como sección propia. El criterio de cierre que se usó es el checklist de CLAUDE.md 2.11 (sección 6 de este documento).
 
-| Tema | Decisión |
-|---|---|
-| Stack | HTML, CSS, JS vanilla, Three.js, Font Awesome. Todo por CDN según CLAUDE.md 2.3. Sin Lottie |
-| Datos | Ninguno en servidor. Solo la última conversión en `localStorage` |
-| Pantalla | Un valor y dos unidades, con resultado al instante e intercambio de unidades |
-| Magnitudes | Longitud, masa, volumen, temperatura, área, tiempo, cocina, velocidad, datos, energía y presión |
-| Cocina | Dos partes: unidades de volumen de cocina (taza, cucharada…) y conversión volumen a gramos por ingrediente, con densidades aproximadas |
-| Datos | Unidades decimales (KB, MB, GB, TB, base 1000) y binarias (KiB, MiB, GiB, TiB, base 1024) en la misma lista, con su nombre claro |
-| Cálculo | Cada unidad se define por su factor respecto a una unidad base; la temperatura, que no es proporcional, con fórmulas propias |
-| Números | Hasta 6 cifras significativas, sin ceros sobrantes, separadores en español. La coma y el punto valen como decimal al escribir |
-| Estética | Propia, limpia y sobria, como el generador de contraseñas pero con acento azul para distinguirlos. Animación 3D sutil de fondo |
-| Idioma | Interfaz en español. Nombres de unidades en español con su símbolo |
-
----
-
-## 3. Pantalla
+## 3. Alcance
 
 Todo vive en un solo `index.html`, en una sola pantalla. De arriba abajo:
 
@@ -61,104 +50,31 @@ Dentro de la magnitud **Cocina** hay una lista adicional, **Ingrediente**, con l
 - Teclado: Tab recorre pestañas, valor, listas, intercambiar y copiar; en las pestañas, las flechas izquierda y derecha cambian de magnitud (al llegar a un extremo se pasa al otro) e Inicio y Fin van a la primera y a la última. Foco siempre visible.
 - Sin `console.log` ni errores en consola.
 
----
+### 3.5 Unidades y cálculo
 
-## 4. Unidades y cálculo
+Las magnitudes, sus unidades, las densidades de cocina, el método de cálculo y el formato de los números están en [03-arquitectura.md](./03-arquitectura.md), sección «Unidades y cálculo».
 
-### 4.1 Cómo se calcula
-Cada magnitud tiene una **unidad base** y cada unidad un **factor**: cuántas unidades base vale una de ellas. Convertir es `valor × factor_origen ÷ factor_destino`. Los factores viven en `js/units.js`, en una sola tabla, para que agregar una unidad sea agregar una línea.
-
-La **temperatura** no es proporcional (0 °C no es 0 °F), así que sus unidades llevan dos funciones, a Kelvin y desde Kelvin, en lugar de un factor.
-
-### 4.2 Unidades por magnitud
-
-| Magnitud | Base | Unidades |
-|---|---|---|
-| Longitud | metro | milímetro, centímetro, metro, kilómetro, pulgada, pie, yarda, milla, milla náutica |
-| Masa | kilogramo | miligramo, gramo, kilogramo, tonelada, onza, libra, stone |
-| Volumen | litro | mililitro, litro, metro cúbico, onza líquida (EE. UU.), pinta, cuarto, galón (EE. UU.), galón imperial |
-| Temperatura | kelvin | Celsius, Fahrenheit, Kelvin |
-| Área | metro cuadrado | cm², m², hectárea, km², pulgada², pie², acre, milla² |
-| Tiempo | segundo | milisegundo, segundo, minuto, hora, día, semana, mes (30 días), año (365 días) |
-| Cocina | mililitro | cucharadita (5 ml), cucharada (15 ml), taza (240 ml), onza líquida, mililitro, litro; y gramo cuando hay ingrediente |
-| Velocidad | metro por segundo | m/s, km/h, mph, nudo, pie por segundo |
-| Datos | byte | bit, byte, KB, MB, GB, TB (×1000), KiB, MiB, GiB, TiB (×1024) |
-| Energía | julio | julio, kilojulio, caloría, kilocaloría, vatio hora, kilovatio hora, BTU |
-| Presión | pascal | pascal, kilopascal, bar, milibar, psi, atmósfera, mmHg |
-
-### 4.3 Densidades para cocina (gramos por mililitro, aproximadas)
-
-| Ingrediente | g/ml |
-|---|---|
-| Agua | 1,00 |
-| Leche | 1,03 |
-| Aceite | 0,92 |
-| Mantequilla | 0,96 |
-| Miel | 1,42 |
-| Harina de trigo | 0,53 |
-| Azúcar | 0,85 |
-| Arroz crudo | 0,80 |
-| Sal fina | 1,20 |
-| Cacao en polvo | 0,50 |
-
-Son promedios de referencia: la harina tamizada pesa menos y la compacta más. La pantalla lo advierte.
-
-### 4.4 Cómo se muestran los números
-- Hasta 6 cifras significativas y sin ceros al final: 0,621371, 12,5, 1609,34.
-- Siempre con el formato español (`toLocaleString("es")`), sin depender del idioma del navegador: punto para los miles y coma decimal. Como manda la ortografía española, los números de 4 cifras no llevan separador (1234,5) y desde 5 sí (12.345,6).
-- Al escribir se aceptan coma o punto como decimal. Si aparecen los dos, el último es el decimal (`1.234,5` y `1,234.5` valen lo mismo); si un mismo signo se repite, separa miles (`1.234.567`). También se entiende `1e3`.
-- Un signo o un punto solos son un número a medio escribir y no dan error. Un valor negativo fuera de la temperatura, o por debajo del cero absoluto, muestra un aviso y deja el resultado vacío.
-- Números muy grandes o muy pequeños (más de 15 cifras o menos de 0,000001) en notación con exponente, para que no se corten.
-- Al copiar se copia el número tal como se ve.
-
----
-
-## 5. Diseño visual y animación
+### 3.6 Diseño visual y animación
 
 - Fondo oscuro neutro con un acento azul para el botón de copiar, la pestaña activa y el resultado. Buen contraste de texto en todo (WCAG AA, 4,5 a 1 en textos).
 - Tarjeta central de hasta 520 px de ancho, a todo el ancho en celular.
 - **Animación 3D (Three.js):** diales de medición (anillos con marcas finas, como el borde de una regla o un transportador) que giran y suben despacio detrás de la tarjeta, con 4 en pantallas pequeñas y 7 en las grandes. Al cambiar el resultado hacen un leve destello: se iluminan, giran más rápido un instante y vuelven a su ritmo. No destellan si el resultado es el mismo ni si queda vacío. El suavizado de bordes solo se activa en pantallas de densidad normal. Decorativa: la página funciona igual si no carga. Three.js se importa con `import()` dentro de `animations.js`, como en el generador de contraseñas, para que su caída no rompe nada.
 - Según CLAUDE.md 2.10: `requestAnimationFrame`, tope de 30 cuadros por segundo, `pixelRatio` máximo 2, se ajusta al cambiar el tamaño, se pausa con la pestaña oculta y con `prefers-reduced-motion` se queda quieta.
 
----
+### Queda fuera
 
-## 6. Fases de desarrollo
+Sin registro en el PLAN.md original. Solo consta, en las decisiones, que no se usa Lottie ni servidor (D-01 y D-02).
+
+## 4. Fases
 
 | Fase | Contenido | Estado |
 |---|---|---|
 | 1 | Estructura de carpetas, `index.html` con la pantalla completa, `css/styles.css` responsive y README | Hecha |
 | 2 | Tabla de unidades (`js/units.js`), conversión, formato de números, cocina por ingrediente, copiar y última conversión recordada (`js/main.js`) | Hecha |
 | 3 | Animación 3D de fondo (`js/animations.js`) | Hecha |
-| 4 | Cierre: checklist de CLAUDE.md 2.11, tarjeta en el portal, prueba en celular y en GitHub Pages | Revisión técnica hecha; faltan las pruebas en celular y en GitHub Pages (sección 10) |
+| 4 | Cierre: checklist de CLAUDE.md 2.11, tarjeta en el portal, prueba en celular y en GitHub Pages | Revisión técnica hecha; faltan las pruebas en celular y en GitHub Pages (sección 6) |
 
----
-
-## 7. Estructura de archivos del proyecto
-
-```
-measurement_calculator/
-├── index.html
-├── README.md
-├── PLAN.md                  # Este documento
-├── css/
-│   └── styles.css
-└── js/
-    ├── main.js              # Pantalla, conversión, formato y memoria
-    ├── units.js             # Tabla de magnitudes, unidades, factores y densidades
-    └── animations.js        # Diales 3D de fondo
-```
-
-`units.js` es un archivo de datos importado desde `main.js`, como permite CLAUDE.md 2.5. Sin carpeta `assets/`: no hay imágenes, iconos propios ni Lottie.
-
----
-
-## 8. Ejecución local
-
-Desde esta carpeta, `python ../dev_server.py` y abrir http://localhost:8080 (ver CLAUDE.md 2.8).
-
----
-
-## 9. Riesgos y cómo se manejan
+## 5. Riesgos
 
 | Riesgo | Manejo |
 |---|---|
@@ -169,9 +85,7 @@ Desde esta carpeta, `python ../dev_server.py` y abrir http://localhost:8080 (ver
 | El portapapeles no funciona (http sin https) | Se selecciona el resultado y se avisa para copiar a mano. En GitHub Pages hay https |
 | El 3D pesa en un equipo lento | Pocas formas, tope de cuadros, y la página funciona sin 3D |
 
----
-
-## 10. Cierre: checklist de CLAUDE.md 2.11
+## 6. Criterios de aceptación y cierre: checklist de CLAUDE.md 2.11
 
 Revisión técnica hecha con la aplicación corriendo, también servida desde el portal en una subcarpeta, como quedará en GitHub Pages.
 
@@ -190,6 +104,8 @@ Revisión técnica hecha con la aplicación corriendo, también servida desde el
 | Agregado al portal | Cumple: tarjeta en el `index.html` de la raíz y fila actualizada en la tabla 2.12 de CLAUDE.md |
 | Una persona sin contexto lo entiende | Una sola pantalla: elegir magnitud, escribir el valor y leer el resultado, que aparece al instante, con la frase completa y la fórmula |
 
+Nota de la migración (2026-12-04): la tabla se conserva tal como estaba en el PLAN.md original. Dos frases quedaron superadas por cambios posteriores: «sin `assets/`» (desde la actualización de favicon existe `assets/icons/favicon.ico`) y «y este `PLAN.md`» (el PLAN.md se reemplazó por `CONTEXTO.md` y `docs/`).
+
 Además:
 - **Exactitud:** 45 valores de referencia (longitud, masa, volumen, temperatura, área, tiempo, cocina, velocidad, datos, energía y presión) coinciden con su definición, y 5400 conversiones de ida y vuelta devuelven el valor original.
 - **Contraste de colores (WCAG AA):** todos los textos superan 4,5 a 1 (el más bajo, el texto atenuado, da 7,3). El foco y los bordes de campos y botones superan 3 a 1.
@@ -199,9 +115,12 @@ Además:
 1. En **uno o dos celulares** (uno con iPhone si es posible): convertir en varias magnitudes, tocar **Copiar resultado** y pegar en otra aplicación. Mirar que las listas desplegables se vean bien y que el fondo se vea fluido.
 2. En **GitHub Pages**, tras publicar: abrir `https://<usuario>.github.io/projects/measurement_calculator/` y comprobar que carga sin errores, con iconos y fondo, y que Copiar funciona (el portapapeles solo funciona con https).
 3. Activar "reducir movimiento" en el sistema y comprobar que el fondo queda quieto.
-4. Comparar unas cuantas conversiones que uses a diario (por ejemplo, tu receta favorita en tazas y gramos) con lo que ya conoces, y ajustar las densidades de la tabla 4.3 si alguna se aleja de tus ingredientes.
+4. Comparar unas cuantas conversiones que uses a diario (por ejemplo, tu receta favorita en tazas y gramos) con lo que ya conoces, y ajustar las densidades de la tabla de densidades (03-arquitectura.md) si alguna se aleja de tus ingredientes.
 
-### Actualización posterior: favicon y copyright
+## 7. Registro de cambios
 
-Se agregó el favicon de la marca (`assets/icons/favicon.ico`, enlazado en el `<head>`) y el pie de copyright con el texto de CLAUDE.md 2.16. El pie suma unos 30 px de alto (el doble de línea en pantallas muy angostas, donde el texto se parte en dos), así que los píxeles de desplazamiento medidos antes en este documento aumentan en esa medida. En 1366×768 sigue sin necesitar desplazamiento vertical.
-
+| Fecha | Cambio |
+|---|---|
+| 2026-10-08 | Plan inicial y fases 1 a 4 (commit 16e9251; el PLAN.md original no fecha las fases) |
+| 2026-10-10 | Actualización posterior: favicon y copyright (commit 227b178). Se agregó el favicon de la marca (`assets/icons/favicon.ico`, enlazado en el `<head>`) y el pie de copyright con el texto de CLAUDE.md 2.16. El pie suma unos 30 px de alto (el doble de línea en pantallas muy angostas, donde el texto se parte en dos), así que los píxeles de desplazamiento medidos antes en este documento aumentan en esa medida. En 1366×768 sigue sin necesitar desplazamiento vertical |
+| 2026-12-04 | Documentación migrada desde PLAN.md por encargo del titular (ver D-11) |

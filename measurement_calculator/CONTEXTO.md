@@ -1,0 +1,58 @@
+# CONTEXTO — Calculadora de medidas (`measurement_calculator`)
+
+Última actualización: 2026-12-04
+
+## 1. Qué es
+
+Una página para convertir un valor entre unidades de medida (longitud, masa, volumen, temperatura, área, tiempo, cocina, velocidad, datos, energía y presión), con resultado al instante y copia con un toque. Pensada para el celular. No usa servidor ni cuentas: solo recuerda la última conversión.
+
+## 2. Estado actual
+
+- Fase en curso: ninguna.
+- Último paso terminado: fase 4 (cierre), con la revisión técnica hecha. Después se agregaron el favicon y el pie de copyright (2026-10-10). El 2026-12-04 la documentación se migró desde `PLAN.md` (D-11).
+- Siguiente paso: las pruebas a mano de la fase 4 (sección 3). Sin registro en el PLAN.md original de otro trabajo previsto.
+
+### Estado de la cadena
+
+| Campo | Valor |
+|---|---|
+| Paso actual | Ninguna fase en curso. Documentación migrada desde PLAN.md el 2026-12-04 |
+| Vuelta | — |
+| «Va» pendiente | Ninguno |
+| Último agente lanzado | Ninguno en este proyecto (la migración la hizo Antonella) |
+| Fecha | 2026-12-04 |
+
+## 3. Pendiente del titular
+
+De la fase 4, según el PLAN.md original («faltan las pruebas en celular y en GitHub Pages»):
+
+1. En uno o dos celulares (uno con iPhone si es posible): convertir en varias magnitudes, tocar **Copiar resultado** y pegar en otra aplicación. Mirar que las listas desplegables se vean bien y que el fondo se vea fluido.
+2. En GitHub Pages, tras publicar: comprobar que carga sin errores, con iconos y fondo, y que Copiar funciona.
+3. Activar "reducir movimiento" en el sistema y comprobar que el fondo queda quieto.
+4. Comparar unas cuantas conversiones de uso diario (por ejemplo, una receta en tazas y gramos) y ajustar las densidades si alguna se aleja de tus ingredientes.
+
+## 4. Decisiones abiertas
+
+Sin registro en el PLAN.md original. Ver [docs/02-decisiones-tecnicas.md](./docs/02-decisiones-tecnicas.md).
+
+## 5. Mapa de documentos
+
+| Documento | Para qué |
+|---|---|
+| [README.md](./README.md) | Qué es y cómo se ejecuta en local |
+| `CONTEXTO.md` | Este archivo: estado y cómo retomar |
+| [docs/01-plan-de-trabajo.md](./docs/01-plan-de-trabajo.md) | Visión, alcance, fases, riesgos, checklist de cierre y registro de cambios |
+| [docs/02-decisiones-tecnicas.md](./docs/02-decisiones-tecnicas.md) | Decisiones tomadas y abiertas |
+| [docs/03-arquitectura.md](./docs/03-arquitectura.md) | Estructura de archivos, unidades, densidades, cálculo y formato de números |
+
+## 6. Cómo retomar el trabajo
+
+Desde la carpeta del proyecto, `python ../dev_server.py` y abrir http://localhost:8080 (ver CLAUDE.md 2.8).
+
+Pruebas de la lógica en `tests/`: el proyecto no tiene esa carpeta. El PLAN.md original dice que la fase 2 incluía «una prueba automática de ida y vuelta» y que «5400 conversiones de ida y vuelta devuelven el valor original», pero esa prueba no está en el repositorio.
+
+## 7. Notas técnicas que no son obvias
+
+- La temperatura no usa factor: sus unidades llevan dos funciones, a Kelvin y desde Kelvin.
+- El formato de números usa siempre `toLocaleString("es")`, sin depender del idioma del navegador; los números de 4 cifras no llevan separador de miles.
+- Three.js se importa con `import()` dentro de `animations.js` para que su caída no rompa la calculadora.
