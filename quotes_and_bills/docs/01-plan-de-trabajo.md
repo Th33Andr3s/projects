@@ -172,3 +172,4 @@ Lo que no se pudo comprobar y las pruebas a mano están en [CONTEXTO.md](../CONT
 | 2026-12-04 | H-2: el titular decide que el nombre del negocio en el PDF pueda ocupar más de 2 líneas y que la cabecera crezca lo que haga falta («Opción 1»). Va en la misma fase nueva que H-1, fuera del encargo 2 |
 | 2026-12-04 | H-3: el titular decide corregir la arquitectura para que diga «TOTAL», como el PDF, sin cambiar el producto («Opción 1») |
 | 2026-12-04 | Encargo 2: el titular decide que todo proyecto con pruebas en `tests/` tenga `docs/pruebas/`, con un informe de prueba por fecha, y cambia `CLAUDE.md` 2.5 («Opción 2»). Cada fase guarda ahí los informes de Violeta |
+| 2026-12-04 | Fase 2 del encargo 2: el control de escritura de la empresa impidió a Violeta guardar sus dos informes de la fase en `docs/pruebas/`, porque la sesión se abrió en `projects`. El titular decide dejarlos sin guardar («Opción 3»); el cierre de la fase y este registro recogen lo esencial |
