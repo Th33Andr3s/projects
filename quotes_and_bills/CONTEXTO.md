@@ -16,11 +16,11 @@ Una página para que un negocio pequeño o una persona independiente haga sus co
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Ninguna fase en curso |
+| Paso actual | Encargo 2, fase 2: propuesta técnica de Thiago (método de pruebas y piloto) |
 | Vuelta | — |
-| «Va» pendiente | Ninguno |
-| Último agente lanzado | Sin registro en el PLAN.md original |
-| Fecha | 2026-12-04: documentación migrada desde `PLAN.md` (D-21) |
+| «Va» pendiente | Propuesta técnica de la fase 2 |
+| Último agente lanzado | Thiago |
+| Fecha | 2026-12-04 |
 
 ## 3. Pendiente del titular
 
