@@ -87,7 +87,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 | Paso actual | Fase 3: Violeta da por buenos los criterios 1 a 4 (informe `docs/pruebas/2026-12-03-fase-3.md`); faltan los criterios 5 y 6 y D-49, del titular |
 | Vuelta | — |
 | «va» pendiente | Textos para poner al día `03-arquitectura.md`; cierre de la fase 3 |
-| Último agente lanzado | Thiago (aw:thiago), textos de las frases de la fase 2 sobre el celular (D-57), 2026-12-04; en curso |
+| Último agente lanzado | Thiago (aw:thiago), textos de las frases de la fase 2 sobre el celular (D-57), 2026-12-04; terminada, sin escribir en el repositorio |
 | Fecha | 2026-12-04 |
 
 ## 3. Pendiente del titular
