@@ -16,9 +16,9 @@ Una página para que un negocio pequeño o una persona independiente haga sus co
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Encargo 2, fase 2: Damián corrige E-001, E-002 y E-003 del informe de Violeta |
+| Paso actual | Encargo 2, fase 2: Violeta dio todo por bueno tras la vuelta 1; documentos del cierre escritos; informe de cierre presentado al titular |
 | Vuelta | 1 (automática) |
-| «Va» pendiente | Ninguno hasta el cierre de la fase 2 |
+| «Va» pendiente | Cierre de la fase 2 |
 | Último agente lanzado | Damián |
 | Fecha | 2026-12-04 |
 
