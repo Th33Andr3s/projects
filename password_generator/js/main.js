@@ -1,7 +1,7 @@
 // Generador de contraseñas: opciones, generación segura, fortaleza y copiar al portapapeles.
 // Lo único que se guarda en el equipo son las opciones elegidas; ninguna contraseña se guarda.
 
-import { start_scene, flash_scene } from "./animations.js";
+import { flash_scene, start_scene } from "./animations.js";
 
 const STORAGE_KEY = "password_generator_options";
 const MIN_LENGTH = 8;
@@ -51,7 +51,9 @@ const dom = {
   notice: document.getElementById("options_notice"),
 };
 dom.copy_icon = dom.copy_button.querySelector("i");
-dom.type_checkboxes = Object.fromEntries(TYPE_NAMES.map((type) => [type, document.getElementById(`use_${type}`)]));
+dom.type_checkboxes = Object.fromEntries(
+  TYPE_NAMES.map((type) => [type, document.getElementById(`use_${type}`)]),
+);
 
 let current_password = "";
 let copied_timer = 0;
@@ -79,7 +81,11 @@ function pick_character(characters) {
 // Un alfabeto por cada tipo activo, sin los caracteres confusos si la persona lo pidió.
 function get_active_alphabets(options) {
   return TYPE_NAMES.filter((type) => options[type]).map((type) =>
-    options.avoid_confusing ? [...CHARACTER_SETS[type]].filter((character) => !CONFUSING_CHARACTERS.includes(character)).join("") : CHARACTER_SETS[type],
+    options.avoid_confusing
+      ? [...CHARACTER_SETS[type]].filter((character) =>
+        !CONFUSING_CHARACTERS.includes(character)
+      ).join("")
+      : CHARACTER_SETS[type]
   );
 }
 
@@ -89,11 +95,16 @@ function generate_password(options) {
   const alphabets = get_active_alphabets(options);
   const all_characters = alphabets.join("");
   const characters = alphabets.map(pick_character);
-  while (characters.length < options.length) characters.push(pick_character(all_characters));
+  while (characters.length < options.length) {
+    characters.push(pick_character(all_characters));
+  }
 
   for (let index = characters.length - 1; index > 0; index -= 1) {
     const other = random_index(index + 1);
-    [characters[index], characters[other]] = [characters[other], characters[index]];
+    [characters[index], characters[other]] = [
+      characters[other],
+      characters[index],
+    ];
   }
   return characters.join("");
 }
@@ -113,12 +124,19 @@ function get_strength(bits) {
 
 // Acepta solo valores válidos de lo guardado: si alguien lo editó a mano, se usan las opciones iniciales.
 function sanitize_options(stored) {
-  const is_valid_length = Number.isInteger(stored?.length) && stored.length >= MIN_LENGTH && stored.length <= MAX_LENGTH;
-  const options = { length: is_valid_length ? stored.length : DEFAULT_OPTIONS.length };
+  const is_valid_length = Number.isInteger(stored?.length) &&
+    stored.length >= MIN_LENGTH && stored.length <= MAX_LENGTH;
+  const options = {
+    length: is_valid_length ? stored.length : DEFAULT_OPTIONS.length,
+  };
   [...TYPE_NAMES, "avoid_confusing"].forEach((name) => {
-    options[name] = typeof stored?.[name] === "boolean" ? stored[name] : DEFAULT_OPTIONS[name];
+    options[name] = typeof stored?.[name] === "boolean"
+      ? stored[name]
+      : DEFAULT_OPTIONS[name];
   });
-  if (!TYPE_NAMES.some((type) => options[type])) TYPE_NAMES.forEach((type) => (options[type] = true));
+  if (!TYPE_NAMES.some((type) => options[type])) {
+    TYPE_NAMES.forEach((type) => (options[type] = true));
+  }
   return options;
 }
 
@@ -126,7 +144,9 @@ function sanitize_options(stored) {
 function load_options() {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
-    return stored ? sanitize_options(JSON.parse(stored)) : { ...DEFAULT_OPTIONS };
+    return stored
+      ? sanitize_options(JSON.parse(stored))
+      : { ...DEFAULT_OPTIONS };
   } catch {
     return { ...DEFAULT_OPTIONS };
   }
@@ -141,8 +161,13 @@ function save_options(options) {
 }
 
 function read_options() {
-  const options = { length: Number(dom.length_slider.value), avoid_confusing: dom.avoid_confusing.checked };
-  TYPE_NAMES.forEach((type) => (options[type] = dom.type_checkboxes[type].checked));
+  const options = {
+    length: Number(dom.length_slider.value),
+    avoid_confusing: dom.avoid_confusing.checked,
+  };
+  TYPE_NAMES.forEach((
+    type,
+  ) => (options[type] = dom.type_checkboxes[type].checked));
   return options;
 }
 
@@ -150,7 +175,9 @@ function apply_options_to_form(options) {
   dom.length_slider.value = String(options.length);
   dom.length_input.value = String(options.length);
   dom.avoid_confusing.checked = options.avoid_confusing;
-  TYPE_NAMES.forEach((type) => (dom.type_checkboxes[type].checked = options[type]));
+  TYPE_NAMES.forEach((
+    type,
+  ) => (dom.type_checkboxes[type].checked = options[type]));
 }
 
 // ---------------------------------------------------------------------------
@@ -232,11 +259,19 @@ function show_copy_result(label, icon_class, status) {
 async function copy_password() {
   try {
     await navigator.clipboard.writeText(current_password);
-    show_copy_result("Copiada", "fa-solid fa-check", "Contraseña copiada al portapapeles.");
+    show_copy_result(
+      "Copiada",
+      "fa-solid fa-check",
+      "Contraseña copiada al portapapeles.",
+    );
   } catch {
     // El navegador no deja copiar (por ejemplo, página sin https): se deja la contraseña seleccionada para copiarla a mano.
     select_password_text();
-    show_copy_result("Copia a mano", "fa-regular fa-copy", "No se pudo copiar solo. La contraseña quedó seleccionada: cópiala con Ctrl y C, o mantén pulsado sobre ella.");
+    show_copy_result(
+      "Copia a mano",
+      "fa-regular fa-copy",
+      "No se pudo copiar solo. La contraseña quedó seleccionada: cópiala con Ctrl y C, o mantén pulsado sobre ella.",
+    );
   }
 }
 
@@ -252,7 +287,9 @@ function handle_slider_input() {
 // Mientras se escribe en el campo, solo se aplica lo que ya es válido: "5" a medio escribir no debe cambiar nada.
 function handle_length_input() {
   const length = Number(dom.length_input.value);
-  if (!Number.isInteger(length) || length < MIN_LENGTH || length > MAX_LENGTH) return;
+  if (!Number.isInteger(length) || length < MIN_LENGTH || length > MAX_LENGTH) {
+    return;
+  }
   dom.length_slider.value = String(length);
   refresh();
 }
@@ -260,7 +297,9 @@ function handle_length_input() {
 // Al terminar de escribir, un valor vacío o fuera de rango se corrige al más cercano.
 function handle_length_change() {
   const typed = Number.parseInt(dom.length_input.value, 10);
-  const length = Number.isNaN(typed) ? Number(dom.length_slider.value) : Math.min(MAX_LENGTH, Math.max(MIN_LENGTH, typed));
+  const length = Number.isNaN(typed)
+    ? Number(dom.length_slider.value)
+    : Math.min(MAX_LENGTH, Math.max(MIN_LENGTH, typed));
   dom.length_input.value = String(length);
   dom.length_slider.value = String(length);
   refresh();
@@ -281,7 +320,9 @@ function setup_events() {
   dom.length_slider.addEventListener("input", handle_slider_input);
   dom.length_input.addEventListener("input", handle_length_input);
   dom.length_input.addEventListener("change", handle_length_change);
-  TYPE_NAMES.forEach((type) => dom.type_checkboxes[type].addEventListener("change", handle_type_change));
+  TYPE_NAMES.forEach((type) =>
+    dom.type_checkboxes[type].addEventListener("change", handle_type_change)
+  );
   dom.avoid_confusing.addEventListener("change", refresh);
   dom.regenerate_button.addEventListener("click", refresh);
   dom.copy_button.addEventListener("click", copy_password);

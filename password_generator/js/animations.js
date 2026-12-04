@@ -69,9 +69,16 @@ function make_dot_texture(THREE) {
 }
 
 function build_scene(THREE, canvas) {
-  const reduced_motion_query = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
+  const reduced_motion_query = globalThis.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  );
 
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: "low-power" });
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    alpha: true,
+    antialias: false,
+    powerPreference: "low-power",
+  });
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
@@ -80,7 +87,9 @@ function build_scene(THREE, canvas) {
 
   // Las partículas viven en un cubo de lado 2 y el objeto se estira para cubrir la pantalla: así al cambiar el
   // tamaño de la ventana basta con cambiar la escala, sin recalcular cada posición.
-  const particle_count = globalThis.innerWidth < SMALL_SCREEN_WIDTH ? PARTICLES_SMALL_SCREEN : PARTICLES_LARGE_SCREEN;
+  const particle_count = globalThis.innerWidth < SMALL_SCREEN_WIDTH
+    ? PARTICLES_SMALL_SCREEN
+    : PARTICLES_LARGE_SCREEN;
   const positions = new Float32Array(particle_count * 3);
   const drift_speeds = new Float32Array(particle_count);
   for (let index = 0; index < particle_count; index += 1) {
@@ -132,7 +141,10 @@ function build_scene(THREE, canvas) {
     if (flash_level < 0.002) flash_level = 0;
     material.opacity = BASE_OPACITY + FLASH_OPACITY * flash_level;
     material.size = BASE_SIZE * (1 + FLASH_SIZE * flash_level);
-    material.color.copy(base_color).lerp(flash_color, flash_level * FLASH_WHITENING);
+    material.color.copy(base_color).lerp(
+      flash_color,
+      flash_level * FLASH_WHITENING,
+    );
     group.scale.setScalar(1 + FLASH_SCALE * flash_level);
   }
 
@@ -169,12 +181,18 @@ function build_scene(THREE, canvas) {
   function resize() {
     const width = globalThis.innerWidth;
     const height = globalThis.innerHeight;
-    renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, MAX_PIXEL_RATIO));
+    renderer.setPixelRatio(
+      Math.min(globalThis.devicePixelRatio || 1, MAX_PIXEL_RATIO),
+    );
     renderer.setSize(width, height);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     const half_height = Math.tan((CAMERA_FOV * Math.PI) / 360) * CAMERA_Z;
-    field.scale.set(half_height * camera.aspect * FIELD_MARGIN, half_height * FIELD_MARGIN, FIELD_DEPTH);
+    field.scale.set(
+      half_height * camera.aspect * FIELD_MARGIN,
+      half_height * FIELD_MARGIN,
+      FIELD_DEPTH,
+    );
     // Si el bucle no está corriendo (movimiento reducido), se redibuja una vez con el nuevo tamaño.
     if (!frame_id) render_once();
   }
@@ -191,7 +209,10 @@ function build_scene(THREE, canvas) {
 
   globalThis.addEventListener("resize", resize);
   // Pausa al ocultar la pestaña para no gastar batería.
-  document.addEventListener("visibilitychange", () => (document.hidden ? stop_loop() : start_loop()));
+  document.addEventListener(
+    "visibilitychange",
+    () => (document.hidden ? stop_loop() : start_loop()),
+  );
   reduced_motion_query.addEventListener("change", () => {
     if (reduced_motion_query.matches) {
       stop_loop();
