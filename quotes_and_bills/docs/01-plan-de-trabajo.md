@@ -171,3 +171,4 @@ Lo que no se pudo comprobar y las pruebas a mano están en [CONTEXTO.md](../CONT
 | 2026-12-04 | H-1: el titular decide que el nombre del cliente pase a varias líneas en el PDF, cambiando `document_layout.js` («Opción 1»). Se hará en una fase nueva, con su plan y su aprobación, fuera del encargo 2 |
 | 2026-12-04 | H-2: el titular decide que el nombre del negocio en el PDF pueda ocupar más de 2 líneas y que la cabecera crezca lo que haga falta («Opción 1»). Va en la misma fase nueva que H-1, fuera del encargo 2 |
 | 2026-12-04 | H-3: el titular decide corregir la arquitectura para que diga «TOTAL», como el PDF, sin cambiar el producto («Opción 1») |
+| 2026-12-04 | Encargo 2: el titular decide que todo proyecto con pruebas en `tests/` tenga `docs/pruebas/`, con un informe de prueba por fecha, y cambia `CLAUDE.md` 2.5 («Opción 2»). Cada fase guarda ahí los informes de Violeta |
