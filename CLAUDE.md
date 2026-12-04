@@ -107,7 +107,7 @@ Solo se usa esto. Nada más.
 | Inter (Google Fonts) | Tipografía de la interfaz, solo en proyectos que la necesiten. Con `font-display: swap` y una pila de fuentes del sistema de respaldo |
 | SVG inline o en archivo | Iconos e ilustraciones propias |
 | Supabase | Solo para proyectos que necesiten datos compartidos entre personas o privados tras login. Ver sección 2.9 |
-| pdf.js (Mozilla) | Solo en proyectos que necesiten leer PDF en el navegador. Compilación `legacy` |
+| pdf.js (Mozilla) | Solo en proyectos que necesiten leer PDF en el navegador, o cuyas pruebas lean el PDF que el proyecto genera. Compilación `legacy` |
 
 **Prohibido**: npm, Node, bundlers (Vite, Webpack), preprocesadores (Sass, Less), frameworks (React, Vue), jQuery, librerías de utilidades adicionales.
 
