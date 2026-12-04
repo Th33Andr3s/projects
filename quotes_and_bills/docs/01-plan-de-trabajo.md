@@ -136,7 +136,7 @@ Lo que no se pudo comprobar y las pruebas a mano están en [CONTEXTO.md](../CONT
 
 | Riesgo | Manejo |
 |---|---|
-| El PDF propio se ve bien en un lector y mal en otro | Se usa lo más básico y estable del formato (PDF 1.4, fuentes estándar, JPEG sin transformar, sin compresión de flujos) y se prueba con PyMuPDF en la fase 4 y con Chrome, Edge, Acrobat y el visor del celular a mano. Imprimir desde el navegador queda como alternativa siempre |
+| El PDF propio se ve bien en un lector y mal en otro | Se usa lo más básico y estable del formato (PDF 1.4, fuentes estándar, JPEG sin transformar, sin compresión de flujos) y se prueba con pdf.js en `tests/` (antes, con PyMuPDF en la fase 4) y con Chrome, Edge, Acrobat y el visor del celular a mano. Imprimir desde el navegador queda como alternativa siempre |
 | Un centavo de diferencia entre pantalla y PDF | Los totales se calculan una sola vez en `document_model.js` y los dos renderizadores los muestran tal cual; la prueba de la fase 4 compara el PDF con el modelo |
 | Alguien lo usa como factura y tiene un problema con la DIAN | La nota "Este documento no es una factura electrónica" va en todos los PDF y en la pantalla de Mi negocio; el nombre del proyecto no dice "factura" |
 | Se borra el historial del navegador y se pierden todos los documentos | Exportar siempre visible en Mi negocio, y un recordatorio en la lista cuando hay más de 20 documentos y no se ha exportado en 30 días (se guarda la fecha de la última exportación) |
@@ -166,3 +166,4 @@ Lo que no se pudo comprobar y las pruebas a mano están en [CONTEXTO.md](../CONT
 | 2026-12-04 | Fase 2 del encargo 2: el titular aprueba los cinco textos de `docs/03-arquitectura.md` (sección 4.2, tres cambios en 4.6 y dos líneas del árbol de la sección 8), para escribirlos al cerrar la fase; el de «Anchos» solo si Damián comprueba con pdf.js los anchos en regular y negrita («Aprobado») |
 | 2026-12-04 | Fase 2 del encargo 2: el titular aprueba la propuesta técnica revisada de Thiago con todas las decisiones anteriores («Aprobado») |
 | 2026-12-04 | Fase 2 del encargo 2: el titular aprueba el texto exacto de `docs/03-arquitectura.md` antes de implementar: una frase de la cabecera y la sección 10 «Calidad: pruebas, formato y análisis» («Aprobado») |
+| 2026-12-04 | Fase 2 del encargo 2: el titular aprueba los textos del cierre: B1 a B6 de la sección 10 de `docs/03-arquitectura.md` y, en `CONTEXTO.md` y este plan, el comando de pruebas, Deno y las menciones de PyMuPDF («Aprobado») |

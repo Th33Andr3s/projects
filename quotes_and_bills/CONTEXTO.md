@@ -57,9 +57,11 @@ Ver [docs/02-decisiones-tecnicas.md](./docs/02-decisiones-tecnicas.md), sección
 
 Desde esta carpeta, `python ../dev_server.py` y abrir http://localhost:8080 (ver CLAUDE.md 2.8). Antes de trabajar, leer `CLAUDE.md` de la raíz, este archivo y el plan.
 
+Pruebas (necesitan conexión, porque pdf.js se carga por CDN; sin ella fallan con aviso): desde esta carpeta, `python tests/run_tests.py`. Termina con código 0 (todo en verde), 1 (alguna falla o no se ejecutó ninguna) o 2 (no pudo ejecutarse). Formateador y análisis (CLAUDE.md 2.17): Deno 2.9.8, solo como herramienta de desarrollo, en `C:/Users/ServidorTh3Andr3s/dev_tools/deno-2.9.8/deno.exe`: `deno fmt --no-config --check js tests` y `deno lint --no-config js tests`. Detalle en la sección 10 de `docs/03-arquitectura.md`.
+
 ## 7. Notas técnicas que no son obvias
 
-- El PDF lo escribe `js/pdf_writer.js`, sin librerías (CLAUDE.md 2.2). Las pruebas de la fase 4 leyeron el PDF con PyMuPDF, fuera del proyecto; esas pruebas no están en el repositorio.
+- El PDF lo escribe `js/pdf_writer.js`, sin librerías (CLAUDE.md 2.2). Las pruebas de `tests/` lo leen por sus bytes y con pdf.js, que solo cargan las pruebas. Las pruebas originales de la fase 4 lo leían con PyMuPDF, fuera del proyecto, y no están en el repositorio.
 - Los totales se calculan una sola vez en `document_model.js`; la pantalla y el PDF los muestran tal cual.
 - Las multiplicaciones de dinero usan BigInt para que los valores grandes salgan exactos.
 - El contador de numeración vive aparte de la lista y solo sube.
