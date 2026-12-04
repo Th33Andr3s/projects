@@ -36,7 +36,8 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 - Último paso terminado (2026-12-03): nueva prueba de Violeta de la vuelta 3 (informe en `docs/pruebas/2026-12-03-fase-2-vuelta-3.md`, commit 35276ca). E-010 y E-011 corregidos; E-008 y E-009 siguen corregidos; los seis criterios de la fase 2 PASAN; salida de A, B y C idéntica antes y después. Nuevo defecto E-012 (Bajo), que no aparece en las muestras: una entrada que empieza con una palabra con `&`, `/` o `x.y` y cuya segunda palabra no va en mayúscula («AT&T. (2019).») se pega a una URL completa al pie de página. O-9: una palabra sola del cuerpo (por ejemplo «Conclusiones») tras una URL terminada en `/` se une a ella; es el costo de E-010. No quedan vueltas (D-35).
 - E-012 se corrige en un encargo de pulido tras el cierre (D-36).
 - Evidencia para el cierre de la fase 2 (2026-12-03), del responsable técnico, sobre f429230 (último cambio de producto dc2ca79), servido como sitio estático: RNF-01 PASA (solo GET al propio sitio, jsDelivr y cdnjs con las muestras A y C, worker incluido; novedad: `qcms_bg.wasm` de jsDelivr, una descarga de pdf.js para el color de las imágenes); RNF-09 PASA (0 errores, avisos y excepciones con A y C); RF-07 PASA con clic real.
-- Siguiente paso: cierre de la fase 2. Falta una evidencia: el titular repite el libro en su celular (D-30). Después, informe de cierre (plantilla 20.6) y «va» del titular.
+- Evidencia para el cierre de la fase 2 (2026-12-03), del titular, en un celular (criterio 5, D-30): con el libro de 142 páginas, «Fue muy rápido, menos de 5 segundos, la barra avanzo al 100». No dijo si terminó completo o mostró el aviso; el criterio se cumple con cualquiera de los dos.
+- Siguiente paso: «va» del titular al cierre de la fase 2 (informe de cierre entregado el 2026-12-03).
 - Pulido para después: primero E-012 (URL completa al pie de página que se pega a una entrada como «AT&T. (2019).»; se corrige en el primer encargo de pulido, D-36). Luego E-003 (niveles de título en la muestra A), E-004 (líneas centradas unidas), E-007 (listas «a. si.» de una palabra corta, aceptado en D-19), quitar `'unsafe-inline'` de `script-src` en la CSP, O-5 (un `]` sin escapar dentro de un pie de figura) y un comentario de más de 80 columnas en `js/markdown_converter.js`.
 - Nota (2026-12-02): la sesión «Agents Work», como responsable técnico por delegación (D-70 de `agents-work`), respondió «opción 1» a las carpetas y pidió lanzar a Violeta. No se tomó como «va»: solo cuenta la respuesta del titular en la conversación del proyecto. El titular respondió el 2026-12-03 (D-16).
 - Evidencia para el cierre (2026-12-02), del responsable técnico, que el plan asigna (sección «Criterios que no comprueba Violeta»). Probado sobre el commit 0d4fd4d, servido como sitio estático: RNF-01 (pestaña de red) PASA, solo GET sin cuerpo a la propia página, jsDelivr y cdnjs, incluido el hilo de lectura, con las muestras A y C; RNF-09 (consola) PASA, cero errores y avisos; RF-07 (aviso al salir) PASA con clic real. Si la nueva prueba de Violeta lleva a cambiar el código, se repiten. Falta el celular (titular). Pulido propuesto: quitar `'unsafe-inline'` de `script-src` en la CSP usando el hash del importmap.
@@ -67,7 +68,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 | Campo | Valor |
 |---|---|
-| Paso actual | 6. Cierre de la fase 2: falta la prueba en el celular |
+| Paso actual | 6. Cierre de la fase 2: informe entregado, espera el «va» |
 | Vuelta | 3 de 3 de la fase 2 (aprobada, D-35; la última) |
 | «va» pendiente | Cierre de la fase 2 (cuando estén las evidencias) |
 | Último agente lanzado | Violeta (aw:violeta), nueva prueba de la vuelta 3 de la fase 2, 2026-12-03; terminó |
