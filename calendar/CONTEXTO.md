@@ -16,10 +16,10 @@ Una agenda personal: calendario de mes con eventos por día (título, hora, colo
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Ninguna fase en curso |
+| Paso actual | Fase 4 del encargo 2: propuesta técnica de Thiago |
 | Vuelta | — |
-| «va» pendiente | Ninguno |
-| Último agente lanzado | Ninguno en este proyecto. Documentación migrada desde `PLAN.md` el 2026-12-04 (D-14) |
+| «Va» pendiente | Propuesta de Thiago para la fase 4 |
+| Último agente lanzado | Thiago |
 | Fecha | 2026-12-04 |
 
 ## 3. Pendiente del titular

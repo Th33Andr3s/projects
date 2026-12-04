@@ -16,10 +16,10 @@ Página para dejar algo al azar de forma justa: números en un rango, elegir de 
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Ninguno: no hay fase en curso |
+| Paso actual | Fase 4 del encargo 2: propuesta técnica de Thiago |
 | Vuelta | — |
-| «va» pendiente | Ninguno |
-| Último agente lanzado | Antonella (migración de la documentación) |
+| «Va» pendiente | Propuesta de Thiago para la fase 4 |
+| Último agente lanzado | Thiago |
 | Fecha | 2026-12-04 |
 
 ## 3. Pendiente del titular
