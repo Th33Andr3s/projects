@@ -1,10 +1,10 @@
 # CONTEXTO — Convertidor de PDF a Markdown
 
-Última actualización: 2026-12-03
+Última actualización: 2026-12-04
 
 ## 1. Qué es
 
-Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto nuevo del repositorio `projects`, con las reglas de `../CLAUDE.md` y de `GUIA_PROYECTOS.md`. El alcance se define en la entrevista.
+Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto nuevo del repositorio `projects`, con las reglas de `../CLAUDE.md` y de `GUIA_PROYECTOS.md`. El alcance, con su «Queda fuera», está en `docs/01-plan-de-trabajo.md`.
 
 ## 2. Estado actual
 
@@ -47,7 +47,8 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 - Dudas de la propuesta respondidas por el titular (D-42 a D-49) y propuesta aprobada (D-50).
 - Thiago actualizó `docs/03-arquitectura.md` con la fase 3 (commit 5afb198, 2026-12-03).
 - Último paso terminado (2026-12-03): Damián implementó los pasos 3.2 y 3.3. Fondo 3D en `js/animations.js` (Three.js 0.170.0 por `import()`, comprobación de WebGL 2 antes de cargarlo, cuatro condiciones de `shouldAnimate`, `data-animation` en el lienzo), con sus tokens en `css/styles.css`, el lienzo y el `importmap` en `index.html`, tres llamadas en `js/main.js`, `tests/animations.test.js` y la fila de Three.js en `CREDITS.md`. Fuera del proyecto, con el texto exacto aprobado: fila de 2.12 y línea del árbol de 2.4 en `../CLAUDE.md`, tarjeta en `../index.html` y `__pycache__/` en `../.gitignore`; y la descripción del `README.md`. Pruebas: 186 de 186 con `python tests/run_tests.py`; Deno sin diferencias ni avisos.
-- Siguiente paso: prueba de Violeta (criterios 1 a 4 de la fase 3, con las 14 conversiones de D-48). Pendiente en la fase: el visto bueno del titular sobre los tres `.md`, Copiar en un celular con la web en `https` (D-21) y las comprobaciones de D-49.
+- Prueba de Violeta de la fase 3 (informe `docs/pruebas/2026-12-03-fase-3.md`, commit 4461e55): criterios 1 a 4 PASAN (criterio 1 medido según D-48 en tres corridas); textos de D-43 a D-47 literales; fases 1 y 2 siguen cumpliéndose; salidas de A, B y C idénticas; 186 de 186, 183 de 183 y 20 de 20. Un hallazgo de documentación, E-013 (Bajo), corregido por Antonella el 2026-12-04.
+- Siguiente paso: el responsable técnico repite RNF-01, RNF-09 y RF-07; el titular publica y comprueba los criterios 5 y 6 y lo de D-49; después, el cierre de la fase 3.
 - Nota (2026-12-02): la sesión «Agents Work», como responsable técnico por delegación (D-70 de `agents-work`), respondió «opción 1» a las carpetas y pidió lanzar a Violeta. No se tomó como «va»: solo cuenta la respuesta del titular en la conversación del proyecto. El titular respondió el 2026-12-03 (D-16).
 - Evidencia para el cierre (2026-12-02), del responsable técnico, que el plan asigna (sección «Criterios que no comprueba Violeta»). Probado sobre el commit 0d4fd4d, servido como sitio estático: RNF-01 (pestaña de red) PASA, solo GET sin cuerpo a la propia página, jsDelivr y cdnjs, incluido el hilo de lectura, con las muestras A y C; RNF-09 (consola) PASA, cero errores y avisos; RF-07 (aviso al salir) PASA con clic real. Si la nueva prueba de Violeta lleva a cambiar el código, se repiten. Falta el celular (titular). Pulido propuesto: quitar `'unsafe-inline'` de `script-src` en la CSP usando el hash del importmap.
 
@@ -77,15 +78,17 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 3: Damián terminó los pasos 3.2 y 3.3; Violeta prueba (3.4) |
+| Paso actual | Fase 3: Violeta da por buenos los criterios 1 a 4 (informe `docs/pruebas/2026-12-03-fase-3.md`); faltan los criterios 5 y 6 y D-49, del titular |
 | Vuelta | — |
 | «va» pendiente | Encargo a Thiago para poner al día frases viejas y el árbol de `03-arquitectura.md` |
-| Último agente lanzado | Violeta (aw:violeta), prueba de la fase 3, 2026-12-03; en curso |
-| Fecha | 2026-12-03 |
+| Último agente lanzado | Violeta (aw:violeta), prueba de la fase 3, 2026-12-03; terminada |
+| Fecha | 2026-12-04 |
 
 ## 3. Pendiente del titular
 
+- En la fase 3, el visto bueno sobre los tres `.md` de las muestras (criterio 5).
 - En la fase 3, con la web publicada en `https`, probar Copiar en un celular (D-21).
+- En la fase 3, con la web publicada, la consola con la CSP (RNF-09) y el fondo en un celular: se ve y se queda quieto al convertir (D-49). También puede hacerlo el responsable técnico.
 
 ## 4. Decisiones abiertas
 
@@ -108,7 +111,7 @@ Leer `GUIA_PROYECTOS.md`, `../CLAUDE.md`, este archivo y `docs/02-decisiones-tec
 
 Pruebas (necesitan conexión, porque pdf.js se carga por CDN; sin ella fallan con aviso, D-10): desde esta carpeta, `python tests/run_tests.py`. Lanza `../dev_server.py` en el puerto 8137 y Chrome sin ventana, y termina con código 0 (todo en verde), 1 (alguna falla) o 2 (no pudo ejecutarse). Formateador y análisis: Deno 2.9.8, solo como herramienta de desarrollo en `C:/Users/ServidorTh3Andr3s/dev_tools/deno-2.9.8/deno.exe`: `deno fmt --no-config index.html css js tests` y `deno lint --no-config js tests`.
 
-Pruebas de extremo a extremo de Violeta (D-16), también con conexión y con las tres muestras del titular en su equipo: `python tests/e2e/test_acceptance.py`, en los puertos 8138 y 9238. Forman parte del cierre de cada fase. Con el pulido de D-38 pasan todas, incluidas las de E-007 y E-012, que fallaban a propósito.
+Pruebas de extremo a extremo de Violeta (D-16), también con conexión y con las tres muestras del titular en su equipo: `python tests/e2e/test_acceptance.py`, en los puertos 8138 y 9238. Forman parte del cierre de cada fase. Con el pulido de D-38 pasan todas, incluidas las de E-007 y E-012, que fallaban a propósito. Las de lo que la fase 3 cambia fuera del proyecto (`../CLAUDE.md`, `../index.html`, `../.gitignore` y el `README.md`) están en `python tests/e2e/test_phase_three_outside.py`.
 
 ## 7. Notas técnicas que no son obvias
 

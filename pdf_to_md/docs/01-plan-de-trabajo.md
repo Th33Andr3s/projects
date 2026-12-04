@@ -215,4 +215,7 @@ Las muestras están en el equipo del titular y no entran al repositorio.
 | 2026-12-03 | Fase 3, criterio 6: Copiar en un celular con la web publicada (D-21) | 2026-12-03, D-21 |
 | 2026-12-03 | «Criterios que no comprueba Violeta»: fase 2, criterio 5, el libro en un celular | 2026-12-03, D-30 |
 | 2026-12-03 | Pasos 2.2 a 2.5 implementados (Damián); pendiente la prueba de Violeta (2.6) | Sin cambio de alcance |
+| 2026-12-03 | Fase 3, criterio 1: cómo se mide «no es más lenta» (7 conversiones con fondo y 7 sin él, alternadas) | 2026-12-03, D-48 |
+| 2026-12-03 | «Criterios que no comprueba Violeta»: consola de la web publicada con la CSP y el fondo en un celular | 2026-12-03, D-49 |
 | 2026-12-03 | Pasos 3.2 y 3.3 implementados (Damián); pendiente la prueba de Violeta y el paso 3.4 | Sin cambio de alcance |
+| 2026-12-04 | Prueba de Violeta de la fase 3: criterios 1 a 4 pasan; faltan los criterios 5 y 6 y D-49, del titular | Sin cambio de alcance |
