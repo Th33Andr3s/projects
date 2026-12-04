@@ -219,7 +219,8 @@ Reglas:
 - Toda la lógica lleva pruebas en `tests/`. Sin Node ni npm, las pruebas se ejecutan en el navegador.
 - `CREDITS.md` existe si el proyecto usa cualquier librería o recurso de terceros (Font Awesome, Three.js, Lottie, Inter, Supabase, imágenes).
 - No se crean subcarpetas fuera de las definidas.
-- Excepción: `pdf_to_md` tiene además `tests/e2e/`, con las pruebas de extremo a extremo, y `docs/pruebas/`, con un informe de prueba por fecha.
+- Todo proyecto con pruebas en `tests/` tiene `docs/pruebas/`, con un informe de prueba por fecha.
+- Excepción: `pdf_to_md` tiene además `tests/e2e/`, con las pruebas de extremo a extremo.
 
 ## 2.6 Aislamiento total entre proyectos
 
