@@ -31,7 +31,7 @@ Toda la lógica vive en `js/random_tools.js` como funciones puras que reciben la
 ### 1.5 Textos
 - `format_result(result)`: números separados por coma y espacio; nombres igual; mezcla numerada "1. Ana"; equipos "Equipo 1: Ana, Luis"; dados "4 + 6 = 10" (un solo dado: "4"); monedas "Cara, Sello". Es lo que se muestra, se copia y va al historial.
 
-Los valores de comprobación de estas funciones están en [01-plan-de-trabajo.md](./01-plan-de-trabajo.md), sección 5.
+Los valores de comprobación de estas funciones están en [01-plan-de-trabajo.md](./01-plan-de-trabajo.md), sección 5. Desde la fase 4 del encargo 2 (2026-12-04) se prueban en `tests/` (sección 3).
 
 ## 2. Estructura de archivos del proyecto
 
@@ -45,7 +45,9 @@ random_generator/
 ├── docs/
 │   ├── 01-plan-de-trabajo.md
 │   ├── 02-decisiones-tecnicas.md
-│   └── 03-arquitectura.md # Este documento
+│   ├── 03-arquitectura.md # Este documento
+│   └── pruebas/           # Un informe de prueba por fecha
+├── tests/                 # Pruebas de la lógica (sección 3)
 ├── css/
 │   └── styles.css         # Todos los estilos
 ├── js/
@@ -59,4 +61,221 @@ random_generator/
 
 Sin `config.js` (no usa Supabase) y sin `lottie/` ni `img/` (no los necesita). `random_tools.js` es la división de `main.js` que permite 2.5: toda la lógica que se puede probar sin pantalla va ahí.
 
-Nota de la migración: en el árbol original, el lugar de `CONTEXTO.md` y `docs/` lo ocupaba `PLAN.md`. Hoy el proyecto no tiene `tests/` ni `CREDITS.md`, que 2.5 pide (auditoría del repositorio del 2026-12-04); quedan fuera de esta migración. `CREDITS.md` se agregó el 2026-12-04 (encargo 2, fase 1).
+Nota de la migración: en el árbol original, el lugar de `CONTEXTO.md` y `docs/` lo ocupaba `PLAN.md`. Al migrar, el proyecto no tenía `tests/` ni `CREDITS.md`, que 2.5 pide (auditoría del repositorio del 2026-12-04). `CREDITS.md` se agregó el 2026-12-04 (encargo 2, fase 1) y `tests/`, en la fase 4 del encargo 2 (sección 3).
+
+## 3. Calidad: pruebas, formato y análisis
+
+Diseño aprobado por el titular el 2026-12-04 (fase 4 del encargo 2, D-15; cada decisión está en el registro de cambios de [01-plan-de-trabajo.md](./01-plan-de-trabajo.md)). El método es el de las fases 2 y 3 del encargo, copiado a este proyecto (CLAUDE.md 2.6): nada se comparte con otros proyectos.
+
+### 3.1 Estructura de `tests/`
+
+```
+random_generator/tests/
+├── index.html                  # Página de resultados
+├── test_runner.js              # Ejecutor propio: test(), comprobaciones y veredicto
+├── run_tests.py                # Lanzador: ejecuta la página sin abrir un navegador a mano
+├── page_driver.js              # Ayudante: abre la página real en un iframe y la maneja por sus id
+├── random_tools.test.js        # Fuente por rechazo, números, lista, dados, monedas y textos de js/random_tools.js
+├── page.test.js                # Lo que hace js/main.js: pestañas, avisos, resultado, historial y copiar
+└── storage_and_limits.test.js  # Lo guardado en localStorage y los topes, por la página
+```
+
+- El ejecutor es propio y no usa ninguna librería de pruebas (CLAUDE.md 2.2). La página de pruebas no carga ninguna librería, así que `CREDITS.md` no cambia.
+- `test_runner.js` y `run_tests.py` son copias de los de la fase 3 del encargo, idénticas byte a byte a las de `financial_calculator`. El lanzador toma el nombre del proyecto de su carpeta, sin llevarlo escrito.
+- Las pruebas importan `../js/random_tools.js` tal como está: sus funciones reciben la fuente de azar como parámetro (D-03).
+- `js/main.js` no exporta nada y arranca al cargarse, así que no se puede importar. Se prueba por la página real (3.5), sin reorganizar el código.
+- Comentarios en inglés y nombres en snake_case (CLAUDE.md 1.2 y 1.3). Los nombres de las pruebas y los textos de la página de pruebas van en español, porque se ven en pantalla.
+- Con el azar, las pruebas comprueban reglas y no resultados fijos (3.7). La hora del historial se fija (3.6), así que ninguna prueba depende del momento en que se ejecuta.
+- Cada valor esperado se calcula aparte, a mano o con otra herramienta, nunca con el propio código, y se anota de dónde sale.
+- El número de pruebas no se escribe aquí: lo da el lanzador (`PASS n/n`) y queda en el informe de [docs/pruebas/](./pruebas/).
+
+### 3.2 Contrato de la página de pruebas
+
+`tests/index.html` carga `test_runner.js` y los archivos de su lista `TEST_FILES`. Al terminar:
+
+- Muestra arriba el veredicto y, debajo, primero las pruebas que fallan, con su motivo, y luego el resto, agrupadas por archivo. Cada línea dice `PASS` o `FAIL` en texto, además del color.
+- Pone el veredicto en el **título de la página**: `PASS 14/14` si todas pasan, o `FAIL 2/14: nombre de la prueba; nombre de la otra` si alguna falla. Las cifras son un ejemplo del formato.
+- **Cero pruebas ejecutadas es `FAIL`.** También un error sin capturar, una promesa rechazada sin capturar o un archivo de pruebas que no carga.
+- Cada prueba tiene un tope de 30 segundos.
+- Un archivo de pruebas nuevo solo se ejecuta si se añade a `TEST_FILES`. Al añadirlo se comprueba que el total de pruebas sube.
+
+### 3.3 Lanzador
+
+Un solo comando, desde la carpeta del proyecto:
+
+```
+python tests/run_tests.py
+```
+
+Lo que hace `tests/run_tests.py`, solo con la biblioteca estándar de Python:
+
+1. Pide al sistema un puerto libre y arranca `../dev_server.py` en él.
+2. Arranca Chrome sin ventana, con un perfil temporal fuera del repositorio y `--remote-debugging-port=0`, y lee el puerto de depuración en el archivo `DevToolsActivePort` de ese perfil.
+3. Consulta el título de la página de pruebas por el puerto de depuración hasta que empieza por `PASS` o `FAIL`, y lo imprime.
+4. Detiene Chrome y el servidor que él mismo arrancó, borra el perfil temporal y comprueba que terminaron.
+
+| Código de salida | Significado |
+|---|---|
+| 0 | Todas las pruebas pasan |
+| 1 | Alguna falla, o no se ejecutó ninguna |
+| 2 | Tiempo agotado (60 segundos), no se encontró Chrome o un proceso no terminó |
+
+- Los puertos se eligen en cada corrida: no hay puertos fijos.
+- Chrome se busca en su ruta de instalación habitual. Se puede pasar otra ruta como primer argumento.
+- El lanzador solo detiene los procesos que arrancó.
+- Las pruebas no necesitan internet: no cargan ninguna librería y no dependen de las que carga la página.
+- Para ver el detalle de un fallo en pantalla: `python ../dev_server.py` y abrir `http://localhost:8080/tests/`.
+
+### 3.4 Qué se prueba y de dónde salen los valores
+
+Los casos de `random_tools.js` son los valores de comprobación de [01-plan-de-trabajo.md](./01-plan-de-trabajo.md), sección 5, que desde esta fase se prueban en `tests/`.
+
+`tests/random_tools.test.js` comprueba:
+
+- **Con fuentes escritas en la prueba** (siempre 0, siempre el máximo y una lista en orden): números, dados, monedas, mezcla y equipos, y los límites que cada función pide a la fuente.
+- **El rechazo** de `create_random_source`, con un `crypto` falso que entrega valores del sobrante (3.7).
+- **Con la fuente real:** números sin repetir que cubren el rango entero, y la prueba estadística del plan (3.7).
+- **Lista, validación y textos:** `parse_list`, `validate_numbers` (con el rango de 2.000.000.001 valores) y `format_result`.
+
+`tests/page.test.js` comprueba, por la página:
+
+- Las tres pestañas con el azar real, por sus reglas: rango, sin repetir, orden, tamaños de los equipos, quitar al elegido y suma de los dados.
+- Los avisos, que no borran el resultado anterior.
+- La tirada con animación y sin ella (3.6).
+- El historial con su hora fija, Copiar, Copiar historial y Borrar historial.
+
+`tests/storage_and_limits.test.js` comprueba, por la página:
+
+- Abrir con lo guardado, con datos dañados y con la clave renombrada (`random_generator_last`).
+- Los topes, justo en el borde y uno más allá: ±1.000.000.000, cantidad de 1.000, rango de 2.000 y de 2.001 valores sin repetir, de 2 a 20 equipos, 10 dados o monedas, historial de 50 tiradas, texto de 300 caracteres y lista de 50 KB.
+
+### 3.5 Pruebas por la página real
+
+`tests/page_driver.js` abre `../index.html` en un `iframe` dentro de la página de pruebas. Las pruebas escriben en los campos por su `id`, lanzan los mismos eventos que una persona y leen el resultado en pantalla. Así se prueba `js/main.js` por lo que la persona ve, sin exportar ni mover ninguna función.
+
+- **Dependen de los `id` del HTML.** Si se renombra uno, la prueba falla con un aviso claro.
+- **Comparan textos exactos de pantalla.** Un cambio de texto hecho a propósito obliga a cambiar la prueba.
+- **No dependen del orden:** cada prueba abre la página de nuevo, con lo guardado que ella misma siembra.
+- **`localStorage`:** la página bajo prueba comparte el de la página de pruebas. El ayudante guarda lo que había antes de abrir el `iframe` y lo repone al terminar. Con el lanzador no hace falta: usa un perfil temporal y un puerto distinto en cada corrida.
+- **Portapapeles:** `element.click()` no cuenta como gesto de la persona. La prueba sustituye `navigator.clipboard.writeText` dentro del `iframe` por una función que guarda el texto, y comprueba qué se copia.
+- El `iframe` carga también Font Awesome y Three.js, como la página real. Las pruebas no los usan y pasan aunque no carguen.
+
+### 3.6 Sustituciones dentro del `iframe`
+
+Además del portapapeles, el ayudante sustituye estas piezas del navegador dentro del `iframe`, después de cargar la página. El código de la página busca cada una por su nombre en el momento de usarla, así que no hace falta tocar `js/`. Cada `iframe` es nuevo: nada pasa de una prueba a otra.
+
+| Qué se sustituye | Para qué |
+|---|---|
+| `Date` | Fija la hora que se anota en el historial |
+| `matchMedia` | Fija la preferencia de movimiento reducido, en los dos sentidos: con ella el resultado sale al instante y sin ella espera la tirada |
+| `setTimeout` | Se anotan los temporizadores que pide la página, que siguen funcionando. Así se comprueba que la tirada pide 600 ms |
+| `Storage.prototype.setItem` | Lanza un error, para comprobar que la página sigue funcionando si no puede guardar |
+
+- La hora fija se construye con números locales, para que valga en cualquier zona horaria.
+- Chrome sin ventana hereda de Windows la preferencia de movimiento reducido: por eso se fija siempre, y no se deja la del equipo.
+
+### 3.7 Azar
+
+Decisión del titular (2026-12-04): con el azar del sistema, las pruebas comprueban reglas y no resultados fijos, más una fuente dirigida que vigila el rechazo.
+
+- **Reglas con el azar real.** Lo que debe cumplirse salga lo que salga. No pueden fallar por azar. Si una falla, el mensaje incluye el resultado que la rompió, porque con el azar real no hay semilla que imprimir.
+- **Fuentes escritas en la prueba.** `random_tools.js` recibe la fuente como parámetro (D-03). Con una fuente conocida, el resultado es exacto y se compara con los valores del plan.
+- **El rechazo.** Las reglas no ven si falta: en un dado de 6 caras, el sesgo sería de cerca de 1 entre 700 millones. Se vigila con un `crypto` falso que entrega valores del sobrante: la fuente debe descartarlos y pedir otro.
+- **La prueba estadística del plan** (sección 5) entra, con sus márgenes: 60.000 tiradas de un dado de 6 (cada cara entre 9.000 y 11.000), 100.000 `random_below(3)` (cada valor entre 31.000 y 35.600) y 20.000 mezclas de tres elementos (cada permutación entre 2.900 y 3.800). El margen más estrecho está a 8,2 desviaciones típicas: puede fallar por azar menos de 1 vez entre 10^15 (cálculo con la aproximación normal, 2026-12-04). Detecta errores gruesos, como una cara que no sale; no detecta que falte el rechazo.
+- Las pruebas de reglas no demuestran que el azar sea uniforme.
+
+### 3.8 Control negativo
+
+Para comprobar que las pruebas vigilan algo, se rompe la lógica a propósito sobre una copia fuera del repositorio (la carpeta del proyecto y `dev_server.py`), un defecto cada vez, y el lanzador debe salir con código 1:
+
+- **`random_tools.js`:** en «sin repetir», sacar números sueltos en lugar de mezclar el rango.
+- **`main.js`:** `ROLL_MILLISECONDS` de 600 a 500.
+- **La hora fija:** sin sustituir `Date`, la prueba del historial falla.
+- **Los topes:** cada tope de 3.4 se mueve en una unidad y debe caer la prueba de su borde.
+- **El propio lanzador:** con cero archivos de prueba debe salir con código 1.
+
+### 3.9 Formato y análisis estático
+
+Las reglas y los comandos están en CLAUDE.md 2.17 (Deno 2.9.8, solo como herramienta de desarrollo, sin archivo de configuración). La ruta donde está instalado va en la sección 6 de [CONTEXTO.md](../CONTEXTO.md). Lo propio de este proyecto:
+
+- Se aplican a `js/` y a `tests/`. El `index.html` y el `css/` del proyecto quedan fuera.
+- El ancho de línea es el de fábrica, 80 caracteres.
+- No se desactiva ninguna regla de análisis.
+- `tests/run_tests.py` queda fuera de Deno, que no trata Python. Solo se comprueba que compila, con `python -m py_compile tests/run_tests.py`.
+- En el código se escribe `globalThis` en lugar de `window`. Eran 8 usos (6 en `animations.js` y 2 en `main.js`), que el análisis marcaba con 10 avisos (8 de `no-window` y 2 de `no-window-prefix`). En una página los dos nombres son el mismo objeto.
+- El análisis no marcaba nada más: no hay variables sin usar.
+- No hay ninguna excepción de formato.
+
+### 3.10 Comprobar que un cambio de formato o de comentarios no cambió el código
+
+Antes y después del cambio se genera, en una carpeta temporal fuera del repositorio, el paquete minificado de la página:
+
+```
+deno bundle --no-config --minify --platform browser --external three -o <carpeta temporal>/antes.min.js js/main.js
+```
+
+Los dos archivos deben ser idénticos byte a byte. El minificado quita los comentarios y el formato, así que solo queda el código.
+
+- Se usa en el commit de formato y en el de traducción de comentarios de `js/`.
+- No vale para el commit de `globalThis`, que sí altera el código: ese se revisa leyendo su diff, que debe tocar solo esos sitios, y con las pruebas y la página.
+- La comprobación tiene su control negativo: al cambiar una constante en la copia, el paquete deja de ser idéntico.
+- `deno bundle` solo se usa para esta comprobación. Nada de lo que genera entra al repositorio ni se publica (CLAUDE.md 2.7).
+
+### 3.11 Traducción de los comentarios al inglés
+
+Los comentarios de `js/`, de `index.html` y de `css/` se traducen al inglés (CLAUDE.md 1.2).
+
+- Solo cambia el texto de los comentarios: ni el código ni los textos en español que ve la persona.
+- Se conserva el porqué de cada comentario. Los nombres de la interfaz se citan tal cual y las referencias (`CLAUDE.md 2.10`) se conservan.
+- En `js/`, las líneas de comentario se parten a 80 caracteres, porque el formateador no las reparte.
+- Las líneas `//` vacías que separan párrafos se conservan. Hoy suman 2 en `js/`.
+- No son comentarios y no se traducen: «Cara» y «Sello» y los mensajes en español de `random_tools.js` y `main.js`.
+
+Cómo se verifica:
+
+1. **El código no cambió.** En `js/`, con la comprobación de 3.10. En `index.html` y `css/`, quitando los comentarios de la copia de antes y de la de después: lo que queda debe ser idéntico.
+2. **No queda español en los comentarios.** Se extraen las líneas de comentario y se buscan tildes, `ñ`, `¿`, `¡` y una lista corta de palabras frecuentes. Es un filtro, no una prueba.
+3. **No se perdió ninguna línea `//` vacía.** Se cuentan por archivo antes y después: deben coincidir. El paquete minificado no lo detecta.
+4. **La traducción es fiel.** Quien prueba lee el diff del commit, que solo tiene comentarios.
+5. El formato y el análisis de 3.9 siguen sin diferencias ni advertencias.
+
+### 3.12 Orden de los commits de la fase
+
+Un cambio lógico por commit, para que cada uno se pueda revisar y comprobar por separado:
+
+1. Las pruebas de `tests/`, en verde sobre el `js/` sin tocar.
+2. `window` por `globalThis`.
+3. El formato de `js/`.
+4. La traducción de los comentarios.
+5. Los documentos.
+
+Después de cada uno se ejecutan las pruebas. En el 3 y en el 4 se hace además la comprobación de 3.10.
+
+### 3.13 Lo que esta vía no cubre y lo que se comprobó
+
+No cubre:
+
+- **Otros navegadores y el celular.** Las pruebas solo se ejecutan en Chrome de escritorio. Las pruebas a mano siguen en la sección 3 de [CONTEXTO.md](../CONTEXTO.md).
+- **La consola de la página y el fondo 3D.** Se revisan aparte, al probar la fase.
+- **La cobertura.** No se mide; la suplen la lista de 3.4 y el control negativo de 3.8.
+- **Que el azar sea uniforme.** Las reglas y la prueba estadística no lo demuestran (3.7).
+- **Otra zona horaria.** Las pruebas solo se han ejecutado en la del equipo.
+
+Comprobado el 2026-12-04, antes de implementar, con prototipos temporales fuera del repositorio (Chrome 158, Python 3.14.7, Deno 2.9.8):
+
+- La página real se deja manejar dentro de un `iframe` con el ejecutor y el lanzador sin modificar, y el lanzador da código 0 con todo en verde.
+- Reglas con el azar real: 10 números sin repetir entre 1 y 10, ordenados.
+- La hora fija en el historial.
+- La tirada con animación (pide 600 ms) y sin ella.
+- Los tres primeros defectos de 3.8 hacen fallar al menos una prueba, uno cada vez.
+- El paquete minificado es idéntico antes y después de formatear.
+- Con `globalThis`, el análisis termina sin advertencias y el formato sin diferencias.
+
+Falta comprobar al implementar:
+
+- Las pruebas completas de 3.4: los prototipos cubrieron una o dos por técnica.
+- Los topes de 3.4 con su control negativo en el borde.
+- La prueba estadística y el `crypto` falso de `create_random_source`.
+- El fallo al guardar: se probó en otro proyecto de la fase, no en este.
+- Las pruebas sin conexión real, desconectando la red.
+- La traducción de los comentarios, con las cinco comprobaciones de 3.11.
