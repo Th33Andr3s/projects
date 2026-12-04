@@ -22,3 +22,7 @@ Registro de decisiones (plantilla 20.3 de `GUIA_PROYECTOS.md`). D-01 a D-08 vien
 ## Decisiones abiertas
 
 Sin registro en el PLAN.md original.
+
+| ID | Fecha | Decisión abierta | Contexto |
+|---|---|---|---|
+| O-01 | 2026-12-04 | Escribir el documento de arquitectura completo de este proyecto (estructura de archivos, generación, entropía y niveles) | La auditoría del repositorio del 2026-12-04 vio que el proyecto no tiene `docs/03-arquitectura.md`. En la fase 4 del encargo 2 se crea solo con la sección de calidad; el resto queda abierto |
