@@ -161,3 +161,4 @@ Lo que no se pudo comprobar y las pruebas a mano están en [CONTEXTO.md](../CONT
 | 2026-12-04 | Fase 2 del encargo 2: el titular decide corregir en esta fase los dos desfases entre `docs/03-arquitectura.md` (secciones 4.2 y 4.6) y el código, con el texto exacto mostrado antes de escribirlo («Opción 1, corregir») |
 | 2026-12-04 | Fase 2 del encargo 2: el titular aprueba cambiar `window` por `globalThis` en los 16 sitios de `js/` que marca `deno lint`, en un commit propio, para dejar el análisis en cero sin desactivar reglas («Si, apruebo») |
 | 2026-12-04 | Fase 2 del encargo 2: el titular decide conservar las 16 columnas de las dos tablas de anchos de `pdf_writer.js` con un comentario `// deno-fmt-ignore` sobre cada una («Opción 1») |
+| 2026-12-04 | Fase 2 del encargo 2: el titular elige el ancho de línea de fábrica del formateador, 80 caracteres, con el mismo comando que `pdf_to_md` («La 1») |
