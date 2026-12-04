@@ -1,0 +1,55 @@
+# CONTEXTO — Calendario
+
+Última actualización: 2026-12-04
+
+## 1. Qué es
+
+Una agenda personal: calendario de mes con eventos por día (título, hora, color, notas y repetición semanal, mensual o anual), los festivos de Colombia calculados con la ley y una lista de próximos eventos. Se guarda solo en el navegador, con Exportar e Importar en JSON. Proyecto del repositorio `projects`, con las reglas de `../CLAUDE.md` y de `GUIA_PROYECTOS.md`. El alcance está en `docs/01-plan-de-trabajo.md`.
+
+## 2. Estado actual
+
+- Fase en curso: ninguna. Las fases 1 a 4 figuran como hechas y la fase 5 como «Hecha (las pruebas en celular, de descarga y en GitHub Pages quedan para la persona dueña)» en el `PLAN.md` original (`docs/01-plan-de-trabajo.md`, sección 4).
+- Último paso terminado (2026-12-04): documentación migrada desde `PLAN.md` a este archivo y a `docs/` (D-14).
+- Siguiente paso: sin registro en el PLAN.md original. Lo decide el titular.
+
+### Estado de la cadena
+
+| Campo | Valor |
+|---|---|
+| Paso actual | Ninguna fase en curso |
+| Vuelta | — |
+| «va» pendiente | Ninguno |
+| Último agente lanzado | Ninguno en este proyecto. Documentación migrada desde `PLAN.md` el 2026-12-04 (D-14) |
+| Fecha | 2026-12-04 |
+
+## 3. Pendiente del titular
+
+- Las seis pruebas a mano de `docs/01-plan-de-trabajo.md` (sección 6, «Pruebas que solo se pueden hacer a mano»). La fase 5 dejó las de celular, descarga y GitHub Pages para la persona dueña. El `PLAN.md` original no registra su resultado.
+
+## 4. Decisiones abiertas
+
+Ver `docs/02-decisiones-tecnicas.md`. Ninguna registrada en el `PLAN.md` original.
+
+## 5. Mapa de documentos
+
+| Documento | Para qué |
+|---|---|
+| `CONTEXTO.md` | Este archivo: estado y cómo retomar |
+| `README.md` | Qué es y cómo se ejecuta en local |
+| `docs/01-plan-de-trabajo.md` | Visión, alcance, fases, cierre con el checklist de CLAUDE.md 2.11, riesgos y registro de cambios |
+| `docs/02-decisiones-tecnicas.md` | Decisiones tomadas y abiertas, y aprobaciones del titular |
+| `docs/03-arquitectura.md` | Reglas de fechas (secciones 4.1 a 4.4: cuadrícula, festivos de Colombia, repeticiones y valores de comprobación), diseño visual y animación, y estructura de archivos |
+
+## 6. Cómo retomar el trabajo
+
+Leer `GUIA_PROYECTOS.md`, `../CLAUDE.md`, este archivo y `docs/02-decisiones-tecnicas.md`.
+
+Ejecución local: desde esta carpeta, `python ../dev_server.py` y abrir http://localhost:8080 (ver CLAUDE.md 2.8).
+
+Pruebas: sin registro en el PLAN.md original de cómo ejecutarlas. El proyecto no tiene carpeta `tests/`; el `PLAN.md` dice que la fase 2 corre una prueba automática con los valores de 4.4, pero no dice dónde está.
+
+## 7. Notas técnicas que no son obvias
+
+- Las fechas son textos `AAAA-MM-DD` en hora local; nunca se usa `new Date("AAAA-MM-DD")`, que lo interpreta en UTC (`docs/03-arquitectura.md`, 4.1).
+- Los comentarios de `js/dates.js` y `js/events.js` citan «PLAN.md, sección 4.4». Ese texto está ahora en `docs/03-arquitectura.md`, con el mismo número. Los comentarios no se cambiaron en la migración, porque no se toca código.
+- Del `PLAN.md` original: «si se sirve otra carpeta en el mismo puerto de `localhost`, el navegador puede mostrar archivos guardados de la carpeta anterior. `dev_server.py` no tiene este problema porque no deja guardar copias.»
