@@ -1,9 +1,9 @@
 # Arquitectura y sistema de diseño — Convertidor de PDF a Markdown
 
-Última actualización: 2026-12-03 (propuesta de la fase 3, D-50: fondo 3D con Three.js, con las respuestas D-42 a D-49; antes, pulido de D-38: sección 5.9 y resultado de la política de seguridad en la sección 6; antes, propuesta de la fase 2: lectura ampliada de pdf.js, formato, índice, imágenes, tablas y notas al pie; avisos de D-31 a D-33)
-Estado: refleja la propuesta técnica y de diseño de la fase 1, aprobada el 2026-12-02 (D-07 en `02-decisiones-tecnicas.md`); la de la fase 2, aprobada el 2026-12-03 (D-24), con las respuestas del titular a sus dudas (D-25 a D-29 y D-31 a D-33); y la de la fase 3, aprobada el 2026-12-03 (D-50), con las respuestas del titular a sus dudas (D-42 a D-49). Las fases 1 y 2 están implementadas y cerradas (D-22 y D-37), y el pulido terminó (D-40); sus resultados medidos están en los informes de `pruebas/`. Los pasos 3.2 y 3.3 de la fase 3 están implementados (Damián, 2026-12-03) y falta la prueba de Violeta: lo que este documento dice de la fase 3 es el diseño aprobado, y el código lo sigue salvo lo anotado en el informe de Damián (`--color_scene` se define como `var(--color_accent)`, que vale lo mismo que la tabla de 7.8).
+Última actualización: 2026-12-04 (puesta al día de D-51: frases de antes de implementar en 5.2, 5.9, 6, 8.1 y 10, y árbol de la sección 3 con `tests/e2e/` y `docs/pruebas/`; antes, propuesta de la fase 3, D-50: fondo 3D con Three.js, con las respuestas D-42 a D-49; antes, pulido de D-38: sección 5.9 y resultado de la política de seguridad en la sección 6; antes, propuesta de la fase 2: lectura ampliada de pdf.js, formato, índice, imágenes, tablas y notas al pie; avisos de D-31 a D-33)
+Estado: refleja la propuesta técnica y de diseño de la fase 1, aprobada el 2026-12-02 (D-07 en `02-decisiones-tecnicas.md`); la de la fase 2, aprobada el 2026-12-03 (D-24), con las respuestas del titular a sus dudas (D-25 a D-29 y D-31 a D-33); y la de la fase 3, aprobada el 2026-12-03 (D-50), con las respuestas del titular a sus dudas (D-42 a D-49). Las fases 1 y 2 están implementadas y cerradas (D-22 y D-37), y el pulido terminó (D-40); sus resultados medidos están en los informes de `pruebas/`. Los pasos 3.2 y 3.3 de la fase 3 están implementados (Damián, 2026-12-03) y Violeta dio por buenos los criterios 1 a 4 (`pruebas/2026-12-03-fase-3.md`); faltan los criterios 5 y 6 y las comprobaciones de D-49, con la web publicada. Lo que este documento dice de la fase 3 es el diseño aprobado, y el código lo sigue salvo lo anotado en el informe de Damián (`--color_scene` se define como `var(--color_accent)`, que vale lo mismo que la tabla de 7.8).
 
-Fuentes: `01-plan-de-trabajo.md` (RF-01 a RF-16, RNF-01 a RNF-10), `02-decisiones-tecnicas.md` (D-01 a D-07, D-24 a D-29, D-31 a D-33, D-38, D-39 y D-41 a D-50) y `../../CLAUDE.md`.
+Fuentes: `01-plan-de-trabajo.md` (RF-01 a RF-16, RNF-01 a RNF-10), `02-decisiones-tecnicas.md` (D-01 a D-07, D-16, D-22, D-24 a D-29, D-31 a D-33, D-37 a D-40 y D-41 a D-51) y `../../CLAUDE.md`.
 
 En este documento, **comprobado** quiere decir que se ejecutó o se midió; **leído**, que se dedujo del código o de la documentación; **hipótesis**, que falta probarlo.
 
@@ -110,7 +110,7 @@ Comprobado el 2026-12-03 con un prototipo temporal fuera del repositorio (copia 
 
 En ese computador no hay diferencia medible: las series varían entre sí unos 100 ms por ruido. Detener el fondo lo pide RF-16; donde puede pesar es en un celular (hipótesis, no medido).
 
-**El prototipo no es el código final.** Las cifras son indicativas: Violeta mide sobre lo que escriba Damián (sección 8.2).
+**El prototipo no es el código final.** Las cifras de arriba son las del prototipo. Violeta midió sobre el código final, como fija D-48, en tres corridas: la mediana con fondo quedó dentro del rango sin fondo en las tres, con una diferencia entre medianas de -9 a +48 ms (`pruebas/2026-12-03-fase-3.md`). Es indicativo: Chrome sin ventana usa WebGL por software.
 
 ## 2. Componentes
 
@@ -214,7 +214,7 @@ El PDF sin texto no es un error de lectura: lo decide `main.js` con el resultado
 
 ## 3. Estructura de carpetas
 
-La de 2.5 de `../../CLAUDE.md`. Archivos de las fases 1, 2 y 3:
+La de 2.5 de `../../CLAUDE.md`, con las dos carpetas que su excepción autoriza solo en este proyecto: `tests/e2e/` y `docs/pruebas/` (D-16). Archivos de las fases 1, 2 y 3:
 
 ```
 pdf_to_md/
@@ -225,7 +225,8 @@ pdf_to_md/
 ├── docs/
 │   ├── 01-plan-de-trabajo.md
 │   ├── 02-decisiones-tecnicas.md
-│   └── 03-arquitectura.md
+│   ├── 03-arquitectura.md
+│   └── pruebas/              # Un informe de prueba por fecha (D-16)
 ├── css/
 │   └── styles.css
 ├── js/
@@ -244,7 +245,8 @@ pdf_to_md/
 │   ├── run_tests.py          # Lanzador sin ventana (sección 8)
 │   ├── pdf_builder.js        # Arma PDF de prueba en memoria
 │   ├── *.test.js             # Pruebas
-│   └── password_protected.pdf # Único PDF fijo: cifrado, para el aviso de clave
+│   ├── password_protected.pdf # Único PDF fijo: cifrado, para el aviso de clave
+│   └── e2e/                  # Pruebas de extremo a extremo, en Python (D-16)
 └── assets/
     └── icons/
         └── favicon.ico
@@ -358,7 +360,7 @@ La fase 3 no cambia el modelo de datos. El fondo solo guarda en memoria sus cuat
 
 Los umbrales de 5.1 y 5.2 (cuánto más grande es un título, alto de las franjas, en cuántas páginas debe repetirse una línea, tolerancias) son constantes con nombre en `conversion_settings.js`. Se ajustan con los PDF de prueba.
 
-**Estas reglas son una hipótesis** hasta probarlas con las tres muestras del titular.
+**Estas reglas ya no son una hipótesis.** Se probaron con las tres muestras del titular y la fase 1 está cerrada (D-22). Comprobado por Violeta: con la muestra A salen los títulos, las listas y ningún número de página; con la muestra B, los títulos y ningún número de página; con el libro, ningún número de página suelto ni encabezado repetido. La unión del párrafo cortado entre páginas se comprobó con un PDF inventado; no se contó sobre las muestras. Las pruebas siguen en verde tras la fase 3 (`pruebas/2026-12-03-fase-3.md`). Los ajustes posteriores a estas reglas están en 5.9.
 
 Las reglas de 5.3 a 5.8 son de la fase 2 (D-24 a D-29). El formato de salida de cada una es parte de lo aprobado. Su viabilidad se comprobó con sondas sobre las muestras antes de implementar. La fase 2 ya está implementada y probada (D-37): los aciertos y fallos medidos con el conversor final están en los informes de `pruebas/`. Los umbrales nuevos son constantes con nombre en `conversion_settings.js`.
 
@@ -442,7 +444,7 @@ Salida: `calentó[^1]` en el texto y `[^1]: Reicholf, Joseph, *L’émergence…
 
 ### 5.9 Pulido tras la fase 2 (D-38)
 
-Reglas que se añaden a 5.1, 5.4 y 5.6. Sus umbrales son constantes con nombre en `conversion_settings.js` y siguen siendo hipótesis hasta la prueba de Violeta.
+Reglas que se añaden a 5.1, 5.4 y 5.6. Sus umbrales son constantes con nombre en `conversion_settings.js`. Violeta las probó el 2026-12-03 (`pruebas/2026-12-03-pulido.md`): E-003, E-004, E-007, E-012 y O-5 quedaron corregidos, con las tres muestras y con PDF inventados, y el titular dio por bueno el pulido (D-40). Sigue como hipótesis, sin probar: una línea centrada entre márgenes distintos, y no sobre la página, no se reconocería como centrada; ninguna muestra lo tiene.
 
 - **Título del documento (E-003):** el primer bloque, si es un título por fuente (no por tamaño), de una sola línea y centrado en la página, es el nivel 1 y el resto baja un nivel (siempre que haya más títulos). Un título más grande justo debajo de un título con rótulo de sección («A. …», «2. …») queda un nivel por debajo de ese título.
 - **Líneas centradas (E-004):** una línea centrada en la página (su punto medio a menos de 0,5 % del ancho de la página del medio, y a 4,5 tamaños de cuerpo o más del borde izquierdo de la página) forma su propio párrafo, y también la línea que le sigue. No cuenta si solo continúa una línea llena de arriba. Las líneas justificadas y las primeras líneas con sangría no cuentan.
@@ -470,7 +472,7 @@ default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net b
 - `blob:` hace falta porque pdf.js arranca su hilo de lectura desde otro origen con un envoltorio local.
 - **Condición aprobada:** si la política produce algún error de consola, en local o publicada, se retira y se informa.
 
-Comprobado el 2026-12-02 en Chrome 158 con una página temporal: cero infracciones al cargar pdf.js y leer un PDF. Falta comprobarlo con la página real y con Font Awesome.
+Comprobado el 2026-12-02 en Chrome 158 con una página temporal: cero infracciones al cargar pdf.js y leer un PDF. Comprobado después con la página real, en local y con Font Awesome cargado desde cdnjs: cero errores y avisos de consola al cargar, en claro y en oscuro, y al convertir las muestras A, B y C; las peticiones van solo al propio sitio, a jsDelivr y a cdnjs; y la política bloquea los envíos a otros sitios (informes de Violeta, de `pruebas/2026-12-02-fase-1.md` a `pruebas/2026-12-03-fase-3.md`; responsable técnico, sobre el commit 4461e55, en `../CONTEXTO.md`). No comprobado por separado: que cada icono se dibuje en la página del proyecto. Falta la web publicada (D-49).
 
 **Quitar `'unsafe-inline'` (D-38): no se aplicó.** Comprobado el 2026-12-03 en Chrome con una copia del proyecto que sustituye `'unsafe-inline'` por el hash SHA-256 del `importmap` (`sha256-6Eu3mTVp5mvxDcpqTtDuK0zs/EtOg1q0fkg/lWWM8ic=`): el `importmap` funciona, pero `../dev_server.py` agrega a cada página HTML su propio script en línea y la política lo bloquea con un error de consola («Executing inline script violates the following Content Security Policy directive»). Eso incumple la condición de arriba en local. Publicada no se pudo comprobar (publica el titular), pero allí no existe ese script. El titular decidió dejar la política como está (D-39).
 
@@ -478,7 +480,7 @@ Comprobado el 2026-12-02 en Chrome 158 con una página temporal: cero infraccion
 
 - La lectura ampliada no añade peticiones de red ni cambia la política (D-24). Exige abrir el documento con `disableFontFace: true` (sección 1).
 - Comprobado el 2026-12-03 con una sonda que usa la misma política: cero errores de consola y cero infracciones con las muestras A, B y C y un PDF inventado; peticiones solo a jsDelivr y al servidor local.
-- **No comprobado: un PDF con imágenes JPEG 2000 o JBIG2.** pdf.js puede decodificarlas con WebAssembly (carpeta `wasm/`) y la política no lo permite expresamente. No había un PDF así para probarlo. **Es la primera comprobación de Damián en el paso 2.3.** Si sale un error de consola, vale la condición aprobada: la política se retira y se informa; cualquier otro ajuste es una decisión nueva del titular.
+- **No comprobado: un PDF con imágenes JPEG 2000 o JBIG2.** pdf.js puede decodificarlas con WebAssembly (carpeta `wasm/`) y la política no lo permite expresamente. La comprobación estaba prevista para el paso 2.3 y no consta en ningún informe ni commit: la fase 2 se cerró sin ella (D-37) y Violeta la dejó como no cubierta, por no tener un PDF así (`pruebas/2026-12-03-fase-2.md`, sección 7). Lo único visto de esa carpeta: con las muestras A y C, pdf.js descarga `qcms_bg.wasm` desde jsDelivr y la consola queda sin mensajes (responsable técnico, cierre de la fase 2, en `../CONTEXTO.md`); eso no prueba JPEG 2000 ni JBIG2. Si sale un error de consola, vale la condición aprobada: la política se retira y se informa; cualquier otro ajuste es una decisión nueva del titular.
 - Las marcas y las tablas son texto dentro del área de texto, nunca HTML. El `<br>` de una celda es texto del Markdown; la página no lo interpreta (guía I.4, W-44).
 
 ### Fase 3: la política no cambia
@@ -698,9 +700,9 @@ deno lint --no-config js tests
 - Los dos deben terminar sin diferencias ni advertencias.
 - Para aplicar el formato, el primero sin `--check`.
 - `--no-config` evita crear un archivo de configuración en el repositorio.
-- Deno no analiza CSS ni valida HTML. El CSS queda cubierto por el formateador y por la consola sin advertencias. La validación del HTML queda para el plan de pruebas de Violeta.
+- Deno no analiza CSS ni valida HTML. El CSS queda cubierto por el formateador y por la consola sin advertencias. La validación del HTML no se ha hecho: no hay un validador instalado y los informes de `pruebas/` la dan como no ejecutada.
 
-No comprobado: cómo deja Deno el HTML de este proyecto ni qué reglas marca. Se verá en el paso 1.2.
+Comprobado: `deno fmt --check` y `deno lint` terminan sin diferencias ni advertencias sobre el HTML, el CSS, el JavaScript y las pruebas del proyecto. Lo ejecutó Violeta en la fase 1 (2026-12-02; 12 y 9 archivos), en el pulido y en la fase 3 (2026-12-03), y Damián lo informa en sus entregas (`../CONTEXTO.md`).
 
 ### 8.2 Qué se prueba
 
@@ -728,7 +730,7 @@ Las pruebas de lectura descargan pdf.js del CDN: necesitan internet. Las de lóg
 | B | 3 fotos y 2 figuras dibujadas, las 5 con pie; 2 tablas; unas 15 URL en las referencias (a mano) |
 | C | Unas 80 notas al pie, con numeración que vuelve a 1 en cada capítulo; 3 tablas con rejilla (páginas 39, 105 y 126); índice en las páginas 4 a 6; portada y 3 imágenes sin pie |
 
-**Orden para Damián:** la ampliación del lector (`pdf_reader.js` y `tests/pdf_builder.js`) va primero, dentro del paso 2.2, porque la usan los pasos 2.2, 2.3 y 2.4. La primera comprobación del paso 2.3 es la del PDF con JPEG 2000 o JBIG2 (sección 6).
+**Orden para Damián:** la ampliación del lector (`pdf_reader.js` y `tests/pdf_builder.js`) va primero, dentro del paso 2.2, porque la usan los pasos 2.2, 2.3 y 2.4. La comprobación del PDF con JPEG 2000 o JBIG2, prevista como primera del paso 2.3, no consta hecha (sección 6).
 
 **Fase 3:**
 
@@ -738,7 +740,7 @@ Las pruebas de lectura descargan pdf.js del CDN: necesitan internet. Las de lóg
 | El fondo en la página real | Pruebas de extremo a extremo de Violeta, leyendo `data-animation` del lienzo |
 
 - **Movimiento reducido se emula en los dos sentidos.** Chrome sin ventana hereda de Windows `prefers-reduced-motion: reduce` en este equipo. Sin emular la preferencia, el fondo parece roto o la prueba pasa sin vigilar nada.
-- Con las banderas del lanzador (`--disable-gpu`) WebGL funciona por software: las pruebas existentes no deberían romperse (comprobado con el prototipo, no con el código final).
+- Con las banderas del lanzador (`--disable-gpu`) WebGL funciona por software y las pruebas no se rompen: con el código final pasan 186 de 186 y 183 de 183 (`pruebas/2026-12-03-fase-3.md`).
 
 Cómo se comprueba cada criterio de la fase 3:
 
@@ -943,7 +945,7 @@ Viabilidad de la fase 3 (guía C.5): **viable**. Coste inicial, mensual y anual:
 - **RF-03 no se puede garantizar al 100 %.** Si el celular cierra la pestaña por falta de memoria, ninguna página web puede mostrar un aviso. El aviso cubre los fallos que el navegador sí comunica.
 - **RF-07:** el texto del aviso al salir lo pone el navegador y no se puede cambiar. En Safari de iPhone ese aviso no es fiable.
 - **Columnas:** un PDF a dos columnas puede salir con el texto mezclado.
-- **Tablas, gráficas y diagramas** salen en la fase 1 como líneas sueltas. Son de la fase 2.
+- **Tablas, gráficas y diagramas:** en la fase 1 salían como líneas sueltas. Desde la fase 2 (D-37), las tablas con líneas dibujadas salen como tablas de Markdown (5.7), y las gráficas y los diagramas con pie de figura dejan su marca `[Imagen: …]` con su texto después (5.6). Medido por Violeta con las muestras: 5 de 5 tablas, y las 5 figuras de la muestra B con su marca y su pie (`pruebas/2026-12-03-fase-2.md`). Lo que sigue sin reconocerse está abajo, en «Límites que añade la fase 2».
 - **Reserva si el libro no cabe en la memoria de un celular:** leer el archivo por trozos en vez de entero. No se construye ahora; solo si la medición lo pide, y como decisión nueva.
 
 ### Límites que añade la fase 2
