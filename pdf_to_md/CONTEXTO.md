@@ -67,7 +67,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 | Paso actual | 6. Vuelta 3 de la fase 2: nueva prueba de Violeta (E-010 y E-011 corregidos) |
 | Vuelta | 3 de 3 de la fase 2 (aprobada, D-35; la última) |
 | «va» pendiente | Ninguno |
-| Último agente lanzado | Damián (aw:damian), vuelta 3 de la fase 2 (E-010 y E-011), 2026-12-03; terminó |
+| Último agente lanzado | Violeta (aw:violeta), nueva prueba de la vuelta 3 de la fase 2, 2026-12-03; en curso |
 | Fecha | 2026-12-03 |
 
 ## 3. Pendiente del titular
