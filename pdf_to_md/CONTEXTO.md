@@ -50,7 +50,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 - Prueba de Violeta de la fase 3 (informe `docs/pruebas/2026-12-03-fase-3.md`, commit 4461e55): criterios 1 a 4 PASAN (criterio 1 medido según D-48 en tres corridas); textos de D-43 a D-47 literales; fases 1 y 2 siguen cumpliéndose; salidas de A, B y C idénticas; 186 de 186, 183 de 183 y 20 de 20. Un hallazgo de documentación, E-013 (Bajo), corregido por Antonella el 2026-12-04.
 - Evidencia del responsable técnico tras la fase 3 (2026-12-04), sobre el commit 4461e55 servido como sitio estático: RNF-01 PASA (solo GET al sitio, a jsDelivr, incluido `three.module.js`, y a cdnjs; ningún POST lleva el PDF ni el resultado), RNF-09 PASA (0 mensajes de consola con A y C, también en el navegador de la app con tarjeta gráfica real) y RF-07 PASA (con clic real).
 - El titular publicó la web (2026-12-04) e informó, en sus palabras: «ya subi los cambios y no sale ningun error en consola, y todo funciona bien». Es la evidencia de la consola de la web publicada (D-49). Después añadió: «Si funciona bien en movil sin errores». Falta que confirme en concreto Copiar (criterio 6) y el fondo quieto al convertir en el celular (D-49).
-- JPEG 2000 o JBIG2 queda como límite conocido (D-55). Thiago escribe en `03-arquitectura.md` los textos aprobados en D-52 a D-54.
+- JPEG 2000 o JBIG2 queda como límite conocido (D-55). Thiago escribió en `03-arquitectura.md` los textos aprobados en D-52 a D-54 (commit 2878c6d, 2026-12-04). Al cerrar la fase 3 hay que poner al día lo que ese documento aún da como pendiente de la web publicada (3a, X2, 8.2, 8.5 y sección 10).
 - Evidencia del titular en el celular con la web publicada (2026-12-04): a «¿Confirmas que en el celular, con la web publicada, Copiar funcionó y el fondo se quedó quieto mientras convertía?» respondió «Sí, las dos». Cumple el criterio 6 de la fase 3 y la fila del fondo en el celular de D-49.
 - Siguiente paso: visto bueno del titular sobre los tres `.md` (criterio 5); después, el cierre de la fase 3.
 - Nota (2026-12-02): la sesión «Agents Work», como responsable técnico por delegación (D-70 de `agents-work`), respondió «opción 1» a las carpetas y pidió lanzar a Violeta. No se tomó como «va»: solo cuenta la respuesta del titular en la conversación del proyecto. El titular respondió el 2026-12-03 (D-16).
@@ -85,7 +85,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 | Paso actual | Fase 3: Violeta da por buenos los criterios 1 a 4 (informe `docs/pruebas/2026-12-03-fase-3.md`); faltan los criterios 5 y 6 y D-49, del titular |
 | Vuelta | — |
 | «va» pendiente | Visto bueno de los tres `.md`; cierre de la fase 3 |
-| Último agente lanzado | Thiago (aw:thiago), escritura de los textos de D-52 a D-54 en `03-arquitectura.md`, 2026-12-04; en curso |
+| Último agente lanzado | Thiago (aw:thiago), escritura de los textos de D-52 a D-54 en `03-arquitectura.md`, 2026-12-04; terminada |
 | Fecha | 2026-12-04 |
 
 ## 3. Pendiente del titular
