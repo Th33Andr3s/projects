@@ -16,10 +16,10 @@ Calculadora de cuánto material comprar para obras pequeñas con las presentacio
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 3 del encargo 2: Thiago escribe el texto aprobado de la arquitectura |
+| Paso actual | Fase 3 del encargo 2: Damián implementa (arquitectura escrita por Thiago el 2026-12-04) |
 | Vuelta | — |
 | «Va» pendiente | Ninguno |
-| Último agente lanzado | Thiago |
+| Último agente lanzado | Damián |
 | Fecha | 2026-12-04 |
 
 ## 3. Pendiente del titular
