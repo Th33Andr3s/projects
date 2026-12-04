@@ -2,14 +2,14 @@
 // previa, PDF, impresión y envío por WhatsApp o correo. Todo se guarda solo al escribir. Los totales salen de
 // calculate_totals (document_model.js) y los muestran por igual la pantalla, la vista previa y el PDF.
 import { flash_scene } from "./animations.js";
-import { build_document_pdf, mailto_url, pdf_file_name, whatsapp_url } from "./document_layout.js";
+import {
+  build_document_pdf,
+  mailto_url,
+  pdf_file_name,
+  whatsapp_url,
+} from "./document_layout.js";
 import { render_preview } from "./document_preview.js";
 import {
-  KIND_LABELS,
-  MAX_QUANTITY,
-  MAX_UNIT_PRICE,
-  STATUSES,
-  STATUS_LABELS,
   blank_line,
   calculate_totals,
   clean_tax_id,
@@ -19,15 +19,27 @@ import {
   format_percent,
   format_quantity,
   is_valid_key,
+  KIND_LABELS,
+  MAX_QUANTITY,
+  MAX_UNIT_PRICE,
   normalize_text,
   parse_decimal,
   parse_money,
+  STATUS_LABELS,
+  STATUSES,
   today_key,
   validate_document,
 } from "./document_model.js";
 import { hooks } from "./navigation.js";
 import { save_now, save_soon, state } from "./store.js";
-import { announce, by_id, download_file, focus_field, make_element, make_id } from "./ui_helpers.js";
+import {
+  announce,
+  by_id,
+  download_file,
+  focus_field,
+  make_element,
+  make_id,
+} from "./ui_helpers.js";
 
 const MAX_CATALOG_RESULTS = 8;
 const CLIENT_FIELDS = [
@@ -82,7 +94,11 @@ function render_status() {
   select.value = current.status;
   const note = by_id("doc_expired_note");
   if (effective_status(current, today_key(new Date())) === "expired") {
-    note.textContent = `Venció el ${format_date_short(current.due_date)}. Cambia el estado (${current.kind === "quote" ? "Aceptada o Rechazada" : "Pagada"}) o la fecha.`;
+    note.textContent = `Venció el ${
+      format_date_short(current.due_date)
+    }. Cambia el estado (${
+      current.kind === "quote" ? "Aceptada o Rechazada" : "Pagada"
+    }) o la fecha.`;
     note.hidden = false;
   } else {
     note.hidden = true;
@@ -98,10 +114,18 @@ function render_links() {
     const button = make_element("button", "link_button", other.number);
     button.type = "button";
     button.addEventListener("click", () => hooks.open_document(id));
-    links.append(document.createTextNode(`${prefix} `), button, document.createTextNode(". "));
+    links.append(
+      document.createTextNode(`${prefix} `),
+      button,
+      document.createTextNode(". "),
+    );
   };
-  if (current.converted_to) add_link("Se convirtió en la cuenta de cobro", current.converted_to);
-  if (current.converted_from) add_link("Viene de la cotización", current.converted_from);
+  if (current.converted_to) {
+    add_link("Se convirtió en la cuenta de cobro", current.converted_to);
+  }
+  if (current.converted_from) {
+    add_link("Viene de la cotización", current.converted_from);
+  }
   links.hidden = links.childNodes.length === 0;
 }
 
@@ -111,15 +135,27 @@ function render_links() {
 
 function fill_client_select() {
   const select = by_id("client_select");
-  const first = make_element("option", "", "Nuevo cliente (escribe los datos abajo)");
+  const first = make_element(
+    "option",
+    "",
+    "Nuevo cliente (escribe los datos abajo)",
+  );
   first.value = "";
-  const clients = [...state.data.clients].sort((a, b) => normalize_text(a.name).localeCompare(normalize_text(b.name)));
-  select.replaceChildren(first, ...clients.map((client) => {
-    const option = make_element("option", "", client.name);
-    option.value = client.id;
-    return option;
-  }));
-  select.value = client_link && clients.some((client) => client.id === client_link) ? client_link : "";
+  const clients = [...state.data.clients].sort((a, b) =>
+    normalize_text(a.name).localeCompare(normalize_text(b.name))
+  );
+  select.replaceChildren(
+    first,
+    ...clients.map((client) => {
+      const option = make_element("option", "", client.name);
+      option.value = client.id;
+      return option;
+    }),
+  );
+  select.value =
+    client_link && clients.some((client) => client.id === client_link)
+      ? client_link
+      : "";
 }
 
 export function refresh_editor_clients() {
@@ -135,7 +171,9 @@ function render_client_fields() {
 function sync_client() {
   const fields = { ...current.client };
   if (client_link) {
-    const saved = state.data.clients.find((client) => client.id === client_link);
+    const saved = state.data.clients.find((client) =>
+      client.id === client_link
+    );
     if (saved) Object.assign(saved, fields);
   } else {
     client_link = make_id();
@@ -152,7 +190,13 @@ function handle_client_select() {
   if (id === "") return;
   const saved = state.data.clients.find((client) => client.id === id);
   if (!saved) return;
-  current.client = { name: saved.name, tax_id: saved.tax_id, phone: saved.phone, email: saved.email, address: saved.address };
+  current.client = {
+    name: saved.name,
+    tax_id: saved.tax_id,
+    phone: saved.phone,
+    email: saved.email,
+    address: saved.address,
+  };
   render_client_fields();
   after_change();
   announce(`Cliente elegido: ${saved.name}.`);
@@ -193,7 +237,9 @@ function make_input(id, value, label, extra = {}) {
   input.id = id;
   input.value = value;
   input.setAttribute("aria-label", label);
-  Object.entries(extra).forEach(([name, attribute]) => input.setAttribute(name, attribute));
+  Object.entries(extra).forEach(([name, attribute]) =>
+    input.setAttribute(name, attribute)
+  );
   return input;
 }
 
@@ -218,7 +264,12 @@ function make_line_row(line, index, count) {
   const number = index + 1;
 
   const description = make_cell("cell_description", "Descripción");
-  const description_input = make_input(`line_description_${index}`, line.description, `Descripción del renglón ${number}`, { maxlength: "200", autocomplete: "off" });
+  const description_input = make_input(
+    `line_description_${index}`,
+    line.description,
+    `Descripción del renglón ${number}`,
+    { maxlength: "200", autocomplete: "off" },
+  );
   description_input.addEventListener("input", () => {
     line.description = description_input.value;
     after_change();
@@ -226,33 +277,71 @@ function make_line_row(line, index, count) {
   description.append(description_input);
 
   const quantity = make_cell("cell_quantity", "Cantidad");
-  const quantity_input = make_input(`line_quantity_${index}`, format_quantity(line.quantity), `Cantidad del renglón ${number}`, { inputmode: "decimal", autocomplete: "off" });
+  const quantity_input = make_input(
+    `line_quantity_${index}`,
+    format_quantity(line.quantity),
+    `Cantidad del renglón ${number}`,
+    { inputmode: "decimal", autocomplete: "off" },
+  );
   quantity_input.addEventListener("input", () => {
     const value = parse_decimal(quantity_input.value);
-    line.quantity = Number.isNaN(value) || value < 0 ? 0 : Math.min(value, MAX_QUANTITY);
+    line.quantity = Number.isNaN(value) || value < 0
+      ? 0
+      : Math.min(value, MAX_QUANTITY);
     after_change();
   });
-  quantity_input.addEventListener("blur", () => (quantity_input.value = format_quantity(line.quantity)));
+  quantity_input.addEventListener(
+    "blur",
+    () => (quantity_input.value = format_quantity(line.quantity)),
+  );
   quantity.append(quantity_input);
 
   const price = make_cell("cell_price", "Precio");
-  const price_input = make_input(`line_price_${index}`, line.unit_price > 0 ? format_plain_amount(line.unit_price) : "", `Precio del renglón ${number}`, { inputmode: "numeric", autocomplete: "off", placeholder: "0" });
+  const price_input = make_input(
+    `line_price_${index}`,
+    line.unit_price > 0 ? format_plain_amount(line.unit_price) : "",
+    `Precio del renglón ${number}`,
+    { inputmode: "numeric", autocomplete: "off", placeholder: "0" },
+  );
   price_input.addEventListener("input", () => {
-    const value = price_input.value.trim() === "" ? 0 : parse_money(price_input.value);
+    const value = price_input.value.trim() === ""
+      ? 0
+      : parse_money(price_input.value);
     line.unit_price = Number.isNaN(value) ? 0 : Math.min(value, MAX_UNIT_PRICE);
     after_change();
   });
-  price_input.addEventListener("blur", () => (price_input.value = line.unit_price > 0 ? format_plain_amount(line.unit_price) : ""));
+  price_input.addEventListener(
+    "blur",
+    () => (price_input.value = line.unit_price > 0
+      ? format_plain_amount(line.unit_price)
+      : ""),
+  );
   price.append(price_input);
 
   const discount = make_cell("cell_discount", "Desc. %");
-  const discount_input = make_input(`line_discount_${index}`, line.discount_percent > 0 ? String(line.discount_percent).replace(".", ",") : "", `Descuento del renglón ${number}, en porcentaje`, { inputmode: "decimal", autocomplete: "off", placeholder: "0" });
+  const discount_input = make_input(
+    `line_discount_${index}`,
+    line.discount_percent > 0
+      ? String(line.discount_percent).replace(".", ",")
+      : "",
+    `Descuento del renglón ${number}, en porcentaje`,
+    { inputmode: "decimal", autocomplete: "off", placeholder: "0" },
+  );
   discount_input.addEventListener("input", () => {
-    const value = discount_input.value.trim() === "" ? 0 : parse_decimal(discount_input.value);
-    line.discount_percent = Number.isNaN(value) || value < 0 ? 0 : Math.min(value, 100);
+    const value = discount_input.value.trim() === ""
+      ? 0
+      : parse_decimal(discount_input.value);
+    line.discount_percent = Number.isNaN(value) || value < 0
+      ? 0
+      : Math.min(value, 100);
     after_change();
   });
-  discount_input.addEventListener("blur", () => (discount_input.value = line.discount_percent > 0 ? String(line.discount_percent).replace(".", ",") : ""));
+  discount_input.addEventListener(
+    "blur",
+    () => (discount_input.value = line.discount_percent > 0
+      ? String(line.discount_percent).replace(".", ",")
+      : ""),
+  );
   discount.append(discount_input);
 
   const vat = make_cell("cell_vat", "IVA");
@@ -276,9 +365,24 @@ function make_line_row(line, index, count) {
 
   const actions = make_cell("cell_actions", "Acciones");
   actions.append(
-    make_action_button(`Subir el renglón ${number}`, "fa-solid fa-arrow-up", () => move_line(index, -1), index === 0),
-    make_action_button(`Bajar el renglón ${number}`, "fa-solid fa-arrow-down", () => move_line(index, 1), index === count - 1),
-    make_action_button(`Quitar el renglón ${number}`, "fa-regular fa-trash-can", () => remove_line(index), false),
+    make_action_button(
+      `Subir el renglón ${number}`,
+      "fa-solid fa-arrow-up",
+      () => move_line(index, -1),
+      index === 0,
+    ),
+    make_action_button(
+      `Bajar el renglón ${number}`,
+      "fa-solid fa-arrow-down",
+      () => move_line(index, 1),
+      index === count - 1,
+    ),
+    make_action_button(
+      `Quitar el renglón ${number}`,
+      "fa-regular fa-trash-can",
+      () => remove_line(index),
+      false,
+    ),
   );
 
   // Enter en el último campo del último renglón agrega otro renglón: así se arma una lista sin soltar el teclado
@@ -288,7 +392,7 @@ function make_line_row(line, index, count) {
         if (event.key !== "Enter") return;
         event.preventDefault();
         add_line();
-      }),
+      })
     );
   }
 
@@ -298,7 +402,11 @@ function make_line_row(line, index, count) {
 
 function render_lines(focus_id = null) {
   by_id("lines_table").classList.toggle("no_vat", !current.charges_vat);
-  by_id("lines_body").replaceChildren(...current.lines.map((line, index) => make_line_row(line, index, current.lines.length)));
+  by_id("lines_body").replaceChildren(
+    ...current.lines.map((line, index) =>
+      make_line_row(line, index, current.lines.length)
+    ),
+  );
   render_totals();
   if (focus_id) focus_field(focus_id);
 }
@@ -323,10 +431,15 @@ function remove_line(index) {
 function move_line(index, step) {
   const target = index + step;
   if (target < 0 || target >= current.lines.length) return;
-  [current.lines[index], current.lines[target]] = [current.lines[target], current.lines[index]];
+  [current.lines[index], current.lines[target]] = [
+    current.lines[target],
+    current.lines[index],
+  ];
   render_lines();
   // El foco sigue al renglón movido, en el mismo botón; si ese botón quedó desactivado (llegó al borde), en el otro
-  const buttons = by_id("lines_body").children[target].querySelectorAll(".icon_button");
+  const buttons = by_id("lines_body").children[target].querySelectorAll(
+    ".icon_button",
+  );
   const same = buttons[step < 0 ? 0 : 1];
   (same.disabled ? buttons[step < 0 ? 1 : 0] : same).focus();
   update_preview();
@@ -349,20 +462,41 @@ function render_catalog_results() {
     hide_catalog_results();
     return;
   }
-  const matches = state.data.products.filter((product) => normalize_text(`${product.name} ${product.description}`).includes(query)).slice(0, MAX_CATALOG_RESULTS);
+  const matches = state.data.products.filter((product) =>
+    normalize_text(`${product.name} ${product.description}`).includes(query)
+  ).slice(0, MAX_CATALOG_RESULTS);
   results.replaceChildren();
   if (matches.length === 0) {
     const item = make_element("li", "");
-    item.append(make_element("p", "empty_message", state.data.products.length === 0 ? "Todavía no tienes productos en el Catálogo." : "Ningún producto coincide."));
+    item.append(
+      make_element(
+        "p",
+        "empty_message",
+        state.data.products.length === 0
+          ? "Todavía no tienes productos en el Catálogo."
+          : "Ningún producto coincide.",
+      ),
+    );
     results.append(item);
   }
   matches.forEach((product) => {
     const item = make_element("li", "");
     const button = make_element("button", "");
     button.type = "button";
-    button.append(make_element("span", "", product.name), make_element("span", "result_price", format_money(product.price)));
+    button.append(
+      make_element("span", "", product.name),
+      make_element("span", "result_price", format_money(product.price)),
+    );
     button.addEventListener("click", () => {
-      add_line({ description: product.description ? `${product.name} - ${product.description}`.slice(0, 200) : product.name, quantity: 1, unit_price: product.price, discount_percent: 0, tax_rate: current.charges_vat ? product.tax_rate : 0 });
+      add_line({
+        description: product.description
+          ? `${product.name} - ${product.description}`.slice(0, 200)
+          : product.name,
+        quantity: 1,
+        unit_price: product.price,
+        discount_percent: 0,
+        tax_rate: current.charges_vat ? product.tax_rate : 0,
+      });
       by_id("catalog_search").value = "";
       hide_catalog_results();
     });
@@ -378,7 +512,11 @@ function render_catalog_results() {
 
 function render_totals() {
   const totals = calculate_totals(current);
-  document.querySelectorAll("#lines_body .cell_total").forEach((cell) => (cell.textContent = format_money(totals.line_totals[Number(cell.dataset.index)])));
+  document.querySelectorAll("#lines_body .cell_total").forEach((
+    cell,
+  ) => (cell.textContent = format_money(
+    totals.line_totals[Number(cell.dataset.index)],
+  )));
   const list = by_id("totals_list");
   list.replaceChildren();
   const add = (label, value, class_name = "") => {
@@ -387,9 +525,21 @@ function render_totals() {
     list.append(term, detail);
   };
   add("Subtotal", format_money(totals.subtotal));
-  if (totals.general_discount > 0) add(`Descuento (${format_percent(current.discount_percent)})`, format_money(-totals.general_discount));
-  totals.vat.forEach((entry) => add(`IVA ${format_percent(entry.rate)}`, format_money(entry.amount)));
-  if (totals.withholding > 0) add(`Retención en la fuente (${format_percent(current.withholding_percent)})`, format_money(-totals.withholding));
+  if (totals.general_discount > 0) {
+    add(
+      `Descuento (${format_percent(current.discount_percent)})`,
+      format_money(-totals.general_discount),
+    );
+  }
+  totals.vat.forEach((entry) =>
+    add(`IVA ${format_percent(entry.rate)}`, format_money(entry.amount))
+  );
+  if (totals.withholding > 0) {
+    add(
+      `Retención en la fuente (${format_percent(current.withholding_percent)})`,
+      format_money(-totals.withholding),
+    );
+  }
   add("Total", format_money(totals.total), "is_total");
 }
 
@@ -417,15 +567,21 @@ function update_preview() {
   if (!is_preview_visible() || preview_frame) return;
   preview_frame = requestAnimationFrame(() => {
     preview_frame = 0;
-    if (current) render_preview(by_id("doc_preview"), current, state.data.business);
+    if (current) {
+      render_preview(by_id("doc_preview"), current, state.data.business);
+    }
   });
 }
 
 function set_preview(visible) {
   by_id("doc_preview").hidden = !visible;
   by_id("preview_button").setAttribute("aria-expanded", String(visible));
-  by_id("preview_button").lastChild.textContent = visible ? " Ocultar vista previa" : " Vista previa";
-  if (visible) render_preview(by_id("doc_preview"), current, state.data.business);
+  by_id("preview_button").lastChild.textContent = visible
+    ? " Ocultar vista previa"
+    : " Vista previa";
+  if (visible) {
+    render_preview(by_id("doc_preview"), current, state.data.business);
+  }
 }
 
 function handle_preview() {
@@ -442,7 +598,11 @@ function show_message(text, with_pdf_button = false) {
   const box = by_id("doc_message");
   box.replaceChildren(make_element("p", "", text));
   if (with_pdf_button) {
-    const button = make_element("button", "button button_secondary button_small", "Descargar PDF");
+    const button = make_element(
+      "button",
+      "button button_secondary button_small",
+      "Descargar PDF",
+    );
     button.type = "button";
     button.addEventListener("click", handle_pdf);
     box.append(button);
@@ -459,7 +619,9 @@ function ensure_valid() {
     return true;
   }
   const list = make_element("ul", "");
-  problems.forEach((problem) => list.append(make_element("li", "", problem.message)));
+  problems.forEach((problem) =>
+    list.append(make_element("li", "", problem.message))
+  );
   box.replaceChildren(make_element("p", "", "Falta completar:"), list);
   box.hidden = false;
   const first = problems[0].field;
@@ -483,7 +645,11 @@ function mark_sent() {
 function handle_pdf() {
   if (!ensure_valid()) return;
   const file_name = pdf_file_name(current);
-  download_file(file_name, build_document_pdf(current, state.data.business), "application/pdf");
+  download_file(
+    file_name,
+    build_document_pdf(current, state.data.business),
+    "application/pdf",
+  );
   mark_sent();
   show_message(`PDF descargado como ${file_name}.`);
   announce(`PDF descargado como ${file_name}.`);
@@ -499,9 +665,18 @@ function handle_print() {
 
 function handle_whatsapp() {
   if (!ensure_valid()) return;
-  globalThis.open(whatsapp_url(current, state.data.business), "_blank", "noopener");
+  globalThis.open(
+    whatsapp_url(current, state.data.business),
+    "_blank",
+    "noopener",
+  );
   mark_sent();
-  show_message(current.client.phone.trim() ? "Se abrió WhatsApp con el resumen. Recuerda adjuntar el PDF." : "Se abrió WhatsApp con el resumen; el cliente no tiene teléfono guardado, elige el chat tú. Recuerda adjuntar el PDF.", true);
+  show_message(
+    current.client.phone.trim()
+      ? "Se abrió WhatsApp con el resumen. Recuerda adjuntar el PDF."
+      : "Se abrió WhatsApp con el resumen; el cliente no tiene teléfono guardado, elige el chat tú. Recuerda adjuntar el PDF.",
+    true,
+  );
   announce("Se abrió WhatsApp con el resumen del documento.");
   flash_scene();
 }
@@ -509,7 +684,10 @@ function handle_whatsapp() {
 function handle_email() {
   if (!ensure_valid()) return;
   mark_sent();
-  show_message("Se abrió tu programa de correo con el resumen. Recuerda adjuntar el PDF.", true);
+  show_message(
+    "Se abrió tu programa de correo con el resumen. Recuerda adjuntar el PDF.",
+    true,
+  );
   announce("Se abrió el programa de correo con el resumen del documento.");
   flash_scene();
   globalThis.location.href = mailto_url(current, state.data.business);
@@ -520,8 +698,12 @@ function handle_email() {
 // ---------------------------------------------------------------------------
 
 function render_all() {
-  by_id("editor_title").textContent = `${KIND_LABELS[current.kind]} ${current.number}`;
-  by_id("doc_due_label").textContent = current.kind === "quote" ? "Vigencia hasta" : "Vence el";
+  by_id("editor_title").textContent = `${
+    KIND_LABELS[current.kind]
+  } ${current.number}`;
+  by_id("doc_due_label").textContent = current.kind === "quote"
+    ? "Vigencia hasta"
+    : "Vence el";
   by_id("doc_date").value = current.date;
   by_id("doc_due").value = current.due_date;
   render_status();
@@ -571,7 +753,11 @@ export function close_editor() {
 export function init_editor() {
   by_id("editor_back_button").addEventListener("click", () => {
     const id = close_editor();
-    const row = id ? document.querySelector(`#documents_list .item[data-id="${CSS.escape(id)}"] .item_main`) : null;
+    const row = id
+      ? document.querySelector(
+        `#documents_list .item[data-id="${CSS.escape(id)}"] .item_main`,
+      )
+      : null;
     (row ?? by_id("new_document_button")).focus();
   });
 
@@ -596,7 +782,9 @@ export function init_editor() {
   });
 
   by_id("client_select").addEventListener("change", handle_client_select);
-  CLIENT_FIELDS.forEach(([id, key]) => by_id(id).addEventListener("input", () => handle_client_input(id, key)));
+  CLIENT_FIELDS.forEach(([id, key]) =>
+    by_id(id).addEventListener("input", () => handle_client_input(id, key))
+  );
   by_id("client_save").addEventListener("change", handle_client_save);
 
   by_id("add_line_button").addEventListener("click", () => add_line());
@@ -608,9 +796,26 @@ export function init_editor() {
     if (!event.target.closest(".catalog_search")) hide_catalog_results();
   });
 
-  by_id("doc_discount").addEventListener("input", () => handle_percent_input("doc_discount", "discount_percent"));
-  by_id("doc_withholding").addEventListener("input", () => handle_percent_input("doc_withholding", "withholding_percent"));
-  ["doc_discount", "doc_withholding"].forEach((id) => by_id(id).addEventListener("blur", () => show_percent(id, current[id === "doc_discount" ? "discount_percent" : "withholding_percent"])));
+  by_id("doc_discount").addEventListener(
+    "input",
+    () => handle_percent_input("doc_discount", "discount_percent"),
+  );
+  by_id("doc_withholding").addEventListener(
+    "input",
+    () => handle_percent_input("doc_withholding", "withholding_percent"),
+  );
+  ["doc_discount", "doc_withholding"].forEach((id) =>
+    by_id(id).addEventListener(
+      "blur",
+      () =>
+        show_percent(
+          id,
+          current[
+            id === "doc_discount" ? "discount_percent" : "withholding_percent"
+          ],
+        ),
+    )
+  );
   by_id("doc_charges_vat").addEventListener("change", () => {
     current.charges_vat = by_id("doc_charges_vat").checked;
     render_lines();

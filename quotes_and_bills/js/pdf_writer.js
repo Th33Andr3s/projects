@@ -14,6 +14,7 @@ const PAGE_HEIGHT = 792;
 
 // Ancho de cada código WinAnsi (de 0 a 255) en milésimas del tamaño de la letra. Son los anchos de Helvetica y
 // Helvetica-Bold de Adobe (archivos AFM de las fuentes estándar); los códigos sin letra valen 0.
+// deno-fmt-ignore
 const REGULAR_WIDTHS = [
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -33,6 +34,7 @@ const REGULAR_WIDTHS = [
   556, 556, 556, 556, 556, 556, 556, 584, 611, 556, 556, 556, 556, 500, 556, 500,
 ];
 
+// deno-fmt-ignore
 const BOLD_WIDTHS = [
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -56,10 +58,33 @@ const WIDTHS = { regular: REGULAR_WIDTHS, bold: BOLD_WIDTHS };
 const FONT_RESOURCE = { regular: "F1", bold: "F2" };
 // Los caracteres de WinAnsi (Windows-1252) que no están en Latin-1, con su código
 const WINANSI_EXTRA = new Map([
-  [0x20ac, 0x80], [0x201a, 0x82], [0x0192, 0x83], [0x201e, 0x84], [0x2026, 0x85], [0x2020, 0x86], [0x2021, 0x87], [0x02c6, 0x88],
-  [0x2030, 0x89], [0x0160, 0x8a], [0x2039, 0x8b], [0x0152, 0x8c], [0x017d, 0x8e], [0x2018, 0x91], [0x2019, 0x92], [0x201c, 0x93],
-  [0x201d, 0x94], [0x2022, 0x95], [0x2013, 0x96], [0x2014, 0x97], [0x02dc, 0x98], [0x2122, 0x99], [0x0161, 0x9a], [0x203a, 0x9b],
-  [0x0153, 0x9c], [0x017e, 0x9e], [0x0178, 0x9f],
+  [0x20ac, 0x80],
+  [0x201a, 0x82],
+  [0x0192, 0x83],
+  [0x201e, 0x84],
+  [0x2026, 0x85],
+  [0x2020, 0x86],
+  [0x2021, 0x87],
+  [0x02c6, 0x88],
+  [0x2030, 0x89],
+  [0x0160, 0x8a],
+  [0x2039, 0x8b],
+  [0x0152, 0x8c],
+  [0x017d, 0x8e],
+  [0x2018, 0x91],
+  [0x2019, 0x92],
+  [0x201c, 0x93],
+  [0x201d, 0x94],
+  [0x2022, 0x95],
+  [0x2013, 0x96],
+  [0x2014, 0x97],
+  [0x02dc, 0x98],
+  [0x2122, 0x99],
+  [0x0161, 0x9a],
+  [0x203a, 0x9b],
+  [0x0153, 0x9c],
+  [0x017e, 0x9e],
+  [0x0178, 0x9f],
 ]);
 const UNKNOWN_CODE = 0x3f;
 
@@ -77,13 +102,21 @@ function winansi_code(character) {
 
 // Los bytes WinAnsi de un texto (los saltos de línea y tabulaciones pasan a espacio)
 function encode_winansi(text) {
-  return [...String(text)].map((character) => (character === "\n" || character === "\t" || character === "\r" ? 0x20 : winansi_code(character)));
+  return [...String(text)].map((
+    character,
+  ) => (character === "\n" || character === "\t" || character === "\r"
+    ? 0x20
+    : winansi_code(character))
+  );
 }
 
 // Cuánto mide un texto, en puntos, con una fuente ("regular" o "bold") y un tamaño
 function text_width(text, font, size) {
   const widths = WIDTHS[font];
-  return (encode_winansi(text).reduce((total, code) => total + widths[code], 0) * size) / 1000;
+  return (encode_winansi(text).reduce(
+    (total, code) => total + widths[code],
+    0,
+  ) * size) / 1000;
 }
 
 // Corta un texto en líneas que quepan en un ancho, por palabras. Respeta los saltos de línea del texto, y una palabra más
@@ -101,9 +134,13 @@ export function wrap_text(text, font, size, max_width) {
       if (current !== "") lines.push(current);
       current = word;
       // Una palabra sola que no cabe se parte por letras
-      while (text_width(current, font, size) > max_width && [...current].length > 1) {
+      while (
+        text_width(current, font, size) > max_width && [...current].length > 1
+      ) {
         let cut = [...current];
-        while (cut.length > 1 && text_width(cut.join(""), font, size) > max_width) cut = cut.slice(0, -1);
+        while (
+          cut.length > 1 && text_width(cut.join(""), font, size) > max_width
+        ) cut = cut.slice(0, -1);
         lines.push(cut.join(""));
         current = current.slice(cut.join("").length);
       }
@@ -120,7 +157,9 @@ export function wrap_text(text, font, size, max_width) {
 // Lee las medidas de un JPEG sin decodificarlo: { width, height, components } o null si no es un JPEG que el PDF pueda usar
 // tal cual (grises o color). Recorre los marcadores hasta el de inicio de cuadro (SOF).
 function parse_jpeg(bytes) {
-  if (!bytes || bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
+  if (!bytes || bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) {
+    return null;
+  }
   let position = 2;
   while (position + 4 <= bytes.length) {
     if (bytes[position] !== 0xff) return null;
@@ -130,18 +169,23 @@ function parse_jpeg(bytes) {
       continue;
     }
     // Marcadores sin longitud
-    if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
+    if (
+      marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)
+    ) {
       position += 2;
       continue;
     }
     const length = (bytes[position + 2] << 8) | bytes[position + 3];
-    const is_frame_start = marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc;
+    const is_frame_start = marker >= 0xc0 && marker <= 0xcf &&
+      marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc;
     if (is_frame_start) {
       if (position + 10 > bytes.length) return null;
       const height = (bytes[position + 5] << 8) | bytes[position + 6];
       const width = (bytes[position + 7] << 8) | bytes[position + 8];
       const components = bytes[position + 9];
-      return width > 0 && height > 0 && (components === 1 || components === 3) ? { width, height, components } : null;
+      return width > 0 && height > 0 && (components === 1 || components === 3)
+        ? { width, height, components }
+        : null;
     }
     if (marker === 0xda) return null;
     position += 2 + length;
@@ -159,12 +203,21 @@ function number(value) {
 }
 
 function color_ops(color, fill) {
-  return `${color.map(number).join(" ")} ${color.length === 1 ? (fill ? "g" : "G") : fill ? "rg" : "RG"}`;
+  return `${color.map(number).join(" ")} ${
+    color.length === 1 ? (fill ? "g" : "G") : fill ? "rg" : "RG"
+  }`;
 }
 
 // Un texto como cadena PDF entre paréntesis, con sus bytes WinAnsi como caracteres de 0 a 255 y escapando ( ) y \
 function pdf_string(text) {
-  return `(${encode_winansi(text).map((code) => (code === 0x28 || code === 0x29 || code === 0x5c ? `\\${String.fromCharCode(code)}` : String.fromCharCode(code))).join("")})`;
+  return `(${
+    encode_winansi(text).map((
+      code,
+    ) => (code === 0x28 || code === 0x29 || code === 0x5c
+      ? `\\${String.fromCharCode(code)}`
+      : String.fromCharCode(code))
+    ).join("")
+  })`;
 }
 
 class Page {
@@ -173,26 +226,61 @@ class Page {
   }
 
   // Texto con su línea base en y. align: "left" (x es el borde izquierdo), "right" (x es el borde derecho) o "center".
-  text(x, y, text, { font = "regular", size = 10, align = "left", color = [0] } = {}) {
+  text(
+    x,
+    y,
+    text,
+    { font = "regular", size = 10, align = "left", color = [0] } = {},
+  ) {
     const width = text_width(text, font, size);
-    const left = align === "right" ? x - width : align === "center" ? x - width / 2 : x;
-    this.operations.push(`BT ${color_ops(color, true)} /${FONT_RESOURCE[font]} ${number(size)} Tf 1 0 0 1 ${number(left)} ${number(PAGE_HEIGHT - y)} Tm ${pdf_string(text)} Tj ET`);
+    const left = align === "right"
+      ? x - width
+      : align === "center"
+      ? x - width / 2
+      : x;
+    this.operations.push(
+      `BT ${color_ops(color, true)} /${FONT_RESOURCE[font]} ${
+        number(size)
+      } Tf 1 0 0 1 ${number(left)} ${number(PAGE_HEIGHT - y)} Tm ${
+        pdf_string(text)
+      } Tj ET`,
+    );
   }
 
   line(x1, y1, x2, y2, { width = 0.5, color = [0] } = {}) {
-    this.operations.push(`${color_ops(color, false)} ${number(width)} w ${number(x1)} ${number(PAGE_HEIGHT - y1)} m ${number(x2)} ${number(PAGE_HEIGHT - y2)} l S`);
+    this.operations.push(
+      `${color_ops(color, false)} ${number(width)} w ${number(x1)} ${
+        number(PAGE_HEIGHT - y1)
+      } m ${number(x2)} ${number(PAGE_HEIGHT - y2)} l S`,
+    );
   }
 
   // Rectángulo con su esquina superior izquierda en (x, y); con fill, relleno
-  rect(x, y, width, height, { fill = null, stroke = null, line_width = 0.5 } = {}) {
+  rect(
+    x,
+    y,
+    width,
+    height,
+    { fill = null, stroke = null, line_width = 0.5 } = {},
+  ) {
     const paint = fill && stroke ? "B" : fill ? "f" : "S";
-    const colors = `${fill ? `${color_ops(fill, true)} ` : ""}${stroke ? `${color_ops(stroke, false)} ${number(line_width)} w ` : ""}`;
-    this.operations.push(`${colors}${number(x)} ${number(PAGE_HEIGHT - y - height)} ${number(width)} ${number(height)} re ${paint}`);
+    const colors = `${fill ? `${color_ops(fill, true)} ` : ""}${
+      stroke ? `${color_ops(stroke, false)} ${number(line_width)} w ` : ""
+    }`;
+    this.operations.push(
+      `${colors}${number(x)} ${number(PAGE_HEIGHT - y - height)} ${
+        number(width)
+      } ${number(height)} re ${paint}`,
+    );
   }
 
   // Una imagen agregada con add_jpeg, dentro del rectángulo con su esquina superior izquierda en (x, y)
   image(image_id, x, y, width, height) {
-    this.operations.push(`q ${number(width)} 0 0 ${number(height)} ${number(x)} ${number(PAGE_HEIGHT - y - height)} cm /Im${image_id} Do Q`);
+    this.operations.push(
+      `q ${number(width)} 0 0 ${number(height)} ${number(x)} ${
+        number(PAGE_HEIGHT - y - height)
+      } cm /Im${image_id} Do Q`,
+    );
   }
 
   content() {
@@ -231,7 +319,10 @@ export function create_pdf({ title = "" } = {}) {
         length += bytes.length;
       };
       // Texto cuyos caracteres ya son bytes (de 0 a 255)
-      const push_text = (text) => push_bytes(Uint8Array.from(text, (character) => character.charCodeAt(0)));
+      const push_text = (text) =>
+        push_bytes(
+          Uint8Array.from(text, (character) => character.charCodeAt(0)),
+        );
       const begin_object = (id) => {
         offsets[id] = length;
         push_text(`${id} 0 obj\n`);
@@ -249,26 +340,54 @@ export function create_pdf({ title = "" } = {}) {
       begin_object(1);
       push_text("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
       begin_object(2);
-      push_text(`<< /Type /Pages /Kids [${pages.map((_, index) => `${page_id(index)} 0 R`).join(" ")}] /Count ${pages.length} >>\nendobj\n`);
+      push_text(
+        `<< /Type /Pages /Kids [${
+          pages.map((_, index) => `${page_id(index)} 0 R`).join(" ")
+        }] /Count ${pages.length} >>\nendobj\n`,
+      );
       begin_object(3);
-      push_text("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n");
+      push_text(
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n",
+      );
       begin_object(4);
-      push_text("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n");
+      push_text(
+        "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n",
+      );
       begin_object(5);
-      push_text(`<< /Title ${pdf_string(title)} /Producer (Cotizaciones y cuentas de cobro) >>\nendobj\n`);
+      push_text(
+        `<< /Title ${
+          pdf_string(title)
+        } /Producer (Cotizaciones y cuentas de cobro) >>\nendobj\n`,
+      );
 
       images.forEach((image, index) => {
         begin_object(first_image_id + index);
-        push_text(`<< /Type /XObject /Subtype /Image /Width ${image.width} /Height ${image.height} /ColorSpace /${image.components === 1 ? "DeviceGray" : "DeviceRGB"} /BitsPerComponent 8 /Filter /DCTDecode /Length ${image.bytes.length} >>\nstream\n`);
+        push_text(
+          `<< /Type /XObject /Subtype /Image /Width ${image.width} /Height ${image.height} /ColorSpace /${
+            image.components === 1 ? "DeviceGray" : "DeviceRGB"
+          } /BitsPerComponent 8 /Filter /DCTDecode /Length ${image.bytes.length} >>\nstream\n`,
+        );
         push_bytes(image.bytes);
         push_text("\nendstream\nendobj\n");
       });
 
-      const image_resources = images.length ? ` /XObject << ${images.map((_, index) => `/Im${index} ${first_image_id + index} 0 R`).join(" ")} >>` : "";
+      const image_resources = images.length
+        ? ` /XObject << ${
+          images.map((_, index) => `/Im${index} ${first_image_id + index} 0 R`)
+            .join(" ")
+        } >>`
+        : "";
       pages.forEach((page, index) => {
-        const content = Uint8Array.from(page.content(), (character) => character.charCodeAt(0));
+        const content = Uint8Array.from(
+          page.content(),
+          (character) => character.charCodeAt(0),
+        );
         begin_object(page_id(index));
-        push_text(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_WIDTH} ${PAGE_HEIGHT}] /Contents ${page_id(index) + 1} 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${image_resources} >> >>\nendobj\n`);
+        push_text(
+          `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_WIDTH} ${PAGE_HEIGHT}] /Contents ${
+            page_id(index) + 1
+          } 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${image_resources} >> >>\nendobj\n`,
+        );
         begin_object(page_id(index) + 1);
         push_text(`<< /Length ${content.length} >>\nstream\n`);
         push_bytes(content);
@@ -277,8 +396,14 @@ export function create_pdf({ title = "" } = {}) {
 
       const xref_offset = length;
       push_text(`xref\n0 ${total_objects + 1}\n0000000000 65535 f \n`);
-      for (let id = 1; id <= total_objects; id += 1) push_text(`${String(offsets[id]).padStart(10, "0")} 00000 n \n`);
-      push_text(`trailer\n<< /Size ${total_objects + 1} /Root 1 0 R /Info 5 0 R >>\nstartxref\n${xref_offset}\n%%EOF\n`);
+      for (let id = 1; id <= total_objects; id += 1) {
+        push_text(`${String(offsets[id]).padStart(10, "0")} 00000 n \n`);
+      }
+      push_text(
+        `trailer\n<< /Size ${
+          total_objects + 1
+        } /Root 1 0 R /Info 5 0 R >>\nstartxref\n${xref_offset}\n%%EOF\n`,
+      );
 
       const result = new Uint8Array(length);
       let position = 0;

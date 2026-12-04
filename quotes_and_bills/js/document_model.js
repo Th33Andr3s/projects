@@ -10,8 +10,18 @@
 
 const TAX_RATES = [0, 5, 19];
 const KINDS = ["quote", "bill"];
-export const STATUSES = { quote: ["draft", "sent", "accepted", "rejected"], bill: ["draft", "sent", "paid"] };
-export const STATUS_LABELS = { draft: "Borrador", sent: "Enviada", accepted: "Aceptada", rejected: "Rechazada", paid: "Pagada", expired: "Vencida" };
+export const STATUSES = {
+  quote: ["draft", "sent", "accepted", "rejected"],
+  bill: ["draft", "sent", "paid"],
+};
+export const STATUS_LABELS = {
+  draft: "Borrador",
+  sent: "Enviada",
+  accepted: "Aceptada",
+  rejected: "Rechazada",
+  paid: "Pagada",
+  expired: "Vencida",
+};
 export const KIND_LABELS = { quote: "Cotización", bill: "Cuenta de cobro" };
 const DEFAULT_PREFIXES = { quote: "COT", bill: "CC" };
 const DEFAULT_VALIDITY_DAYS = 15;
@@ -27,8 +37,34 @@ const MAX_ITEMS = 5000;
 const MAX_ID_LENGTH = 64;
 const BACKUP_APP = "quotes_and_bills";
 const DATA_VERSION = 1;
-const MONTHS_SHORT = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
-const MONTHS_LONG = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const MONTHS_SHORT = [
+  "ene",
+  "feb",
+  "mar",
+  "abr",
+  "may",
+  "jun",
+  "jul",
+  "ago",
+  "sep",
+  "oct",
+  "nov",
+  "dic",
+];
+const MONTHS_LONG = [
+  "enero",
+  "febrero",
+  "marzo",
+  "abril",
+  "mayo",
+  "junio",
+  "julio",
+  "agosto",
+  "septiembre",
+  "octubre",
+  "noviembre",
+  "diciembre",
+];
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 const KEY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 const MONTH_PATTERN = /^(\d{4})-(\d{2})$/;
@@ -44,16 +80,25 @@ function pad(value, length) {
 
 // "AAAA-MM-DD" de una fecha, con los números locales del equipo
 export function today_key(date) {
-  return `${pad(date.getFullYear(), 4)}-${pad(date.getMonth() + 1, 2)}-${pad(date.getDate(), 2)}`;
+  return `${pad(date.getFullYear(), 4)}-${pad(date.getMonth() + 1, 2)}-${
+    pad(date.getDate(), 2)
+  }`;
 }
 
 // La fecha de una clave a las 12:00 UTC (donde no existen los cambios de hora), o null si no existe en el calendario
 function key_to_utc(key) {
   const match = typeof key === "string" ? KEY_PATTERN.exec(key) : null;
   if (!match) return null;
-  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const [year, month, day] = [
+    Number(match[1]),
+    Number(match[2]),
+    Number(match[3]),
+  ];
   const date = new Date(Date.UTC(year, month - 1, day, 12));
-  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day ? date : null;
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 &&
+      date.getUTCDate() === day
+    ? date
+    : null;
 }
 
 export function is_valid_key(key) {
@@ -61,20 +106,28 @@ export function is_valid_key(key) {
 }
 
 function add_days(key, days) {
-  const date = new Date(key_to_utc(key).getTime() + days * MILLISECONDS_PER_DAY);
-  return `${pad(date.getUTCFullYear(), 4)}-${pad(date.getUTCMonth() + 1, 2)}-${pad(date.getUTCDate(), 2)}`;
+  const date = new Date(
+    key_to_utc(key).getTime() + days * MILLISECONDS_PER_DAY,
+  );
+  return `${pad(date.getUTCFullYear(), 4)}-${pad(date.getUTCMonth() + 1, 2)}-${
+    pad(date.getUTCDate(), 2)
+  }`;
 }
 
 // "12 oct 2026"
 export function format_date_short(key) {
   const date = key_to_utc(key);
-  return `${date.getUTCDate()} ${MONTHS_SHORT[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+  return `${date.getUTCDate()} ${
+    MONTHS_SHORT[date.getUTCMonth()]
+  } ${date.getUTCFullYear()}`;
 }
 
 // "12 de octubre de 2026"
 export function format_date_long(key) {
   const date = key_to_utc(key);
-  return `${date.getUTCDate()} de ${MONTHS_LONG[date.getUTCMonth()]} de ${date.getUTCFullYear()}`;
+  return `${date.getUTCDate()} de ${
+    MONTHS_LONG[date.getUTCMonth()]
+  } de ${date.getUTCFullYear()}`;
 }
 
 // "octubre de 2026" para un mes "AAAA-MM"
@@ -100,7 +153,10 @@ export function shift_month(month_key, months) {
 
 // "$ 1.250.000" (con signo menos si es negativo)
 export function format_money(value) {
-  const text = String(Math.abs(Math.round(value))).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const text = String(Math.abs(Math.round(value))).replace(
+    /\B(?=(\d{3})+(?!\d))/g,
+    ".",
+  );
   return `${value < 0 ? "-" : ""}$ ${text}`;
 }
 
@@ -126,8 +182,13 @@ export function parse_money(text) {
 
 // Un número con coma o punto decimal ("2,5", "2.5") redondeado a dos decimales. NaN si no es un número.
 export function parse_decimal(text) {
-  const cleaned = String(text ?? "").trim().replace(/\s/g, "").replace(",", ".");
-  if (cleaned === "" || !/^-?\d*\.?\d*$/.test(cleaned) || !/\d/.test(cleaned)) return Number.NaN;
+  const cleaned = String(text ?? "").trim().replace(/\s/g, "").replace(
+    ",",
+    ".",
+  );
+  if (cleaned === "" || !/^-?\d*\.?\d*$/.test(cleaned) || !/\d/.test(cleaned)) {
+    return Number.NaN;
+  }
   return Math.round(Number(cleaned) * 100) / 100;
 }
 
@@ -149,7 +210,11 @@ function percent_of(value, percent) {
 function line_total(line) {
   const quantity_hundredths = BigInt(Math.round(line.quantity * 100));
   const discount_hundredths = BigInt(Math.round(line.discount_percent * 100));
-  return round_ratio(quantity_hundredths * BigInt(line.unit_price) * (10000n - discount_hundredths), 1000000n);
+  return round_ratio(
+    quantity_hundredths * BigInt(line.unit_price) *
+      (10000n - discount_hundredths),
+    1000000n,
+  );
 }
 
 // Reparte un total entero entre varios pesos en proporción a ellos, por el método del mayor resto: la suma de lo
@@ -157,11 +222,25 @@ function line_total(line) {
 function distribute(total, weights) {
   const sum = weights.reduce((accumulated, weight) => accumulated + weight, 0);
   if (total === 0 || sum === 0) return weights.map(() => 0);
-  const shares = weights.map((weight) => Number((BigInt(total) * BigInt(weight)) / BigInt(sum)));
-  const remainders = weights.map((weight, index) => ({ index, remainder: (BigInt(total) * BigInt(weight)) % BigInt(sum) }));
-  let leftover = total - shares.reduce((accumulated, share) => accumulated + share, 0);
+  const shares = weights.map((weight) =>
+    Number((BigInt(total) * BigInt(weight)) / BigInt(sum))
+  );
+  const remainders = weights.map((weight, index) => ({
+    index,
+    remainder: (BigInt(total) * BigInt(weight)) % BigInt(sum),
+  }));
+  let leftover = total -
+    shares.reduce((accumulated, share) => accumulated + share, 0);
   remainders
-    .sort((first, second) => (first.remainder === second.remainder ? first.index - second.index : first.remainder > second.remainder ? -1 : 1))
+    .sort((
+      first,
+      second,
+    ) => (first.remainder === second.remainder
+      ? first.index - second.index
+      : first.remainder > second.remainder
+      ? -1
+      : 1)
+    )
     .forEach(({ index }) => {
       if (leftover > 0) {
         shares[index] += 1;
@@ -175,7 +254,10 @@ function distribute(total, weights) {
 // withholding, total }. Si el documento no cobra IVA, todas las tarifas cuentan como 0 y no hay líneas de IVA.
 export function calculate_totals(document) {
   const line_totals = document.lines.map(line_total);
-  const subtotal = line_totals.reduce((accumulated, value) => accumulated + value, 0);
+  const subtotal = line_totals.reduce(
+    (accumulated, value) => accumulated + value,
+    0,
+  );
   const general_discount = percent_of(subtotal, document.discount_percent);
   const base = subtotal - general_discount;
   const shares = distribute(general_discount, line_totals);
@@ -183,16 +265,35 @@ export function calculate_totals(document) {
   const bases_by_rate = new Map();
   document.lines.forEach((line, index) => {
     const rate = document.charges_vat ? line.tax_rate : 0;
-    bases_by_rate.set(rate, (bases_by_rate.get(rate) ?? 0) + line_totals[index] - shares[index]);
+    bases_by_rate.set(
+      rate,
+      (bases_by_rate.get(rate) ?? 0) + line_totals[index] - shares[index],
+    );
   });
   const vat = [...bases_by_rate.entries()]
     .filter(([rate]) => rate > 0)
     .sort(([first], [second]) => first - second)
-    .map(([rate, rate_base]) => ({ rate, base: rate_base, amount: percent_of(rate_base, rate) }));
-  const vat_total = vat.reduce((accumulated, entry) => accumulated + entry.amount, 0);
+    .map(([rate, rate_base]) => ({
+      rate,
+      base: rate_base,
+      amount: percent_of(rate_base, rate),
+    }));
+  const vat_total = vat.reduce(
+    (accumulated, entry) => accumulated + entry.amount,
+    0,
+  );
   // La retención en la fuente se calcula sobre la base sin IVA
   const withholding = percent_of(base, document.withholding_percent);
-  return { line_totals, subtotal, general_discount, base, vat, vat_total, withholding, total: base + vat_total - withholding };
+  return {
+    line_totals,
+    subtotal,
+    general_discount,
+    base,
+    vat,
+    vat_total,
+    withholding,
+    total: base + vat_total - withholding,
+  };
 }
 
 export function document_total(document) {
@@ -206,12 +307,17 @@ export function document_total(document) {
 // El siguiente número ("COT-0001") y los contadores ya incrementados. Con más de 9.999 sigue con cinco cifras.
 function next_number(counters, kind, prefix) {
   const current = counters[kind];
-  return { number: `${prefix}-${String(current).padStart(4, "0")}`, counters: { ...counters, [kind]: current + 1 } };
+  return {
+    number: `${prefix}-${String(current).padStart(4, "0")}`,
+    counters: { ...counters, [kind]: current + 1 },
+  };
 }
 
 // El contador más bajo que se puede fijar sin repetir un número ya usado con ese prefijo
 export function min_counter(documents, kind, prefix) {
-  const pattern = new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}-(\\d+)$`);
+  const pattern = new RegExp(
+    `^${prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}-(\\d+)$`,
+  );
   let highest = 0;
   documents.forEach((document) => {
     if (document.kind !== kind) return;
@@ -224,7 +330,10 @@ export function min_counter(documents, kind, prefix) {
 // El estado que se muestra: Borrador y Enviada pasan a Vencida cuando la fecha límite ya pasó. Aceptada, Rechazada y Pagada
 // nunca vencen.
 export function effective_status(document, today) {
-  if ((document.status === "draft" || document.status === "sent") && document.due_date && document.due_date < today) return "expired";
+  if (
+    (document.status === "draft" || document.status === "sent") &&
+    document.due_date && document.due_date < today
+  ) return "expired";
   return document.status;
 }
 
@@ -247,7 +356,8 @@ export function whatsapp_phone(phone) {
 }
 
 export function normalize_text(text) {
-  return String(text ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim().replace(/\s+/g, " ");
+  return String(text ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+    .trim().replace(/\s+/g, " ");
 }
 
 // ---------------------------------------------------------------------------
@@ -255,7 +365,13 @@ export function normalize_text(text) {
 // ---------------------------------------------------------------------------
 
 export function blank_line(charges_vat) {
-  return { description: "", quantity: 1, unit_price: 0, discount_percent: 0, tax_rate: charges_vat ? 19 : 0 };
+  return {
+    description: "",
+    quantity: 1,
+    unit_price: 0,
+    discount_percent: 0,
+    tax_rate: charges_vat ? 19 : 0,
+  };
 }
 
 function empty_client() {
@@ -265,7 +381,9 @@ function empty_client() {
 // Un documento nuevo, con su número ya asignado. Devuelve { document, counters }.
 export function create_document(kind, { business, counters, today, id, now }) {
   const numbered = next_number(counters, kind, business[`${kind}_prefix`]);
-  const days = kind === "quote" ? business.default_validity_days : BILL_DUE_DAYS;
+  const days = kind === "quote"
+    ? business.default_validity_days
+    : BILL_DUE_DAYS;
   const document = {
     id,
     kind,
@@ -287,8 +405,17 @@ export function create_document(kind, { business, counters, today, id, now }) {
 }
 
 // Una copia como borrador, con número nuevo y la fecha de hoy
-export function duplicate_document(source, { business, counters, today, id, now }) {
-  const created = create_document(source.kind, { business, counters, today, id, now });
+export function duplicate_document(
+  source,
+  { business, counters, today, id, now },
+) {
+  const created = create_document(source.kind, {
+    business,
+    counters,
+    today,
+    id,
+    now,
+  });
   return {
     document: {
       ...created.document,
@@ -305,8 +432,17 @@ export function duplicate_document(source, { business, counters, today, id, now 
 
 // La cotización pasa a cuenta de cobro: número propio, fecha de hoy, vencimiento a 30 días, el mismo cliente y los mismos
 // renglones. En la cotización queda anotado a cuál se convirtió. Devuelve { bill, quote, counters }.
-export function convert_quote_to_bill(quote, { business, counters, today, id, now }) {
-  const created = create_document("bill", { business, counters, today, id, now });
+export function convert_quote_to_bill(
+  quote,
+  { business, counters, today, id, now },
+) {
+  const created = create_document("bill", {
+    business,
+    counters,
+    today,
+    id,
+    now,
+  });
   const bill = {
     ...created.document,
     client: { ...quote.client },
@@ -317,22 +453,58 @@ export function convert_quote_to_bill(quote, { business, counters, today, id, no
     notes: quote.notes,
     converted_from: quote.id,
   };
-  return { bill, quote: { ...quote, converted_to: id }, counters: created.counters };
+  return {
+    bill,
+    quote: { ...quote, converted_to: id },
+    counters: created.counters,
+  };
 }
 
 // Qué falta para poder descargar o enviar un documento: lista de { field, message }. El campo es el id del control al que
 // se lleva el foco ("business_name", "client_name", "line_description_2", "line_quantity_0"…).
 export function validate_document(document, business) {
   const problems = [];
-  if (!business.name.trim()) problems.push({ field: "business_name", message: "Falta el nombre de tu negocio, en Mi negocio." });
-  if (!document.client.name.trim()) problems.push({ field: "client_name", message: "Falta el nombre del cliente." });
-  if (document.lines.length === 0) problems.push({ field: "add_line_button", message: "Agrega al menos un renglón." });
+  if (!business.name.trim()) {
+    problems.push({
+      field: "business_name",
+      message: "Falta el nombre de tu negocio, en Mi negocio.",
+    });
+  }
+  if (!document.client.name.trim()) {
+    problems.push({
+      field: "client_name",
+      message: "Falta el nombre del cliente.",
+    });
+  }
+  if (document.lines.length === 0) {
+    problems.push({
+      field: "add_line_button",
+      message: "Agrega al menos un renglón.",
+    });
+  }
   document.lines.forEach((line, index) => {
     const number = index + 1;
-    if (!line.description.trim()) problems.push({ field: `line_description_${index}`, message: `Al renglón ${number} le falta la descripción.` });
-    else if (!(line.quantity > 0)) problems.push({ field: `line_quantity_${index}`, message: `La cantidad del renglón ${number} debe ser mayor que cero.` });
-    else if (!(line.unit_price >= 0)) problems.push({ field: `line_price_${index}`, message: `El precio del renglón ${number} no es válido.` });
-    else if (line_total(line) > MAX_LINE_TOTAL) problems.push({ field: `line_price_${index}`, message: `El valor del renglón ${number} es demasiado grande.` });
+    if (!line.description.trim()) {
+      problems.push({
+        field: `line_description_${index}`,
+        message: `Al renglón ${number} le falta la descripción.`,
+      });
+    } else if (!(line.quantity > 0)) {
+      problems.push({
+        field: `line_quantity_${index}`,
+        message: `La cantidad del renglón ${number} debe ser mayor que cero.`,
+      });
+    } else if (!(line.unit_price >= 0)) {
+      problems.push({
+        field: `line_price_${index}`,
+        message: `El precio del renglón ${number} no es válido.`,
+      });
+    } else if (line_total(line) > MAX_LINE_TOTAL) {
+      problems.push({
+        field: `line_price_${index}`,
+        message: `El valor del renglón ${number} es demasiado grande.`,
+      });
+    }
   });
   return problems;
 }
@@ -346,7 +518,10 @@ function clean_string(value, max = MAX_TEXT) {
 }
 
 function clean_id(value) {
-  return typeof value === "string" && value !== "" && value.length <= MAX_ID_LENGTH ? value : null;
+  return typeof value === "string" && value !== "" &&
+      value.length <= MAX_ID_LENGTH
+    ? value
+    : null;
 }
 
 function clean_amount(value, maximum) {
@@ -354,7 +529,10 @@ function clean_amount(value, maximum) {
 }
 
 function clean_percent(value) {
-  return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 100 ? Math.round(value * 100) / 100 : 0;
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 &&
+      value <= 100
+    ? Math.round(value * 100) / 100
+    : 0;
 }
 
 function clean_date(value, fallback) {
@@ -362,11 +540,17 @@ function clean_date(value, fallback) {
 }
 
 function clean_logo(value) {
-  return typeof value === "string" && value.startsWith(LOGO_PREFIX) && value.length <= MAX_LOGO_LENGTH && /^[A-Za-z0-9+/=]+$/.test(value.slice(LOGO_PREFIX.length)) ? value : "";
+  return typeof value === "string" && value.startsWith(LOGO_PREFIX) &&
+      value.length <= MAX_LOGO_LENGTH &&
+      /^[A-Za-z0-9+/=]+$/.test(value.slice(LOGO_PREFIX.length))
+    ? value
+    : "";
 }
 
 function clean_prefix(value, fallback) {
-  const prefix = typeof value === "string" ? value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6) : "";
+  const prefix = typeof value === "string"
+    ? value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6)
+    : "";
   return prefix === "" ? fallback : prefix;
 }
 
@@ -407,7 +591,9 @@ function sanitize_business(value) {
     quote_prefix: clean_prefix(source.quote_prefix, defaults.quote_prefix),
     bill_prefix: clean_prefix(source.bill_prefix, defaults.bill_prefix),
     default_withholding: clean_percent(source.default_withholding),
-    default_validity_days: Number.isInteger(days) && days >= 1 && days <= 365 ? days : defaults.default_validity_days,
+    default_validity_days: Number.isInteger(days) && days >= 1 && days <= 365
+      ? days
+      : defaults.default_validity_days,
   };
 }
 
@@ -416,7 +602,14 @@ function sanitize_client(value) {
   const id = clean_id(value.id);
   const name = clean_string(value.name);
   if (!id || !name) return null;
-  return { id, name, tax_id: clean_tax_id(value.tax_id), phone: clean_string(value.phone, 40), email: clean_string(value.email, 120), address: clean_string(value.address) };
+  return {
+    id,
+    name,
+    tax_id: clean_tax_id(value.tax_id),
+    phone: clean_string(value.phone, 40),
+    email: clean_string(value.email, 120),
+    address: clean_string(value.address),
+  };
 }
 
 function sanitize_product(value) {
@@ -424,15 +617,31 @@ function sanitize_product(value) {
   const id = clean_id(value.id);
   const name = clean_string(value.name);
   if (!id || !name) return null;
-  return { id, name, description: clean_string(value.description), price: clean_amount(value.price, MAX_UNIT_PRICE), tax_rate: TAX_RATES.includes(value.tax_rate) ? value.tax_rate : 0 };
+  return {
+    id,
+    name,
+    description: clean_string(value.description),
+    price: clean_amount(value.price, MAX_UNIT_PRICE),
+    tax_rate: TAX_RATES.includes(value.tax_rate) ? value.tax_rate : 0,
+  };
 }
 
 function sanitize_line(value) {
   if (!value || typeof value !== "object") return null;
   const description = clean_string(value.description);
-  const quantity = typeof value.quantity === "number" && Number.isFinite(value.quantity) && value.quantity > 0 && value.quantity <= MAX_QUANTITY ? Math.round(value.quantity * 100) / 100 : 0;
+  const quantity =
+    typeof value.quantity === "number" && Number.isFinite(value.quantity) &&
+      value.quantity > 0 && value.quantity <= MAX_QUANTITY
+      ? Math.round(value.quantity * 100) / 100
+      : 0;
   if (!description || quantity <= 0) return null;
-  const line = { description, quantity, unit_price: clean_amount(value.unit_price, MAX_UNIT_PRICE), discount_percent: clean_percent(value.discount_percent), tax_rate: TAX_RATES.includes(value.tax_rate) ? value.tax_rate : 0 };
+  const line = {
+    description,
+    quantity,
+    unit_price: clean_amount(value.unit_price, MAX_UNIT_PRICE),
+    discount_percent: clean_percent(value.discount_percent),
+    tax_rate: TAX_RATES.includes(value.tax_rate) ? value.tax_rate : 0,
+  };
   return line_total(line) <= MAX_LINE_TOTAL ? line : null;
 }
 
@@ -444,14 +653,23 @@ function sanitize_document(value, now, keep_blank_lines = false) {
   const id = clean_id(value.id);
   const number = clean_string(value.number, 20);
   if (!id || !number || !KINDS.includes(value.kind)) return null;
-  const lines = Array.isArray(value.lines) ? value.lines.slice(0, MAX_LINES) : [];
+  const lines = Array.isArray(value.lines)
+    ? value.lines.slice(0, MAX_LINES)
+    : [];
   const clean_lines = keep_blank_lines
-    ? lines.map((line) => sanitize_line(line) ?? (line && typeof line === "object" ? sanitize_blank_line(line) : null)).filter(Boolean)
+    ? lines.map((line) =>
+      sanitize_line(line) ??
+        (line && typeof line === "object" ? sanitize_blank_line(line) : null)
+    ).filter(Boolean)
     : lines.map(sanitize_line).filter(Boolean);
   if (clean_lines.length === 0 && !keep_blank_lines) return null;
   const date = clean_date(value.date, now.slice(0, 10));
-  const client = value.client && typeof value.client === "object" ? value.client : {};
-  const status = STATUSES[value.kind].includes(value.status) ? value.status : "draft";
+  const client = value.client && typeof value.client === "object"
+    ? value.client
+    : {};
+  const status = STATUSES[value.kind].includes(value.status)
+    ? value.status
+    : "draft";
   return {
     id,
     kind: value.kind,
@@ -459,7 +677,13 @@ function sanitize_document(value, now, keep_blank_lines = false) {
     status,
     date,
     due_date: clean_date(value.due_date, ""),
-    client: { name: clean_string(client.name), tax_id: clean_tax_id(client.tax_id), phone: clean_string(client.phone, 40), email: clean_string(client.email, 120), address: clean_string(client.address) },
+    client: {
+      name: clean_string(client.name),
+      tax_id: clean_tax_id(client.tax_id),
+      phone: clean_string(client.phone, 40),
+      email: clean_string(client.email, 120),
+      address: clean_string(client.address),
+    },
     lines: clean_lines,
     discount_percent: clean_percent(value.discount_percent),
     withholding_percent: clean_percent(value.withholding_percent),
@@ -467,7 +691,10 @@ function sanitize_document(value, now, keep_blank_lines = false) {
     notes: clean_string(value.notes, MAX_NOTES),
     converted_to: clean_id(value.converted_to),
     converted_from: clean_id(value.converted_from),
-    created_at: typeof value.created_at === "string" && !Number.isNaN(Date.parse(value.created_at)) ? value.created_at : now,
+    created_at: typeof value.created_at === "string" &&
+        !Number.isNaN(Date.parse(value.created_at))
+      ? value.created_at
+      : now,
   };
 }
 
@@ -476,7 +703,11 @@ function sanitize_document(value, now, keep_blank_lines = false) {
 function sanitize_blank_line(value) {
   return {
     description: clean_string(value.description),
-    quantity: typeof value.quantity === "number" && Number.isFinite(value.quantity) && value.quantity >= 0 && value.quantity <= MAX_QUANTITY ? Math.round(value.quantity * 100) / 100 : 1,
+    quantity:
+      typeof value.quantity === "number" && Number.isFinite(value.quantity) &&
+        value.quantity >= 0 && value.quantity <= MAX_QUANTITY
+        ? Math.round(value.quantity * 100) / 100
+        : 1,
     unit_price: clean_amount(value.unit_price, MAX_UNIT_PRICE),
     discount_percent: clean_percent(value.discount_percent),
     tax_rate: TAX_RATES.includes(value.tax_rate) ? value.tax_rate : 0,
@@ -484,7 +715,15 @@ function sanitize_blank_line(value) {
 }
 
 export function empty_data() {
-  return { version: DATA_VERSION, business: default_business(), clients: [], products: [], documents: [], counters: { quote: 1, bill: 1 }, last_export: "" };
+  return {
+    version: DATA_VERSION,
+    business: default_business(),
+    clients: [],
+    products: [],
+    documents: [],
+    counters: { quote: 1, bill: 1 },
+    last_export: "",
+  };
 }
 
 function clean_counter(value) {
@@ -504,17 +743,36 @@ function keep_unique_ids(items) {
 // (keep_blank_lines) conservan sus renglones a medio escribir.
 export function sanitize_data(value, now, keep_blank_lines = false) {
   const source = value && typeof value === "object" ? value : {};
-  const take = (list, clean, ...extra) => (Array.isArray(list) ? list.slice(0, MAX_ITEMS).map((item) => clean(item, ...extra)) : []);
+  const take = (
+    list,
+    clean,
+    ...extra
+  ) => (Array.isArray(list)
+    ? list.slice(0, MAX_ITEMS).map((item) => clean(item, ...extra))
+    : []);
   const clients = take(source.clients, sanitize_client);
   const products = take(source.products, sanitize_product);
-  const documents = take(source.documents, sanitize_document, now, keep_blank_lines);
+  const documents = take(
+    source.documents,
+    sanitize_document,
+    now,
+    keep_blank_lines,
+  );
   const kept_clients = keep_unique_ids(clients.filter(Boolean));
   const kept_products = keep_unique_ids(products.filter(Boolean));
   const kept_documents = keep_unique_ids(documents.filter(Boolean));
   const business = sanitize_business(source.business);
-  const counters = { quote: clean_counter(source.counters?.quote), bill: clean_counter(source.counters?.bill) };
+  const counters = {
+    quote: clean_counter(source.counters?.quote),
+    bill: clean_counter(source.counters?.bill),
+  };
   // Un contador nunca queda por debajo del mayor número ya usado: así no se repite un número aunque el archivo venga alterado
-  KINDS.forEach((kind) => (counters[kind] = Math.max(counters[kind], min_counter(kept_documents, kind, business[`${kind}_prefix`]))));
+  KINDS.forEach((
+    kind,
+  ) => (counters[kind] = Math.max(
+    counters[kind],
+    min_counter(kept_documents, kind, business[`${kind}_prefix`]),
+  )));
   return {
     data: {
       version: DATA_VERSION,
@@ -526,9 +784,13 @@ export function sanitize_data(value, now, keep_blank_lines = false) {
       last_export: is_valid_key(source.last_export) ? source.last_export : "",
     },
     discarded: {
-      clients: (Array.isArray(source.clients) ? source.clients.length : 0) - kept_clients.length,
-      products: (Array.isArray(source.products) ? source.products.length : 0) - kept_products.length,
-      documents: (Array.isArray(source.documents) ? source.documents.length : 0) - kept_documents.length,
+      clients: (Array.isArray(source.clients) ? source.clients.length : 0) -
+        kept_clients.length,
+      products: (Array.isArray(source.products) ? source.products.length : 0) -
+        kept_products.length,
+      documents:
+        (Array.isArray(source.documents) ? source.documents.length : 0) -
+        kept_documents.length,
     },
   };
 }
@@ -538,7 +800,20 @@ export function sanitize_data(value, now, keep_blank_lines = false) {
 // ---------------------------------------------------------------------------
 
 export function export_backup(data, exported_at) {
-  return JSON.stringify({ app: BACKUP_APP, version: DATA_VERSION, exported_at, business: data.business, clients: data.clients, products: data.products, documents: data.documents, counters: data.counters }, null, 2);
+  return JSON.stringify(
+    {
+      app: BACKUP_APP,
+      version: DATA_VERSION,
+      exported_at,
+      business: data.business,
+      clients: data.clients,
+      products: data.products,
+      documents: data.documents,
+      counters: data.counters,
+    },
+    null,
+    2,
+  );
 }
 
 // Lee un archivo de respaldo. Devuelve { data, discarded } o { error } con el motivo en palabras.
@@ -549,11 +824,29 @@ export function parse_backup(text, now) {
   } catch {
     return { error: "Este archivo no es un JSON válido." };
   }
-  if (!parsed || typeof parsed !== "object" || parsed.app !== BACKUP_APP) return { error: "Este archivo no es un respaldo de Cotizaciones y cuentas de cobro." };
-  if (parsed.version !== DATA_VERSION) return { error: "Este respaldo es de otra versión de la página." };
-  if (!Array.isArray(parsed.clients) || !Array.isArray(parsed.products) || !Array.isArray(parsed.documents)) return { error: "El respaldo está incompleto: faltan las listas de clientes, productos o documentos." };
+  if (!parsed || typeof parsed !== "object" || parsed.app !== BACKUP_APP) {
+    return {
+      error:
+        "Este archivo no es un respaldo de Cotizaciones y cuentas de cobro.",
+    };
+  }
+  if (parsed.version !== DATA_VERSION) {
+    return { error: "Este respaldo es de otra versión de la página." };
+  }
+  if (
+    !Array.isArray(parsed.clients) || !Array.isArray(parsed.products) ||
+    !Array.isArray(parsed.documents)
+  ) {
+    return {
+      error:
+        "El respaldo está incompleto: faltan las listas de clientes, productos o documentos.",
+    };
+  }
   const result = sanitize_data(parsed, now);
-  return { data: { ...result.data, last_export: "" }, discarded: result.discarded };
+  return {
+    data: { ...result.data, last_export: "" },
+    discarded: result.discarded,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -564,7 +857,9 @@ export function parse_backup(text, now) {
 export function sort_documents(documents) {
   return [...documents].sort((first, second) => {
     if (first.date !== second.date) return first.date < second.date ? 1 : -1;
-    if (first.created_at !== second.created_at) return first.created_at < second.created_at ? 1 : -1;
+    if (first.created_at !== second.created_at) {
+      return first.created_at < second.created_at ? 1 : -1;
+    }
     return first.number < second.number ? 1 : -1;
   });
 }
@@ -574,19 +869,34 @@ export function filter_documents(documents, { kind, status, query }, today) {
   const normalized_query = normalize_text(query);
   return documents.filter((document) => {
     if (kind !== "all" && document.kind !== kind) return false;
-    if (status !== "all" && effective_status(document, today) !== status) return false;
+    if (status !== "all" && effective_status(document, today) !== status) {
+      return false;
+    }
     if (normalized_query === "") return true;
-    return normalize_text(`${document.number} ${document.client.name}`).includes(normalized_query);
+    return normalize_text(`${document.number} ${document.client.name}`)
+      .includes(normalized_query);
   });
 }
 
 // Cifras de un mes "AAAA-MM": cotizaciones hechas (no borradores) y aceptadas, cuentas de cobro emitidas (no borradores) y
 // pagadas, todo por la fecha del documento. Cada cifra: { count, value }.
 export function monthly_summary(documents, month_key) {
-  const in_month = documents.filter((document) => month_of(document.date) === month_key);
-  const sum = (list) => ({ count: list.length, value: list.reduce((accumulated, document) => accumulated + document_total(document), 0) });
-  const quotes = in_month.filter((document) => document.kind === "quote" && document.status !== "draft");
-  const bills = in_month.filter((document) => document.kind === "bill" && document.status !== "draft");
+  const in_month = documents.filter((document) =>
+    month_of(document.date) === month_key
+  );
+  const sum = (list) => ({
+    count: list.length,
+    value: list.reduce(
+      (accumulated, document) => accumulated + document_total(document),
+      0,
+    ),
+  });
+  const quotes = in_month.filter((document) =>
+    document.kind === "quote" && document.status !== "draft"
+  );
+  const bills = in_month.filter((document) =>
+    document.kind === "bill" && document.status !== "draft"
+  );
   return {
     quoted: sum(quotes),
     accepted: sum(quotes.filter((document) => document.status === "accepted")),
@@ -598,11 +908,20 @@ export function monthly_summary(documents, month_key) {
 // Las cuentas de cobro enviadas y sin pagar, con las vencidas primero y luego por fecha de vencimiento
 export function pending_bills(documents, today) {
   return documents
-    .filter((document) => document.kind === "bill" && document.status === "sent")
-    .map((document) => ({ document, expired: Boolean(document.due_date) && document.due_date < today, total: document_total(document) }))
+    .filter((document) =>
+      document.kind === "bill" && document.status === "sent"
+    )
+    .map((document) => ({
+      document,
+      expired: Boolean(document.due_date) && document.due_date < today,
+      total: document_total(document),
+    }))
     .sort((first, second) => {
       if (first.expired !== second.expired) return first.expired ? -1 : 1;
-      return (first.document.due_date || "9999-12-31") < (second.document.due_date || "9999-12-31") ? -1 : 1;
+      return (first.document.due_date || "9999-12-31") <
+          (second.document.due_date || "9999-12-31")
+        ? -1
+        : 1;
     });
 }
 
@@ -611,7 +930,11 @@ export function monthly_series(documents, month_key, months) {
   return Array.from({ length: months }, (_, offset) => {
     const month = shift_month(month_key, offset - (months - 1));
     const summary = monthly_summary(documents, month);
-    return { month, quoted: summary.quoted.value, collected: summary.paid.value };
+    return {
+      month,
+      quoted: summary.quoted.value,
+      collected: summary.paid.value,
+    };
   });
 }
 

@@ -21,7 +21,10 @@ export function by_id(id) {
 export function announce(message) {
   const live_status = by_id("live_status");
   live_status.textContent = "";
-  setTimeout(() => (live_status.textContent = message), ANNOUNCE_DELAY_MILLISECONDS);
+  setTimeout(
+    () => (live_status.textContent = message),
+    ANNOUNCE_DELAY_MILLISECONDS,
+  );
 }
 
 // Un texto único para cada cliente, producto o documento. No es un secreto: solo tiene que no repetirse.
@@ -31,7 +34,10 @@ export function make_id() {
   try {
     globalThis.crypto.getRandomValues(bytes);
   } catch {
-    bytes.forEach((_, index) => (bytes[index] = Math.floor(Math.random() * 256)));
+    bytes.forEach((
+      _,
+      index,
+    ) => (bytes[index] = Math.floor(Math.random() * 256)));
   }
   return [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
@@ -65,9 +71,15 @@ export function ask_confirmation(message, ok_label) {
     };
     by_id("confirm_text").textContent = message;
     ok_button.textContent = ok_label;
-    ok_button.addEventListener("click", () => settle(true), { signal: listeners.signal });
-    cancel_button.addEventListener("click", () => settle(false), { signal: listeners.signal });
-    dialog.addEventListener("close", () => settle(false), { signal: listeners.signal });
+    ok_button.addEventListener("click", () => settle(true), {
+      signal: listeners.signal,
+    });
+    cancel_button.addEventListener("click", () => settle(false), {
+      signal: listeners.signal,
+    });
+    dialog.addEventListener("close", () => settle(false), {
+      signal: listeners.signal,
+    });
     dialog.showModal();
     cancel_button.focus();
   });

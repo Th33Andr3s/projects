@@ -4,14 +4,35 @@ import { start_scene } from "./animations.js";
 import { hooks } from "./navigation.js";
 import { load_data, on_save_failure, save_now } from "./store.js";
 import { by_id } from "./ui_helpers.js";
-import { init_business, export_data, render_business, show_welcome } from "./view_business.js";
-import { init_documents, render_documents, render_reminder } from "./view_documents.js";
-import { close_editor, init_editor, is_editor_open, open_editor, refresh_editor_clients } from "./view_editor.js";
+import {
+  export_data,
+  init_business,
+  render_business,
+  show_welcome,
+} from "./view_business.js";
+import {
+  init_documents,
+  render_documents,
+  render_reminder,
+} from "./view_documents.js";
+import {
+  close_editor,
+  init_editor,
+  is_editor_open,
+  open_editor,
+  refresh_editor_clients,
+} from "./view_editor.js";
 import { init_lists, render_clients, render_products } from "./view_lists.js";
 import { init_summary, render_summary } from "./view_summary.js";
 
 const VIEWS = ["documents", "clients", "catalog", "summary", "business"];
-const RENDERERS = { documents: render_documents, clients: render_clients, catalog: render_products, summary: render_summary, business: render_business };
+const RENDERERS = {
+  documents: render_documents,
+  clients: render_clients,
+  catalog: render_products,
+  summary: render_summary,
+  business: render_business,
+};
 
 let current_view = "documents";
 
@@ -34,7 +55,12 @@ function show_view(name) {
 function handle_tab_keydown(event) {
   const index = VIEWS.indexOf(current_view);
   const last = VIEWS.length - 1;
-  const next = { ArrowRight: index === last ? 0 : index + 1, ArrowLeft: index === 0 ? last : index - 1, Home: 0, End: last }[event.key];
+  const next = {
+    ArrowRight: index === last ? 0 : index + 1,
+    ArrowLeft: index === 0 ? last : index - 1,
+    Home: 0,
+    End: last,
+  }[event.key];
   if (next === undefined) return;
   event.preventDefault();
   show_view(VIEWS[next]);
@@ -70,10 +96,18 @@ function connect() {
 }
 
 function setup_events() {
-  document.querySelectorAll(".tab").forEach((tab) => tab.addEventListener("click", () => show_view(tab.dataset.view)));
-  document.querySelector(".tabs").addEventListener("keydown", handle_tab_keydown);
+  document.querySelectorAll(".tab").forEach((tab) =>
+    tab.addEventListener("click", () => show_view(tab.dataset.view))
+  );
+  document.querySelector(".tabs").addEventListener(
+    "keydown",
+    handle_tab_keydown,
+  );
   by_id("storage_export_button").addEventListener("click", () => export_data());
-  by_id("reminder_export_button").addEventListener("click", () => export_data());
+  by_id("reminder_export_button").addEventListener(
+    "click",
+    () => export_data(),
+  );
   // Lo último que se escribió se guarda aunque se cierre la pestaña antes de los 300 ms de espera
   globalThis.addEventListener("pagehide", save_now);
   document.addEventListener("visibilitychange", () => {

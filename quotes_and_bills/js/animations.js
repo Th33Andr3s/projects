@@ -81,8 +81,15 @@ function make_glyph_texture(THREE) {
   const inner_height = SHEET_TEXTURE_HEIGHT - SHEET_MARGIN * 2;
   context.beginPath();
   // roundRect no existe en navegadores un poco viejos: ahí la hoja queda con esquinas rectas
-  if (context.roundRect) context.roundRect(SHEET_MARGIN, SHEET_MARGIN, inner_width, inner_height, SHEET_RADIUS);
-  else context.rect(SHEET_MARGIN, SHEET_MARGIN, inner_width, inner_height);
+  if (context.roundRect) {
+    context.roundRect(
+      SHEET_MARGIN,
+      SHEET_MARGIN,
+      inner_width,
+      inner_height,
+      SHEET_RADIUS,
+    );
+  } else context.rect(SHEET_MARGIN, SHEET_MARGIN, inner_width, inner_height);
   context.fillStyle = "rgba(255, 255, 255, 0.12)";
   context.fill();
   context.lineWidth = 4;
@@ -99,7 +106,10 @@ function make_glyph_texture(THREE) {
   [0.38, 0.5, 0.62, 0.74].forEach((fraction, index) => {
     context.beginPath();
     context.moveTo(SHEET_MARGIN + 14, SHEET_MARGIN + inner_height * fraction);
-    context.lineTo(SHEET_MARGIN + inner_width - 14 - (index === 3 ? inner_width * 0.3 : 0), SHEET_MARGIN + inner_height * fraction);
+    context.lineTo(
+      SHEET_MARGIN + inner_width - 14 - (index === 3 ? inner_width * 0.3 : 0),
+      SHEET_MARGIN + inner_height * fraction,
+    );
     context.stroke();
   });
   const texture = new THREE.CanvasTexture(canvas);
@@ -112,17 +122,26 @@ function random_between(minimum, maximum) {
 }
 
 function build_scene(THREE, canvas) {
-  const reduced_motion_query = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
+  const reduced_motion_query = globalThis.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  );
 
   // Los símbolos son formas de colores suaves: no necesitan suavizado de bordes.
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: "low-power" });
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    alpha: true,
+    antialias: false,
+    powerPreference: "low-power",
+  });
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(CAMERA_FOV, 1, 0.1, 100);
   camera.position.z = CAMERA_Z;
 
-  const pieces_per_glyph = globalThis.innerWidth < SMALL_SCREEN_WIDTH ? PIECES_PER_GLYPH_SMALL_SCREEN : PIECES_PER_GLYPH_LARGE_SCREEN;
+  const pieces_per_glyph = globalThis.innerWidth < SMALL_SCREEN_WIDTH
+    ? PIECES_PER_GLYPH_SMALL_SCREEN
+    : PIECES_PER_GLYPH_LARGE_SCREEN;
   const geometry = new THREE.PlaneGeometry(PIECE_WIDTH, PIECE_HEIGHT);
 
   // Cada símbolo es una malla con su textura, y todas sus piezas se dibujan de una vez. Se ven por las dos caras al girar.
@@ -176,10 +195,16 @@ function build_scene(THREE, canvas) {
       pieces.forEach((piece, index) => {
         placeholder.position.set(
           piece.unit_x * half_width,
-          piece.unit_y * half_height + Math.sin(time * piece.float_speed + piece.phase) * FLOAT_AMPLITUDE * float_factor * size_factor,
+          piece.unit_y * half_height +
+            Math.sin(time * piece.float_speed + piece.phase) * FLOAT_AMPLITUDE *
+              float_factor * size_factor,
           piece.unit_z * FIELD_DEPTH,
         );
-        placeholder.rotation.set(piece.rotation_x, piece.rotation_y, piece.rotation_z);
+        placeholder.rotation.set(
+          piece.rotation_x,
+          piece.rotation_y,
+          piece.rotation_z,
+        );
         placeholder.scale.setScalar(piece.scale * size_factor * growth);
         placeholder.updateMatrix();
         mesh.setMatrixAt(index, placeholder.matrix);
@@ -195,7 +220,7 @@ function build_scene(THREE, canvas) {
           piece.rotation_x += piece.spin_x * delta;
           piece.rotation_y += piece.spin_y * delta;
           piece.rotation_z += piece.spin_z * delta;
-        }),
+        })
       );
     }
 
@@ -203,7 +228,10 @@ function build_scene(THREE, canvas) {
     if (flash_level < 0.002) flash_level = 0;
     groups.forEach(({ material }) => {
       material.opacity = BASE_OPACITY + FLASH_OPACITY * flash_level;
-      material.color.copy(base_color).lerp(flash_color, flash_level * FLASH_WHITENING);
+      material.color.copy(base_color).lerp(
+        flash_color,
+        flash_level * FLASH_WHITENING,
+      );
     });
     place_pieces(time);
   }
@@ -241,11 +269,14 @@ function build_scene(THREE, canvas) {
   function resize() {
     const width = globalThis.innerWidth;
     const height = globalThis.innerHeight;
-    renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, MAX_PIXEL_RATIO));
+    renderer.setPixelRatio(
+      Math.min(globalThis.devicePixelRatio || 1, MAX_PIXEL_RATIO),
+    );
     renderer.setSize(width, height);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    half_height = Math.tan((CAMERA_FOV * Math.PI) / 360) * CAMERA_Z * FIELD_MARGIN;
+    half_height = Math.tan((CAMERA_FOV * Math.PI) / 360) * CAMERA_Z *
+      FIELD_MARGIN;
     half_width = half_height * camera.aspect;
     // En pantallas estrechas las piezas se achican en proporción, para que no tapen todo el fondo
     size_factor = Math.min(1, camera.aspect);
@@ -265,7 +296,10 @@ function build_scene(THREE, canvas) {
 
   globalThis.addEventListener("resize", resize);
   // Pausa al ocultar la pestaña para no gastar batería.
-  document.addEventListener("visibilitychange", () => (document.hidden ? stop_loop() : start_loop()));
+  document.addEventListener(
+    "visibilitychange",
+    () => (document.hidden ? stop_loop() : start_loop()),
+  );
   reduced_motion_query.addEventListener("change", () => {
     if (reduced_motion_query.matches) {
       stop_loop();
