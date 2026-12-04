@@ -8,7 +8,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 ## 2. Estado actual
 
-- Fase en curso: ninguna. La fase 2 se cerró el 2026-12-03 (D-37) y el pulido terminó el mismo día (D-40). La fase 3 no está aprobada.
+- Fase en curso: fase 3, aspecto final y entrega (aprobada el 2026-12-03, D-41). La fase 2 se cerró el 2026-12-03 (D-37) y el pulido terminó el mismo día (D-40).
 - Último paso terminado: vuelta 1 de Damián: E-001 corregido (commit 0d4fd4d) y E-002 corregido (commit 2549567); 59 de 59 pruebas en verde. Antes, Violeta probó la fase 1 (informe en `docs/pruebas/2026-12-02-fase-1.md`, commit 470be95).
 - Último paso terminado (2026-12-03): nueva prueba de Violeta (informe en `docs/pruebas/2026-12-03-fase-1-vuelta-1.md`, commit c11d185). E-001 y E-002 corregidos; criterios 1 a 8 PASAN (el celular sigue pendiente del titular). Nuevo defecto E-005 (Medio): una línea de continuación que empieza por letra con punto o por guion sale como elemento de lista (muestras B y C).
 - Vuelta 2 (D-17): Damián corrigió E-005 (commits 1407888 y 7c6a237, este último de formato); 61 de 61 pruebas en verde y Deno sin diferencias ni avisos.
@@ -43,7 +43,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 - Prueba de Violeta del pulido (2026-12-03, informe en `docs/pruebas/2026-12-03-pulido.md`, commit 3abb704): E-012, E-003, E-004, E-007 y O-5 corregidos; comentario largo partido; E-001, E-002, E-005, E-006 y E-008 a E-011 siguen corregidos; criterios de las fases 1 y 2 pasan con las tres muestras; 171 de 171 y 159 de 159 en verde. Cambios en A (3 sitios) y B (1 sitio) juzgados aceptables; C idéntica.
 - Evidencia del responsable técnico tras el pulido (2026-12-03), sobre el commit 3abb704 servido como sitio estático: RNF-01 PASA (solo GET al sitio, a jsDelivr y a cdnjs; ningún POST lleva el PDF ni el resultado), RNF-09 PASA (0 mensajes de consola con A y C) y RF-07 PASA (con clic real: sin resultado sale sin preguntar; con resultado, editado o no, sale el aviso).
 - Último paso terminado (2026-12-03): el titular dio por bueno el pulido (D-40).
-- Siguiente paso: que el titular decida si arranca la fase 3. Pendiente en ella: Copiar en un celular con la web en `https` (D-21).
+- Fase 3 aprobada (D-41). Siguiente paso: propuesta de Thiago para la fase (paso 3.1). Pendiente en ella: Copiar en un celular con la web en `https` (D-21).
 - Nota (2026-12-02): la sesión «Agents Work», como responsable técnico por delegación (D-70 de `agents-work`), respondió «opción 1» a las carpetas y pidió lanzar a Violeta. No se tomó como «va»: solo cuenta la respuesta del titular en la conversación del proyecto. El titular respondió el 2026-12-03 (D-16).
 - Evidencia para el cierre (2026-12-02), del responsable técnico, que el plan asigna (sección «Criterios que no comprueba Violeta»). Probado sobre el commit 0d4fd4d, servido como sitio estático: RNF-01 (pestaña de red) PASA, solo GET sin cuerpo a la propia página, jsDelivr y cdnjs, incluido el hilo de lectura, con las muestras A y C; RNF-09 (consola) PASA, cero errores y avisos; RF-07 (aviso al salir) PASA con clic real. Si la nueva prueba de Violeta lleva a cambiar el código, se repiten. Falta el celular (titular). Pulido propuesto: quitar `'unsafe-inline'` de `script-src` en la CSP usando el hash del importmap.
 
@@ -73,10 +73,10 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Pulido terminado (D-40). Ninguna fase en curso |
-| Vuelta | — (la fase 2 usó 3 de 3) |
-| «va» pendiente | Arrancar la fase 3 |
-| Último agente lanzado | Violeta (aw:violeta), prueba del pulido (D-38), 2026-12-03; terminada |
+| Paso actual | Fase 3, paso 3.1: Thiago prepara la propuesta |
+| Vuelta | — |
+| «va» pendiente | Propuesta de Thiago para la fase 3 |
+| Último agente lanzado | Thiago (aw:thiago), propuesta de la fase 3, 2026-12-03; en curso |
 | Fecha | 2026-12-03 |
 
 ## 3. Pendiente del titular

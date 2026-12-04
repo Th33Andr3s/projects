@@ -126,7 +126,7 @@ Cada fase se aprueba por separado. Cerrar una fase no autoriza la siguiente. La 
 ### Fase 3 — Aspecto final y entrega
 
 **Objetivo:** dejar la web con el estilo de la colección, publicada en el portal y validada por el titular.
-**Aprobada el:** —
+**Aprobada el:** 2026-12-03 — «Iniciemos fase 3» (D-41)
 
 | Paso | Tarea | Estado |
 |---|---|---|
