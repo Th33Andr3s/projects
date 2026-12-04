@@ -45,7 +45,8 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 - Último paso terminado (2026-12-03): el titular dio por bueno el pulido (D-40).
 - Fase 3 aprobada (D-41). Thiago entregó la propuesta de la fase (2026-12-03), sin escribir en el repositorio: fondo con Three.js 0.170.0, CSP sin cambios, textos exactos de la fila de 2.12 y de la tarjeta del portal, y 7 dudas para el titular.
 - Dudas de la propuesta respondidas por el titular (D-42 a D-49) y propuesta aprobada (D-50).
-- Siguiente paso: Thiago actualiza `docs/03-arquitectura.md` con la fase 3; después, Damián implementa los pasos 3.2 y 3.3. Pendiente en la fase: Copiar en un celular con la web en `https` (D-21) y las comprobaciones de D-49.
+- Thiago actualizó `docs/03-arquitectura.md` con la fase 3 (commit 5afb198, 2026-12-03).
+- Siguiente paso: Damián implementa los pasos 3.2 y 3.3; después, prueba de Violeta. Pendiente en la fase: Copiar en un celular con la web en `https` (D-21) y las comprobaciones de D-49.
 - Nota (2026-12-02): la sesión «Agents Work», como responsable técnico por delegación (D-70 de `agents-work`), respondió «opción 1» a las carpetas y pidió lanzar a Violeta. No se tomó como «va»: solo cuenta la respuesta del titular en la conversación del proyecto. El titular respondió el 2026-12-03 (D-16).
 - Evidencia para el cierre (2026-12-02), del responsable técnico, que el plan asigna (sección «Criterios que no comprueba Violeta»). Probado sobre el commit 0d4fd4d, servido como sitio estático: RNF-01 (pestaña de red) PASA, solo GET sin cuerpo a la propia página, jsDelivr y cdnjs, incluido el hilo de lectura, con las muestras A y C; RNF-09 (consola) PASA, cero errores y avisos; RF-07 (aviso al salir) PASA con clic real. Si la nueva prueba de Violeta lleva a cambiar el código, se repiten. Falta el celular (titular). Pulido propuesto: quitar `'unsafe-inline'` de `script-src` en la CSP usando el hash del importmap.
 
@@ -75,10 +76,10 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 3: propuesta aprobada (D-50); Thiago actualiza `docs/03-arquitectura.md` |
+| Paso actual | Fase 3: arquitectura al día (commit 5afb198); Damián implementa los pasos 3.2 y 3.3 |
 | Vuelta | — |
 | «va» pendiente | Ninguno hasta el informe de Damián |
-| Último agente lanzado | Thiago (aw:thiago), documento de arquitectura de la fase 3, 2026-12-03; en curso |
+| Último agente lanzado | Damián (aw:damian), pasos 3.2 y 3.3 de la fase 3, 2026-12-03; en curso |
 | Fecha | 2026-12-03 |
 
 ## 3. Pendiente del titular

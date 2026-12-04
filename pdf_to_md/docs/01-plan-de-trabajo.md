@@ -187,7 +187,7 @@ Las muestras están en el equipo del titular y no entran al repositorio.
 
 ## 7. Dependencias
 
-- Fase 1 depende de que el titular apruebe la librería para leer PDF (A-05) en la propuesta de Thiago.
+- Fase 1 dependía de que el titular aprobara la librería para leer PDF (A-05); resuelto el 2026-12-02 (D-07).
 - La prueba con las muestras depende de que estén en el equipo del titular, en la ruta que indique el titular.
 
 ## 8. Riesgos
@@ -202,8 +202,8 @@ Las muestras están en el equipo del titular y no entran al repositorio.
 
 | ID | Tema | Cuándo |
 |---|---|---|
-| A-04 | Formateador y análisis estático sin npm | Paso 1.1 |
-| A-05 | Librería concreta para leer PDF | Paso 1.1 |
+| A-04 | RESUELTA el 2026-12-02: ver D-07 | — |
+| A-05 | RESUELTA el 2026-12-02: ver D-07 | — |
 
 ## 10. Registro de cambios
 
