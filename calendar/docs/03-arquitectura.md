@@ -2,7 +2,7 @@
 
 Última actualización: 2026-12-04
 
-Contenido tomado del `PLAN.md` original (secciones 4, 6 y 8), con su redacción. Las secciones conservan su número original para que las referencias del código (`js/dates.js` y `js/events.js` citan «PLAN.md, sección 4.4») sigan encontrando su texto aquí.
+Contenido tomado del `PLAN.md` original (secciones 4, 6 y 8), con su redacción. Las secciones conservan su número original: los comentarios de `js/dates.js` y `js/events.js` remiten a la sección 4.4 de este documento.
 
 ## 4. Reglas de fechas
 

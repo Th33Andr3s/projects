@@ -2,7 +2,7 @@
 
 Última actualización: 2026-12-04
 
-Contenido tomado del `PLAN.md` original (secciones 4, 6 y 8), con su redacción. Las secciones conservan su número original para que las referencias del código (`js/formatters.js` cita «PLAN 4.1», «PLAN 4.2», etc.) sigan encontrando su texto aquí.
+Contenido tomado del `PLAN.md` original (secciones 4, 6 y 8), con su redacción. Las secciones conservan su número original: los comentarios de `js/formatters.js` remiten a las secciones 4.1 a 4.6 de este documento.
 
 ## 4. Cómo se formatea cada lenguaje
 
