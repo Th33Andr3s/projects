@@ -237,7 +237,7 @@ Los comentarios de `js/`, de `index.html` y de `css/` se traducen al inglés (CL
 - Solo cambia el texto de los comentarios: ni el código ni los textos en español que ve la persona.
 - Se conserva el porqué de cada comentario. Los nombres de la interfaz se citan tal cual y las referencias (`CLAUDE.md 2.10`) se conservan.
 - En `js/`, las líneas de comentario se parten a 80 caracteres, porque el formateador no las reparte.
-- No son comentarios y no se traducen: los textos `usage` de `CONCRETE_MIXES` en `materials.js` y los mensajes y etiquetas en español de `main.js`. Tampoco se toca el espacio duro de la constante `NBSP`.
+- No son comentarios y no se traducen: los textos `usage` de `CONCRETE_MIXES` en `materials.js` y los mensajes y etiquetas en español de `main.js`. Tampoco se toca la constante `NBSP`: su nombre anuncia un espacio duro, pero hoy guarda un espacio normal (hallazgo H-mat-2, que se corregirá en otra fase).
 
 Cómo se verifica:
 
