@@ -1,5 +1,6 @@
-// Documentos: la lista con filtros y búsqueda, y las acciones sobre un documento (nuevo, duplicar, convertir una cotización en
-// cuenta de cobro y borrar). Abrir un documento lleva al editor (view_editor.js).
+// Documents: the list with filters and search, and the actions on a document
+// (new, duplicate, convert a quote into a bill and delete). Opening a document
+// leads to the editor (view_editor.js).
 import {
   convert_quote_to_bill,
   create_document,
@@ -35,7 +36,7 @@ function icon(class_name) {
 }
 
 // ---------------------------------------------------------------------------
-// La lista
+// The list
 // ---------------------------------------------------------------------------
 
 function empty_text(total_count, shown_count) {
@@ -129,7 +130,7 @@ export function render_reminder() {
 }
 
 // ---------------------------------------------------------------------------
-// Acciones
+// Actions
 // ---------------------------------------------------------------------------
 
 function context() {
@@ -211,7 +212,7 @@ async function remove(document) {
 }
 
 // ---------------------------------------------------------------------------
-// Eventos
+// Events
 // ---------------------------------------------------------------------------
 
 export function init_documents() {
@@ -229,7 +230,7 @@ export function init_documents() {
     by_id(id).addEventListener("change", render_documents)
   );
   by_id("documents_search").addEventListener("input", render_documents);
-  // Un menú de tres puntos abierto se cierra al tocar fuera o con Escape
+  // A three-dot menu that is open closes when touching outside or with Escape
   document.addEventListener("click", (event) => {
     if (!event.target.closest(".row_menu")) close_menus();
   });

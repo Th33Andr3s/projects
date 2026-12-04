@@ -1,6 +1,8 @@
-// Los datos de la página y su guardado en el navegador. Todo vive en una sola clave de localStorage,
-// `quotes_and_bills_data`, y se guarda 300 ms después del último cambio. Si el navegador no deja guardar (almacenamiento
-// bloqueado o lleno), se avisa con una franja y se ofrece Exportar: nada se pierde en silencio.
+// The data of the page and how it is saved in the browser. Everything lives
+// under a single localStorage key, `quotes_and_bills_data`, and is saved 300 ms
+// after the last change. If the browser does not allow saving (blocked or full
+// storage), a strip warns the person and offers «Exportar»: nothing is lost
+// silently.
 import { empty_data, sanitize_data } from "./document_model.js";
 
 const STORAGE_KEY = "quotes_and_bills_data";
@@ -11,18 +13,20 @@ export const state = { data: empty_data() };
 let save_timer = 0;
 let save_failure_listener = () => {};
 
-// Quién se entera cuando no se puede guardar (la pantalla muestra la franja de aviso)
+// Who is told when saving is not possible (the screen shows the warning strip)
 export function on_save_failure(listener) {
   save_failure_listener = listener;
 }
 
-// Lee lo guardado. Devuelve true si es la primera vez (no había nada guardado). Lo dañado se limpia campo por campo.
+// Reads what is stored. Returns true if it is the first time (nothing was
+// stored). Damaged data is cleaned field by field.
 export function load_data() {
   let raw = null;
   try {
     raw = localStorage.getItem(STORAGE_KEY);
   } catch {
-    // Sin almacenamiento se empieza con datos vacíos; la franja de aviso sale al primer intento de guardar.
+    // Without storage it starts with empty data; the warning strip appears on
+    // the first attempt to save.
   }
   let parsed = null;
   try {
@@ -45,7 +49,7 @@ export function save_now() {
   }
 }
 
-// Guarda en un momento: así, mientras se escribe, no se guarda con cada tecla
+// Saves after a delay: this way, while typing, it does not save on every key
 export function save_soon() {
   clearTimeout(save_timer);
   save_timer = setTimeout(save_now, SAVE_DELAY_MILLISECONDS);

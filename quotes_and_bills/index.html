@@ -24,10 +24,10 @@
     </script>
   </head>
   <body>
-    <!-- Enlace para saltar directo al contenido con teclado -->
+    <!-- Link to jump straight to the content with the keyboard -->
     <a class="skip_link" href="#main_content">Ir al contenido</a>
 
-    <!-- Fondo animado: solo decoración, detrás de todo y sin recibir toques -->
+    <!-- Animated background: decoration only, behind everything and ignoring touches -->
     <canvas id="scene_canvas" aria-hidden="true"></canvas>
 
     <main id="main_content" class="page">
@@ -42,7 +42,7 @@
           </p>
         </header>
 
-        <!-- Si el navegador no deja guardar, esta franja avisa y ofrece Exportar -->
+        <!-- If the browser does not allow saving, this strip warns and offers Exportar -->
         <div id="storage_strip" class="strip strip_error" role="alert" hidden>
           <p>
             <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
@@ -58,7 +58,7 @@
           </button>
         </div>
 
-        <!-- Vistas: Documentos, Clientes, Catálogo, Resumen y Mi negocio -->
+        <!-- Views: Documentos, Clientes, Catálogo, Resumen and Mi negocio -->
         <div class="tabs" role="tablist" aria-label="Secciones">
           <button
             id="tab_documents"
@@ -133,7 +133,7 @@
           role="tabpanel"
           aria-labelledby="tab_documents"
         >
-          <!-- La lista -->
+          <!-- The list -->
           <div id="documents_screen">
             <div id="backup_reminder" class="strip" hidden>
               <p>
@@ -196,7 +196,7 @@
             <p id="documents_empty" class="empty_message" hidden></p>
           </div>
 
-          <!-- El editor de un documento -->
+          <!-- The editor of a document -->
           <div id="editor_screen" hidden>
             <div class="editor_top">
               <button
@@ -429,7 +429,7 @@
               </button>
             </div>
 
-            <!-- El documento como saldrá en papel: es también lo que se imprime -->
+            <!-- The document as it will come out on paper: it is also what gets printed -->
             <div id="doc_preview" class="paper" hidden></div>
           </div>
         </section>
@@ -793,7 +793,7 @@
           <p id="backup_message" class="field_note" hidden></p>
         </section>
 
-        <!-- Avisa a lectores de pantalla las acciones: documento creado, descargado, enviado, borrado -->
+        <!-- Announces actions to screen readers: document created, downloaded, sent, deleted -->
         <p id="live_status" class="visually_hidden" role="status"></p>
 
         <footer class="copyright">
@@ -802,7 +802,7 @@
       </section>
     </main>
 
-    <!-- Nuevo documento: qué tipo -->
+    <!-- New document: which kind -->
     <dialog
       id="new_document_dialog"
       class="dialog"
@@ -835,7 +835,7 @@
       </div>
     </dialog>
 
-    <!-- Cliente -->
+    <!-- Client -->
     <dialog
       id="client_dialog"
       class="dialog"
@@ -908,7 +908,7 @@
       </form>
     </dialog>
 
-    <!-- Producto o servicio -->
+    <!-- Product or service -->
     <dialog
       id="product_dialog"
       class="dialog"
@@ -974,7 +974,7 @@
       </form>
     </dialog>
 
-    <!-- Confirmaciones: borrar e importar -->
+    <!-- Confirmations: delete and import -->
     <dialog id="confirm_dialog" class="dialog" aria-labelledby="confirm_text">
       <p id="confirm_text" class="dialog_text"></p>
       <div class="dialog_buttons">

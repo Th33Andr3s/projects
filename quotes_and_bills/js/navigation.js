@@ -1,5 +1,6 @@
-// Las acciones que una vista le pide a otra (cambiar de sección, abrir un documento, redibujar todo). main.js las conecta al
-// arrancar; así las vistas no se importan entre sí.
+// The actions that one view asks of another (switch section, open a document,
+// redraw everything). main.js connects them at startup; this way the views do
+// not import each other.
 export const hooks = {
   go_to_view: () => {},
   open_document: () => {},

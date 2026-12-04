@@ -1,5 +1,7 @@
-// Clientes y Catálogo: dos listas iguales en forma (búsqueda, Agregar, Editar y Borrar con confirmación). Editar y agregar
-// abren un diálogo. Los documentos ya hechos no cambian al editar o borrar un cliente o un producto, porque llevan su copia.
+// «Clientes» and «Catálogo»: two lists of the same shape (search, add, edit and
+// delete with confirmation). Editing and adding open a dialog. Documents
+// already made do not change when a client or a product is edited or deleted,
+// because they carry their own copy.
 import {
   clean_tax_id,
   format_money,
@@ -18,12 +20,14 @@ import {
 } from "./ui_helpers.js";
 
 // ---------------------------------------------------------------------------
-// Una lista genérica
+// A generic list
 // ---------------------------------------------------------------------------
 
-// Arma una vista de lista con su búsqueda y sus botones. config:
-//   ids: { list, empty, search, add }, items(): los elementos, haystack(item): el texto donde se busca, sort_key(item),
-//   describe(item): { title, detail }, open_dialog(item | null, origin), delete_text(item), noun
+// Builds a list view with its search and its buttons. config:
+//   ids: { list, empty, search, add }, items(): the elements,
+//   haystack(item): the text to search in, sort_key(item),
+//   describe(item): { title, detail }, open_dialog(item | null, origin),
+//   delete_text(item), noun
 function make_list_view(config) {
   function render() {
     const query = normalize_text(by_id(config.ids.search).value);
@@ -95,7 +99,8 @@ function make_list_view(config) {
   };
 }
 
-// Un diálogo de edición con su formulario. fill(item) llena los campos; read() devuelve { fields } o { error }.
+// An edit dialog with its form. fill(item) fills the fields; read() returns {
+// fields } or { error }.
 function make_dialog(
   {
     dialog_id,
@@ -132,7 +137,8 @@ function make_dialog(
     }
     on_save(editing, result.fields);
     close();
-    // El botón que abrió el diálogo puede haberse redibujado: si ya no está, el foco queda en el botón de agregar
+    // The button that opened the dialog may have been redrawn: if it is no
+    // longer there, the focus stays on the add button
     restore_focus();
   });
   by_id(cancel_id).addEventListener("click", () => {
@@ -157,7 +163,7 @@ function make_dialog(
 }
 
 // ---------------------------------------------------------------------------
-// Clientes
+// Clients
 // ---------------------------------------------------------------------------
 
 const CLIENT_FIELDS = [
@@ -246,7 +252,7 @@ function init_clients() {
 }
 
 // ---------------------------------------------------------------------------
-// Catálogo
+// Catalog
 // ---------------------------------------------------------------------------
 
 let products_view;

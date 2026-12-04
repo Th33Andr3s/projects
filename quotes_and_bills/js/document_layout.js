@@ -1,8 +1,10 @@
-// La plantilla del documento sobre el escritor de PDF (cabecera con logo, cliente, tabla con salto de página, totales, notas
-// y pie en cada hoja) y los textos para enviar por WhatsApp y correo. Son funciones puras: reciben el documento y el
-// negocio y devuelven bytes, textos o direcciones.
+// The document template on top of the PDF writer (header with logo, client,
+// table with page break, totals, notes and footer on every sheet) and the texts
+// to send by WhatsApp and email. They are pure functions: they receive the
+// document and the business and return bytes, texts or addresses.
 //
-// Los totales salen de calculate_totals (document_model.js), los mismos que muestra la pantalla: el PDF no recalcula nada.
+// Totals come from calculate_totals (document_model.js), the same ones the
+// screen shows: the PDF recalculates nothing.
 import {
   calculate_totals,
   format_date_long,
@@ -18,7 +20,8 @@ import { create_pdf, PAGE_WIDTH, wrap_text } from "./pdf_writer.js";
 const MARGIN = 50;
 const CONTENT_WIDTH = PAGE_WIDTH - MARGIN * 2;
 const RIGHT_EDGE = PAGE_WIDTH - MARGIN;
-// Cada hoja reserva abajo el pie (la leyenda legal y el número de página); el contenido llega hasta aquí
+// Each sheet reserves the footer at the bottom (the legal notice and the page
+// number); content goes down to here
 const FOOTER_LINE_Y = 730;
 const BOTTOM_LIMIT = 716;
 const FOOTER_TEXT_WIDTH = 430;
@@ -38,7 +41,7 @@ const MAX_FILE_NAME_PART = 40;
 const SHARE_NAMES = { quote: "cotización", bill: "cuenta de cobro" };
 const DUE_LABELS = { quote: "Válida hasta", bill: "Vence" };
 
-// La leyenda que va en el pie de todo documento (y en la vista previa)
+// The notice that goes in the footer of every document (and in the preview)
 export function disclaimer_text(document) {
   return document.charges_vat
     ? NOT_INVOICE_NOTE
@@ -49,7 +52,7 @@ export function disclaimer_text(document) {
 // Logo
 // ---------------------------------------------------------------------------
 
-// Los bytes de un JPEG que viene como "data:image/jpeg;base64,…", o null
+// The bytes of a JPEG that comes as "data:image/jpeg;base64,…", or null
 function jpeg_bytes_from_data_url(data_url) {
   const prefix = "data:image/jpeg;base64,";
   if (typeof data_url !== "string" || !data_url.startsWith(prefix)) return null;
@@ -62,11 +65,11 @@ function jpeg_bytes_from_data_url(data_url) {
 }
 
 // ---------------------------------------------------------------------------
-// Dibujo de cada parte
+// Drawing each part
 // ---------------------------------------------------------------------------
 
-// La cabecera de la primera hoja: logo y datos del negocio a la izquierda; tipo, número y fechas a la derecha. Devuelve la
-// y donde sigue el contenido.
+// The header of the first sheet: logo and business data on the left; kind,
+// number and dates on the right. Returns the y where the content continues.
 function draw_header(page, document, business, logo) {
   let bottom = MARGIN;
   if (logo) {
@@ -147,7 +150,8 @@ function draw_client(page, client, y) {
   return y + 8;
 }
 
-// Las columnas de la tabla: descripción (ocupa lo que sobra) y los números, cada uno con su borde derecho
+// The table columns: description (takes what is left) and the numbers, each
+// with its right edge
 function table_columns(has_vat) {
   const numbers = [
     { key: "quantity", label: "Cant.", width: 46 },
@@ -182,7 +186,8 @@ function draw_table_header(page, layout, y) {
   return y + HEADER_ROW_HEIGHT;
 }
 
-// Las hojas que siguen a la primera: el número del documento arriba, para saber de cuál es
+// The sheets after the first one: the document number at the top, to know which
+// one it belongs to
 function start_continuation_page(pdf, document) {
   const page = pdf.add_page();
   page.text(
@@ -194,8 +199,9 @@ function start_continuation_page(pdf, document) {
   return { page, y: MARGIN + 14 };
 }
 
-// Dibuja una línea de la tabla; si la descripción es tan larga que no cabe en lo que queda de la hoja, se reparte entre
-// hojas (los números solo van en el primer pedazo). Devuelve la página y la y donde sigue.
+// Draws a table row; if the description is so long that it does not fit in what
+// is left of the sheet, it is split across sheets (the numbers go only in the
+// first piece). Returns the page and the y where it continues.
 function draw_row(pdf, document, layout, state, line, total) {
   const description_lines = wrap_text(
     line.description,
@@ -251,7 +257,8 @@ function draw_row(pdf, document, layout, state, line, total) {
   return { page, y };
 }
 
-// Los totales, alineados a la derecha. Si no caben en lo que queda de la hoja, pasan completos a la siguiente.
+// The totals, aligned to the right. If they do not fit in what is left of the
+// sheet, they move whole to the next one.
 function draw_totals(pdf, document, totals, state) {
   const entries = [{ label: "Subtotal", value: format_money(totals.subtotal) }];
   if (totals.general_discount > 0) {
@@ -299,7 +306,8 @@ function draw_totals(pdf, document, totals, state) {
   return { page, y: y + 26 };
 }
 
-// Un bloque de texto con título (notas, datos para el pago) que pasa de hoja si hace falta
+// A block of text with a title (notes, payment details) that moves to the next
+// sheet if needed
 function draw_paragraph(pdf, document, state, title, text) {
   let { page, y } = state;
   const lines = wrap_text(text, "regular", 9, CONTENT_WIDTH);
@@ -318,7 +326,8 @@ function draw_paragraph(pdf, document, state, title, text) {
   return { page, y: y + 8 };
 }
 
-// El pie de cada hoja: la leyenda del negocio, la leyenda de que no es factura electrónica y "Página 1 de 2"
+// The footer of every sheet: the business notice, the notice that it is not an
+// electronic invoice and "Página 1 de 2"
 function draw_footers(pdf, document, business) {
   let footer_lines = wrap_text(
     business.footer_text,
@@ -358,10 +367,10 @@ function draw_footers(pdf, document, business) {
 }
 
 // ---------------------------------------------------------------------------
-// El documento completo
+// The complete document
 // ---------------------------------------------------------------------------
 
-// Los bytes del PDF de un documento (cotización o cuenta de cobro) con los datos del negocio
+// The bytes of the PDF of a document (quote or bill) with the business data
 export function build_document_pdf(document, business) {
   const totals = calculate_totals(document);
   const pdf = create_pdf({
@@ -404,7 +413,7 @@ export function build_document_pdf(document, business) {
 }
 
 // ---------------------------------------------------------------------------
-// Nombre del archivo y textos para enviar
+// File name and texts to send
 // ---------------------------------------------------------------------------
 
 function slug(text) {
@@ -414,7 +423,8 @@ function slug(text) {
   ).slice(0, MAX_FILE_NAME_PART).replace(/_+$/g, "");
 }
 
-// "cotizacion_COT-0012_nombre_cliente.pdf" o "cuenta_de_cobro_CC-0003_nombre_cliente.pdf"
+// "cotizacion_COT-0012_nombre_cliente.pdf" or
+// "cuenta_de_cobro_CC-0003_nombre_cliente.pdf"
 export function pdf_file_name(document) {
   const kind = document.kind === "quote" ? "cotizacion" : "cuenta_de_cobro";
   const number = document.number.replace(/[^A-Za-z0-9-]/g, "");
@@ -422,7 +432,7 @@ export function pdf_file_name(document) {
   return `${kind}_${number}${client ? `_${client}` : ""}.pdf`;
 }
 
-// El resumen que acompaña al documento al enviarlo: { subject, lines }
+// The summary that goes with the document when it is sent: { subject, lines }
 function share_message(document, business) {
   const totals = calculate_totals(document);
   const name = SHARE_NAMES[document.kind];
@@ -446,7 +456,8 @@ function share_message(document, business) {
   };
 }
 
-// La dirección que abre el chat de WhatsApp con el resumen escrito. Sin teléfono del cliente abre WhatsApp para elegir.
+// The address that opens the WhatsApp chat with the summary written. Without
+// the client's phone it opens WhatsApp to choose the chat.
 export function whatsapp_url(document, business) {
   const message = share_message(document, business);
   const phone = whatsapp_phone(document.client.phone);
@@ -455,7 +466,7 @@ export function whatsapp_url(document, business) {
   }`;
 }
 
-// La dirección que abre el programa de correo con asunto y cuerpo
+// The address that opens the email program with a subject and body
 export function mailto_url(document, business) {
   const message = share_message(document, business);
   const email = document.client.email.trim();

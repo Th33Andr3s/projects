@@ -1,5 +1,6 @@
-// Mi negocio: los datos del negocio que salen en todos los documentos (con su logo), los prefijos y contadores de
-// numeración, los valores por defecto y el respaldo (Exportar e Importar). Los datos se guardan al escribir.
+// «Mi negocio»: the business data that appears in every document (with its
+// logo), the numbering prefixes and counters, the default values and the backup
+// («Exportar» and «Importar»). Data is saved as it is typed.
 import {
   clean_tax_id,
   export_backup,
@@ -21,12 +22,13 @@ import {
 
 const LOGO_MAX_SIDE = 400;
 const LOGO_QUALITY_STEPS = [0.85, 0.7, 0.55, 0.4];
-// Un JPEG de más de esto se descarta al limpiar los datos: aquí se reduce hasta que quepa
+// A JPEG larger than this is discarded when the data is cleaned: here it is
+// reduced until it fits
 const LOGO_MAX_LENGTH = 250000;
 const MAX_LOGO_FILE_BYTES = 15 * 1024 * 1024;
 const MAX_IMPORT_BYTES = 20 * 1024 * 1024;
 
-// Los campos de texto del negocio: el id del control y la clave en los datos
+// The business text fields: the id of the control and the key in the data
 const TEXT_FIELDS = [
   ["business_name", "name"],
   ["business_phone", "phone"],
@@ -38,7 +40,7 @@ const TEXT_FIELDS = [
 ];
 
 // ---------------------------------------------------------------------------
-// Dibujo
+// Drawing
 // ---------------------------------------------------------------------------
 
 function render_logo() {
@@ -70,7 +72,7 @@ export function show_welcome() {
 }
 
 // ---------------------------------------------------------------------------
-// Campos
+// Fields
 // ---------------------------------------------------------------------------
 
 function set_business_field(key, value) {
@@ -78,7 +80,8 @@ function set_business_field(key, value) {
   save_soon();
 }
 
-// Un porcentaje de 0 a 100 escrito con coma o punto; si no es válido, el campo se queda como estaba
+// A percentage from 0 to 100 written with a comma or dot; if it is not valid,
+// the field stays as it was
 function handle_withholding_input() {
   const value = parse_decimal(by_id("business_withholding").value);
   if (Number.isNaN(value) || value < 0 || value > 100) return;
@@ -91,7 +94,8 @@ function handle_validity_input() {
   set_business_field("default_validity_days", value);
 }
 
-// El prefijo de numeración: solo letras y números, en mayúscula, hasta 6. Cambiarlo no toca los documentos que ya tienen número.
+// The numbering prefix: only letters and numbers, uppercase, up to 6. Changing
+// it does not touch documents that already have a number.
 function handle_prefix_input(id, key, fallback) {
   const input = by_id(id);
   const cleaned = input.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(
@@ -102,7 +106,8 @@ function handle_prefix_input(id, key, fallback) {
   set_business_field(key, cleaned === "" ? fallback : cleaned);
 }
 
-// El próximo número no puede quedar por debajo del mayor ya usado con ese prefijo: así nunca se repite un número
+// The next number cannot go below the highest one already used with that
+// prefix: this way a number is never repeated
 function handle_counter_input(id, kind) {
   const message = by_id("counter_message");
   const value = Number(by_id(id).value.trim());
@@ -154,7 +159,8 @@ function load_image(file) {
   });
 }
 
-// La imagen a 400 px de lado como máximo, como JPEG sobre fondo blanco: el PDF lo incrusta tal cual, sin recomprimirlo
+// The image at 400 px per side at most, as a JPEG on a white background: the
+// PDF embeds it as it is, without recompressing it
 async function resize_logo(file) {
   const image = await load_image(file);
   const natural = Math.max(
@@ -215,7 +221,7 @@ function handle_logo_remove() {
 }
 
 // ---------------------------------------------------------------------------
-// Respaldo
+// Backup
 // ---------------------------------------------------------------------------
 
 function show_backup_message(text, is_error) {
@@ -225,7 +231,7 @@ function show_backup_message(text, is_error) {
   message.hidden = text === "";
 }
 
-// Baja un respaldo de todo y anota la fecha, para el recordatorio
+// Downloads a backup of everything and notes the date, for the reminder
 export function export_data(file_prefix = "cotizaciones_respaldo") {
   const today = today_key(new Date());
   download_file(
@@ -249,7 +255,7 @@ function handle_export() {
 
 async function handle_import() {
   const file = by_id("import_file").files[0];
-  // Se vacía el campo para poder abrir el mismo archivo otra vez
+  // The field is emptied so the same file can be opened again
   by_id("import_file").value = "";
   if (!file) return;
   show_backup_message("", false);
@@ -307,7 +313,7 @@ async function handle_import() {
 }
 
 // ---------------------------------------------------------------------------
-// Eventos
+// Events
 // ---------------------------------------------------------------------------
 
 export function init_business() {
@@ -349,7 +355,8 @@ export function init_business() {
     "input",
     () => handle_counter_input("business_bill_counter", "bill"),
   );
-  // Al salir de un campo con un valor corregido o no válido, se vuelve a mostrar lo que de verdad quedó guardado
+  // When leaving a field with a corrected or invalid value, what was really
+  // kept is shown again
   [
     "business_withholding",
     "business_validity",

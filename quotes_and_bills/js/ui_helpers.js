@@ -1,8 +1,10 @@
-// Piezas de pantalla que comparten todas las vistas: crear elementos, avisos a lectores de pantalla, confirmaciones,
-// descargas de archivos e identificadores. Nada de aquí sabe de cotizaciones.
+// Screen pieces shared by all the views: creating elements, announcements to
+// screen readers, confirmations, file downloads and identifiers. Nothing here
+// knows about quotes.
 
 const ANNOUNCE_DELAY_MILLISECONDS = 50;
-// Se espera un momento antes de soltar el archivo temporal, para que el navegador alcance a descargarlo
+// It waits a moment before releasing the temporary file, so the browser has
+// time to download it
 const REVOKE_URL_DELAY_MILLISECONDS = 1000;
 
 export function make_element(tag, class_name, text) {
@@ -16,8 +18,8 @@ export function by_id(id) {
   return document.getElementById(id);
 }
 
-// Lo que se avisa a lectores de pantalla, con un momento de pausa para que se vuelva a leer aunque el texto sea igual
-// al anterior
+// What is announced to screen readers, with a short pause so it is read again
+// even if the text is the same as the previous one
 export function announce(message) {
   const live_status = by_id("live_status");
   live_status.textContent = "";
@@ -27,7 +29,8 @@ export function announce(message) {
   );
 }
 
-// Un texto único para cada cliente, producto o documento. No es un secreto: solo tiene que no repetirse.
+// A unique text for each client, product or document. It is not a secret: it
+// only has to not repeat.
 export function make_id() {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
   const bytes = new Uint8Array(12);
@@ -46,7 +49,7 @@ export function now_iso() {
   return new Date().toISOString();
 }
 
-// Puntos para los miles, como en Colombia: 1250 → "1.250"
+// Dots for the thousands, as in Colombia: 1250 → "1.250"
 function format_count(count) {
   return String(count).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 }
@@ -55,9 +58,10 @@ export function count_text(count, singular, plural) {
   return `${format_count(count)} ${count === 1 ? singular : plural}`;
 }
 
-// Pregunta antes de una acción que no se puede deshacer. Devuelve una promesa que dice si se aceptó. Los botones deciden
-// por su cuenta; Escape, que cierra el diálogo sin pasar por ellos, cuenta como cancelar. El foco empieza en Cancelar:
-// aceptar sin querer con Enter es lo que no se quiere.
+// Asks before an action that cannot be undone. Returns a promise that says
+// whether it was accepted. The buttons decide on their own; Escape, which
+// closes the dialog without going through them, counts as cancel. The focus
+// starts on Cancel: accepting by accident with Enter is what is not wanted.
 export function ask_confirmation(message, ok_label) {
   const dialog = by_id("confirm_dialog");
   const ok_button = by_id("confirm_ok_button");
@@ -85,7 +89,7 @@ export function ask_confirmation(message, ok_label) {
   });
 }
 
-// Baja un texto como archivo
+// Downloads a text as a file
 export function download_file(file_name, content, type) {
   const url = URL.createObjectURL(new Blob([content], { type }));
   const link = document.createElement("a");
@@ -97,7 +101,7 @@ export function download_file(file_name, content, type) {
   setTimeout(() => URL.revokeObjectURL(url), REVOKE_URL_DELAY_MILLISECONDS);
 }
 
-// Lleva el foco a un control y lo deja a la vista
+// Moves the focus to a control and leaves it in view
 export function focus_field(id) {
   const field = by_id(id);
   if (!field) return;
@@ -105,7 +109,7 @@ export function focus_field(id) {
   field.scrollIntoView({ block: "center" });
 }
 
-// Cierra los menús de tres puntos abiertos que no sean el dado
+// Closes the open three-dot menus other than the given one
 export function close_menus(except = null) {
   document.querySelectorAll("details.row_menu[open]").forEach((menu) => {
     if (menu !== except) menu.open = false;

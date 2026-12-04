@@ -1,6 +1,8 @@
-// El editor de un documento: fecha y estado, cliente, renglones (a mano o desde el catálogo), totales en vivo, notas, vista
-// previa, PDF, impresión y envío por WhatsApp o correo. Todo se guarda solo al escribir. Los totales salen de
-// calculate_totals (document_model.js) y los muestran por igual la pantalla, la vista previa y el PDF.
+// The editor of a document: date and status, client, lines (by hand or from the
+// catalog), live totals, notes, preview, PDF, printing and sending by WhatsApp
+// or email. Everything is saved by itself while typing. Totals come from
+// calculate_totals (document_model.js) and the screen, the preview and the PDF
+// show them the same.
 import { flash_scene } from "./animations.js";
 import {
   build_document_pdf,
@@ -50,13 +52,14 @@ const CLIENT_FIELDS = [
   ["client_address", "address"],
 ];
 
-// El documento que se está editando (el mismo objeto de state.data.documents) y el cliente guardado al que está ligado
+// The document being edited (the same object as in state.data.documents) and
+// the saved client it is linked to
 let current = null;
 let client_link = null;
 let preview_frame = 0;
 
 // ---------------------------------------------------------------------------
-// Utilidades
+// Utilities
 // ---------------------------------------------------------------------------
 
 function format_plain_amount(value) {
@@ -73,7 +76,7 @@ export function is_editor_open() {
   return current !== null;
 }
 
-// Después de cualquier cambio: totales, vista previa y guardado
+// After any change: totals, preview and saving
 function after_change() {
   render_totals();
   update_preview();
@@ -81,7 +84,7 @@ function after_change() {
 }
 
 // ---------------------------------------------------------------------------
-// Cabecera: título, estado, fechas y enlaces
+// Header: title, status, dates and links
 // ---------------------------------------------------------------------------
 
 function render_status() {
@@ -130,7 +133,7 @@ function render_links() {
 }
 
 // ---------------------------------------------------------------------------
-// Cliente
+// Client
 // ---------------------------------------------------------------------------
 
 function fill_client_select() {
@@ -167,7 +170,8 @@ function render_client_fields() {
   by_id("client_save").checked = false;
 }
 
-// Con "Guardar en Clientes" marcada, el cliente del documento se guarda en la lista (o actualiza al ligado)
+// With «Guardar en Clientes» checked, the document's client is saved to the
+// list (or updates the linked one)
 function sync_client() {
   const fields = { ...current.client };
   if (client_link) {
@@ -228,7 +232,7 @@ function handle_client_save() {
 }
 
 // ---------------------------------------------------------------------------
-// Renglones
+// Lines
 // ---------------------------------------------------------------------------
 
 function make_input(id, value, label, extra = {}) {
@@ -385,7 +389,8 @@ function make_line_row(line, index, count) {
     ),
   );
 
-  // Enter en el último campo del último renglón agrega otro renglón: así se arma una lista sin soltar el teclado
+  // Enter in the last field of the last line adds another line: this way a list
+  // is built without leaving the keyboard
   if (index === count - 1) {
     [price_input, discount_input, vat_select].forEach((field) =>
       field.addEventListener("keydown", (event) => {
@@ -436,7 +441,8 @@ function move_line(index, step) {
     current.lines[index],
   ];
   render_lines();
-  // El foco sigue al renglón movido, en el mismo botón; si ese botón quedó desactivado (llegó al borde), en el otro
+  // The focus follows the moved line, on the same button; if that button became
+  // disabled (it reached the edge), on the other one
   const buttons = by_id("lines_body").children[target].querySelectorAll(
     ".icon_button",
   );
@@ -448,7 +454,7 @@ function move_line(index, step) {
 }
 
 // ---------------------------------------------------------------------------
-// Catálogo
+// Catalog
 // ---------------------------------------------------------------------------
 
 function hide_catalog_results() {
@@ -507,7 +513,7 @@ function render_catalog_results() {
 }
 
 // ---------------------------------------------------------------------------
-// Totales
+// Totals
 // ---------------------------------------------------------------------------
 
 function render_totals() {
@@ -555,14 +561,14 @@ function show_percent(id, value) {
 }
 
 // ---------------------------------------------------------------------------
-// Vista previa
+// Preview
 // ---------------------------------------------------------------------------
 
 function is_preview_visible() {
   return !by_id("doc_preview").hidden;
 }
 
-// Redibuja la vista previa (una vez por cuadro, aunque se escriba muy rápido)
+// Redraws the preview (once per frame, even if typing very fast)
 function update_preview() {
   if (!is_preview_visible() || preview_frame) return;
   preview_frame = requestAnimationFrame(() => {
@@ -591,7 +597,7 @@ function handle_preview() {
 }
 
 // ---------------------------------------------------------------------------
-// Entregar: PDF, imprimir y enviar
+// Deliver: PDF, print and send
 // ---------------------------------------------------------------------------
 
 function show_message(text, with_pdf_button = false) {
@@ -610,7 +616,8 @@ function show_message(text, with_pdf_button = false) {
   box.hidden = false;
 }
 
-// Revisa que el documento esté completo. Si falta algo, lo dice y lleva el foco al primer campo que falta.
+// Checks that the document is complete. If something is missing, it says so and
+// moves the focus to the first missing field.
 function ensure_valid() {
   const problems = validate_document(current, state.data.business);
   const box = by_id("doc_problems");
@@ -634,7 +641,7 @@ function ensure_valid() {
   return false;
 }
 
-// Descargar, imprimir o enviar pasa un borrador a "Enviada"
+// Downloading, printing or sending moves a draft to "Enviada"
 function mark_sent() {
   if (current.status !== "draft") return;
   current.status = "sent";
@@ -694,7 +701,7 @@ function handle_email() {
 }
 
 // ---------------------------------------------------------------------------
-// Abrir y cerrar
+// Open and close
 // ---------------------------------------------------------------------------
 
 function render_all() {
@@ -734,7 +741,7 @@ export function open_editor(id) {
   by_id("editor_back_button").focus();
 }
 
-// Vuelve a la lista. Devuelve el id del documento que se estaba editando.
+// Goes back to the list. Returns the id of the document that was being edited.
 export function close_editor() {
   const id = current ? current.id : null;
   if (current) save_now();
@@ -747,7 +754,7 @@ export function close_editor() {
 }
 
 // ---------------------------------------------------------------------------
-// Eventos
+// Events
 // ---------------------------------------------------------------------------
 
 export function init_editor() {

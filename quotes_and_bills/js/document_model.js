@@ -1,12 +1,16 @@
-// Cotizaciones y cuentas de cobro: funciones puras, sin tocar la pantalla, para probarlas con valores conocidos. Aquí viven
-// el dinero y su redondeo, los totales con IVA y retención, la numeración, los estados, la validación, las fechas, la
-// limpieza de datos guardados y el respaldo.
+// Quotes and bills: pure functions that do not touch the screen, so they can be
+// tested with known values. Here live money and its rounding, totals with VAT
+// and withholding, numbering, statuses, validation, dates, cleaning of stored
+// data and the backup.
 //
-// Dinero: pesos colombianos en enteros. Cada renglón se redondea a peso (mitad hacia arriba) y el IVA y la retención se
-// calculan sobre los totales ya redondeados. Las multiplicaciones se hacen con BigInt: así el redondeo es exacto y no
-// depende de los errores de los decimales de coma flotante (3 × 12.345 × 0,9 es 33.331,5 y debe dar 33.332).
+// Money: Colombian pesos as integers. Each line is rounded to the peso (half
+// rounds up) and VAT and withholding are calculated on the totals already
+// rounded. Multiplications use BigInt: this way rounding is exact and does not
+// depend on the errors of floating point decimals (3 × 12,345 × 0.9 is 33,331.5
+// and must give 33,332).
 //
-// Las fechas son claves "AAAA-MM-DD" sin hora ni zona horaria; "hoy" es la fecha local del equipo.
+// Dates are "YYYY-MM-DD" keys with no time or time zone; "today" is the local
+// date of the device.
 
 const TAX_RATES = [0, 5, 19];
 const KINDS = ["quote", "bill"];
@@ -71,21 +75,22 @@ const MONTH_PATTERN = /^(\d{4})-(\d{2})$/;
 const LOGO_PREFIX = "data:image/jpeg;base64,";
 
 // ---------------------------------------------------------------------------
-// Fechas
+// Dates
 // ---------------------------------------------------------------------------
 
 function pad(value, length) {
   return String(value).padStart(length, "0");
 }
 
-// "AAAA-MM-DD" de una fecha, con los números locales del equipo
+// "YYYY-MM-DD" of a date, with the local numbers of the device
 export function today_key(date) {
   return `${pad(date.getFullYear(), 4)}-${pad(date.getMonth() + 1, 2)}-${
     pad(date.getDate(), 2)
   }`;
 }
 
-// La fecha de una clave a las 12:00 UTC (donde no existen los cambios de hora), o null si no existe en el calendario
+// The date of a key at 12:00 UTC (where time changes do not exist), or null if
+// it does not exist in the calendar
 function key_to_utc(key) {
   const match = typeof key === "string" ? KEY_PATTERN.exec(key) : null;
   if (!match) return null;
@@ -130,7 +135,7 @@ export function format_date_long(key) {
   } de ${date.getUTCFullYear()}`;
 }
 
-// "octubre de 2026" para un mes "AAAA-MM"
+// "octubre de 2026" for a "YYYY-MM" month
 export function format_month(month_key) {
   const match = MONTH_PATTERN.exec(month_key);
   return `${MONTHS_LONG[Number(match[2]) - 1]} de ${match[1]}`;
@@ -140,7 +145,7 @@ export function month_of(key) {
   return key.slice(0, 7);
 }
 
-// El mes anterior (o de varios meses atrás) a uno "AAAA-MM"
+// The month before (or several months before) a "YYYY-MM" one
 export function shift_month(month_key, months) {
   const match = MONTH_PATTERN.exec(month_key);
   const index = Number(match[1]) * 12 + (Number(match[2]) - 1) + months;
@@ -148,10 +153,10 @@ export function shift_month(month_key, months) {
 }
 
 // ---------------------------------------------------------------------------
-// Dinero, cantidades y porcentajes: texto ⇄ número
+// Money, quantities and percentages: text ⇄ number
 // ---------------------------------------------------------------------------
 
-// "$ 1.250.000" (con signo menos si es negativo)
+// "$ 1.250.000" (with a minus sign if it is negative)
 export function format_money(value) {
   const text = String(Math.abs(Math.round(value))).replace(
     /\B(?=(\d{3})+(?!\d))/g,
@@ -160,7 +165,7 @@ export function format_money(value) {
   return `${value < 0 ? "-" : ""}$ ${text}`;
 }
 
-// Cantidad con hasta dos decimales y coma: 2,5 · 3 · 0,33
+// Quantity with up to two decimals and a comma: 2,5 · 3 · 0,33
 export function format_quantity(value) {
   return String(Math.round(value * 100) / 100).replace(".", ",");
 }
@@ -170,8 +175,10 @@ export function format_percent(value) {
   return `${String(Math.round(value * 100) / 100).replace(".", ",")} %`;
 }
 
-// Un precio escrito con o sin puntos de miles y signo de pesos ("1250000", "1.250.000", "$ 1.250.000") a entero. NaN si no hay
-// dígitos. Los decimales no existen: una coma o punto seguido de uno o dos dígitos al final se descarta.
+// A price written with or without thousands dots and peso sign ("1250000",
+// "1.250.000", "$ 1.250.000") to an integer. NaN if there are no digits.
+// Decimals do not exist: a comma or dot followed by one or two digits at the
+// end is dropped.
 export function parse_money(text) {
   const cleaned = String(text ?? "").replace(/[$\s]/g, "");
   if (!/\d/.test(cleaned)) return Number.NaN;
@@ -180,7 +187,8 @@ export function parse_money(text) {
   return digits === "" ? Number.NaN : Number(digits);
 }
 
-// Un número con coma o punto decimal ("2,5", "2.5") redondeado a dos decimales. NaN si no es un número.
+// A number with a decimal comma or dot ("2,5", "2.5") rounded to two decimals.
+// NaN if it is not a number.
 export function parse_decimal(text) {
   const cleaned = String(text ?? "").trim().replace(/\s/g, "").replace(
     ",",
@@ -193,20 +201,20 @@ export function parse_decimal(text) {
 }
 
 // ---------------------------------------------------------------------------
-// Totales
+// Totals
 // ---------------------------------------------------------------------------
 
-// Mitad hacia arriba, para números no negativos y con BigInt
+// Half rounds up, for non-negative numbers and with BigInt
 function round_ratio(numerator, denominator) {
   return Number((numerator * 2n + denominator) / (denominator * 2n));
 }
 
-// round(valor × porcentaje / 100), con el porcentaje a dos decimales
+// round(value × percentage / 100), with the percentage to two decimals
 function percent_of(value, percent) {
   return round_ratio(BigInt(value) * BigInt(Math.round(percent * 100)), 10000n);
 }
 
-// round(cantidad × precio × (1 − descuento / 100))
+// round(quantity × price × (1 − discount / 100))
 function line_total(line) {
   const quantity_hundredths = BigInt(Math.round(line.quantity * 100));
   const discount_hundredths = BigInt(Math.round(line.discount_percent * 100));
@@ -217,8 +225,9 @@ function line_total(line) {
   );
 }
 
-// Reparte un total entero entre varios pesos en proporción a ellos, por el método del mayor resto: la suma de lo
-// repartido es exactamente el total
+// Distributes an integer total among several weights in proportion to them, by
+// the largest remainder method: the sum of what is distributed is exactly the
+// total
 function distribute(total, weights) {
   const sum = weights.reduce((accumulated, weight) => accumulated + weight, 0);
   if (total === 0 || sum === 0) return weights.map(() => 0);
@@ -250,8 +259,10 @@ function distribute(total, weights) {
   return shares;
 }
 
-// Los totales de un documento: { line_totals, subtotal, general_discount, base, vat: [{ rate, base, amount }], vat_total,
-// withholding, total }. Si el documento no cobra IVA, todas las tarifas cuentan como 0 y no hay líneas de IVA.
+// The totals of a document: { line_totals, subtotal, general_discount, base,
+// vat: [{ rate, base, amount }], vat_total, withholding, total }. If the
+// document does not charge VAT, every rate counts as 0 and there are no VAT
+// lines.
 export function calculate_totals(document) {
   const line_totals = document.lines.map(line_total);
   const subtotal = line_totals.reduce(
@@ -282,7 +293,7 @@ export function calculate_totals(document) {
     (accumulated, entry) => accumulated + entry.amount,
     0,
   );
-  // La retención en la fuente se calcula sobre la base sin IVA
+  // Withholding at source is calculated on the base without VAT
   const withholding = percent_of(base, document.withholding_percent);
   return {
     line_totals,
@@ -301,10 +312,11 @@ export function document_total(document) {
 }
 
 // ---------------------------------------------------------------------------
-// Numeración y estados
+// Numbering and statuses
 // ---------------------------------------------------------------------------
 
-// El siguiente número ("COT-0001") y los contadores ya incrementados. Con más de 9.999 sigue con cinco cifras.
+// The next number ("COT-0001") and the counters already incremented. Past 9999
+// it continues with five digits.
 function next_number(counters, kind, prefix) {
   const current = counters[kind];
   return {
@@ -313,7 +325,8 @@ function next_number(counters, kind, prefix) {
   };
 }
 
-// El contador más bajo que se puede fijar sin repetir un número ya usado con ese prefijo
+// The lowest counter that can be set without repeating a number already used
+// with that prefix
 export function min_counter(documents, kind, prefix) {
   const pattern = new RegExp(
     `^${prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}-(\\d+)$`,
@@ -327,8 +340,8 @@ export function min_counter(documents, kind, prefix) {
   return highest + 1;
 }
 
-// El estado que se muestra: Borrador y Enviada pasan a Vencida cuando la fecha límite ya pasó. Aceptada, Rechazada y Pagada
-// nunca vencen.
+// The status that is shown: draft and sent become expired («Vencida») once the
+// due date has passed. Accepted, rejected and paid never expire.
 export function effective_status(document, today) {
   if (
     (document.status === "draft" || document.status === "sent") &&
@@ -338,15 +351,17 @@ export function effective_status(document, today) {
 }
 
 // ---------------------------------------------------------------------------
-// Textos de datos: NIT y teléfono
+// Data texts: tax id and phone
 // ---------------------------------------------------------------------------
 
-// NIT o cédula: solo dígitos y guion ("900.123.456-7" → "900123456-7"). No se valida el dígito de verificación.
+// Tax id (NIT or cédula): only digits and a hyphen ("900.123.456-7" →
+// "900123456-7"). The check digit is not validated.
 export function clean_tax_id(text) {
   return String(text ?? "").replace(/[^\d-]/g, "").slice(0, 20);
 }
 
-// El número para wa.me: solo dígitos y con el indicativo de Colombia (57) si no trae uno
+// The number for wa.me: only digits and with the Colombian country code (57) if
+// it does not have one
 export function whatsapp_phone(phone) {
   const text = String(phone ?? "").trim();
   const digits = text.replace(/\D/g, "");
@@ -361,7 +376,7 @@ export function normalize_text(text) {
 }
 
 // ---------------------------------------------------------------------------
-// Documentos
+// Documents
 // ---------------------------------------------------------------------------
 
 export function blank_line(charges_vat) {
@@ -378,7 +393,8 @@ function empty_client() {
   return { name: "", tax_id: "", phone: "", email: "", address: "" };
 }
 
-// Un documento nuevo, con su número ya asignado. Devuelve { document, counters }.
+// A new document, with its number already assigned. Returns { document,
+// counters }.
 export function create_document(kind, { business, counters, today, id, now }) {
   const numbered = next_number(counters, kind, business[`${kind}_prefix`]);
   const days = kind === "quote"
@@ -404,7 +420,7 @@ export function create_document(kind, { business, counters, today, id, now }) {
   return { document, counters: numbered.counters };
 }
 
-// Una copia como borrador, con número nuevo y la fecha de hoy
+// A copy as a draft, with a new number and today's date
 export function duplicate_document(
   source,
   { business, counters, today, id, now },
@@ -430,8 +446,9 @@ export function duplicate_document(
   };
 }
 
-// La cotización pasa a cuenta de cobro: número propio, fecha de hoy, vencimiento a 30 días, el mismo cliente y los mismos
-// renglones. En la cotización queda anotado a cuál se convirtió. Devuelve { bill, quote, counters }.
+// The quote becomes a bill: own number, today's date, due in 30 days, the same
+// client and the same lines. The quote gets a note of which bill it was
+// converted to. Returns { bill, quote, counters }.
 export function convert_quote_to_bill(
   quote,
   { business, counters, today, id, now },
@@ -460,8 +477,9 @@ export function convert_quote_to_bill(
   };
 }
 
-// Qué falta para poder descargar o enviar un documento: lista de { field, message }. El campo es el id del control al que
-// se lleva el foco ("business_name", "client_name", "line_description_2", "line_quantity_0"…).
+// What is missing before a document can be downloaded or sent: a list of {
+// field, message }. The field is the id of the control that gets the focus
+// ("business_name", "client_name", "line_description_2", "line_quantity_0"…).
 export function validate_document(document, business) {
   const problems = [];
   if (!business.name.trim()) {
@@ -510,7 +528,7 @@ export function validate_document(document, business) {
 }
 
 // ---------------------------------------------------------------------------
-// Limpieza de datos (lo guardado en el navegador o lo que trae un archivo)
+// Data cleaning (what is stored in the browser or what a file brings)
 // ---------------------------------------------------------------------------
 
 function clean_string(value, max = MAX_TEXT) {
@@ -645,9 +663,10 @@ function sanitize_line(value) {
   return line_total(line) <= MAX_LINE_TOTAL ? line : null;
 }
 
-// Un documento válido o null. Los renglones dañados se descartan; si no queda ninguno bueno, el documento se descarta.
-// Con keep_blank_lines (lo guardado desde la pantalla) se conservan también los renglones a medio escribir y un documento
-// sin renglones, porque la persona puede estar en medio de armarlo.
+// A valid document or null. Damaged lines are discarded; if no good one is
+// left, the document is discarded. With keep_blank_lines (what is saved from
+// the screen) half-written lines and a document without lines are also kept,
+// because the person may be in the middle of putting it together.
 function sanitize_document(value, now, keep_blank_lines = false) {
   if (!value || typeof value !== "object") return null;
   const id = clean_id(value.id);
@@ -698,8 +717,9 @@ function sanitize_document(value, now, keep_blank_lines = false) {
   };
 }
 
-// Un renglón que se está escribiendo (puede estar sin descripción o con cantidad 0): se conserva tal cual, con sus campos
-// limpios, para no perder lo que la persona aún no terminó
+// A line that is being written (it may have no description or a quantity of 0):
+// it is kept as it is, with its fields cleaned, so that what the person has not
+// finished yet is not lost
 function sanitize_blank_line(value) {
   return {
     description: clean_string(value.description),
@@ -739,8 +759,9 @@ function keep_unique_ids(items) {
   });
 }
 
-// Limpia todo lo guardado: devuelve los datos válidos y cuántas cosas se descartaron. Los documentos de la pantalla
-// (keep_blank_lines) conservan sus renglones a medio escribir.
+// Cleans everything stored: returns the valid data and how many things were
+// discarded. The documents of the screen (keep_blank_lines) keep their
+// half-written lines.
 export function sanitize_data(value, now, keep_blank_lines = false) {
   const source = value && typeof value === "object" ? value : {};
   const take = (
@@ -766,7 +787,8 @@ export function sanitize_data(value, now, keep_blank_lines = false) {
     quote: clean_counter(source.counters?.quote),
     bill: clean_counter(source.counters?.bill),
   };
-  // Un contador nunca queda por debajo del mayor número ya usado: así no se repite un número aunque el archivo venga alterado
+  // A counter never goes below the highest number already used: this way a
+  // number is not repeated even if the file comes altered
   KINDS.forEach((
     kind,
   ) => (counters[kind] = Math.max(
@@ -796,7 +818,7 @@ export function sanitize_data(value, now, keep_blank_lines = false) {
 }
 
 // ---------------------------------------------------------------------------
-// Respaldo
+// Backup
 // ---------------------------------------------------------------------------
 
 export function export_backup(data, exported_at) {
@@ -816,7 +838,8 @@ export function export_backup(data, exported_at) {
   );
 }
 
-// Lee un archivo de respaldo. Devuelve { data, discarded } o { error } con el motivo en palabras.
+// Reads a backup file. Returns { data, discarded } or { error } with the reason
+// in words.
 export function parse_backup(text, now) {
   let parsed;
   try {
@@ -850,10 +873,11 @@ export function parse_backup(text, now) {
 }
 
 // ---------------------------------------------------------------------------
-// Lista, búsqueda y resumen
+// List, search and summary
 // ---------------------------------------------------------------------------
 
-// Los documentos del más nuevo al más viejo (por fecha y, a igual fecha, por creación)
+// The documents from newest to oldest (by date and, on the same date, by
+// creation)
 export function sort_documents(documents) {
   return [...documents].sort((first, second) => {
     if (first.date !== second.date) return first.date < second.date ? 1 : -1;
@@ -864,7 +888,8 @@ export function sort_documents(documents) {
   });
 }
 
-// Filtra por tipo ("all", "quote", "bill"), estado ("all" o uno, incluido "expired") y búsqueda por número o cliente
+// Filters by kind ("all", "quote", "bill"), status ("all" or one, including
+// "expired") and a search by number or client
 export function filter_documents(documents, { kind, status, query }, today) {
   const normalized_query = normalize_text(query);
   return documents.filter((document) => {
@@ -878,8 +903,9 @@ export function filter_documents(documents, { kind, status, query }, today) {
   });
 }
 
-// Cifras de un mes "AAAA-MM": cotizaciones hechas (no borradores) y aceptadas, cuentas de cobro emitidas (no borradores) y
-// pagadas, todo por la fecha del documento. Cada cifra: { count, value }.
+// Figures for a "YYYY-MM" month: quotes made (not drafts) and accepted, bills
+// issued (not drafts) and paid, all by the document date. Each figure: { count,
+// value }.
 export function monthly_summary(documents, month_key) {
   const in_month = documents.filter((document) =>
     month_of(document.date) === month_key
@@ -905,7 +931,8 @@ export function monthly_summary(documents, month_key) {
   };
 }
 
-// Las cuentas de cobro enviadas y sin pagar, con las vencidas primero y luego por fecha de vencimiento
+// The bills that were sent and are unpaid, with the expired ones first and then
+// by due date
 export function pending_bills(documents, today) {
   return documents
     .filter((document) =>
@@ -925,7 +952,8 @@ export function pending_bills(documents, today) {
     });
 }
 
-// Lo cotizado y lo cobrado en los últimos `months` meses, terminando en month_key: [{ month, quoted, collected }]
+// What was quoted and collected in the last `months` months, ending at
+// month_key: [{ month, quoted, collected }]
 export function monthly_series(documents, month_key, months) {
   return Array.from({ length: months }, (_, offset) => {
     const month = shift_month(month_key, offset - (months - 1));
@@ -938,7 +966,8 @@ export function monthly_series(documents, month_key, months) {
   });
 }
 
-// El recordatorio de respaldo: hay más de 20 documentos y no se ha exportado en 30 días (o nunca)
+// The backup reminder: there are more than 20 documents and there has been no
+// export in 30 days (or ever)
 export function needs_backup_reminder(data, today) {
   if (data.documents.length <= 20) return false;
   return !data.last_export || data.last_export < add_days(today, -30);

@@ -1,5 +1,6 @@
-// Cotizaciones y cuentas de cobro: arranque, navegación entre las cinco secciones y conexión de las vistas. Las reglas
-// (totales, numeración, estados, respaldo) viven en document_model.js; el PDF, en pdf_writer.js y document_layout.js.
+// Quotes and bills: startup, navigation between the five sections and wiring of
+// the views. The rules (totals, numbering, statuses, backup) live in
+// document_model.js; the PDF, in pdf_writer.js and document_layout.js.
 import { start_scene } from "./animations.js";
 import { hooks } from "./navigation.js";
 import { load_data, on_save_failure, save_now } from "./store.js";
@@ -37,7 +38,7 @@ const RENDERERS = {
 let current_view = "documents";
 
 // ---------------------------------------------------------------------------
-// Navegación
+// Navigation
 // ---------------------------------------------------------------------------
 
 function show_view(name) {
@@ -45,7 +46,8 @@ function show_view(name) {
   document.querySelectorAll(".tab").forEach((tab) => {
     const is_active = tab.dataset.view === name;
     tab.setAttribute("aria-selected", String(is_active));
-    // Solo la pestaña activa entra en el orden de Tab; con las flechas se pasa a las otras.
+    // Only the active tab is in the Tab order; the arrow keys move to the
+    // others.
     tab.tabIndex = is_active ? 0 : -1;
   });
   VIEWS.forEach((view) => (by_id(`view_${view}`).hidden = view !== name));
@@ -67,14 +69,15 @@ function handle_tab_keydown(event) {
   by_id(`tab_${VIEWS[next]}`).focus();
 }
 
-// Redibuja todo (después de importar un respaldo): si había un documento abierto, se vuelve a la lista
+// Redraws everything (after importing a backup): if a document was open, it
+// goes back to the list
 function refresh_all() {
   if (is_editor_open()) close_editor();
   RENDERERS[current_view]();
 }
 
 // ---------------------------------------------------------------------------
-// Arranque
+// Startup
 // ---------------------------------------------------------------------------
 
 function connect() {
@@ -108,7 +111,8 @@ function setup_events() {
     "click",
     () => export_data(),
   );
-  // Lo último que se escribió se guarda aunque se cierre la pestaña antes de los 300 ms de espera
+  // What was typed last is saved even if the tab is closed before the 300 ms
+  // wait ends
   globalThis.addEventListener("pagehide", save_now);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) save_now();
@@ -126,11 +130,12 @@ init_editor();
 setup_events();
 render_business();
 if (first_time) {
-  // La primera vez se empieza por Mi negocio, con un aviso de bienvenida
+  // The first time it starts at «Mi negocio», with a welcome notice
   show_view("business");
   show_welcome();
 } else {
   show_view("documents");
 }
-// El fondo es decorativo: se prepara sin esperar y la página ya funciona mientras carga.
+// The background is decorative: it is set up without waiting and the page
+// already works while it loads.
 start_scene(by_id("scene_canvas"));

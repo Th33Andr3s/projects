@@ -1,5 +1,7 @@
-// La vista previa del documento: el mismo contenido que sale en el PDF (cabecera con logo, cliente, tabla, totales, notas y
-// pie), dibujado con HTML sobre una hoja blanca. Es lo que se imprime. Los totales vienen de calculate_totals, los mismos del PDF.
+// The document preview: the same content that goes in the PDF (header with
+// logo, client, table, totals, notes and footer), drawn with HTML on a white
+// sheet. It is what gets printed. Totals come from calculate_totals, the same
+// ones as the PDF.
 import { disclaimer_text } from "./document_layout.js";
 import {
   calculate_totals,
@@ -135,7 +137,7 @@ function totals_block(document, totals) {
   return block;
 }
 
-// Dibuja el documento dentro de un contenedor (se vacía antes)
+// Draws the document inside a container (it is emptied first)
 export function render_preview(container, document, business) {
   const totals = calculate_totals(document);
   const body = make_element("div", "paper_body");

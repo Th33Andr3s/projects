@@ -1,5 +1,6 @@
-// Resumen: para el mes elegido, lo cotizado, lo aceptado, lo cobrado y lo pendiente por cobrar; la lista de cuentas de cobro
-// pendientes (las vencidas primero) y barras simples de los últimos seis meses, dibujadas con SVG.
+// Summary: for the chosen month, what was quoted, accepted, collected and what
+// is pending to collect; the list of pending bills (expired ones first) and
+// simple bars for the last six months, drawn with SVG.
 import {
   effective_status,
   format_date_short,
@@ -129,7 +130,8 @@ function render_pending(pending, today) {
   by_id("pending_empty").hidden = pending.length > 0;
 }
 
-// Barras de lo cotizado y lo cobrado, mes por mes. El texto completo va en el aria-label para quien no ve el dibujo.
+// Bars of what was quoted and collected, month by month. The full text goes in
+// the aria-label for whoever cannot see the drawing.
 function render_chart(series) {
   const box = by_id("chart_box");
   const maximum = Math.max(

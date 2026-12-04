@@ -1,19 +1,25 @@
-// Escritor de PDF propio y genérico (CLAUDE.md 2.2 prohíbe librerías): páginas, texto, líneas, rectángulos, imágenes JPEG,
-// medida de texto y corte de líneas. Son funciones puras: reciben datos y devuelven bytes, sin tocar la pantalla.
+// Own, generic PDF writer (CLAUDE.md 2.2 forbids libraries): pages, text,
+// lines, rectangles, JPEG images, text measuring and line wrapping. They are
+// pure functions: they receive data and return bytes, without touching the
+// screen.
 //
-// Se usa lo más básico y estable del formato para que cualquier lector lo abra igual: PDF 1.4, las fuentes estándar
-// Helvetica y Helvetica-Bold (no se incrustan; todo lector las tiene) con codificación WinAnsi (tildes, eñes, el signo de
-// pesos), flujos sin comprimir y el JPEG tal cual (sin decodificarlo ni recomprimirlo). La tabla xref lleva los
-// desplazamientos exactos en bytes.
+// It uses the most basic and stable parts of the format so that any reader
+// opens it the same way: PDF 1.4, the standard fonts Helvetica and
+// Helvetica-Bold (not embedded; every reader has them) with WinAnsi encoding
+// (accented vowels, the Spanish n with tilde, the peso sign), uncompressed
+// streams and the JPEG as it is (not decoded or recompressed). The xref table
+// carries the exact offsets in bytes.
 //
-// Las coordenadas que recibe son las de una hoja vista desde arriba: (0, 0) es la esquina superior izquierda y las
-// y crecen hacia abajo; el escritor las convierte a las del PDF. La unidad es el punto (1/72 de pulgada).
+// The coordinates it receives are those of a sheet seen from above: (0, 0) is
+// the top left corner and y grows downward; the writer converts them to the PDF
+// ones. The unit is the point (1/72 of an inch).
 
 export const PAGE_WIDTH = 612;
 const PAGE_HEIGHT = 792;
 
-// Ancho de cada código WinAnsi (de 0 a 255) en milésimas del tamaño de la letra. Son los anchos de Helvetica y
-// Helvetica-Bold de Adobe (archivos AFM de las fuentes estándar); los códigos sin letra valen 0.
+// Width of each WinAnsi code (from 0 to 255) in thousandths of the font size.
+// They are the widths of Helvetica and Helvetica-Bold from Adobe (AFM files of
+// the standard fonts); codes without a letter are 0.
 // deno-fmt-ignore
 const REGULAR_WIDTHS = [
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -56,7 +62,8 @@ const BOLD_WIDTHS = [
 
 const WIDTHS = { regular: REGULAR_WIDTHS, bold: BOLD_WIDTHS };
 const FONT_RESOURCE = { regular: "F1", bold: "F2" };
-// Los caracteres de WinAnsi (Windows-1252) que no están en Latin-1, con su código
+// The WinAnsi (Windows-1252) characters that are not in Latin-1, with their
+// code
 const WINANSI_EXTRA = new Map([
   [0x20ac, 0x80],
   [0x201a, 0x82],
@@ -89,10 +96,10 @@ const WINANSI_EXTRA = new Map([
 const UNKNOWN_CODE = 0x3f;
 
 // ---------------------------------------------------------------------------
-// Texto: codificación y medidas
+// Text: encoding and measures
 // ---------------------------------------------------------------------------
 
-// El código WinAnsi de un carácter, o "?" si no existe en WinAnsi
+// The WinAnsi code of a character, or "?" if it does not exist in WinAnsi
 function winansi_code(character) {
   const code = character.codePointAt(0);
   if (code >= 0x20 && code <= 0x7e) return code;
@@ -100,7 +107,7 @@ function winansi_code(character) {
   return WINANSI_EXTRA.get(code) ?? UNKNOWN_CODE;
 }
 
-// Los bytes WinAnsi de un texto (los saltos de línea y tabulaciones pasan a espacio)
+// The WinAnsi bytes of a text (line breaks and tabs become a space)
 function encode_winansi(text) {
   return [...String(text)].map((
     character,
@@ -110,7 +117,7 @@ function encode_winansi(text) {
   );
 }
 
-// Cuánto mide un texto, en puntos, con una fuente ("regular" o "bold") y un tamaño
+// How wide a text is, in points, with a font ("regular" or "bold") and a size
 function text_width(text, font, size) {
   const widths = WIDTHS[font];
   return (encode_winansi(text).reduce(
@@ -119,8 +126,8 @@ function text_width(text, font, size) {
   ) * size) / 1000;
 }
 
-// Corta un texto en líneas que quepan en un ancho, por palabras. Respeta los saltos de línea del texto, y una palabra más
-// larga que el ancho se parte por letras.
+// Cuts a text into lines that fit a width, by words. It respects the line
+// breaks of the text, and a word longer than the width is split by letters.
 export function wrap_text(text, font, size, max_width) {
   const lines = [];
   String(text).replace(/\r\n?/g, "\n").split("\n").forEach((paragraph) => {
@@ -133,7 +140,7 @@ export function wrap_text(text, font, size, max_width) {
       }
       if (current !== "") lines.push(current);
       current = word;
-      // Una palabra sola que no cabe se parte por letras
+      // A single word that does not fit is split by letters
       while (
         text_width(current, font, size) > max_width && [...current].length > 1
       ) {
@@ -154,8 +161,10 @@ export function wrap_text(text, font, size, max_width) {
 // JPEG
 // ---------------------------------------------------------------------------
 
-// Lee las medidas de un JPEG sin decodificarlo: { width, height, components } o null si no es un JPEG que el PDF pueda usar
-// tal cual (grises o color). Recorre los marcadores hasta el de inicio de cuadro (SOF).
+// Reads the dimensions of a JPEG without decoding it: { width, height,
+// components } or null if it is not a JPEG that the PDF can use as it is
+// (grayscale or color). It walks the markers up to the start-of-frame one
+// (SOF).
 function parse_jpeg(bytes) {
   if (!bytes || bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) {
     return null;
@@ -168,7 +177,7 @@ function parse_jpeg(bytes) {
       position += 1;
       continue;
     }
-    // Marcadores sin longitud
+    // Markers without a length
     if (
       marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)
     ) {
@@ -194,10 +203,11 @@ function parse_jpeg(bytes) {
 }
 
 // ---------------------------------------------------------------------------
-// Documento
+// Document
 // ---------------------------------------------------------------------------
 
-// Un número para el contenido de la página: sin notación científica y con hasta 2 decimales
+// A number for the page content: no scientific notation and with up to 2
+// decimals
 function number(value) {
   return String(Math.round(value * 100) / 100);
 }
@@ -208,7 +218,8 @@ function color_ops(color, fill) {
   }`;
 }
 
-// Un texto como cadena PDF entre paréntesis, con sus bytes WinAnsi como caracteres de 0 a 255 y escapando ( ) y \
+// A text as a PDF string in parentheses, with its WinAnsi bytes as characters
+// from 0 to 255 and escaping ( ) and \
 function pdf_string(text) {
   return `(${
     encode_winansi(text).map((
@@ -225,7 +236,8 @@ class Page {
     this.operations = [];
   }
 
-  // Texto con su línea base en y. align: "left" (x es el borde izquierdo), "right" (x es el borde derecho) o "center".
+  // Text with its baseline at y. align: "left" (x is the left edge), "right" (x
+  // is the right edge) or "center".
   text(
     x,
     y,
@@ -255,7 +267,7 @@ class Page {
     );
   }
 
-  // Rectángulo con su esquina superior izquierda en (x, y); con fill, relleno
+  // Rectangle with its top left corner at (x, y); with fill, filled
   rect(
     x,
     y,
@@ -274,7 +286,8 @@ class Page {
     );
   }
 
-  // Una imagen agregada con add_jpeg, dentro del rectángulo con su esquina superior izquierda en (x, y)
+  // An image added with add_jpeg, inside the rectangle with its top left corner
+  // at (x, y)
   image(image_id, x, y, width, height) {
     this.operations.push(
       `q ${number(width)} 0 0 ${number(height)} ${number(x)} ${
@@ -288,7 +301,8 @@ class Page {
   }
 }
 
-// Crea un documento PDF vacío. Se le agregan imágenes y páginas, y build() devuelve los bytes.
+// Creates an empty PDF document. Images and pages are added to it, and build()
+// returns the bytes.
 export function create_pdf({ title = "" } = {}) {
   const pages = [];
   const images = [];
@@ -302,7 +316,8 @@ export function create_pdf({ title = "" } = {}) {
       return page;
     },
 
-    // Agrega un JPEG (bytes) y devuelve { id, width, height }, con el id para page.image(), o null si no se puede usar
+    // Adds a JPEG (bytes) and returns { id, width, height }, with the id for
+    // page.image(), or null if it cannot be used
     add_jpeg(bytes) {
       const info = parse_jpeg(bytes);
       if (!info) return null;
@@ -318,7 +333,7 @@ export function create_pdf({ title = "" } = {}) {
         chunks.push(bytes);
         length += bytes.length;
       };
-      // Texto cuyos caracteres ya son bytes (de 0 a 255)
+      // Text whose characters are already bytes (from 0 to 255)
       const push_text = (text) =>
         push_bytes(
           Uint8Array.from(text, (character) => character.charCodeAt(0)),
