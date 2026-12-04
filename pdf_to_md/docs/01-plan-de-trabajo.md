@@ -136,7 +136,7 @@ Cada fase se aprueba por separado. Cerrar una fase no autoriza la siguiente. La 
 | 3.4 | Checklist 2.11 completo, prueba de Violeta con las tres muestras y visto bueno del titular sobre los tres `.md` | [ ] |
 
 **Criterios de aceptación**
-1. El fondo 3D no se mueve mientras convierte y la conversión del libro no es más lenta que sin él (se mide).
+1. El fondo 3D no se mueve mientras convierte y la conversión del libro no es más lenta que sin él. Se mide con 7 conversiones del libro con fondo y 7 sin él, alternadas: pasa si la mediana con fondo queda dentro del rango de las conversiones sin fondo, de la más rápida a la más lenta.
 2. Con `prefers-reduced-motion` activo, el fondo queda quieto.
 3. Checklist 2.11 de `../CLAUDE.md` cumplido, punto por punto, con evidencia.
 4. La lista de la sección 6 cumplida con las tres muestras.
