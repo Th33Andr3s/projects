@@ -1,7 +1,7 @@
 # Plan de trabajo — Convertidor de PDF a Markdown
 
-Última actualización: 2026-12-03
-Estado: aprobado el 2026-12-02 (D-06). Fases 1 y 2 cerradas (D-22 y D-37); fase 3 en curso (D-41).
+Última actualización: 2026-12-04
+Estado: aprobado el 2026-12-02 (D-06). Fases 1, 2 y 3 cerradas (D-22, D-37 y D-59).
 
 Fuente: entrevista del 2026-12-02 (respuestas literales en `../CONTEXTO.md`) y resumen de entendimiento confirmado (D-05 en `02-decisiones-tecnicas.md`).
 
@@ -127,13 +127,14 @@ Cada fase se aprueba por separado. Cerrar una fase no autoriza la siguiente. La 
 
 **Objetivo:** dejar la web con el estilo de la colección, publicada en el portal y validada por el titular.
 **Aprobada el:** 2026-12-03 — «Iniciemos fase 3» (D-41)
+**Cerrada el:** 2026-12-04 — «Apruebo el cierre» (D-59)
 
 | Paso | Tarea | Estado |
 |---|---|---|
 | 3.1 | Propuesta de Thiago para la fase. Aprobación del titular | [x] |
 | 3.2 | Fondo 3D sutil que se detiene al convertir (RF-16, RNF-10) | [x] |
 | 3.3 | Fila en la tabla 2.12 de `../CLAUDE.md` y tarjeta en el portal `../index.html` (2.13). Requiere el visto bueno del titular sobre el texto exacto | [x] |
-| 3.4 | Checklist 2.11 completo, prueba de Violeta con las tres muestras y visto bueno del titular sobre los tres `.md` | [ ] |
+| 3.4 | Checklist 2.11 completo, prueba de Violeta con las tres muestras y visto bueno del titular sobre los tres `.md` | [x] |
 
 **Criterios de aceptación**
 1. El fondo 3D no se mueve mientras convierte y la conversión del libro no es más lenta que sin él. Se mide con 7 conversiones del libro con fondo y 7 sin él, alternadas: pasa si la mediana con fondo queda dentro del rango de las conversiones sin fondo, de la más rápida a la más lenta.
@@ -219,3 +220,4 @@ Las muestras están en el equipo del titular y no entran al repositorio.
 | 2026-12-03 | «Criterios que no comprueba Violeta»: consola de la web publicada con la CSP y el fondo en un celular | 2026-12-03, D-49 |
 | 2026-12-03 | Pasos 3.2 y 3.3 implementados (Damián); pendiente la prueba de Violeta y el paso 3.4 | Sin cambio de alcance |
 | 2026-12-04 | Prueba de Violeta de la fase 3: criterios 1 a 4 pasan; faltan los criterios 5 y 6 y D-49, del titular | Sin cambio de alcance |
+| 2026-12-04 | Cierre de la fase 3 | 2026-12-04, D-59 |
