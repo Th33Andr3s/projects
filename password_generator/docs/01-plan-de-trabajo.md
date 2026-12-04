@@ -1,10 +1,14 @@
-# Plan de trabajo: Generador de contraseñas (`password_generator`)
+# Plan de trabajo — Generador de contraseñas (`password_generator`)
 
-Documento de planificación del proyecto. Se rige por las reglas de [CLAUDE.md](../CLAUDE.md). Cada fase termina con una revisión en el navegador y la aprobación de la persona dueña antes de pasar a la siguiente.
+Última actualización: 2026-12-04
+
+Documento de planificación del proyecto. Se rige por las reglas de [CLAUDE.md](../../CLAUDE.md). Cada fase termina con una revisión en el navegador y la aprobación de la persona dueña antes de pasar a la siguiente.
+
+Contenido migrado desde el `PLAN.md` original el 2026-12-04 (ver [D-09](./02-decisiones-tecnicas.md)). Las decisiones están en [02-decisiones-tecnicas.md](./02-decisiones-tecnicas.md) y el estado actual en [CONTEXTO.md](../CONTEXTO.md).
 
 ---
 
-## 1. Qué es este proyecto
+## 1. Visión
 
 Una página que genera contraseñas seguras al azar, con la longitud y los tipos de caracteres que la persona elija, y las copia al portapapeles con un toque. Pensada para usarse desde el celular en el momento en que una aplicación pide una contraseña nueva.
 
@@ -16,24 +20,11 @@ Funciona así:
 
 **No guarda contraseñas.** Ni en el equipo ni en ningún servidor. Lo único que se recuerda son las opciones elegidas. Al cerrar la pestaña, la contraseña desaparece.
 
----
+## 2. Objetivos y criterio de éxito
 
-## 2. Decisiones tomadas
+Sin registro en el PLAN.md original como sección propia. El criterio de cierre que se usó es el checklist de CLAUDE.md 2.11 (sección 6 de este documento).
 
-| Tema | Decisión |
-|---|---|
-| Stack | HTML, CSS, JS vanilla, Three.js, Font Awesome. Todo por CDN según CLAUDE.md 2.3. Sin Lottie: no hay animación vectorial que lo justifique |
-| Datos | Ninguno en servidor. Solo las opciones elegidas en `localStorage` |
-| Historial | No se guarda ninguna contraseña generada |
-| Azar | `crypto.getRandomValues`, nunca `Math.random`, que es predecible |
-| Tipos | Solo contraseñas de caracteres sueltos. Sin frases de palabras ni PIN |
-| Fortaleza | Se calcula la entropía en bits a partir de la longitud y el tamaño del alfabeto, y se muestra en cuatro niveles |
-| Estética | Propia, limpia y sobria: fondo oscuro neutro con un acento de color. Animación 3D sutil de fondo que no distrae |
-| Idioma | Interfaz en español |
-
----
-
-## 3. Pantalla
+## 3. Alcance
 
 Todo vive en un solo `index.html`, en una sola pantalla. De arriba abajo:
 
@@ -56,18 +47,14 @@ Todo vive en un solo `index.html`, en una sola pantalla. De arriba abajo:
 - Teclado: Tab recorre resultado, botones y opciones; Enter o Espacio activan; las flechas mueven el deslizante. Foco siempre visible.
 - Sin `console.log` ni errores en consola.
 
----
-
-## 4. Cómo se genera la contraseña
+### 3.4 Cómo se genera la contraseña
 
 1. Se arma el **alfabeto** con los tipos activos; si "evitar confusos" está activo, se quitan esos caracteres.
 2. Se eligen caracteres al azar con `crypto.getRandomValues`, usando **rechazo** para no sesgar el resultado: si el número aleatorio cae fuera del múltiplo más grande del tamaño del alfabeto, se descarta y se pide otro. Así cada carácter tiene exactamente la misma probabilidad.
 3. Se garantiza **al menos un carácter de cada tipo activo**: se genera un carácter de cada tipo, se completa la longitud con el alfabeto entero y se baraja todo con el mismo generador seguro (barajado de Fisher-Yates).
 4. La **entropía** se calcula como `longitud × log2(tamaño del alfabeto)` y se redondea. Niveles: menos de 40 bits, débil; de 40 a 59, aceptable; de 60 a 89, fuerte; 90 o más, muy fuerte.
 
----
-
-## 5. Diseño visual y animación
+### 3.5 Diseño visual y animación
 
 - Fondo oscuro neutro (gris azulado) con un acento verde azulado para el botón principal y la barra de fortaleza. Buen contraste de texto en todo.
 - Tarjeta central de hasta 480 px de ancho, a todo el ancho en celular, con la contraseña arriba de todo porque es lo que importa.
@@ -75,44 +62,24 @@ Todo vive en un solo `index.html`, en una sola pantalla. De arriba abajo:
 - Según CLAUDE.md 2.10: `requestAnimationFrame`, tope de 30 cuadros por segundo, `pixelRatio` máximo 2, se ajusta al cambiar el tamaño, se pausa con la pestaña oculta y con `prefers-reduced-motion` se queda quieta.
 - Toda la animación vive en `js/animations.js`.
 
----
+### Queda fuera
 
-## 6. Fases de desarrollo
+Lo que el PLAN.md original dejó fuera de forma expresa (decisiones D-03 y D-05):
+
+- Guardar un historial de contraseñas generadas.
+- Frases de palabras y PIN: solo contraseñas de caracteres sueltos.
+- Lottie: no hay animación vectorial que lo justifique.
+
+## 4. Fases
 
 | Fase | Contenido | Estado |
 |---|---|---|
 | 1 | Estructura de carpetas, `index.html` con la pantalla completa, `css/styles.css` responsive y README | Hecha |
 | 2 | Generación segura, fortaleza, copiar al portapapeles y opciones recordadas (`js/main.js`) | Hecha |
 | 3 | Animación 3D de fondo (`js/animations.js`) | Hecha |
-| 4 | Cierre: checklist de CLAUDE.md 2.11, tarjeta en el portal, prueba en celular y en GitHub Pages | Revisión técnica hecha; faltan las pruebas en celular y en GitHub Pages (sección 10) |
+| 4 | Cierre: checklist de CLAUDE.md 2.11, tarjeta en el portal, prueba en celular y en GitHub Pages | Revisión técnica hecha; faltan las pruebas en celular y en GitHub Pages (sección 6) |
 
----
-
-## 7. Estructura de archivos del proyecto
-
-```
-password_generator/
-├── index.html
-├── README.md
-├── PLAN.md                  # Este documento
-├── css/
-│   └── styles.css
-└── js/
-    ├── main.js              # Opciones, generación, fortaleza y copiar
-    └── animations.js        # Partículas 3D de fondo
-```
-
-Sin carpeta `assets/`: no hay imágenes, iconos propios ni Lottie.
-
----
-
-## 8. Ejecución local
-
-Desde esta carpeta, `python ../dev_server.py` y abrir http://localhost:8080 (ver CLAUDE.md 2.8).
-
----
-
-## 9. Riesgos y cómo se manejan
+## 5. Riesgos
 
 | Riesgo | Manejo |
 |---|---|
@@ -122,9 +89,7 @@ Desde esta carpeta, `python ../dev_server.py` y abrir http://localhost:8080 (ver
 | El 3D pesa en un equipo lento | Pocas partículas, tope de cuadros, y la página funciona sin 3D |
 | Dejar una contraseña a la vista | No se guarda ninguna. La persona decide cuándo generar otra |
 
----
-
-## 10. Cierre: checklist de CLAUDE.md 2.11
+## 6. Criterios de aceptación y cierre: checklist de CLAUDE.md 2.11
 
 Revisión técnica hecha con la aplicación corriendo, también servida desde el portal en una subcarpeta, como quedará en GitHub Pages.
 
@@ -143,6 +108,8 @@ Revisión técnica hecha con la aplicación corriendo, también servida desde el
 | Agregado al portal | Cumple: tarjeta en el `index.html` de la raíz y fila actualizada en la tabla 2.12 de CLAUDE.md |
 | Una persona sin contexto lo entiende | Una sola pantalla: la contraseña arriba, Copiar al lado y las opciones debajo. Cualquier cambio genera una contraseña nueva al instante |
 
+Nota de la migración (2026-12-04): la tabla se conserva tal como estaba en el PLAN.md original. Dos frases quedaron superadas por cambios posteriores: «sin `assets/`» (desde la actualización de favicon existe `assets/icons/favicon.ico`) y «además lleva este `PLAN.md`» (el PLAN.md se reemplazó por `CONTEXTO.md` y `docs/`).
+
 Además:
 - **Contraste de colores (WCAG AA):** todos los textos superan 4,5 a 1 (el más bajo, "Débil" en rojo, da 5,9). El foco y los bordes de campos y botones superan 3 a 1. Los segmentos vacíos de la barra de fortaleza son más tenues a propósito: el nivel también está escrito.
 - **Sin secretos ni datos personales:** el proyecto no usa claves, servidores ni cuentas.
@@ -153,7 +120,10 @@ Además:
 2. En **GitHub Pages**, tras publicar: abrir `https://<usuario>.github.io/projects/password_generator/` y comprobar que carga sin errores, con iconos y fondo, y que Copiar funciona (el portapapeles solo funciona con https).
 3. Activar "reducir movimiento" en el sistema y comprobar que el fondo queda quieto.
 
-### Actualización posterior: favicon y copyright
+## 7. Registro de cambios
 
-Se agregó el favicon de la marca (`assets/icons/favicon.ico`, enlazado en el `<head>`) y el pie de copyright con el texto de CLAUDE.md 2.16. El pie suma unos 30 px de alto (el doble de línea en pantallas muy angostas, donde el texto se parte en dos), así que los píxeles de desplazamiento medidos antes en este documento aumentan en esa medida. En 1366×768 sigue sin necesitar desplazamiento vertical.
-
+| Fecha | Cambio |
+|---|---|
+| 2026-10-08 | Plan inicial y fases 1 a 4 (commit 16e9251; el PLAN.md original no fecha las fases) |
+| 2026-10-10 | Actualización posterior: favicon y copyright (commit 227b178). Se agregó el favicon de la marca (`assets/icons/favicon.ico`, enlazado en el `<head>`) y el pie de copyright con el texto de CLAUDE.md 2.16. El pie suma unos 30 px de alto (el doble de línea en pantallas muy angostas, donde el texto se parte en dos), así que los píxeles de desplazamiento medidos antes en este documento aumentan en esa medida. En 1366×768 sigue sin necesitar desplazamiento vertical |
+| 2026-12-04 | Documentación migrada desde PLAN.md por encargo del titular (ver D-09) |
