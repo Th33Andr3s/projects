@@ -115,17 +115,18 @@ quotes_and_bills/tests/
 ├── index.html               # Página de resultados
 ├── test_runner.js           # Ejecutor propio: test(), comprobaciones y veredicto
 ├── run_tests.py             # Lanzador: ejecuta la página sin abrir un navegador a mano
-├── pdf_inspector.js         # Ayudante: lee los bytes del PDF generado
+├── pdf_inspector.js         # Ayudante: lee los bytes del PDF generado y lo abre con pdf.js
 ├── fixtures.js              # Negocio, documentos y logo JPEG de ejemplo, inventados
 ├── document_model.test.js
 ├── pdf_writer.test.js
-└── document_layout.test.js
+├── document_layout.test.js
+└── page_break.test.js       # Salto de hoja con renglones de distinta altura y redondeo a medio peso
 ```
 
 - El ejecutor es propio y no usa ninguna librería de pruebas (CLAUDE.md 2.2).
 - Las pruebas importan los módulos de `../js/` tal como están. `document_model.js`, `pdf_writer.js` y `document_layout.js` no tocan la pantalla ni `localStorage`, y reciben la fecha de hoy, el identificador y la hora como parámetros (`today`, `id`, `now`), así que no hizo falta reorganizar nada.
 - Comentarios en inglés y nombres en snake_case, como el resto del proyecto (CLAUDE.md 1.2 y 1.3). Los nombres de las pruebas y los textos de la página van en español, porque se ven en pantalla.
-- Los datos de prueba son inventados. El azar de las pruebas sale de un generador propio con semilla fija, que se imprime si una prueba falla; nunca de `Math.random`. Ninguna prueba depende del día ni de la zona horaria.
+- Los datos de prueba son inventados. El azar de las pruebas sale de un generador propio con semilla fija, que se muestra en la página junto al veredicto y en el mensaje de la prueba que falla; nunca de `Math.random`. Ninguna prueba depende del día ni de la zona horaria.
 - Las pruebas de validación comprueban el campo (`field`) y no el texto del mensaje.
 
 ### 10.2 Contrato de la página de pruebas
@@ -182,7 +183,7 @@ Para comprobar que las pruebas vigilan algo, se rompe la lógica a propósito so
 
 - **Modelo:** quitar la mitad del redondeo; calcular la retención sobre el subtotal; no subir el contador; `<` por `<=` en el vencimiento; quitar la comprobación de `app` en el respaldo.
 - **Escritor:** cambiar un ancho de la tabla; quitar el escape de paréntesis; sumar 1 a un desplazamiento de la `xref`; sumar 1 a un `/Length`.
-- **Plantilla:** mover `BOTTOM_LIMIT`; quitar la leyenda; no dibujar el logo.
+- **Plantilla:** mover `BOTTOM_LIMIT` (con el límite que declara 10.10); quitar la leyenda; no dibujar el logo.
 - **El propio lanzador:** con cero archivos de prueba debe salir con código 1.
 
 ### 10.6 Formato y análisis estático
@@ -191,7 +192,7 @@ Las reglas y los comandos están en CLAUDE.md 2.17 (Deno 2.9.8, solo como herram
 
 - Se aplican a `js/` y a `tests/`. El `index.html` y el `css/` del proyecto quedan fuera.
 - El ancho de línea es el de fábrica, 80 caracteres.
-- En el código se escribe `globalThis` en lugar de `window`. Eran 16 sitios en `animations.js`, `view_editor.js`, `ui_helpers.js` y `main.js`. En una página los dos nombres son el mismo objeto.
+- En el código se escribe `globalThis` en lugar de `window`. Eran 14 usos, en 13 líneas de `animations.js`, `view_editor.js`, `ui_helpers.js` y `main.js`, que el análisis marcaba con 16 avisos (14 de `no-window` y 2 de `no-window-prefix`). En una página los dos nombres son el mismo objeto.
 - Las dos tablas de anchos de `pdf_writer.js` (`REGULAR_WIDTHS` y `BOLD_WIDTHS`) llevan `// deno-fmt-ignore` para conservar sus 16 columnas, que corresponden a los códigos de carácter. Es la única excepción de formato.
 - No se desactiva ninguna regla de análisis.
 - `tests/run_tests.py` queda fuera de Deno, que no trata Python. Solo se comprueba que compila, con `python -m py_compile tests/run_tests.py`.
@@ -238,7 +239,7 @@ Un cambio lógico por commit, para que cada uno se pueda revisar y comprobar por
 
 Después de cada uno se ejecutan las pruebas. En el 3 y en el 4 se hace además la comprobación de 10.7.
 
-### 10.10 Lo que esta vía no cubre y lo que falta comprobar
+### 10.10 Lo que esta vía no cubre y lo que se comprobó
 
 No cubre:
 
@@ -246,6 +247,7 @@ No cubre:
 - **Otros navegadores y el celular.** Las pruebas solo se ejecutan en Chrome de escritorio.
 - **La página real.** Su comportamiento y su consola se revisan aparte, al probar la fase.
 - **La cobertura.** No se mide; la cubren la lista de 4.6 y el control negativo de 10.5.
+- **Un desplazamiento pequeño del salto de hoja.** `tests/page_break.test.js` hace caer las pruebas si `BOTTOM_LIMIT` se mueve a 700, 710 o 730. Un desplazamiento de 4 puntos (720) no se detecta, porque el salto cae en el mismo renglón.
 
 Comprobado el 2026-12-04, antes de implementar, con prototipos temporales fuera del repositorio (Chrome 158, Python 3.14.7, Deno 2.9.8):
 
@@ -254,11 +256,11 @@ Comprobado el 2026-12-04, antes de implementar, con prototipos temporales fuera 
 - El paquete minificado es idéntico antes y después de formatear, y deja de serlo al cambiar una constante.
 - El análisis no da avisos por los nombres en snake_case.
 
-Falta comprobarlo al implementar:
+Comprobado al implementar y confirmado al probar la fase:
 
-- Los anchos de Helvetica contra pdf.js en regular y en negrita. Antes de implementar solo se midieron dos textos en negrita.
-- Que `// deno-fmt-ignore` conserva las dos tablas.
-- Que el diff de `window` por `globalThis` toca solo esos 16 sitios, y la página real con ese cambio.
-- Los bytes del JPEG y los `/Length` con `pdf_inspector.js`.
-- El aviso de las pruebas de lectura sin internet.
-- El formato y el análisis sobre `tests/`, que aún no existe.
+- Los anchos de Helvetica coinciden con los de pdf.js en todos los caracteres WinAnsi, en regular y en negrita, con una tolerancia de 0,01 puntos, medidos a tamaño 100.
+- `// deno-fmt-ignore` conserva las dos tablas de anchos.
+- El diff de `window` por `globalThis` toca solo esos 14 usos, y la página real se comporta igual, con la consola sin errores.
+- `pdf_inspector.js` comprueba que los bytes del JPEG son idénticos a los originales y que cada `/Length` es exacto.
+- Sin internet, las pruebas de lectura fallan con el aviso de que falta la conexión.
+- El formato y el análisis de 10.6 terminan sin diferencias ni advertencias sobre `tests/`.
