@@ -16,9 +16,9 @@ Una página para resolver las cuentas de dinero de todos los días: la cuota de 
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 3 del encargo 2: Violeta da todo por bueno tras la vuelta 1; faltan decisiones del titular (nota D, H-mat-2) y los documentos de cierre |
+| Paso actual | Fase 3 del encargo 2: informe de cierre presentado al titular |
 | Vuelta | 1, terminada |
-| «Va» pendiente | Ninguno |
+| «Va» pendiente | Cierre de la fase 3 del encargo 2 |
 | Último agente lanzado | Violeta |
 | Fecha | 2026-12-04 |
 
