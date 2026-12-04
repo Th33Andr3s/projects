@@ -69,7 +69,7 @@ function make_dot_texture(THREE) {
 }
 
 function build_scene(THREE, canvas) {
-  const reduced_motion_query = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const reduced_motion_query = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
 
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: "low-power" });
   renderer.setClearColor(0x000000, 0);
@@ -80,7 +80,7 @@ function build_scene(THREE, canvas) {
 
   // Las partículas viven en un cubo de lado 2 y el objeto se estira para cubrir la pantalla: así al cambiar el
   // tamaño de la ventana basta con cambiar la escala, sin recalcular cada posición.
-  const particle_count = window.innerWidth < SMALL_SCREEN_WIDTH ? PARTICLES_SMALL_SCREEN : PARTICLES_LARGE_SCREEN;
+  const particle_count = globalThis.innerWidth < SMALL_SCREEN_WIDTH ? PARTICLES_SMALL_SCREEN : PARTICLES_LARGE_SCREEN;
   const positions = new Float32Array(particle_count * 3);
   const drift_speeds = new Float32Array(particle_count);
   for (let index = 0; index < particle_count; index += 1) {
@@ -167,9 +167,9 @@ function build_scene(THREE, canvas) {
   }
 
   function resize() {
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO));
+    const width = globalThis.innerWidth;
+    const height = globalThis.innerHeight;
+    renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, MAX_PIXEL_RATIO));
     renderer.setSize(width, height);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
@@ -189,7 +189,7 @@ function build_scene(THREE, canvas) {
     start_loop();
   });
 
-  window.addEventListener("resize", resize);
+  globalThis.addEventListener("resize", resize);
   // Pausa al ocultar la pestaña para no gastar batería.
   document.addEventListener("visibilitychange", () => (document.hidden ? stop_loop() : start_loop()));
   reduced_motion_query.addEventListener("change", () => {
