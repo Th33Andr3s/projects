@@ -93,11 +93,11 @@ function random_between(minimum, maximum) {
 }
 
 function build_scene(THREE, canvas) {
-  const reduced_motion_query = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const reduced_motion_query = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
 
   // Las líneas finas se ven dentadas sin suavizado. En pantallas de alta densidad ya no se nota, y ahí el
   // suavizado costaría memoria de más en los equipos justos, así que solo se activa en las de densidad normal.
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: window.devicePixelRatio < 2, powerPreference: "low-power" });
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: globalThis.devicePixelRatio < 2, powerPreference: "low-power" });
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
@@ -118,7 +118,7 @@ function build_scene(THREE, canvas) {
 
   // Cada dial es un grupo (posición, inclinación y tamaño) con las líneas dentro, que son las que giran.
   // La posición se guarda en coordenadas de -1 a 1 y se convierte a la pantalla en resize().
-  const dial_count = window.innerWidth < SMALL_SCREEN_WIDTH ? DIALS_SMALL_SCREEN : DIALS_LARGE_SCREEN;
+  const dial_count = globalThis.innerWidth < SMALL_SCREEN_WIDTH ? DIALS_SMALL_SCREEN : DIALS_LARGE_SCREEN;
   const dials = Array.from({ length: dial_count }, () => {
     const group = new THREE.Group();
     group.rotation.set(random_between(-MAX_TILT, MAX_TILT), random_between(-MAX_TILT, MAX_TILT), 0);
@@ -149,7 +149,7 @@ function build_scene(THREE, canvas) {
     dial.group.position.set(dial.unit_x * half_width, dial.unit_y * half_height, dial.unit_z * FIELD_DEPTH);
   }
 
-  function update(time, delta) {
+  function update(delta) {
     if (!reduced_motion_query.matches) {
       const spin_factor = 1 + FLASH_SPIN_BOOST * flash_level;
       dials.forEach((dial) => {
@@ -167,14 +167,14 @@ function build_scene(THREE, canvas) {
     dials.forEach((dial) => dial.group.scale.setScalar(dial.base_scale * (1 + FLASH_SCALE * flash_level)));
   }
 
-  function render_frame(time, delta) {
-    update(time, delta);
+  function render_frame(delta) {
+    update(delta);
     renderer.render(scene, camera);
   }
 
   // Con movimiento reducido se dibuja un solo cuadro quieto.
   function render_once() {
-    render_frame(1.5, 0);
+    render_frame(0);
   }
 
   function frame(now) {
@@ -183,7 +183,7 @@ function build_scene(THREE, canvas) {
     const interval = now - last_render_time;
     if (interval < MIN_FRAME_MILLISECONDS - 2) return;
     last_render_time = now;
-    render_frame(now / 1000, Math.min(interval / 1000, MAX_DELTA_SECONDS));
+    render_frame(Math.min(interval / 1000, MAX_DELTA_SECONDS));
   }
 
   function start_loop() {
@@ -198,9 +198,9 @@ function build_scene(THREE, canvas) {
   }
 
   function resize() {
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO));
+    const width = globalThis.innerWidth;
+    const height = globalThis.innerHeight;
+    renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, MAX_PIXEL_RATIO));
     renderer.setSize(width, height);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
@@ -226,7 +226,7 @@ function build_scene(THREE, canvas) {
     start_loop();
   });
 
-  window.addEventListener("resize", resize);
+  globalThis.addEventListener("resize", resize);
   // Pausa al ocultar la pestaña para no gastar batería.
   document.addEventListener("visibilitychange", () => (document.hidden ? stop_loop() : start_loop()));
   reduced_motion_query.addEventListener("change", () => {

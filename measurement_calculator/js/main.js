@@ -266,7 +266,7 @@ function update() {
 function select_result_text() {
   const range = document.createRange();
   range.selectNodeContents(dom.result_number);
-  const selection = window.getSelection();
+  const selection = globalThis.getSelection();
   selection.removeAllRanges();
   selection.addRange(range);
 }
