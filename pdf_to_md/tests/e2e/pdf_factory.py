@@ -4,9 +4,21 @@ Every document is made up for the tests: nothing here comes from a real
 document. Text uses the standard Helvetica fonts, so no font file is needed.
 """
 
-FONTS = {"F1": "Helvetica", "F2": "Helvetica-Bold", "F3": "Helvetica-Oblique"}
+FONTS = {
+    "F1": "Helvetica", "F2": "Helvetica-Bold", "F3": "Helvetica-Oblique",
+    "F4": "Helvetica-BoldOblique",
+}
 BULLET_GLYPH = "•"
 WIN_ANSI_BULLET_ESCAPE = "\\225"
+# Objects 1 and 2 are the catalog and the page tree, then the fonts, then one
+# small image that any page can draw, then the pages (two objects each).
+IMAGE_OBJECT = 3 + len(FONTS)
+FIRST_PAGE_OBJECT = IMAGE_OBJECT + 1
+# A 2 by 2 gray image: the reader sees an image box and decodes almost nothing.
+TINY_IMAGE = (
+    "<< /Type /XObject /Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceGray "
+    "/BitsPerComponent 8 /Length 4 >>\nstream\nABCD\nendstream"
+)
 
 
 def text(x, y, size, content, font="F1"):
@@ -21,24 +33,34 @@ def rect(x, y, width, height):
     return f"0 g {x} {y} {width} {height} re f"
 
 
+def rule(x1, y1, x2, y2, thickness=1):
+    """A stroked line (a table rule, for example)."""
+    return f"{thickness} w {x1} {y1} m {x2} {y2} l S"
+
+
+def image(x, y, width, height):
+    """The tiny image stretched to a box."""
+    return f"q {width} 0 0 {height} {x} {y} cm /Im1 Do Q"
+
+
 def build_pdf(pages):
     """pages: list of lists of content-stream operations (see `text`, `rect`)."""
     objects = {}
     objects[1] = "<< /Type /Catalog /Pages 2 0 R >>"
     fonts = " ".join(f"/{name} {3 + i} 0 R" for i, name in enumerate(FONTS))
-    # The three fonts take objects 3 to 5; each page takes two objects from 6.
-    page_numbers = [6 + index * 2 for index in range(len(pages))]
+    page_numbers = [FIRST_PAGE_OBJECT + index * 2 for index in range(len(pages))]
     kids = " ".join(f"{number} 0 R" for number in page_numbers)
     objects[2] = f"<< /Type /Pages /Kids [{kids}] /Count {len(pages)} >>"
     for index, (name, base) in enumerate(FONTS.items()):
         objects[3 + index] = (
             f"<< /Type /Font /Subtype /Type1 /BaseFont /{base} /Encoding /WinAnsiEncoding >>"
         )
+    objects[IMAGE_OBJECT] = TINY_IMAGE
     for number, operations in zip(page_numbers, pages):
         content = "\n".join(operations)
         objects[number] = (
             f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents {number + 1} 0 R "
-            f"/Resources << /Font << {fonts} >> >> >>"
+            f"/Resources << /Font << {fonts} >> /XObject << /Im1 {IMAGE_OBJECT} 0 R >> >> >>"
         )
         objects[number + 1] = (
             f"<< /Length {len(content.encode('latin-1'))} >>\nstream\n{content}\nendstream"
@@ -253,6 +275,288 @@ def hostile_text_document():
         text(72, 520, 12, "| a | b | no es tabla"),
         text(72, 460, 12, "=== linea con iguales"),
     ]])
+
+
+# ---------------------------------------------------------------------------
+# Phase 2: formats, URLs, hyphens, index, images, tables and footnotes
+# ---------------------------------------------------------------------------
+
+# Helvetica letters are 0.5 to 0.6 em wide (bold italic is the widest); a little more keeps
+# the pieces of a line apart, and the reader adds the space between them.
+AVERAGE_CHAR_WIDTH_EM = 0.62
+
+
+def flow(x, y, size, pieces):
+    """One line made of pieces in different fonts: [(text, font), ...]."""
+    operations = []
+    cursor = x
+    for content, font in pieces:
+        operations.append(text(round(cursor, 1), y, size, content, font))
+        cursor += len(content) * size * AVERAGE_CHAR_WIDTH_EM
+    return operations
+
+
+def inline_formats_document():
+    """Bold, italic and bold italic phrases inside a line of regular text."""
+    operations = body_lines(FULL_LINE_PARAGRAPH, y_top=700)
+    operations += flow(72, 640, 12, [
+        ("Una frase con ", "F1"), ("negrita fuerte", "F2"), (" y con ", "F1"),
+        ("cursiva suave", "F3"), (" y con ", "F1"), ("ambas cosas", "F4"), (" dentro.", "F1"),
+    ])
+    operations += body_lines(FULL_LINE_PARAGRAPH, y_top=600)
+    return build_pdf([operations])
+
+
+def bold_lead_in_list_document():
+    """Numbered items that start with a bold word, like sample A."""
+    operations = body_lines(FULL_LINE_PARAGRAPH, y_top=700)
+    items = [("Diagnostico.", " Levantamiento del plano del almacen."),
+             ("Medicion.", " Estudio de tiempos del ciclo de preparacion."),
+             ("Analisis.", " Clasificacion de las referencias por rotacion.")]
+    top = 630
+    for number, (lead, rest) in enumerate(items, start=1):
+        operations += flow(72, top, 12, [(f"{number}. ", "F1"), (lead, "F2"), (rest, "F1")])
+        top -= 20
+    operations += body_lines(FULL_LINE_PARAGRAPH, y_top=top - 10)
+    return build_pdf([operations])
+
+
+def body_in_bold_document():
+    """The whole body is in a bold font: it is the body font, so it is not marked."""
+    return build_pdf([[
+        text(72, 700 - 16 * index, 12, line, "F2") for index, line in enumerate(FULL_LINE_PARAGRAPH)
+    ]])
+
+
+def url_document(first, second, third=None):
+    """A sentence with a URL cut at the end of a line (two or three lines)."""
+    lines = [first, second] + ([third] if third else [])
+    operations = body_lines(FULL_LINE_PARAGRAPH, y_top=700)
+    operations += body_lines(lines, y_top=640)
+    operations += body_lines(FULL_LINE_PARAGRAPH, y_top=640 - 16 * len(lines) - 30)
+    return build_pdf([operations])
+
+
+def url_across_pages_document():
+    """A URL that is cut by the end of the page, as the reference list of sample B."""
+    page_one = body_lines(FULL_LINE_PARAGRAPH, y_top=700) + [
+        text(72, 130, 12, "Referencia: https://www.ejemplo-sitio."),
+    ]
+    page_two = [text(72, 700, 12, "org/uno/dos/final.html")] + body_lines(FULL_LINE_PARAGRAPH, y_top=660)
+    return build_pdf([page_one, page_two])
+
+
+def hyphen_document():
+    """Words cut with a hyphen at the end of a line, and dashes that look like them."""
+    lines = [
+        "La informacion de este sistema es muy util para la gente que pasa por esta",
+        "nueva informa-",
+        "cion que llega con cada pedido nuevo de los clientes del sistema, y tambien",
+        "un hallazgo del espacio-",
+        "tiempo que se mide sin parar, y las tecnicas- y los metodos nuevos aqui.",
+        "Se usan las tecni-",
+        "cas rapidas de siempre, y por ultimo la raro-",
+        "pedia sin repetirse en ninguna otra parte del texto que se lee aqui.",
+    ]
+    operations = body_lines(FULL_LINE_PARAGRAPH, y_top=700)
+    operations += body_lines(lines, y_top=640)
+    operations += body_lines(FULL_LINE_PARAGRAPH, y_top=480)
+    return build_pdf([operations])
+
+
+def hyphen_across_pages_document():
+    page_one = body_lines(FULL_LINE_PARAGRAPH, y_top=700) + [
+        text(72, 130, 12, "La informacion es util para la gente que la usa, y la nueva informa-"),
+    ]
+    page_two = [text(72, 700, 12, "cion llega con cada pedido nuevo de los clientes.")]
+    page_two += body_lines(FULL_LINE_PARAGRAPH, y_top=660)
+    return build_pdf([page_one, page_two])
+
+
+def index_document():
+    """An index: titles, dot leaders and page numbers, one entry on two lines."""
+    operations = [text(72, 700, 14, "CONTENIDO", "F2")]
+    top = 670
+    for title, page in [("PRESENTACION", "7"), ("PROLOGO", "9"), ("Primera seccion del libro", "14"),
+                        ("Segunda seccion", "xii")]:
+        operations.append(text(72, top, 11, f"{title} {'.' * 40} {page}"))
+        top -= 16
+    operations.append(text(72, top, 11, "Un titulo de entrada largo que se parte en dos lineas de"))
+    operations.append(text(72, top - 14, 11, f"la tabla de contenido {'.' * 30} 33"))
+    top -= 34
+    operations.append(text(72, top, 11, f"Entrada sin numero {'.' * 20}"))
+    top -= 16
+    operations.append(text(72, top, 11, "Puntos con espacios " + ". " * 15 + "45"))
+    top -= 30
+    operations += body_lines(
+        ["Y asi sucesivamente...... pero esta es una frase corriente que no es un indice.",
+         "Cierra la frase en esta segunda linea de texto corriente."], y_top=top)
+    return build_pdf([operations])
+
+
+def images_document():
+    """Image with a two-line caption, image without caption, and a tiny image."""
+    operations = body_lines(FULL_LINE_PARAGRAPH, y_top=720)
+    operations.append(image(100, 520, 300, 160))
+    operations.append(text(100, 500, 10, "Figura 1. Una foto de ejemplo con pie de figura que dura"))
+    operations.append(text(100, 488, 10, "dos lineas completas."))
+    operations += body_lines(FULL_LINE_PARAGRAPH, y_top=440)
+    operations.append(image(100, 260, 200, 100))
+    operations += body_lines(FULL_LINE_PARAGRAPH, y_top=220)
+    operations.append(image(100, 120, 8, 8))
+    operations.append(text(120, 120, 12, "Fin de la pagina con una imagen minuscula como vineta."))
+    return build_pdf([operations])
+
+
+def image_layers_document():
+    """Three layers on top of each other: one image."""
+    operations = body_lines(FULL_LINE_PARAGRAPH, y_top=720)
+    operations += [image(100, 520, 300, 160), image(100, 520, 300, 160), image(102, 522, 296, 156)]
+    operations.append(text(100, 500, 10, "Figura 2. Tres capas superpuestas son una sola imagen."))
+    operations += body_lines(FULL_LINE_PARAGRAPH, y_top=440)
+    return build_pdf([operations])
+
+
+def repeated_logo_document(page_count=4):
+    """The same small image in the corner of every page: a logo, not a figure."""
+    pages = []
+    for number in range(page_count):
+        pages.append([image(480, 730, 60, 40), text(300, 30, 10, str(number + 1))]
+                     + body_lines(FULL_LINE_PARAGRAPH, y_top=700))
+    return build_pdf(pages)
+
+
+def full_page_image_document():
+    """A page picture with the recognized text over it (a scan that has text)."""
+    operations = [
+        image(0, 0, 612, 792),
+        text(72, 700, 12, "Texto reconocido sobre una pagina escaneada que cubre todo."),
+        text(72, 684, 12, "Otra linea de texto reconocido de la pagina."),
+    ]
+    return build_pdf([operations, list(operations)])
+
+
+def drawn_figure_document():
+    """A diagram made of boxes, with its caption below and text inside."""
+    operations = body_lines(FULL_LINE_PARAGRAPH, y_top=720)
+    operations += [rect(100, 540, 120, 50), rect(250, 540, 120, 50), rect(400, 540, 120, 50),
+                   text(105, 560, 9, "Observar"), text(255, 560, 9, "Analizar"), text(405, 560, 9, "Actuar")]
+    operations.append(text(100, 515, 10, "Figura 3. Un diagrama dibujado con cajas."))
+    operations += body_lines(FULL_LINE_PARAGRAPH, y_top=470)
+    return build_pdf([operations])
+
+
+def hostile_caption_document():
+    operations = body_lines(FULL_LINE_PARAGRAPH, y_top=720)
+    operations.append(image(100, 520, 300, 160))
+    operations.append(text(100, 500, 10, "Figura 5. <script>window.__pwned=1</script> <img src=x onerror=window.__pwned=2>"))
+    operations += body_lines(FULL_LINE_PARAGRAPH, y_top=440)
+    return build_pdf([operations])
+
+
+def table_rules(left, top, column_widths, row_heights):
+    """The drawn rules of a grid; returns the operations and the x and y of every rule."""
+    xs = [left]
+    for width in column_widths:
+        xs.append(xs[-1] + width)
+    ys = [top]
+    for height in row_heights:
+        ys.append(ys[-1] - height)
+    operations = [rule(xs[0], y, xs[-1], y) for y in ys]
+    operations += [rule(x, ys[0], x, ys[-1]) for x in xs]
+    return operations, xs, ys
+
+
+def table_document(rows, title="Tabla 1. Valores de ejemplo", column_width=120, row_height=24, header_font="F2"):
+    """A captioned grid with one text per cell; an empty text leaves the cell empty."""
+    operations = body_lines(FULL_LINE_PARAGRAPH, y_top=720)
+    if title:
+        operations.append(text(72, 640, 11, title))
+    rules, xs, ys = table_rules(72, 625, [column_width] * len(rows[0]), [row_height] * len(rows))
+    operations += rules
+    for row_index, row in enumerate(rows):
+        for column, content in enumerate(row):
+            if content:
+                font = header_font if row_index == 0 else "F1"
+                operations.append(text(xs[column] + 4, ys[row_index] - 16, 10, content, font))
+    operations += body_lines(FULL_LINE_PARAGRAPH, y_top=500)
+    return build_pdf([operations])
+
+
+def table_without_rules_document():
+    """A table with a caption but no drawn lines: it cannot be rebuilt."""
+    operations = body_lines(FULL_LINE_PARAGRAPH, y_top=720)
+    operations.append(text(72, 640, 11, "Tabla 3. Tabla sin lineas dibujadas"))
+    for row_index, row in enumerate([["Nombre", "Valor"], ["Alfa", "10"], ["Beta", "20"]]):
+        for column, content in enumerate(row):
+            operations.append(text(72 + column * 150, 615 - row_index * 16, 10, content))
+    operations += body_lines(FULL_LINE_PARAGRAPH, y_top=540)
+    return build_pdf([operations])
+
+
+def page_frame_document():
+    """Only a frame around the whole page: it is not a table."""
+    operations = [rule(30, 30, 580, 30), rule(30, 760, 580, 760), rule(30, 30, 30, 760), rule(580, 30, 580, 760)]
+    operations += body_lines(FULL_LINE_PARAGRAPH, y_top=700)
+    return build_pdf([operations])
+
+
+def one_column_box_document():
+    """A box with a single column of text: not a table (a table has two columns)."""
+    operations = body_lines(FULL_LINE_PARAGRAPH, y_top=720)
+    rules, xs, ys = table_rules(72, 640, [200], [24, 24, 24])
+    operations += rules + [text(76, 624, 10, "unica"), text(76, 600, 10, "columna"), text(76, 576, 10, "aqui")]
+    operations += body_lines(FULL_LINE_PARAGRAPH, y_top=540)
+    return build_pdf([operations])
+
+
+def call_line(x, y, before, digits, after, size=12):
+    """A line with a footnote call: small digits raised above the word they follow."""
+    width = len(before) * size * AVERAGE_CHAR_WIDTH_EM
+    return [text(x, y, size, before), text(round(x + width, 1), y + 5, 7, digits),
+            text(round(x + width + 5, 1), y, size, after)]
+
+
+def footnotes_document():
+    """Two chapters; the second one numbers its notes from 1 again, like sample C."""
+    page_one = [text(72, 740, 16, "Capitulo uno", "F2")] + body_lines(FULL_LINE_PARAGRAPH, y_top=700)
+    page_one += call_line(72, 640, "El clima se calento", "1", " muy rapidamente en esa epoca.")
+    page_one += call_line(72, 620, "Otra frase con nota", "2", " que sigue luego.")
+    page_one += body_lines(FULL_LINE_PARAGRAPH, y_top=580)
+    page_one += [text(72, 120, 8, "1 Primera nota al pie del capitulo uno, con texto largo que sigue"),
+                 text(72, 110, 8, "en una segunda linea de la misma nota."),
+                 text(72, 98, 8, "2 Segunda nota del capitulo.")]
+    page_two = [text(72, 740, 16, "Capitulo dos", "F2")] + body_lines(FULL_LINE_PARAGRAPH, y_top=700)
+    page_two += call_line(72, 640, "Aqui la numeracion vuelve a uno", "1", " en el pdf.")
+    page_two += [text(72, 120, 8, "1 Nota del capitulo dos que en el pdf es la uno.")]
+    return build_pdf([page_one, page_two])
+
+
+def footnote_in_section_document():
+    """One note and a heading after the paragraph that calls it."""
+    operations = [text(72, 740, 16, "Seccion", "F2")] + body_lines(FULL_LINE_PARAGRAPH, y_top=700)
+    operations += call_line(72, 640, "Llamada en la primera parte", "1", " del texto.")
+    operations += body_lines(FULL_LINE_PARAGRAPH, y_top=600)
+    operations += [text(72, 540, 14, "Otra seccion", "F2")] + body_lines(FULL_LINE_PARAGRAPH, y_top=500)
+    operations += [text(72, 120, 8, "1 Nota de la primera parte.")]
+    return build_pdf([operations])
+
+
+def footnote_lookalikes_document():
+    """Numbers that are not calls (a year, a count) and a call whose note is missing."""
+    operations = body_lines(FULL_LINE_PARAGRAPH, y_top=700)
+    operations.append(text(72, 640, 12, "El sistema empezo en 1951 y llego a 2011 con 3 mil pedidos en el area 51."))
+    operations += call_line(72, 620, "Una llamada sin nota", "3", " al pie de la pagina.")
+    operations += body_lines(FULL_LINE_PARAGRAPH, y_top=580)
+    return build_pdf([operations])
+
+
+def hostile_footnote_document():
+    operations = body_lines(FULL_LINE_PARAGRAPH, y_top=700)
+    operations += call_line(72, 640, "Texto con nota", "1", " hostil.")
+    operations += body_lines(FULL_LINE_PARAGRAPH, y_top=600)
+    operations += [text(72, 120, 8, "1 <script>window.__pwned=1</script> y un [^2]: falso")]
+    return build_pdf([operations])
 
 
 def long_document(page_count):

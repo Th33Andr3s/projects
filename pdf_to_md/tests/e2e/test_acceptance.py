@@ -1,4 +1,4 @@
-"""End-to-end tests of the real page, against the acceptance criteria of phase 1.
+"""End-to-end tests of the real page, against the acceptance criteria of phases 1 and 2.
 
 Run from the project folder:
 
@@ -1121,6 +1121,475 @@ class ConsoleAndTexts(PageCase):
           'message_icon','message_text','replace_dialog','replace_confirm_button','replace_cancel_button',
           'screen_start','screen_converting','screen_result'].filter(id => !document.getElementById(id))""")
         self.assertEqual(missing, [])
+
+
+# ---------------------------------------------------------------------------
+# Phase 2: bold and italic, URLs and split words, index, images, tables, notes
+# ---------------------------------------------------------------------------
+
+
+def markdown_tables(markdown):
+    """The Markdown tables of a text: each one is the list of its lines."""
+    tables, current = [], []
+    for line in markdown.split("\n"):
+        if line.startswith("|"):
+            current.append(line)
+        elif current:
+            tables.append(current)
+            current = []
+    if current:
+        tables.append(current)
+    return tables
+
+
+def table_cells(line):
+    """The cells of a Markdown table row; an escaped bar is not a separator."""
+    return [cell.strip() for cell in re.split(r"(?<!\\)\|", line.strip())[1:-1]]
+
+
+class InlineFormats(PageCase):
+    """RF-10: bold and italic, written as Markdown."""
+
+    def test_bold_italic_and_both_are_marked(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.inline_formats_document())
+        self.assertIn(
+            "Una frase con **negrita fuerte** y con *cursiva suave* y con ***ambas cosas*** dentro.", markdown
+        )
+
+    def test_a_bold_word_that_opens_a_numbered_item_is_marked(self):
+        # Sample A: "1. Diagnóstico. Levantamiento…" with the first word in bold.
+        self.open()
+        markdown = self.markdown_of(pdf_factory.bold_lead_in_list_document())
+        lines = markdown.split("\n")
+        self.assertIn("1. **Diagnostico.** Levantamiento del plano del almacen.", lines)
+        self.assertIn("3. **Analisis.** Clasificacion de las referencias por rotacion.", lines)
+
+    def test_the_body_font_is_never_marked(self):
+        # If the whole body is bold, bold is the normal weight of the document.
+        self.open()
+        markdown = self.markdown_of(pdf_factory.body_in_bold_document())
+        self.assertNotIn("*", markdown)
+
+    def test_headings_and_plain_text_carry_no_marks(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.structured_document())
+        self.assertNotIn("*", markdown)
+
+
+class UrlsAndSplitWords(PageCase):
+    """RF-11: URLs and words cut at the end of a line."""
+
+    def test_url_cut_after_a_slash_is_whole(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.url_document(
+            "Ver https://www.ejemplo-sitio.org/uno/dos/", "tres/final.html para mas datos de la referencia."
+        ))
+        self.assertIn("Ver https://www.ejemplo-sitio.org/uno/dos/tres/final.html para mas datos", markdown)
+
+    def test_url_cut_twice_is_whole(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.url_document(
+            "Ver https://www.ejemplo-sitio.org/uno/dos/", "tres/cuatro/cinco_seis_", "siete/final.html para mas datos."
+        ))
+        self.assertIn("https://www.ejemplo-sitio.org/uno/dos/tres/cuatro/cinco_seis_siete/final.html para", markdown)
+
+    def test_a_url_that_ends_a_sentence_does_not_swallow_the_next_one(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.url_document(
+            "Consulte la fuente en https://www.ejemplo-sitio.org.",
+            "Esta es otra frase que empieza en mayuscula y cierra aqui.",
+        ))
+        self.assertIn("https://www.ejemplo-sitio.org.", markdown)
+        self.assertNotIn("org.Esta", markdown)
+        self.assertNotIn("ejemplo-sitio.orgEsta", markdown)
+        self.assertIn("Esta es otra frase que empieza en mayuscula y cierra aqui.", markdown)
+
+    def test_url_cut_by_the_end_of_the_page_is_whole(self):
+        # E-008: the reference list of sample B has one URL that starts at the
+        # bottom of a page and goes on at the top of the next one.
+        self.open()
+        markdown = self.markdown_of(pdf_factory.url_across_pages_document())
+        self.assertIn("https://www.ejemplo-sitio.org/uno/dos/final.html", markdown)
+
+    def test_hyphen_rule_c(self):
+        # The hyphen goes only when the word joined shows up elsewhere in the
+        # document; a dash followed by a one-letter word keeps its space.
+        self.open()
+        markdown = self.markdown_of(pdf_factory.hyphen_document())
+        self.assertIn("nueva informacion que llega", markdown, "informa- + cion: the word appears whole elsewhere")
+        self.assertIn("Se usan las tecnicas rapidas", markdown, "tecni- + cas: the word appears whole elsewhere")
+        self.assertIn("espacio-tiempo", markdown, "a real hyphen stays")
+        self.assertIn("la raro-pedia sin", markdown, "raro- + pedia never appears whole: the hyphen stays")
+        self.assertIn("las tecnicas- y los metodos", markdown, "a dash before a one-letter word keeps its space")
+
+    def test_split_word_at_the_end_of_a_page_is_joined(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.hyphen_across_pages_document())
+        self.assertIn("la nueva informacion llega con cada pedido", markdown)
+
+
+class IndexEntries(PageCase):
+    """RF-12 and D-25: no dot leaders, the page number stays."""
+
+    def test_entries_are_list_items_without_dots_and_with_their_page(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.index_document())
+        lines = markdown.split("\n")
+        for entry in ("- PRESENTACION 7", "- PROLOGO 9", "- Primera seccion del libro 14", "- Segunda seccion xii"):
+            self.assertIn(entry, lines)
+        index_part = markdown.split("Y asi sucesivamente")[0]
+        self.assertNotRegex(index_part, r"\.{4,}", "dot leaders left over")
+        self.assertNotRegex(index_part, r"(?:\. ){4,}", "spaced dot leaders left over")
+
+    def test_an_entry_written_on_two_lines_is_one_item(self):
+        self.open()
+        lines = self.markdown_of(pdf_factory.index_document()).split("\n")
+        self.assertIn("- Un titulo de entrada largo que se parte en dos lineas de la tabla de contenido 33", lines)
+
+    def test_entries_without_a_number_or_with_spaced_dots(self):
+        self.open()
+        lines = self.markdown_of(pdf_factory.index_document()).split("\n")
+        self.assertIn("- Entrada sin numero", lines)
+        self.assertIn("- Puntos con espacios 45", lines)
+
+    def test_a_sentence_with_dots_in_the_middle_is_not_an_index_entry(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.index_document())
+        self.assertIn("Y asi sucesivamente...... pero esta es una frase corriente que no es un indice.", markdown)
+        self.assertNotRegex(markdown, r"(?m)^- Y asi")
+
+
+class ImagesAndFigures(PageCase):
+    """RF-13, D-27, D-28: one mark per image, with its caption inside."""
+
+    def test_image_with_a_two_line_caption_and_image_without_caption(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.images_document())
+        lines = markdown.split("\n")
+        self.assertIn("[Imagen: Figura 1. Una foto de ejemplo con pie de figura que dura dos lineas completas.]", lines)
+        self.assertIn("[Imagen]", lines)
+        self.assertEqual(len(re.findall(r"\[Imagen", markdown)), 2, "the tiny image must leave no mark")
+        self.assertEqual(markdown.count("Figura 1."), 1, "the caption is repeated outside the mark")
+
+    def test_marks_keep_their_place_in_the_reading_order(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.images_document())
+        self.assertLess(markdown.index("[Imagen: Figura 1."), markdown.index("[Imagen]"))
+        self.assertLess(markdown.index("[Imagen]"), markdown.index("Fin de la pagina"))
+
+    def test_layers_on_top_of_each_other_are_one_image(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.image_layers_document())
+        self.assertEqual(len(re.findall(r"\[Imagen", markdown)), 1, markdown)
+
+    def test_an_image_repeated_on_every_page_is_not_a_figure(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.repeated_logo_document())
+        self.assertNotIn("[Imagen", markdown)
+
+    def test_a_scan_with_recognized_text_gets_no_marks(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.full_page_image_document())
+        self.assertNotIn("[Imagen", markdown)
+        self.assertIn("Texto reconocido sobre una pagina escaneada", markdown)
+
+    def test_drawn_figure_keeps_its_text_right_after_the_mark(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.drawn_figure_document())
+        mark = "[Imagen: Figura 3. Un diagrama dibujado con cajas.]"
+        self.assertIn(mark, markdown)
+        after = markdown[markdown.index(mark) + len(mark):].lstrip()
+        self.assertTrue(after.startswith("Observar Analizar Actuar"), after[:80])
+        self.assertEqual(markdown.count("Figura 3."), 1)
+
+    def test_a_caption_with_html_stays_text(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.hostile_caption_document())
+        self.assertIn("<script>window.__pwned=1</script>", markdown)
+        self.assertEqual(browser.evaluate("typeof window.__pwned"), "undefined")
+        self.assertEqual(browser.evaluate("document.querySelectorAll('img').length"), 0)
+
+
+class Tables(PageCase):
+    """RF-14: a Markdown table when the columns are recognized, a mark when not."""
+
+    ROWS = [["Nombre", "Valor", "Nota"], ["Alfa", "10", "uno | dos"], ["Beta", "20", "segunda"], ["Gamma", "30", ""]]
+
+    def test_a_drawn_grid_becomes_a_table_with_its_title_before_it(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.table_document(self.ROWS))
+        tables = markdown_tables(markdown)
+        self.assertEqual(len(tables), 1, markdown)
+        header, separator, *body = tables[0]
+        self.assertEqual(table_cells(header), ["Nombre", "Valor", "Nota"])
+        self.assertEqual(table_cells(separator), ["---", "---", "---"])
+        self.assertEqual([table_cells(row) for row in body], [
+            ["Alfa", "10", "uno \\| dos"], ["Beta", "20", "segunda"], ["Gamma", "30", ""],
+        ])
+        self.assertLess(markdown.index("Tabla 1. Valores de ejemplo"), markdown.index("| Nombre"))
+        self.assertNotIn("[Tabla", markdown)
+
+    def test_a_grid_without_a_title_is_still_a_table(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.table_document([["A1", "B1"], ["A2", "B2"], ["A3", "B3"]], title=None))
+        tables = markdown_tables(markdown)
+        self.assertEqual(len(tables), 1, markdown)
+        self.assertEqual(len(tables[0]), 4, "header, separator and two rows")
+
+    def test_cell_text_is_never_html_or_markdown(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.table_document(
+            [["Dato", "Texto"], ["<script>window.__pwned=1</script>", "a | b"], ["<img src=x onerror=window.__pwned=2>", "ok"]]
+        ))
+        self.assertIn("<script>window.__pwned=1</script>", markdown)
+        self.assertIn("a \\| b", markdown)
+        self.assertEqual(browser.evaluate("typeof window.__pwned"), "undefined")
+        for table in markdown_tables(markdown):
+            self.assertEqual({len(table_cells(row)) for row in table}, {2}, "an unescaped bar broke a row")
+
+    def test_a_titled_table_without_drawn_lines_gets_the_not_rebuilt_mark(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.table_without_rules_document())
+        lines = markdown.split("\n")
+        self.assertIn("[Tabla: no se pudo reconstruir]", lines)
+        self.assertEqual(markdown_tables(markdown), [])
+        self.assertLess(markdown.index("Tabla 3."), markdown.index("[Tabla: no se pudo reconstruir]"))
+        self.assertLess(markdown.index("[Tabla: no se pudo reconstruir]"), markdown.index("Nombre Valor Alfa 10 Beta 20"))
+
+    def test_a_page_frame_and_a_single_column_box_are_not_tables(self):
+        for document in (pdf_factory.page_frame_document(), pdf_factory.one_column_box_document()):
+            self.open()
+            markdown = self.markdown_of(document)
+            self.assertEqual(markdown_tables(markdown), [], markdown)
+            self.assertNotIn("[Tabla", markdown)
+
+
+class Footnotes(PageCase):
+    """RF-15 and D-26: [^n] calls, numbered one after the other, notes before the next heading."""
+
+    def test_calls_notes_and_numbering_across_chapters(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.footnotes_document())
+        self.assertRegex(markdown, r"El clima se calento ?\[\^1\] muy rapidamente")
+        self.assertRegex(markdown, r"Otra frase con nota ?\[\^2\] que sigue")
+        # The second chapter numbers its note 1 again in the PDF; here it goes on (D-26).
+        self.assertRegex(markdown, r"vuelve a uno ?\[\^3\] en el pdf")
+        defs = re.findall(r"(?m)^\[\^(\d+)\]: (.*)$", markdown)
+        self.assertEqual([number for number, _ in defs], ["1", "2", "3"])
+        self.assertEqual(defs[0][1], "Primera nota al pie del capitulo uno, con texto largo que sigue en una segunda linea de la misma nota.")
+        self.assertEqual(defs[2][1], "Nota del capitulo dos que en el pdf es la uno.")
+
+    def test_each_note_goes_before_the_next_heading(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.footnotes_document())
+        self.assertLess(markdown.index("[^2]: Segunda nota"), markdown.index("# Capitulo dos"))
+        self.assertLess(markdown.index("[^1]: Primera nota"), markdown.index("# Capitulo dos"))
+        # The last note has no heading after it: it goes at the end.
+        self.assertTrue(markdown.rstrip().endswith("[^3]: Nota del capitulo dos que en el pdf es la uno."))
+
+    def test_a_note_stays_in_its_section_when_a_heading_follows(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.footnote_in_section_document())
+        self.assertLess(markdown.index("[^1]: Nota de la primera parte."), markdown.index("## Otra seccion"))
+        self.assertLess(markdown.index("[^1]"), markdown.index("[^1]: Nota"))
+
+    def test_numbers_that_are_not_calls_stay_as_they_are(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.footnote_lookalikes_document())
+        self.assertIn("El sistema empezo en 1951 y llego a 2011 con 3 mil pedidos en el area 51.", markdown)
+        self.assertNotIn("[^", markdown, "a call without a note must not invent one")
+
+    def test_note_text_is_never_html_or_a_second_definition(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.hostile_footnote_document())
+        self.assertEqual(browser.evaluate("typeof window.__pwned"), "undefined")
+        self.assertEqual(len(re.findall(r"(?m)^\[\^\d+\]:", markdown)), 1, markdown)
+
+
+class WarningBox(PageCase):
+    """D-33: the two warnings of a result share one box, one sentence per line."""
+
+    def test_the_message_text_keeps_its_line_breaks(self):
+        self.open()
+        measure = browser.evaluate("""(() => {
+          const text = document.getElementById('message_text');
+          const message = document.getElementById('message');
+          message.hidden = false;
+          text.textContent = 'una frase';
+          const one = text.getBoundingClientRect().height;
+          text.textContent = 'una frase\\notra frase';
+          return { whiteSpace: getComputedStyle(text).whiteSpace, one, two: text.getBoundingClientRect().height };
+        })()""")
+        self.assertEqual(measure["whiteSpace"], "pre-line")
+        self.assertGreater(measure["two"], measure["one"] * 1.8, measure)
+
+
+# --- The three samples of the owner, phase 2 (structure and counts only) ---
+
+
+class SamplesPhase2(PageCase):
+    @classmethod
+    def setUpClass(cls):
+        missing = [name for name, path in SAMPLES.items() if not Path(path).is_file()]
+        if missing:
+            raise unittest.SkipTest(f"samples {missing} are not on this computer")
+        cls.converted = {}
+
+    def markdown_of_sample(self, name):
+        if name not in self.converted:
+            self.open()
+            state = self.convert(SAMPLES[name])
+            self.assertTrue(state["result"], state["message"])
+            self.converted[name] = state["text"]
+        return self.converted[name]
+
+    # -- sample A -----------------------------------------------------------
+
+    def test_a_keeps_bold_lead_ins_and_italics_and_no_marks_of_other_kinds(self):
+        text = self.markdown_of_sample("A")
+        lines = text.split("\n")
+        self.assertEqual(len([l for l in lines if re.match(r"\d+\. \*\*[^*]+\*\*", l)]), 5, "the five numbered items start in bold")
+        self.assertGreaterEqual(len(re.findall(r"(?<!\*)\*[^*\s][^*]*\*(?!\*)", text)), 5, "italics")
+        self.assertEqual([l for l in lines if l.startswith("#") and "*" in l], [], "a heading carries marks")
+        self.assertNotIn("[Imagen", text)
+        self.assertNotIn("[Tabla", text)
+
+    # -- sample B -----------------------------------------------------------
+
+    def test_b_every_image_and_figure_has_one_mark_with_its_caption(self):
+        text = self.markdown_of_sample("B")
+        marks = re.findall(r"(?m)^\[Imagen[^\n]*\]$", text)
+        self.assertEqual(len(marks), 5, marks)
+        for number in range(1, 6):
+            self.assertEqual(len([m for m in marks if m.startswith(f"[Imagen: Figura {number}.")]), 1, f"figure {number}")
+            self.assertEqual(text.count(f"Figura {number}."), 1, f"the caption of figure {number} is repeated outside its mark")
+
+    def test_b_tables_are_rebuilt(self):
+        text = self.markdown_of_sample("B")
+        tables = markdown_tables(text)
+        self.assertEqual(len(tables), 2, "sample B has two tables")
+        for table in tables:
+            self.assertEqual({len(table_cells(row)) for row in table}, {2})
+            self.assertGreaterEqual(len(table), 6, "header, separator and four rows")
+        self.assertNotIn("[Tabla: no se pudo reconstruir]", text)
+
+    def test_b_urls_of_the_references_are_whole(self):
+        # E-008: one URL is cut by the end of a page and comes out in two paragraphs.
+        text = self.markdown_of_sample("B")
+        self.assertNotRegex(text, r"https?://\S*[./_-]\n\n\S+/", "a URL is cut by a paragraph break")
+        self.assertNotRegex(text, r"https?://\S*_ \S", "a URL has a space inside")
+
+    def test_b_urls_are_found_in_the_reference_list(self):
+        text = self.markdown_of_sample("B")
+        self.assertGreaterEqual(len(re.findall(r"https?://", text)), 14)
+
+    def test_b_bold_and_italic_text_of_the_body_is_marked(self):
+        text = self.markdown_of_sample("B")
+        self.assertGreaterEqual(len(re.findall(r"\*\*[^*\n]+\*\*", text)), 10)
+        self.assertGreaterEqual(len(re.findall(r"(?<!\*)\*[^*\s][^*\n]*\*(?!\*)", text)), 25)
+
+    # -- sample C (the book) ------------------------------------------------
+
+    def test_c_calls_and_notes_are_linked_and_numbered_one_after_the_other(self):
+        text = self.markdown_of_sample("C")
+        calls = [int(n) for line in text.split("\n") if not line.startswith("[^") for n in re.findall(r"\[\^(\d+)\]", line)]
+        defs = [int(n) for n in re.findall(r"(?m)^\[\^(\d+)\]:", text)]
+        self.assertGreaterEqual(len(calls), 80, "the book has about 88 notes")
+        self.assertEqual(calls, list(range(1, len(calls) + 1)), "calls out of order")
+        self.assertEqual(defs, calls, "every call needs its note, in the same order")
+
+    def test_c_every_note_is_before_the_next_heading(self):
+        text = self.markdown_of_sample("C")
+        pending = []
+        for line in text.split("\n"):
+            if line.startswith("#"):
+                self.assertEqual(pending, [], f"notes still waiting at the heading: {line[:40]}")
+                continue
+            definition = re.match(r"\[\^(\d+)\]: ", line)
+            if definition:
+                self.assertIn(int(definition.group(1)), pending, "a note before its call")
+                pending.remove(int(definition.group(1)))
+                continue
+            pending += [int(n) for n in re.findall(r"\[\^(\d+)\]", line)]
+        self.assertEqual(pending, [], "notes left without a place at the end")
+
+    def test_c_index_has_no_dot_leaders(self):
+        text = self.markdown_of_sample("C")
+        self.assertNotRegex(text, r"\.{6,}")
+        self.assertNotRegex(text, r"(?:\. ){5,}")
+        start = text.index("CONTENIDO")
+        end = text.index("Presentación", start)
+        entries = [l for l in text[start:end].split("\n") if l.startswith("- ")]
+        self.assertGreaterEqual(len(entries), 100, "the index of the book has more than 100 entries")
+        with_page = [l for l in entries if re.search(r" (?:\d{1,3}|[ivxlcdm]{1,6})$", l)]
+        self.assertGreaterEqual(len(with_page), len(entries) - 1, "an entry lost its page number")
+
+    def test_c_tables_and_images(self):
+        text = self.markdown_of_sample("C")
+        self.assertEqual(len(markdown_tables(text)), 3, "the book has three tables with a grid")
+        self.assertNotIn("[Tabla: no se pudo reconstruir]", text)
+        self.assertEqual(len(re.findall(r"(?m)^\[Imagen\]$", text)), 4, "the cover and three images without a caption")
+
+    def test_c_bold_and_italic_in_the_body(self):
+        text = self.markdown_of_sample("C")
+        self.assertGreaterEqual(len(re.findall(r"(?<!\*)\*[^*\s][^*\n]*\*(?!\*)", text)), 250)
+
+    def test_all_samples_convert_with_a_clean_console_and_only_the_two_cdns(self):
+        # RNF-01 and RNF-09 again on the code of phase 2 (indicative: the owner repeats them by hand).
+        for name in "ABC":
+            with self.subTest(sample=name):
+                self.open()
+                self.convert(SAMPLES[name])
+                self.assert_no_console_problems()
+                for request in browser.requests():
+                    if request["url"].startswith(("data:", "blob:")):
+                        continue
+                    self.assertIn(request["url"].split("/")[2].split(":")[0], Privacy.ALLOWED_HOSTS, request["url"])
+                    self.assertEqual(request["method"], "GET", request["url"])
+
+
+class PhaseTwoRegression(PageCase):
+    """Criterion 5: what phase 1 proved still holds on documents with phase 2 features."""
+
+    def test_cancel_still_works_on_a_document_with_images_and_footnotes(self):
+        self.open()
+        browser.call("Emulation.setCPUThrottlingRate", {"rate": 20})
+        try:
+            pages = []
+            for number in range(150):
+                pages.append(
+                    pdf_factory.body_lines(pdf_factory.FULL_LINE_PARAGRAPH, y_top=700)
+                    + [pdf_factory.image(100, 300, 200, 100), pdf_factory.text(72, 280, 10, f"Figura {number}. Pie de figura.")]
+                    + pdf_factory.call_line(72, 240, "Una llamada", "1", " de nota.")
+                    + [pdf_factory.text(72, 120, 8, "1 Nota al pie de la pagina.")]
+                )
+            browser.set_file_from_disk(write_fixture("lento_fase2.pdf", pdf_factory.build_pdf(pages)))
+            browser.wait_for(
+                "(()=>{const b=document.getElementById('progress_bar');return b.hasAttribute('value') && b.value>0})()",
+                60, "progress above zero",
+            )
+            browser.evaluate("document.getElementById('cancel_button').click()")
+            browser.wait_for(FINISHED_JS, 30, "back to start")
+        finally:
+            browser.call("Emulation.setCPUThrottlingRate", {"rate": 1})
+        self.assertTrue(self.state()["start"])
+        self.assertEqual(self.state()["text"], "")
+        state = self.convert(write_fixture("otro_fase2.pdf", pdf_factory.structured_document()))
+        self.assertTrue(state["result"])
+        self.assert_no_console_problems()
+
+    def test_a_full_cycle_with_phase_two_features_has_a_clean_console(self):
+        self.open()
+        for document in (pdf_factory.footnotes_document(), pdf_factory.drawn_figure_document(),
+                         pdf_factory.table_document(Tables.ROWS), pdf_factory.index_document()):
+            self.markdown_of(document)
+        self.assert_no_console_problems()
+
+    def test_nothing_is_stored_after_converting_a_document_with_phase_two_features(self):
+        self.open()
+        self.markdown_of(pdf_factory.footnotes_document())
+        self.assertEqual(browser.evaluate("localStorage.length + sessionStorage.length + document.cookie.length"), 0)
 
 
 if __name__ == "__main__":
