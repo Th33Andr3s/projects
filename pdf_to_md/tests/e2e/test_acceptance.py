@@ -1705,5 +1705,96 @@ class UrlJoinNeighboursRound2(PageCase):
         self.assertNotIn("articulo/I/O", markdown)
 
 
+CONTINUES_URL_JS = """(async (pairs) => {
+  const module = await import('./js/inline_text.js');
+  return pairs.map(([previous, next]) => module.continuesUrl(previous, next));
+})"""
+
+
+class UrlJoinNeighboursRound3(PageCase):
+    """E-010 and E-011, round 3: both sides of the rule (a piece joins, a new entry does not)."""
+
+    def joins(self, previous, next_text):
+        return browser.evaluate(f"{CONTINUES_URL_JS}({json.dumps([[previous, next_text]])})")[0]
+
+    def test_url_cut_after_a_slash_goes_on_with_a_single_uppercase_word_at_the_next_page(self):
+        # E-010 (page join).
+        self.open()
+        markdown = self.markdown_of(pdf_factory.two_page_document(
+            "Fuente: https://es.wikipedia.org/wiki/", "Japon"))
+        self.assertIn("https://es.wikipedia.org/wiki/Japon", markdown)
+
+    def test_url_cut_after_a_query_sign_goes_on_with_an_uppercase_code_in_the_page(self):
+        # E-010 (line join).
+        self.open()
+        markdown = self.markdown_of(pdf_factory.url_document(
+            "Video: https://www.ejemplo-sitio.org/watch?v=", "Xy3QaB9"))
+        self.assertIn("https://www.ejemplo-sitio.org/watch?v=Xy3QaB9", markdown)
+        self.assertNotIn("v= Xy3", markdown)
+
+    def test_a_complete_url_does_not_take_an_entry_that_starts_with_a_slash_word(self):
+        # E-011.
+        self.open()
+        markdown = self.markdown_of(pdf_factory.two_page_document(
+            "Referencia: https://www.ejemplo-sitio.org/articulo/", "I/O Systems Inc. (2019). Un titulo largo."))
+        self.assertNotIn("articulo/I/O", markdown)
+        self.assertIn("https://www.ejemplo-sitio.org/articulo/\n", markdown)
+
+    def test_a_complete_url_does_not_take_an_entry_that_starts_with_an_ampersand_word(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.two_page_document(
+            "Referencia: https://www.ejemplo-sitio.org/articulo/", "AT&T Corp. (2019). Un titulo largo."))
+        self.assertNotIn("articulo/AT&T", markdown)
+
+    def test_a_complete_url_does_not_take_an_entry_that_starts_with_a_dotted_name(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.two_page_document(
+            "Referencia: https://www.ejemplo-sitio.org/articulo/", "McDonald.com Inc. (2019). Un titulo largo."))
+        self.assertNotIn("articulo/McDonald", markdown)
+
+    def test_a_complete_url_does_not_take_a_corporate_author_entry_with_an_ampersand(self):
+        # E-012: the second word of the entry is "(2019)." and not an uppercase word, so the rule of E-011 does not see an entry.
+        self.open()
+        markdown = self.markdown_of(pdf_factory.two_page_document(
+            "Referencia: https://www.ejemplo-sitio.org/articulo/", "AT&T. (2019). Un titulo largo."))
+        self.assertNotIn("articulo/AT&T", markdown)
+
+    def test_a_real_heading_after_a_complete_url_stays_apart(self):
+        # Observation: a heading with its own style is a block of its own, so the single word rule of E-010 does not reach it.
+        self.open()
+        page_one = pdf_factory.body_lines(pdf_factory.FULL_LINE_PARAGRAPH, y_top=700) + [
+            pdf_factory.text(72, 130, 12, "Referencia: https://www.ejemplo-sitio.org/articulo/")]
+        page_two = [pdf_factory.text(72, 700, 18, "Conclusiones", "F2")] + pdf_factory.body_lines(
+            pdf_factory.FULL_LINE_PARAGRAPH, y_top=650)
+        markdown = self.markdown_of(pdf_factory.build_pdf([page_one, page_two]))
+        self.assertNotIn("articulo/Conclusiones", markdown)
+        self.assertIn("# Conclusiones", markdown)
+
+    def test_function_level_neighbours(self):
+        self.open()
+        url = "https://www.ejemplo-sitio.org/articulo/"
+        cases = [
+            # (previous, next, expected)
+            (url, "Japon", True),
+            (url, "Xy3QaB9", True),
+            (url, "Final.html", True),
+            (url, "Articulos/2020/Final.html", True),
+            (url, "final.html", True),
+            (url, "2020/final.html", True),
+            (url, "I/O Systems Inc. (2019). Titulo.", False),
+            (url, "AT&T Corp. (2019). Titulo.", False),
+            (url, "McDonald.com Inc. (2019). Titulo.", False),
+            (url, "Garcia-Perez, J. (2020). Titulo.", False),
+            (url, "Dr. Smith, J. (2020). Titulo.", False),
+            (url, "Otra referencia completa (2020).", False),
+            (url, "Smith (2020). Titulo.", False),
+            (url, "", False),
+            (url, "   ", False),
+        ]
+        results = browser.evaluate(f"{CONTINUES_URL_JS}({json.dumps([[p, n] for p, n, _ in cases])})")
+        wrong = [(p, n, e, r) for (p, n, e), r in zip(cases, results) if e != r]
+        self.assertEqual(wrong, [], "continuesUrl differs from the expected value")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
