@@ -308,6 +308,7 @@ Un proyecto no se considera terminado hasta cumplir **todo** esto:
 - [ ] Claves de `localStorage` con prefijo del proyecto y lecturas en `try/catch`
 - [ ] Si usa Supabase: RLS activo, registro cerrado, sin datos sin sesión, exportación a JSON
 - [ ] Código en inglés, comentarios en el idioma que fija 1.2, nombres según 1.3
+- [ ] `deno fmt --check` y `deno lint` sin diferencias ni advertencias en `js/` y `tests/` (2.17)
 - [ ] Agregado al portal `index.html` de la raíz
 - [ ] Favicon de la marca en `assets/icons/favicon.ico` y enlazado en el `<head>` (2.16)
 - [ ] Pie de copyright al final de la página, con el texto exacto de 2.16
@@ -426,3 +427,12 @@ Abrir http://localhost:8080 en el navegador.
 - La MIT permite que cualquiera use, copie, modifique y publique el código, con una condición: **debe conservar el aviso de copyright y el texto de la licencia** en las copias. Esa es la referencia a la autoría que se exige; no obliga a mencionarla en la interfaz de quien lo reutilice.
 - Las librerías cargadas por CDN (2.3) mantienen sus propias licencias: no se copian al repositorio.
 
+
+## 2.17 Formato y análisis estático
+
+- El JavaScript de `js/` y de `tests/`, y el HTML de `tests/`, se formatean y se analizan con Deno 2.9.8. Deno es solo una herramienta de desarrollo: se instala fuera del repositorio, no se publica y ninguna página lo carga. La ruta donde está instalado va en el `CONTEXTO.md` de cada proyecto.
+- Comandos, desde la carpeta del proyecto: `deno fmt --no-config --check js tests` y `deno lint --no-config js tests`. Los dos deben terminar sin diferencias ni advertencias. Para aplicar el formato, el primero sin `--check`.
+- No hay archivo de configuración: `--no-config` usa las reglas de fábrica, que aceptan snake_case. No se desactiva ninguna regla.
+- La única excepción de formato es `// deno-fmt-ignore` sobre una tabla de datos cuyas columnas tienen sentido, como las tablas de anchos de `quotes_and_bills/js/pdf_writer.js`.
+- En el código se escribe `globalThis`, no `window`.
+- `pdf_to_md` incluye además `index.html` y `css` en el comando de formato.
