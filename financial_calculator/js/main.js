@@ -1,14 +1,14 @@
 // Calculadora financiera: pestañas, lectura de lo que se escribe, formato en pesos, los cuatro cálculos (préstamo
 // con su tabla, interés simple y compuesto, ahorro con su gráfico y conversión de tasas), copiar y la memoria de los
 // últimos valores. Las fórmulas viven en finance.js.
-import { start_scene, flash_scene } from "./animations.js";
+import { flash_scene, start_scene } from "./animations.js";
 import {
-  effective_annual_to_period_rate,
   build_amortization,
-  convert_rates,
-  calculate_simple_interest,
   calculate_compound_interest,
   calculate_saving,
+  calculate_simple_interest,
+  convert_rates,
+  effective_annual_to_period_rate,
 } from "./finance.js";
 
 const STORAGE_KEY = "financial_calculator_last";
@@ -34,7 +34,14 @@ const COMPOUNDINGS = {
 };
 
 // Medidas del gráfico del ahorro (el SVG se dibuja en un espacio de 320 por 170 y se escala a la pantalla)
-const CHART = { width: 320, height: 170, left: 12, right: 12, top: 12, bottom: 30 };
+const CHART = {
+  width: 320,
+  height: 170,
+  left: 12,
+  right: 12,
+  top: 12,
+  bottom: 30,
+};
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 const MAX_CHART_LABELS = 10;
 // Separación mínima entre dos etiquetas del eje, en unidades del gráfico, para que no se pisen
@@ -133,7 +140,9 @@ const last_results = {};
 function parse_money(text, name = "monto", allow_zero = false) {
   const cleaned = text.replace(/[\s$]/g, "");
   if (cleaned === "") return { is_empty: true };
-  if (cleaned.startsWith("-")) return { error: `El ${name} no puede ser negativo.` };
+  if (cleaned.startsWith("-")) {
+    return { error: `El ${name} no puede ser negativo.` };
+  }
   if (!/^[\d.,]+$/.test(cleaned)) return { error: "Escribe un número." };
 
   const commas = (cleaned.match(/,/g) || []).length;
@@ -141,7 +150,10 @@ function parse_money(text, name = "monto", allow_zero = false) {
   let integer_text = cleaned;
   let decimal_text = "";
   if (commas && dots) {
-    const decimal_index = Math.max(cleaned.lastIndexOf(","), cleaned.lastIndexOf("."));
+    const decimal_index = Math.max(
+      cleaned.lastIndexOf(","),
+      cleaned.lastIndexOf("."),
+    );
     integer_text = cleaned.slice(0, decimal_index).replace(/[.,]/g, "");
     decimal_text = cleaned.slice(decimal_index + 1);
   } else if (commas + dots > 1) {
@@ -158,8 +170,12 @@ function parse_money(text, name = "monto", allow_zero = false) {
 
   const value = Number(`${integer_text || "0"}.${decimal_text || "0"}`);
   if (!Number.isFinite(value)) return { error: "Escribe un número." };
-  if (value === 0 && !allow_zero) return { error: `El ${name} debe ser mayor que 0.` };
-  if (value > MAX_MONEY) return { error: `El ${name} máximo es ${format_money(MAX_MONEY)}.` };
+  if (value === 0 && !allow_zero) {
+    return { error: `El ${name} debe ser mayor que 0.` };
+  }
+  if (value > MAX_MONEY) {
+    return { error: `El ${name} máximo es ${format_money(MAX_MONEY)}.` };
+  }
   return { value };
 }
 
@@ -167,14 +183,26 @@ function parse_money(text, name = "monto", allow_zero = false) {
 function parse_percent(text) {
   const cleaned = text.replace(/[\s%]/g, "").replace(",", ".");
   if (cleaned === "") return { is_empty: true };
-  if (cleaned.startsWith("-")) return { error: "La tasa no puede ser negativa." };
-  if (!/^(\d+\.?\d*|\.\d+)$/.test(cleaned)) return { error: "Escribe un número." };
+  if (cleaned.startsWith("-")) {
+    return { error: "La tasa no puede ser negativa." };
+  }
+  if (!/^(\d+\.?\d*|\.\d+)$/.test(cleaned)) {
+    return { error: "Escribe un número." };
+  }
   const value = Number(cleaned);
-  if (value > MAX_RATE_PERCENT) return { error: `La tasa máxima es ${MAX_RATE_PERCENT} %.` };
+  if (value > MAX_RATE_PERCENT) {
+    return { error: `La tasa máxima es ${MAX_RATE_PERCENT} %.` };
+  }
   return { value };
 }
 
-function parse_whole_number(text, minimum, maximum, too_small_message, too_large_message) {
+function parse_whole_number(
+  text,
+  minimum,
+  maximum,
+  too_small_message,
+  too_large_message,
+) {
   const cleaned = text.replace(/\s/g, "");
   if (cleaned === "") return { is_empty: true };
   if (cleaned.startsWith("-")) return { error: "No puede ser negativo." };
@@ -191,20 +219,33 @@ function parse_months(text, name = "plazo") {
     MIN_MONTHS,
     MAX_MONTHS,
     `El ${name} mínimo es ${MIN_MONTHS} mes.`,
-    `El ${name} máximo es ${MAX_MONTHS} meses (${MAX_MONTHS / MONTHS_PER_YEAR} años).`,
+    `El ${name} máximo es ${MAX_MONTHS} meses (${
+      MAX_MONTHS / MONTHS_PER_YEAR
+    } años).`,
   );
 }
 
 function parse_years(text) {
-  return parse_whole_number(text, MIN_YEARS, MAX_YEARS, `El tiempo mínimo es ${MIN_YEARS} año.`, `El tiempo máximo es ${MAX_YEARS} años.`);
+  return parse_whole_number(
+    text,
+    MIN_YEARS,
+    MAX_YEARS,
+    `El tiempo mínimo es ${MIN_YEARS} año.`,
+    `El tiempo máximo es ${MAX_YEARS} años.`,
+  );
 }
 
 // Lee un conjunto de campos, marca los que tienen un valor que no sirve y muestra el primer mensaje bajo ellos.
 // Devuelve los valores en el mismo orden y si todo está listo para calcular (nada vacío ni con error).
 function read_fields(specs, error_element) {
-  const fields = specs.map(({ input, parse }) => ({ input, parsed: parse(input.value) }));
+  const fields = specs.map(({ input, parse }) => ({
+    input,
+    parsed: parse(input.value),
+  }));
   const first_error = fields.find(({ parsed }) => parsed.error);
-  fields.forEach(({ input, parsed }) => mark_invalid(input, Boolean(parsed.error)));
+  fields.forEach(({ input, parsed }) =>
+    mark_invalid(input, Boolean(parsed.error))
+  );
   show_error(error_element, first_error ? first_error.parsed.error : "");
   return {
     values: fields.map(({ parsed }) => parsed.value),
@@ -250,7 +291,9 @@ function describe_months(months) {
   const years = Math.floor(months / MONTHS_PER_YEAR);
   const remaining_months = months % MONTHS_PER_YEAR;
   const years_text = `${years} ${years === 1 ? "año" : "años"}`;
-  const months_text = remaining_months ? ` y ${remaining_months} ${remaining_months === 1 ? "mes" : "meses"}` : "";
+  const months_text = remaining_months
+    ? ` y ${remaining_months} ${remaining_months === 1 ? "mes" : "meses"}`
+    : "";
   return `${months} meses = ${years_text}${months_text}`;
 }
 
@@ -275,7 +318,9 @@ function select_node_text(node) {
 // Conecta un botón de copiar. get_text devuelve lo que se copia; si el navegador no deja copiar, get_fallback_node
 // devuelve el elemento que se deja seleccionado para copiarlo a mano. Los botones solo con icono no llevan label.
 // Devuelve la función que vuelve el botón a su estado normal, para llamarla cuando cambia el resultado.
-function setup_copy({ button, label, idle_label, get_text, get_fallback_node }) {
+function setup_copy(
+  { button, label, idle_label, get_text, get_fallback_node },
+) {
   const icon = button.querySelector("i");
   let timer = 0;
 
@@ -301,7 +346,11 @@ function setup_copy({ button, label, idle_label, get_text, get_fallback_node }) 
     } catch {
       // El navegador no deja copiar (por ejemplo, página sin https): se deja seleccionado para copiarlo a mano.
       select_node_text(get_fallback_node());
-      show("Copia a mano", "fa-regular fa-copy", "No se pudo copiar solo. Quedó seleccionado: cópialo con Ctrl y C, o mantén pulsado sobre él.");
+      show(
+        "Copia a mano",
+        "fa-regular fa-copy",
+        "No se pudo copiar solo. Quedó seleccionado: cópialo con Ctrl y C, o mantén pulsado sobre él.",
+      );
     }
   });
   return reset;
@@ -331,7 +380,12 @@ function render_table() {
   const fragment = document.createDocumentFragment();
   loan_result.rows.forEach((row) => {
     const tr = document.createElement("tr");
-    [row.month, ...[row.payment, row.interest, row.principal, row.balance].map(format_money)].forEach((cell_text) => {
+    [
+      row.month,
+      ...[row.payment, row.interest, row.principal, row.balance].map(
+        format_money,
+      ),
+    ].forEach((cell_text) => {
       const td = document.createElement("td");
       td.textContent = String(cell_text);
       tr.append(td);
@@ -354,9 +408,14 @@ function refresh_table() {
 
 // Texto de la tabla para pegar en una hoja de cálculo: columnas separadas por tabulaciones, cifras sin símbolo.
 function get_table_text() {
-  const header = ["Mes", "Cuota", "Interés", "Abono a capital", "Saldo"].join("\t");
+  const header = ["Mes", "Cuota", "Interés", "Abono a capital", "Saldo"].join(
+    "\t",
+  );
   const lines = loan_result.rows.map((row) =>
-    [row.month, row.payment, row.interest, row.principal, row.balance].map((value, index) => (index === 0 ? value : Math.round(value))).join("\t"),
+    [row.month, row.payment, row.interest, row.principal, row.balance].map((
+      value,
+      index,
+    ) => (index === 0 ? value : Math.round(value))).join("\t")
   );
   return [header, ...lines].join("\n");
 }
@@ -364,7 +423,9 @@ function get_table_text() {
 function clear_loan_result() {
   last_results.loan = "";
   loan_result = null;
-  [dom.loan_payment, dom.loan_total, dom.loan_interest, dom.loan_share].forEach((element) => (element.textContent = EMPTY_VALUE));
+  [dom.loan_payment, dom.loan_total, dom.loan_interest, dom.loan_share].forEach(
+    (element) => (element.textContent = EMPTY_VALUE),
+  );
   dom.copy_loan_button.disabled = true;
   dom.copy_table_button.disabled = true;
   refresh_table();
@@ -396,7 +457,10 @@ function update_loan() {
   dom.loan_payment.textContent = format_money(loan_result.payment);
   dom.loan_total.textContent = format_money(loan_result.total_paid);
   dom.loan_interest.textContent = format_money(loan_result.total_interest);
-  dom.loan_share.textContent = format_percent((loan_result.total_interest / loan_result.total_paid) * 100, 1);
+  dom.loan_share.textContent = format_percent(
+    (loan_result.total_interest / loan_result.total_paid) * 100,
+    1,
+  );
   dom.copy_loan_button.disabled = false;
   dom.copy_table_button.disabled = false;
   refresh_table();
@@ -432,17 +496,30 @@ const reset_copy_table = setup_copy({
 // dan lo mismo, así que "el compuesto gana más" no siempre es cierto.
 function describe_interest_difference(rate, months, difference) {
   if (rate === 0) return "Con tasa 0 no se generan intereses.";
-  if (months === MONTHS_PER_YEAR) return "A un año exacto el simple y el compuesto dan lo mismo: todavía no hay intereses sobre intereses.";
+  if (months === MONTHS_PER_YEAR) {
+    return "A un año exacto el simple y el compuesto dan lo mismo: todavía no hay intereses sobre intereses.";
+  }
   const pesos = Math.round(Math.abs(difference));
   if (pesos === 0) return "La diferencia entre los dos es de menos de un peso.";
-  if (difference > 0) return `El compuesto gana ${format_money(pesos)} más porque los intereses también generan intereses.`;
-  return `Con menos de un año el simple gana ${format_money(pesos)} más: el compuesto solo supera al simple a partir del primer año.`;
+  if (difference > 0) {
+    return `El compuesto gana ${
+      format_money(pesos)
+    } más porque los intereses también generan intereses.`;
+  }
+  return `Con menos de un año el simple gana ${
+    format_money(pesos)
+  } más: el compuesto solo supera al simple a partir del primer año.`;
 }
 
 function clear_interest_result() {
   last_results.interest = "";
   interest_result = null;
-  [dom.simple_final, dom.compound_final, dom.simple_interest, dom.compound_interest].forEach((element) => (element.textContent = EMPTY_VALUE));
+  [
+    dom.simple_final,
+    dom.compound_final,
+    dom.simple_interest,
+    dom.compound_interest,
+  ].forEach((element) => (element.textContent = EMPTY_VALUE));
   dom.interest_sentence.textContent = "";
   dom.copy_simple_button.disabled = true;
   dom.copy_compound_button.disabled = true;
@@ -452,9 +529,15 @@ function update_interest() {
   save_state();
   const { values, is_ready } = read_fields(
     [
-      { input: dom.interest_capital, parse: (text) => parse_money(text, "capital") },
+      {
+        input: dom.interest_capital,
+        parse: (text) => parse_money(text, "capital"),
+      },
       { input: dom.interest_rate, parse: parse_percent },
-      { input: dom.interest_months, parse: (text) => parse_months(text, "tiempo") },
+      {
+        input: dom.interest_months,
+        parse: (text) => parse_months(text, "tiempo"),
+      },
     ],
     dom.interest_error,
   );
@@ -476,10 +559,17 @@ function update_interest() {
   dom.simple_interest.textContent = format_money(simple.interest);
   dom.compound_final.textContent = format_money(compound.final_amount);
   dom.compound_interest.textContent = format_money(compound.interest);
-  dom.interest_sentence.textContent = describe_interest_difference(rate, months, compound.interest - simple.interest);
+  dom.interest_sentence.textContent = describe_interest_difference(
+    rate,
+    months,
+    compound.interest - simple.interest,
+  );
   dom.copy_simple_button.disabled = false;
   dom.copy_compound_button.disabled = false;
-  announce_result("interest", dom.simple_final.textContent + dom.compound_final.textContent);
+  announce_result(
+    "interest",
+    dom.simple_final.textContent + dom.compound_final.textContent,
+  );
 }
 
 const reset_copy_simple = setup_copy({
@@ -504,7 +594,9 @@ const reset_copy_compound = setup_copy({
 
 function svg_element(name, attributes = {}) {
   const element = document.createElementNS(SVG_NAMESPACE, name);
-  Object.entries(attributes).forEach(([attribute, value]) => element.setAttribute(attribute, String(value)));
+  Object.entries(attributes).forEach(([attribute, value]) =>
+    element.setAttribute(attribute, String(value))
+  );
   return element;
 }
 
@@ -517,18 +609,32 @@ function show_tooltip(year_data, x, y) {
   const title = document.createElement("strong");
   title.textContent = `Año ${year_data.year}`;
   const contributed_line = document.createElement("span");
-  contributed_line.textContent = `Aportado: ${format_money(year_data.contributed)}`;
+  contributed_line.textContent = `Aportado: ${
+    format_money(year_data.contributed)
+  }`;
   const total_line = document.createElement("span");
   total_line.textContent = `Acumulado: ${format_money(year_data.total)}`;
-  dom.chart_tooltip.replaceChildren(title, contributed_line, document.createElement("br"), total_line);
+  dom.chart_tooltip.replaceChildren(
+    title,
+    contributed_line,
+    document.createElement("br"),
+    total_line,
+  );
 
   const horizontal_share = x / CHART.width;
   // Cerca de los bordes el globo se corre para no salirse del gráfico
-  const horizontal_shift = horizontal_share < 0.2 ? "-10%" : horizontal_share > 0.8 ? "-90%" : "-50%";
-  const vertical_offset = y < TOOLTIP_BELOW_UNDER_Y ? "14px" : "calc(-100% - 14px)";
+  const horizontal_shift = horizontal_share < 0.2
+    ? "-10%"
+    : horizontal_share > 0.8
+    ? "-90%"
+    : "-50%";
+  const vertical_offset = y < TOOLTIP_BELOW_UNDER_Y
+    ? "14px"
+    : "calc(-100% - 14px)";
   dom.chart_tooltip.style.left = `${horizontal_share * 100}%`;
   dom.chart_tooltip.style.top = `${(y / CHART.height) * 100}%`;
-  dom.chart_tooltip.style.transform = `translate(${horizontal_shift}, ${vertical_offset})`;
+  dom.chart_tooltip.style.transform =
+    `translate(${horizontal_shift}, ${vertical_offset})`;
   dom.chart_tooltip.hidden = false;
 }
 
@@ -538,20 +644,41 @@ function render_chart(saving) {
   const { width, height, left, right, top, bottom } = CHART;
   const years = saving.yearly.length - 1;
   const x_at = (year) => left + ((width - left - right) * year) / years;
-  const y_at = (value) => top + (height - top - bottom) * (1 - value / saving.final_amount);
+  const y_at = (value) =>
+    top + (height - top - bottom) * (1 - value / saving.final_amount);
   const step = Math.max(1, Math.ceil(years / MAX_CHART_LABELS));
-  const marked_years = saving.yearly.filter((year_data) => year_data.year % step === 0);
+  const marked_years = saving.yearly.filter((year_data) =>
+    year_data.year % step === 0
+  );
   // El último año siempre se marca, porque es la cifra del resumen. Si queda pegado al anterior, se quita el anterior.
   if (marked_years[marked_years.length - 1].year !== years) {
-    if (x_at(years) - x_at(marked_years[marked_years.length - 1].year) < MIN_LABEL_GAP) marked_years.pop();
+    if (
+      x_at(years) - x_at(marked_years[marked_years.length - 1].year) <
+        MIN_LABEL_GAP
+    ) marked_years.pop();
     marked_years.push(saving.yearly[years]);
   }
-  const line_points = (key) => saving.yearly.map((year_data) => `${x_at(year_data.year).toFixed(1)},${y_at(year_data[key]).toFixed(1)}`).join(" ");
+  const line_points = (key) =>
+    saving.yearly.map((year_data) =>
+      `${x_at(year_data.year).toFixed(1)},${y_at(year_data[key]).toFixed(1)}`
+    ).join(" ");
 
   const elements = [
-    svg_element("line", { class: "chart_axis", x1: left, y1: y_at(0), x2: width - right, y2: y_at(0) }),
-    svg_element("polyline", { class: "chart_line chart_line_contributed", points: line_points("contributed") }),
-    svg_element("polyline", { class: "chart_line chart_line_total", points: line_points("total") }),
+    svg_element("line", {
+      class: "chart_axis",
+      x1: left,
+      y1: y_at(0),
+      x2: width - right,
+      y2: y_at(0),
+    }),
+    svg_element("polyline", {
+      class: "chart_line chart_line_contributed",
+      points: line_points("contributed"),
+    }),
+    svg_element("polyline", {
+      class: "chart_line chart_line_total",
+      points: line_points("total"),
+    }),
   ];
   marked_years.forEach((year_data) => {
     const x = x_at(year_data.year);
@@ -560,19 +687,38 @@ function render_chart(saving) {
       class: "chart_point",
       tabindex: 0,
       role: "img",
-      "aria-label": `Año ${year_data.year}: aportado ${format_money(year_data.contributed)}, acumulado ${format_money(year_data.total)}`,
+      "aria-label": `Año ${year_data.year}: aportado ${
+        format_money(year_data.contributed)
+      }, acumulado ${format_money(year_data.total)}`,
     });
-    point.append(svg_element("circle", { class: "chart_dot", cx: x, cy: y, r: 4 }), svg_element("circle", { class: "chart_hit", cx: x, cy: y, r: 14 }));
+    point.append(
+      svg_element("circle", { class: "chart_dot", cx: x, cy: y, r: 4 }),
+      svg_element("circle", { class: "chart_hit", cx: x, cy: y, r: 14 }),
+    );
     // Con el mouse el globo sigue al puntero; con el dedo o el teclado aparece al enfocar el punto
-    point.addEventListener("pointerenter", (event) => event.pointerType === "mouse" && show_tooltip(year_data, x, y));
-    point.addEventListener("pointerleave", (event) => event.pointerType === "mouse" && hide_tooltip());
+    point.addEventListener(
+      "pointerenter",
+      (event) => event.pointerType === "mouse" && show_tooltip(year_data, x, y),
+    );
+    point.addEventListener(
+      "pointerleave",
+      (event) => event.pointerType === "mouse" && hide_tooltip(),
+    );
     point.addEventListener("focus", () => show_tooltip(year_data, x, y));
     point.addEventListener("blur", hide_tooltip);
-    point.addEventListener("keydown", (event) => event.key === "Escape" && hide_tooltip());
+    point.addEventListener(
+      "keydown",
+      (event) => event.key === "Escape" && hide_tooltip(),
+    );
     elements.push(point);
   });
   marked_years.forEach((year_data) => {
-    const label = svg_element("text", { class: "chart_label", x: x_at(year_data.year), y: height - 10, "text-anchor": "middle" });
+    const label = svg_element("text", {
+      class: "chart_label",
+      x: x_at(year_data.year),
+      y: height - 10,
+      "text-anchor": "middle",
+    });
     label.textContent = String(year_data.year);
     elements.push(label);
   });
@@ -583,7 +729,9 @@ function render_chart(saving) {
 function clear_saving_result() {
   last_results.saving = "";
   saving_result = null;
-  [dom.saving_total, dom.saving_contributed, dom.saving_interest].forEach((element) => (element.textContent = EMPTY_VALUE));
+  [dom.saving_total, dom.saving_contributed, dom.saving_interest].forEach((
+    element,
+  ) => (element.textContent = EMPTY_VALUE));
   dom.copy_saving_button.disabled = true;
   hide_tooltip();
   dom.saving_chart.replaceChildren();
@@ -593,8 +741,14 @@ function update_saving() {
   save_state();
   const { values, is_ready } = read_fields(
     [
-      { input: dom.saving_initial, parse: (text) => parse_money(text, "aporte inicial", true) },
-      { input: dom.saving_monthly, parse: (text) => parse_money(text, "aporte mensual", true) },
+      {
+        input: dom.saving_initial,
+        parse: (text) => parse_money(text, "aporte inicial", true),
+      },
+      {
+        input: dom.saving_monthly,
+        parse: (text) => parse_money(text, "aporte mensual", true),
+      },
       { input: dom.saving_rate, parse: parse_percent },
       { input: dom.saving_years, parse: parse_years },
     ],
@@ -609,7 +763,9 @@ function update_saving() {
   }
   // Sin ningún aporte no hay nada que acumular
   if (initial === 0 && monthly === 0) {
-    [dom.saving_initial, dom.saving_monthly].forEach((input) => mark_invalid(input, true));
+    [dom.saving_initial, dom.saving_monthly].forEach((input) =>
+      mark_invalid(input, true)
+    );
     show_error(dom.saving_error, "Escribe al menos un aporte.");
     clear_saving_result();
     return;
@@ -654,11 +810,15 @@ function render_rate_labels(type, periods) {
   rate_dom.nominal_annual.name.textContent = `Nominal anual (${matured})`;
   rate_dom.effective_period.name.textContent = `Efectiva ${period_adjective}`;
 
-  set_formula(rate_dom.effective_annual.formula, ["E.A. = (1 + i)", { sup: String(periods) }, " − 1"]);
+  set_formula(rate_dom.effective_annual.formula, ["E.A. = (1 + i)", {
+    sup: String(periods),
+  }, " − 1"]);
   set_formula(rate_dom.nominal_annual.formula, [`N.A. = i × ${periods}`]);
   set_formula(
     rate_dom.effective_period.formula,
-    type === "nominal_annual" ? [`i = N.A. ÷ ${periods}`] : ["i = (1 + E.A.)", { sup: `1/${periods}` }, " − 1"],
+    type === "nominal_annual"
+      ? [`i = N.A. ÷ ${periods}`]
+      : ["i = (1 + E.A.)", { sup: `1/${periods}` }, " − 1"],
   );
 
   RATE_KINDS.forEach((kind) => {
@@ -678,7 +838,10 @@ function clear_rates_result() {
 
 function update_rates() {
   save_state();
-  const { values, is_ready } = read_fields([{ input: dom.rates_value, parse: parse_percent }], dom.rates_error);
+  const { values, is_ready } = read_fields([{
+    input: dom.rates_value,
+    parse: parse_percent,
+  }], dom.rates_error);
   const type = dom.rates_type.value;
   const periods = Number(dom.rates_compounding.value);
   render_rate_labels(type, periods);
@@ -690,11 +853,23 @@ function update_rates() {
   }
 
   const rates = convert_rates(values[0] / 100, type, periods);
-  rate_dom.effective_annual.value.textContent = format_percent(rates.effective_annual * 100, 2);
-  rate_dom.nominal_annual.value.textContent = format_percent(rates.nominal_annual * 100, 2);
-  rate_dom.effective_period.value.textContent = format_percent(rates.period * 100, 4);
+  rate_dom.effective_annual.value.textContent = format_percent(
+    rates.effective_annual * 100,
+    2,
+  );
+  rate_dom.nominal_annual.value.textContent = format_percent(
+    rates.nominal_annual * 100,
+    2,
+  );
+  rate_dom.effective_period.value.textContent = format_percent(
+    rates.period * 100,
+    4,
+  );
   RATE_KINDS.forEach((kind) => (rate_dom[kind].copy_button.disabled = false));
-  announce_result("rates", RATE_KINDS.map((kind) => rate_dom[kind].value.textContent).join());
+  announce_result(
+    "rates",
+    RATE_KINDS.map((kind) => rate_dom[kind].value.textContent).join(),
+  );
 }
 
 const reset_copy_rates = RATE_KINDS.map((kind) =>
@@ -704,7 +879,7 @@ const reset_copy_rates = RATE_KINDS.map((kind) =>
     idle_label: "",
     get_text: () => rate_text(rate_dom[kind].value),
     get_fallback_node: () => rate_dom[kind].value,
-  }),
+  })
 );
 
 // ---------------------------------------------------------------------------
@@ -729,7 +904,9 @@ const FIELD_IDS = [
 ];
 
 function get_current_calculation() {
-  const active_tab = dom.tabs.find((tab) => tab.getAttribute("aria-selected") === "true");
+  const active_tab = dom.tabs.find((tab) =>
+    tab.getAttribute("aria-selected") === "true"
+  );
   return active_tab ? active_tab.dataset.calculation : DEFAULT_CALCULATION;
 }
 
@@ -742,10 +919,18 @@ function sanitize_state(stored) {
     if (typeof value !== "string" || value.length > MAX_FIELD_LENGTH) return;
     const input = dom[id];
     // En las listas desplegables solo vale una opción que exista
-    if (input.tagName === "SELECT" && ![...input.options].some((option) => option.value === value)) return;
+    if (
+      input.tagName === "SELECT" &&
+      ![...input.options].some((option) => option.value === value)
+    ) return;
     fields[id] = value;
   });
-  return { calculation: calculations.includes(stored?.calculation) ? stored.calculation : DEFAULT_CALCULATION, fields };
+  return {
+    calculation: calculations.includes(stored?.calculation)
+      ? stored.calculation
+      : DEFAULT_CALCULATION,
+    fields,
+  };
 }
 
 // El almacenamiento puede fallar (modo privado, bloqueado): la página funciona igual con lo inicial.
@@ -759,7 +944,12 @@ function load_state() {
 }
 
 function save_state() {
-  const state = { calculation: get_current_calculation(), fields: Object.fromEntries(FIELD_IDS.map((id) => [id, dom[id].value.slice(0, MAX_FIELD_LENGTH)])) };
+  const state = {
+    calculation: get_current_calculation(),
+    fields: Object.fromEntries(
+      FIELD_IDS.map((id) => [id, dom[id].value.slice(0, MAX_FIELD_LENGTH)]),
+    ),
+  };
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
@@ -777,14 +967,17 @@ function select_calculation(calculation_key) {
     tab.setAttribute("aria-selected", String(is_active));
     // Solo la pestaña activa entra en el orden de Tab; con las flechas se pasa a las demás.
     tab.tabIndex = is_active ? 0 : -1;
-    document.getElementById(tab.getAttribute("aria-controls")).hidden = !is_active;
+    document.getElementById(tab.getAttribute("aria-controls")).hidden =
+      !is_active;
   });
   hide_tooltip();
   save_state();
 }
 
 function handle_tab_keydown(event) {
-  const current_index = dom.tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true");
+  const current_index = dom.tabs.findIndex((tab) =>
+    tab.getAttribute("aria-selected") === "true"
+  );
   const last_index = dom.tabs.length - 1;
   const next_index = {
     ArrowRight: current_index === last_index ? 0 : current_index + 1,
@@ -803,18 +996,42 @@ function handle_tab_keydown(event) {
 // ---------------------------------------------------------------------------
 
 function setup_events() {
-  dom.tabs.forEach((tab) => tab.addEventListener("click", () => select_calculation(tab.dataset.calculation)));
+  dom.tabs.forEach((tab) =>
+    tab.addEventListener(
+      "click",
+      () => select_calculation(tab.dataset.calculation),
+    )
+  );
   dom.tab_list.addEventListener("keydown", handle_tab_keydown);
 
-  [dom.loan_amount, dom.loan_rate, dom.loan_months].forEach((input) => input.addEventListener("input", update_loan));
-  [dom.interest_capital, dom.interest_rate, dom.interest_months].forEach((input) => input.addEventListener("input", update_interest));
-  [dom.saving_initial, dom.saving_monthly, dom.saving_rate, dom.saving_years].forEach((input) => input.addEventListener("input", update_saving));
-  [dom.rates_value, dom.rates_type, dom.rates_compounding].forEach((input) => input.addEventListener("input", update_rates));
+  [dom.loan_amount, dom.loan_rate, dom.loan_months].forEach((input) =>
+    input.addEventListener("input", update_loan)
+  );
+  [dom.interest_capital, dom.interest_rate, dom.interest_months].forEach((
+    input,
+  ) => input.addEventListener("input", update_interest));
+  [dom.saving_initial, dom.saving_monthly, dom.saving_rate, dom.saving_years]
+    .forEach((input) => input.addEventListener("input", update_saving));
+  [dom.rates_value, dom.rates_type, dom.rates_compounding].forEach((input) =>
+    input.addEventListener("input", update_rates)
+  );
 
-  dom.loan_amount.addEventListener("change", () => format_money_field(dom.loan_amount, "monto", false));
-  dom.interest_capital.addEventListener("change", () => format_money_field(dom.interest_capital, "capital", false));
-  dom.saving_initial.addEventListener("change", () => format_money_field(dom.saving_initial, "aporte inicial", true));
-  dom.saving_monthly.addEventListener("change", () => format_money_field(dom.saving_monthly, "aporte mensual", true));
+  dom.loan_amount.addEventListener(
+    "change",
+    () => format_money_field(dom.loan_amount, "monto", false),
+  );
+  dom.interest_capital.addEventListener(
+    "change",
+    () => format_money_field(dom.interest_capital, "capital", false),
+  );
+  dom.saving_initial.addEventListener(
+    "change",
+    () => format_money_field(dom.saving_initial, "aporte inicial", true),
+  );
+  dom.saving_monthly.addEventListener(
+    "change",
+    () => format_money_field(dom.saving_monthly, "aporte mensual", true),
+  );
 
   dom.table_panel.addEventListener("toggle", () => {
     if (dom.table_panel.open && loan_result && is_table_stale) render_table();
@@ -822,7 +1039,9 @@ function setup_events() {
 }
 
 const saved_state = load_state();
-Object.entries(saved_state.fields).forEach(([id, value]) => (dom[id].value = value));
+Object.entries(saved_state.fields).forEach((
+  [id, value],
+) => (dom[id].value = value));
 setup_events();
 update_loan();
 update_interest();

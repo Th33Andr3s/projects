@@ -12,12 +12,18 @@ const MONTHS_PER_YEAR = 12;
 
 // Tasa efectiva de un periodo a partir de la efectiva anual. Con 12 periodos por año es la tasa mensual:
 // i = (1 + EA)^(1/m) - 1
-export function effective_annual_to_period_rate(effective_annual, periods_per_year = MONTHS_PER_YEAR) {
+export function effective_annual_to_period_rate(
+  effective_annual,
+  periods_per_year = MONTHS_PER_YEAR,
+) {
   return (1 + effective_annual) ** (1 / periods_per_year) - 1;
 }
 
 // Efectiva anual a partir de la tasa de un periodo: EA = (1 + i)^m - 1
-function period_rate_to_effective_annual(period_rate, periods_per_year = MONTHS_PER_YEAR) {
+function period_rate_to_effective_annual(
+  period_rate,
+  periods_per_year = MONTHS_PER_YEAR,
+) {
   return (1 + period_rate) ** periods_per_year - 1;
 }
 
@@ -25,8 +31,9 @@ function period_rate_to_effective_annual(period_rate, periods_per_year = MONTHS_
 // "nominal_annual" (se capitaliza periods_per_year veces al año) o "effective_period".
 export function convert_rates(value, type, periods_per_year = MONTHS_PER_YEAR) {
   let period;
-  if (type === "effective_annual") period = effective_annual_to_period_rate(value, periods_per_year);
-  else if (type === "nominal_annual") period = value / periods_per_year;
+  if (type === "effective_annual") {
+    period = effective_annual_to_period_rate(value, periods_per_year);
+  } else if (type === "nominal_annual") period = value / periods_per_year;
   else period = value;
   return {
     effective_annual: period_rate_to_effective_annual(period, periods_per_year),
@@ -59,7 +66,13 @@ export function build_amortization(principal, monthly_rate, months) {
     balance = is_last ? 0 : balance - capital_payment;
     const month_payment = capital_payment + interest;
     total_paid += month_payment;
-    rows.push({ month, payment: month_payment, interest, principal: capital_payment, balance });
+    rows.push({
+      month,
+      payment: month_payment,
+      interest,
+      principal: capital_payment,
+      balance,
+    });
   }
   return { payment, rows, total_paid, total_interest: total_paid - principal };
 }
@@ -105,5 +118,10 @@ export function calculate_saving(initial, monthly, effective_annual, years) {
     });
   }
   const last = yearly[yearly.length - 1];
-  return { final_amount: last.total, contributed: last.contributed, interest: last.total - last.contributed, yearly };
+  return {
+    final_amount: last.total,
+    contributed: last.contributed,
+    interest: last.total - last.contributed,
+    yearly,
+  };
 }

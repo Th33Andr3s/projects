@@ -90,10 +90,17 @@ function random_between(minimum, maximum) {
 }
 
 function build_scene(THREE, canvas) {
-  const reduced_motion_query = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
+  const reduced_motion_query = globalThis.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  );
 
   // Las barras son rectángulos de colores suaves: no necesitan suavizado de bordes.
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: "low-power" });
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    alpha: true,
+    antialias: false,
+    powerPreference: "low-power",
+  });
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
@@ -101,8 +108,12 @@ function build_scene(THREE, canvas) {
   camera.position.z = CAMERA_Z;
 
   const is_small = globalThis.innerWidth < SMALL_SCREEN_WIDTH;
-  const cluster_count = is_small ? CLUSTERS_SMALL_SCREEN : CLUSTERS_LARGE_SCREEN;
-  const bars_per_cluster = is_small ? BARS_PER_CLUSTER_SMALL_SCREEN : BARS_PER_CLUSTER_LARGE_SCREEN;
+  const cluster_count = is_small
+    ? CLUSTERS_SMALL_SCREEN
+    : CLUSTERS_LARGE_SCREEN;
+  const bars_per_cluster = is_small
+    ? BARS_PER_CLUSTER_SMALL_SCREEN
+    : BARS_PER_CLUSTER_LARGE_SCREEN;
 
   // Cada grupo: una escalera de barras que sube. Las barras se dibujan todas de una vez (una sola llamada).
   const clusters = Array.from({ length: cluster_count }, () => {
@@ -116,8 +127,11 @@ function build_scene(THREE, canvas) {
       phase: random_between(0, Math.PI * 2),
       // Altura de cada barra como fracción del grupo: una escalera con un poco de desorden
       steps: Array.from({ length: bars_per_cluster }, (_, index) => {
-        const ratio = bars_per_cluster === 1 ? 1 : index / (bars_per_cluster - 1);
-        return (0.25 + 0.75 * ratio ** 1.2) * (1 + random_between(-BAR_HEIGHT_JITTER, BAR_HEIGHT_JITTER));
+        const ratio = bars_per_cluster === 1
+          ? 1
+          : index / (bars_per_cluster - 1);
+        return (0.25 + 0.75 * ratio ** 1.2) *
+          (1 + random_between(-BAR_HEIGHT_JITTER, BAR_HEIGHT_JITTER));
       }),
     };
   });
@@ -130,7 +144,11 @@ function build_scene(THREE, canvas) {
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   });
-  const bars = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), material, cluster_count * bars_per_cluster);
+  const bars = new THREE.InstancedMesh(
+    new THREE.PlaneGeometry(1, 1),
+    material,
+    cluster_count * bars_per_cluster,
+  );
   bars.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   // Las posiciones cambian cada cuadro: el cálculo de visibilidad por caja no sirve, así que se dibuja siempre
   bars.frustumCulled = false;
@@ -152,13 +170,18 @@ function build_scene(THREE, canvas) {
     const growth = 1 + FLASH_GROWTH * flash_level;
     let index = 0;
     clusters.forEach((cluster) => {
-      const breath = reduced_motion_query.matches ? 1 : 1 + BREATH_AMPLITUDE * Math.sin(time * BREATH_SPEED + cluster.phase);
+      const breath = reduced_motion_query.matches
+        ? 1
+        : 1 + BREATH_AMPLITUDE * Math.sin(time * BREATH_SPEED + cluster.phase);
       const base_x = cluster.unit_x * half_width;
       const base_y = cluster.unit_y * half_height;
       cluster.steps.forEach((step, step_index) => {
-        const bar_height = cluster.height * step * breath * growth * size_factor;
+        const bar_height = cluster.height * step * breath * growth *
+          size_factor;
         placeholder.position.set(
-          base_x + (step_index - (bars_per_cluster - 1) / 2) * BAR_SPACING * size_factor,
+          base_x +
+            (step_index - (bars_per_cluster - 1) / 2) * BAR_SPACING *
+              size_factor,
           base_y + bar_height / 2,
           cluster.unit_z * FIELD_DEPTH,
         );
@@ -176,14 +199,20 @@ function build_scene(THREE, canvas) {
       clusters.forEach((cluster) => {
         cluster.unit_y += cluster.drift * delta;
         // Al salir por arriba, el grupo vuelve a entrar desde abajo: empieza con la punta justo bajo el borde, así no aparece de golpe
-        if (cluster.unit_y > EDGE_MARGIN) cluster.unit_y = -EDGE_MARGIN - (cluster.height * size_factor * (1 + FLASH_GROWTH)) / half_height;
+        if (cluster.unit_y > EDGE_MARGIN) {
+          cluster.unit_y = -EDGE_MARGIN -
+            (cluster.height * size_factor * (1 + FLASH_GROWTH)) / half_height;
+        }
       });
     }
 
     flash_level *= Math.exp(-FLASH_DECAY_PER_SECOND * delta);
     if (flash_level < 0.002) flash_level = 0;
     material.opacity = BASE_OPACITY + FLASH_OPACITY * flash_level;
-    material.color.copy(base_color).lerp(flash_color, flash_level * FLASH_WHITENING);
+    material.color.copy(base_color).lerp(
+      flash_color,
+      flash_level * FLASH_WHITENING,
+    );
     place_bars(time);
   }
 
@@ -220,11 +249,14 @@ function build_scene(THREE, canvas) {
   function resize() {
     const width = globalThis.innerWidth;
     const height = globalThis.innerHeight;
-    renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, MAX_PIXEL_RATIO));
+    renderer.setPixelRatio(
+      Math.min(globalThis.devicePixelRatio || 1, MAX_PIXEL_RATIO),
+    );
     renderer.setSize(width, height);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    half_height = Math.tan((CAMERA_FOV * Math.PI) / 360) * CAMERA_Z * FIELD_MARGIN;
+    half_height = Math.tan((CAMERA_FOV * Math.PI) / 360) * CAMERA_Z *
+      FIELD_MARGIN;
     half_width = half_height * camera.aspect;
     // En pantallas estrechas los grupos se achican en proporción, para que no tapen todo el fondo
     size_factor = Math.min(1, camera.aspect);
@@ -244,7 +276,10 @@ function build_scene(THREE, canvas) {
 
   globalThis.addEventListener("resize", resize);
   // Pausa al ocultar la pestaña para no gastar batería.
-  document.addEventListener("visibilitychange", () => (document.hidden ? stop_loop() : start_loop()));
+  document.addEventListener(
+    "visibilitychange",
+    () => (document.hidden ? stop_loop() : start_loop()),
+  );
   reduced_motion_query.addEventListener("change", () => {
     if (reduced_motion_query.matches) {
       stop_loop();
