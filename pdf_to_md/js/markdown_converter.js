@@ -400,8 +400,12 @@ function computeBodyStats(pageLines) {
 // Blocks: headings, paragraphs and list items (architecture 5.1)
 // ---------------------------------------------------------------------------
 
-/** Reads the list marker at the start of a line, or null if it has none. */
-function parseListMarker(text) {
+/**
+ * Reads the list marker at the start of a line, or null if it has none. A
+ * line in a letter sequence ("a." then "b.") is a list item even when it looks
+ * like an abbreviation ("a. si.", E-007).
+ */
+function parseListMarker(text, inLetterSequence = false) {
   const glyph = GLYPH_BULLET_PATTERN.exec(text);
   if (glyph) return { kind: "bullet", rest: text.slice(glyph[0].length) };
 
@@ -422,7 +426,9 @@ function parseListMarker(text) {
   const letter = LETTER_MARKER_PATTERN.exec(text);
   // "p. cm." or "s. f." is an abbreviation, not the item "p." of a list
   // (E-005): see LOWERCASE_ABBREVIATION_PATTERN.
-  if (letter && !LOWERCASE_ABBREVIATION_PATTERN.test(text)) {
+  if (
+    letter && (inLetterSequence || !LOWERCASE_ABBREVIATION_PATTERN.test(text))
+  ) {
     return {
       kind: "letter",
       weak: true,
@@ -439,6 +445,24 @@ function isCenteredLine(line, pageWidth, margin, bodySize) {
   const middle = (line.x + line.xEnd) / 2;
   return line.x - margin >= CENTERED_MIN_INDENT_RATIO * bodySize &&
     Math.abs(middle - pageWidth / 2) <= CENTER_TOLERANCE_RATIO * pageWidth;
+}
+
+// The lines of a page that start a run of letter markers: "a." followed by
+// "b.", "b." by "c.", and so on. One letter alone gives no way to tell a list
+// item from an abbreviation ("s. f."), but two in a row do (E-007).
+function findLetterSequenceLines(lines) {
+  const sequence = new Set();
+  const letterOf = (line) =>
+    LETTER_MARKER_PATTERN.exec(line?.text ?? "")?.[1].toLowerCase();
+  lines.forEach((line, index) => {
+    const letter = letterOf(line);
+    const next = letterOf(lines[index + 1]);
+    if (letter && next && next.charCodeAt(0) === letter.charCodeAt(0) + 1) {
+      sequence.add(line);
+      sequence.add(lines[index + 1]);
+    }
+  });
+  return sequence;
 }
 
 // Marks, tables, captions and index entries are blocks of their own.
@@ -589,6 +613,7 @@ function buildBlocks(pageLines, pages, stats, words) {
     const isCentered = (line) =>
       isCenteredLine(line, pageWidth, leftEdge, stats.bodySize);
     const runs = classifyRuns(lines, stats);
+    const letterSequenceLines = findLetterSequenceLines(lines);
 
     let current = null;
     let previousLine = null;
@@ -640,7 +665,10 @@ function buildBlocks(pageLines, pages, stats, words) {
           isHangingIndent(line.x, margin, stats.bodySize) && previousIsShort &&
           previousLine.size === line.size && current?.type === "paragraph" &&
           isHangingIndent(previousLine.x, margin, stats.bodySize);
-        const marker = parseListMarker(line.text);
+        const marker = parseListMarker(
+          line.text,
+          letterSequenceLines.has(line),
+        );
         // An indented line that opens with an empty item is a list item whose
         // bullet was drawn instead of written (checked again below).
         // The empty item also shows up where the font changes inside a

@@ -262,6 +262,44 @@ test("E-006: a lettered list with lowercase items stays a list", () => {
   );
 });
 
+test("E-007: a lettered list whose items are one short word with a period stays a list", () => {
+  const longLine = "word ".repeat(16).trim() + " end.";
+  const listTop = FIRST_LINE_Y - PARAGRAPH_SPACING;
+  const items = [
+    ...bodyLines([longLine]),
+    ...bodyLines(["a. si.", "b. no.", "c. ok."], listTop),
+    ...bodyLines([longLine], listTop - 3 * LEADING - PARAGRAPH_SPACING),
+  ];
+  assertEqual(
+    convert([makePage(1, items)]),
+    [longLine, "", "- a. si.", "- b. no.", "- c. ok.", "", longLine, ""]
+      .join("\n"),
+  );
+});
+
+test("E-007: two lines that start with letters that do not follow each other are still abbreviations", () => {
+  const longLine = "word ".repeat(16).trim() + " end.";
+  const listTop = FIRST_LINE_Y - PARAGRAPH_SPACING;
+  const items = [
+    ...bodyLines([longLine]),
+    ...bodyLines(["s. f. Edicion revisada.", "p. ej. Una obra."], listTop),
+    ...bodyLines([longLine], listTop - 2 * LEADING - PARAGRAPH_SPACING),
+  ];
+  assertEqual(
+    convert([makePage(1, items)]),
+    [
+      longLine,
+      "",
+      "s. f. Edicion revisada.",
+      "",
+      "p. ej. Una obra.",
+      "",
+      longLine,
+      "",
+    ].join("\n"),
+  );
+});
+
 test("a capital letter and a period inside a paragraph is not a list", () => {
   const items = bodyLines(["the report was signed by", "J. Smith in March."]);
   assertEqual(
