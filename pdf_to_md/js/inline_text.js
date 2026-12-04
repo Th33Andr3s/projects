@@ -27,6 +27,13 @@ const URL_START_PATTERN = /^(?:https?:\/\/|www\.)/iu;
 const URL_STRONG_END_PATTERN = /[/_=&?#%~-]$/u;
 const URL_DOT_END_PATTERN = /\.$/u;
 const URL_CONTINUATION_PATTERN = /^[\p{Ll}\p{N}]/u;
+// An uppercase piece after a URL that ends in a strong character may be the
+// rest of the URL or a new entry. It is the rest only if its first word has a
+// URL mark: a slash, a query sign, or a dot between letters ("Final.html").
+// A hyphen or a closing dot alone do not count: surnames such as "Garcia-Perez"
+// and abbreviations such as "Dr." open real entries (E-009).
+const URL_PIECE_MARK_PATTERN = /[/_=&?#%~]|\p{L}\.\p{Ll}/u;
+const FIRST_TOKEN_PATTERN = /^\S+/u;
 
 const HYPHEN_AFTER_LETTER_PATTERN = /\p{L}-$/u;
 const HYPHEN_AFTER_DIGIT_PATTERN = /\p{N}-$/u;
@@ -151,12 +158,23 @@ export function collectWords(texts) {
 
 /**
  * True when the text ends in a URL that the next piece goes on with. Shared
- * by the line join and by the page join (E-008).
+ * by the line join and by the page join (E-008). A complete URL can also end
+ * in a slash or a hyphen, so an uppercase piece only continues it when it
+ * looks like part of a URL (E-009).
  */
 export function continuesUrl(previousText, nextText) {
   const lastToken = LAST_TOKEN_PATTERN.exec(previousText)?.[0] ?? "";
   if (!URL_START_PATTERN.test(lastToken)) return false;
-  if (URL_STRONG_END_PATTERN.test(lastToken)) return true;
+  if (URL_STRONG_END_PATTERN.test(lastToken)) {
+    if (
+      !LOWERCASE_START_PATTERN.test(nextText) &&
+      !LEADING_DIGIT_PATTERN.test(nextText)
+    ) {
+      const firstToken = FIRST_TOKEN_PATTERN.exec(nextText)?.[0] ?? "";
+      return URL_PIECE_MARK_PATTERN.test(firstToken);
+    }
+    return true;
+  }
   return URL_DOT_END_PATTERN.test(lastToken) &&
     URL_CONTINUATION_PATTERN.test(nextText);
 }

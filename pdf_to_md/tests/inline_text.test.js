@@ -91,6 +91,35 @@ test("a URL cut after a dot is joined only if a lowercase letter follows", () =>
   );
 });
 
+test("a URL ending in a slash does not take an uppercase line that is not a URL piece (E-009)", () => {
+  assertEqual(
+    join(
+      "ver https://example.org/a/",
+      "Otra referencia que empieza en mayuscula.",
+    ),
+    "ver https://example.org/a/ Otra referencia que empieza en mayuscula.",
+  );
+  assertEqual(
+    join("ver https://example.org/a/", "Garcia-Perez, A. (2020). Titulo."),
+    "ver https://example.org/a/ Garcia-Perez, A. (2020). Titulo.",
+  );
+});
+
+test("a URL ending in a slash takes an uppercase piece that looks like a URL (E-009)", () => {
+  assertEqual(
+    join("ver https://example.org/", "Articulo/Final.html"),
+    "ver https://example.org/Articulo/Final.html",
+  );
+  assertEqual(
+    join("ver https://example.org/", "Final.html y mas texto"),
+    "ver https://example.org/Final.html y mas texto",
+  );
+  assertEqual(
+    join("ver https://example.org/", "Page?id=5"),
+    "ver https://example.org/Page?id=5",
+  );
+});
+
 test("a line that is not a URL and ends in a slash keeps its space", () => {
   assertEqual(join("si/", "no"), "si/ no");
 });

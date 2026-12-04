@@ -351,6 +351,18 @@ test("a URL cut after a slash by a page break is joined even if the next page st
   );
 });
 
+test("a complete URL ending in a slash at the end of a page does not take the next entry (E-009)", () => {
+  const pages = [
+    bodyPage(1, ["Reference: https://www.example-site.org/article/"]),
+    bodyPage(2, ["Another independent reference that starts in uppercase."]),
+  ];
+  assertEqual(
+    convert(pages),
+    "Reference: https://www.example-site.org/article/\n\n" +
+      "Another independent reference that starts in uppercase.\n",
+  );
+});
+
 test("a URL cut after a dot inside a hanging-indent entry goes on in the same paragraph (E-008)", () => {
   const hangingIndent = 36;
   const items = [
