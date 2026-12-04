@@ -209,7 +209,7 @@ function clear_units(strong, raw_element) {
 function select_node_text(node) {
   const range = document.createRange();
   range.selectNodeContents(node);
-  const selection = window.getSelection();
+  const selection = globalThis.getSelection();
   selection.removeAllRanges();
   selection.addRange(range);
 }
@@ -324,7 +324,7 @@ function update_wall() {
 
 // El texto que se copia: una línea por material, para que se lea bien en un chat
 function get_wall_text() {
-  const { length, height, openings, waste, piece_key, net_area_m2, pieces, cement_bags, sand_m3 } = wall_result;
+  const { length, height, openings, waste, net_area_m2, pieces, cement_bags, sand_m3 } = wall_result;
   const piece_label = dom.wall_piece.selectedOptions[0].textContent;
   const openings_text = openings > 0 ? `, menos ${format_number(openings, 2)} m² de puertas y ventanas` : "";
   return [
