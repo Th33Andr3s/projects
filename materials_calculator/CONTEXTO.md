@@ -16,9 +16,9 @@ Calculadora de cuánto material comprar para obras pequeñas con las presentacio
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 3 del encargo 2: Thiago prepara el texto de la sección de calidad de la arquitectura |
+| Paso actual | Fase 3 del encargo 2: Thiago escribe el texto aprobado de la arquitectura |
 | Vuelta | — |
-| «Va» pendiente | Texto exacto de la arquitectura |
+| «Va» pendiente | Ninguno |
 | Último agente lanzado | Thiago |
 | Fecha | 2026-12-04 |
 
