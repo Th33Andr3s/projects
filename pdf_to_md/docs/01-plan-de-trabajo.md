@@ -130,7 +130,7 @@ Cada fase se aprueba por separado. Cerrar una fase no autoriza la siguiente. La 
 
 | Paso | Tarea | Estado |
 |---|---|---|
-| 3.1 | Propuesta de Thiago para la fase. Aprobación del titular | [ ] |
+| 3.1 | Propuesta de Thiago para la fase. Aprobación del titular | [x] |
 | 3.2 | Fondo 3D sutil que se detiene al convertir (RF-16, RNF-10) | [ ] |
 | 3.3 | Fila en la tabla 2.12 de `../CLAUDE.md` y tarjeta en el portal `../index.html` (2.13). Requiere el visto bueno del titular sobre el texto exacto | [ ] |
 | 3.4 | Checklist 2.11 completo, prueba de Violeta con las tres muestras y visto bueno del titular sobre los tres `.md` | [ ] |
