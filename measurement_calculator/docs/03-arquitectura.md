@@ -11,10 +11,13 @@ measurement_calculator/
 ├── index.html
 ├── README.md
 ├── CONTEXTO.md
+├── CREDITS.md
 ├── docs/
 │   ├── 01-plan-de-trabajo.md
 │   ├── 02-decisiones-tecnicas.md
-│   └── 03-arquitectura.md
+│   ├── 03-arquitectura.md
+│   └── pruebas/             # Un informe de prueba por fecha
+├── tests/                   # Pruebas de la lógica (sección 3)
 ├── css/
 │   └── styles.css
 ├── js/
@@ -75,3 +78,181 @@ Son promedios de referencia: la harina tamizada pesa menos y la compacta más. L
 - Un signo o un punto solos son un número a medio escribir y no dan error. Un valor negativo fuera de la temperatura, o por debajo del cero absoluto, muestra un aviso y deja el resultado vacío.
 - Números muy grandes o muy pequeños (más de 15 cifras o menos de 0,000001) en notación con exponente, para que no se corten.
 - Al copiar se copia el número tal como se ve.
+
+## 3. Calidad: pruebas, formato y análisis
+
+Diseño aprobado por el titular el 2026-12-04 (fase 3 del encargo 2, D-12; cada decisión está en el registro de cambios de [01-plan-de-trabajo.md](./01-plan-de-trabajo.md)). El método es el de la fase 2 del encargo, copiado a este proyecto (CLAUDE.md 2.6): nada se comparte con otros proyectos.
+
+### 3.1 Estructura de `tests/`
+
+```
+measurement_calculator/tests/
+├── index.html           # Página de resultados
+├── test_runner.js       # Ejecutor propio: test(), comprobaciones y veredicto
+├── run_tests.py         # Lanzador: ejecuta la página sin abrir un navegador a mano
+├── page_driver.js       # Ayudante: abre la página real en un iframe y la maneja por sus id
+├── units.test.js        # Tabla de unidades y conversión de js/units.js
+└── page.test.js         # Lo que hace js/main.js: leer lo escrito, formato, avisos y copiar
+```
+
+- El ejecutor es propio y no usa ninguna librería de pruebas (CLAUDE.md 2.2). La página de pruebas no carga ninguna librería, así que `CREDITS.md` no cambia.
+- `test_runner.js` y `run_tests.py` son copias de los de la fase 2 del encargo. Los dos son idénticos byte a byte en `financial_calculator`, `materials_calculator` y `measurement_calculator`. El lanzador toma el nombre del proyecto de su carpeta, sin llevarlo escrito.
+- Las pruebas importan `../js/units.js` tal como está: son funciones puras que no tocan la pantalla.
+- `js/main.js` no exporta nada y arranca al cargarse, así que no se puede importar. Se prueba por la página real (3.5), sin reorganizar el código.
+- Comentarios en inglés y nombres en snake_case (CLAUDE.md 1.2 y 1.3). Los nombres de las pruebas y los textos de la página de pruebas van en español, porque se ven en pantalla.
+- Ninguna prueba usa azar, ni depende del día ni de la zona horaria.
+- Cada valor esperado se calcula aparte, a mano o con otra herramienta, nunca con el propio código, y se anota de dónde sale (3.4). Los decimales se comparan con tolerancia relativa.
+- El número de pruebas no se escribe aquí: lo da el lanzador (`PASS n/n`) y queda en el informe de [docs/pruebas/](./pruebas/).
+
+### 3.2 Contrato de la página de pruebas
+
+`tests/index.html` carga `test_runner.js` y los archivos de su lista `TEST_FILES`. Al terminar:
+
+- Muestra arriba el veredicto y, debajo, primero las pruebas que fallan, con su motivo, y luego el resto, agrupadas por archivo. Cada línea dice `PASS` o `FAIL` en texto, además del color.
+- Pone el veredicto en el **título de la página**: `PASS 14/14` si todas pasan, o `FAIL 2/14: nombre de la prueba; nombre de la otra` si alguna falla. Las cifras son un ejemplo del formato.
+- **Cero pruebas ejecutadas es `FAIL`.** También un error sin capturar, una promesa rechazada sin capturar o un archivo de pruebas que no carga.
+- Cada prueba tiene un tope de 30 segundos.
+- Un archivo de pruebas nuevo solo se ejecuta si se añade a `TEST_FILES`. Al añadirlo se comprueba que el total de pruebas sube.
+
+### 3.3 Lanzador
+
+Un solo comando, desde la carpeta del proyecto:
+
+```
+python tests/run_tests.py
+```
+
+Lo que hace `tests/run_tests.py`, solo con la biblioteca estándar de Python:
+
+1. Pide al sistema un puerto libre y arranca `../dev_server.py` en él.
+2. Arranca Chrome sin ventana, con un perfil temporal fuera del repositorio y `--remote-debugging-port=0`, y lee el puerto de depuración en el archivo `DevToolsActivePort` de ese perfil.
+3. Consulta el título de la página de pruebas por el puerto de depuración hasta que empieza por `PASS` o `FAIL`, y lo imprime.
+4. Detiene Chrome y el servidor que él mismo arrancó, borra el perfil temporal y comprueba que terminaron.
+
+| Código de salida | Significado |
+|---|---|
+| 0 | Todas las pruebas pasan |
+| 1 | Alguna falla, o no se ejecutó ninguna |
+| 2 | Tiempo agotado (60 segundos), no se encontró Chrome o un proceso no terminó |
+
+- Los puertos se eligen en cada corrida: no hay puertos fijos.
+- Chrome se busca en su ruta de instalación habitual. Se puede pasar otra ruta como primer argumento.
+- El lanzador solo detiene los procesos que arrancó.
+- Las pruebas no necesitan internet: no cargan ninguna librería y no dependen de las que carga la página.
+- Para ver el detalle de un fallo en pantalla: `python ../dev_server.py` y abrir `http://localhost:8080/tests/`.
+
+### 3.4 Qué se prueba y de dónde salen los valores
+
+`tests/units.test.js` comprueba:
+
+- **Valores de referencia por magnitud.** Cada uno se toma de la definición oficial de la unidad y lleva su fuente anotada en el archivo. Antes de escribirlos, cada factor de `js/units.js` se contrasta con esa fuente (tarea del plan, 2026-12-04). La lista vive solo en ese archivo.
+- **Temperatura,** con puntos fijos que son exactos por definición: −40 °C = −40 °F; 0 °C = 32 °F = 273,15 K; 100 °C = 212 °F. Pasar 32 °F a Celsius da 0 exacto, lo que vigila `zero_tolerance`.
+- **Ida y vuelta de todos los pares** de cada magnitud: convertir y volver da el valor original. Hoy son 590 pares ordenados en las 11 magnitudes, más los 49 de cocina con cada uno de los 10 ingredientes.
+- **Cocina:** una taza de harina son 127,2 g (240 ml × 0,53), el gramo solo aparece con un ingrediente elegido, y las densidades coinciden con la tabla de 2.3.
+- **Textos de unidad:** `get_unit_label`, `get_unit_text` y `get_unit_word`, en singular y plural, con símbolo y sin él.
+
+`tests/page.test.js` comprueba, por la página:
+
+- El formato de 2.4: `1234,5` sin separador, `12.345,6` con él, 6 cifras significativas (`1,60934`) y exponente en los números extremos.
+- Lo que se acepta al escribir: `1.234,5` y `1,234.5` valen lo mismo; un signo o un punto solos no dan error.
+- Avisos por valor negativo fuera de la temperatura y por debajo del cero absoluto.
+- Intercambiar unidades, y la frase y la fórmula del resultado.
+- Lo que se copia: el número tal como se ve.
+
+### 3.5 Pruebas por la página real
+
+`tests/page_driver.js` abre `../index.html` en un `iframe` dentro de la página de pruebas. Las pruebas escriben en los campos por su `id`, lanzan el evento `input` o `change` y leen el resultado en pantalla. Así se prueba `js/main.js` por lo que la persona ve, sin exportar ni mover ninguna función.
+
+- **Dependen de los `id` del HTML.** Si se renombra uno, la prueba falla con un aviso claro.
+- **Comparan textos exactos de pantalla.** Un cambio de formato hecho a propósito obliga a cambiar la prueba.
+- **No dependen de lo guardado:** cada prueba escribe todos los campos que usa.
+- **`localStorage`:** la página bajo prueba escribe su clave. El ayudante guarda el valor que había antes de abrir el `iframe` y lo repone al terminar. Con el lanzador no hace falta: usa un perfil temporal y un puerto distinto en cada corrida.
+- **Portapapeles:** `element.click()` no cuenta como gesto de la persona. La prueba sustituye `navigator.clipboard.writeText` dentro del `iframe` por una función que guarda el texto, y comprueba qué se copia.
+- El `iframe` carga también Font Awesome y Three.js, como la página real. Las pruebas no los usan y pasan aunque no carguen.
+
+### 3.6 Control negativo
+
+Para comprobar que las pruebas vigilan algo, se rompe la lógica a propósito sobre una copia fuera del repositorio (la carpeta del proyecto y `dev_server.py`), un defecto cada vez, y el lanzador debe salir con código 1:
+
+- **`units.js`:** el factor de la pulgada de 0,0254 a 0,025; en Fahrenheit, `+ 32` por `+ 30`.
+- **`main.js`:** `RESULT_SIGNIFICANT_DIGITS` de 6 a 5.
+- **El propio lanzador:** con cero archivos de prueba debe salir con código 1.
+
+### 3.7 Formato y análisis estático
+
+Las reglas y los comandos están en CLAUDE.md 2.17 (Deno 2.9.8, solo como herramienta de desarrollo, sin archivo de configuración). La ruta donde está instalado va en la sección 6 de [CONTEXTO.md](../CONTEXTO.md). Lo propio de este proyecto:
+
+- Se aplican a `js/` y a `tests/`. El `index.html` y el `css/` del proyecto quedan fuera.
+- El ancho de línea es el de fábrica, 80 caracteres.
+- No se desactiva ninguna regla de análisis.
+- `tests/run_tests.py` queda fuera de Deno, que no trata Python. Solo se comprueba que compila, con `python -m py_compile tests/run_tests.py`.
+- En el código se escribe `globalThis` en lugar de `window`. Eran 8 usos (7 en `animations.js` y 1 en `main.js`), que el análisis marcaba con 9 avisos (8 de `no-window` y 1 de `no-window-prefix`). En una página los dos nombres son el mismo objeto.
+- El análisis marcaba además un parámetro sin usar (`no-unused-vars`): `time`, en `update` de `animations.js`. Se quita de las cinco líneas donde aparece: `update(delta)`, `render_frame(delta)`, la llamada `update(delta)`, `render_frame(0)` y `render_frame(Math.min(interval / 1000, MAX_DELTA_SECONDS))` (decisión del titular, 2026-12-04). Como toca la animación, se comprueba en pantalla que el fondo se ve igual.
+- La tabla `MAGNITUDES` de `units.js` lleva `// deno-fmt-ignore` para conservar una línea por unidad, con sus columnas: clave, singular, plural, símbolo y factor. Es la única excepción de formato (CLAUDE.md 2.17; decisión del titular, 2026-12-04).
+
+### 3.8 Comprobar que un cambio de formato o de comentarios no cambió el código
+
+Antes y después del cambio se genera, en una carpeta temporal fuera del repositorio, el paquete minificado de la página:
+
+```
+deno bundle --no-config --minify --platform browser --external three -o <carpeta temporal>/antes.min.js js/main.js
+```
+
+Los dos archivos deben ser idénticos byte a byte. El minificado quita los comentarios y el formato, así que solo queda el código.
+
+- Se usa en el commit de formato y en el de traducción de comentarios de `js/`.
+- No vale para el commit de `globalThis` y de las variables sin usar, que sí altera el código: ese se revisa leyendo su diff, que debe tocar solo esos sitios, y con las pruebas y la página.
+- La comprobación tiene su control negativo: al cambiar una constante en la copia, el paquete deja de ser idéntico.
+- `deno bundle` solo se usa para esta comprobación. Nada de lo que genera entra al repositorio ni se publica (CLAUDE.md 2.7).
+
+### 3.9 Traducción de los comentarios al inglés
+
+Los comentarios de `js/`, de `index.html` y de `css/` se traducen al inglés (CLAUDE.md 1.2).
+
+- Solo cambia el texto de los comentarios: ni el código ni los textos en español que ve la persona.
+- Se conserva el porqué de cada comentario. Los nombres de la interfaz se citan tal cual y las referencias (`CLAUDE.md 2.10`) se conservan.
+- En `js/`, las líneas de comentario se parten a 80 caracteres, porque el formateador no las reparte.
+- No son comentarios y no se traducen: los nombres de unidades y las fórmulas de temperatura de `units.js`, y los mensajes en español de `main.js`. Tampoco se tocan los espacios especiales de la expresión regular de `parse_number`.
+
+Cómo se verifica:
+
+1. **El código no cambió.** En `js/`, con la comprobación de 3.8. En `index.html` y `css/`, quitando los comentarios de la copia de antes y de la de después: lo que queda debe ser idéntico.
+2. **No queda español en los comentarios.** Se extraen las líneas de comentario y se buscan tildes, `ñ`, `¿`, `¡` y una lista corta de palabras frecuentes. Es un filtro, no una prueba.
+3. **La traducción es fiel.** Quien prueba lee el diff del commit, que solo tiene comentarios.
+4. El formato y el análisis de 3.7 siguen sin diferencias ni advertencias.
+
+### 3.10 Orden de los commits de la fase
+
+Un cambio lógico por commit, para que cada uno se pueda revisar y comprobar por separado:
+
+1. Las pruebas de `tests/`, en verde sobre el `js/` sin tocar.
+2. `window` por `globalThis`, y el parámetro sin usar de `animations.js`.
+3. El formato de `js/`, con `// deno-fmt-ignore` sobre `MAGNITUDES`.
+4. La traducción de los comentarios.
+5. Los documentos.
+
+Después de cada uno se ejecutan las pruebas. En el 3 y en el 4 se hace además la comprobación de 3.8.
+
+### 3.11 Lo que esta vía no cubre y lo que se comprobó
+
+No cubre:
+
+- **Otros navegadores y el celular.** Las pruebas solo se ejecutan en Chrome de escritorio. Las pruebas a mano siguen en la sección 3 de [CONTEXTO.md](../CONTEXTO.md).
+- **La consola de la página y el fondo 3D.** Se revisan aparte, al probar la fase.
+- **La cobertura.** No se mide; la suplen la lista de 3.4 y el control negativo de 3.6.
+
+Comprobado el 2026-12-04, antes de implementar, con prototipos temporales fuera del repositorio (Chrome 158, Python 3.14.7, Deno 2.9.8):
+
+- La página real se deja manejar dentro de un `iframe` y el lanzador da código 0 con todo en verde.
+- Los tres defectos de 3.6 hacen salir al lanzador con código 1, uno cada vez.
+- El paquete minificado es idéntico antes y después de formatear.
+- Con `globalThis` y lo que indica 3.7, el análisis termina sin advertencias.
+- `// deno-fmt-ignore` conserva una línea por unidad en `MAGNITUDES`, y el paquete sigue idéntico.
+
+Falta comprobar al implementar:
+
+- Cada factor de `units.js` contra su fuente oficial. Es la primera tarea de la implementación (tarea del plan).
+- Que el fondo 3D se ve igual tras quitar el parámetro `time`: se mira en pantalla al probar la fase.
+- Las pruebas sin conexión: se probó en otro proyecto del encargo, no en este.
+- Sustituir el portapapeles para leer lo que se copia: se probó en otro proyecto del encargo, no en este.
+- La traducción de los comentarios, con las cuatro comprobaciones de 3.9.
