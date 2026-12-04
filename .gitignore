@@ -22,3 +22,6 @@ node_modules/
 
 # Configuración local de Claude Code
 .claude/
+
+# Caché de Python de las pruebas
+__pycache__/
