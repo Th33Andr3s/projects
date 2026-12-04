@@ -34,7 +34,7 @@ Claude puede **leer** el estado de git (`git status`, `git log`, `git diff`). Su
 | Qué | Idioma |
 |---|---|
 | Código: nombres de variables, funciones, clases, archivos, carpetas, ids, claves | Inglés |
-| Comentarios dentro del código | Español. Excepción: `pdf_to_md` comenta en inglés, como pide `GUIA_PROYECTOS.md` (G.2) |
+| Comentarios dentro del código | Inglés, como pide `GUIA_PROYECTOS.md` (G.2) |
 | Documentación: README, planes, este archivo | Español |
 | Textos visibles para la persona en la interfaz | Español |
 | Mensajes de Claude en la conversación | Español |
