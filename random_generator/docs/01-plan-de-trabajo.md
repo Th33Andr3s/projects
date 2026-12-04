@@ -1,10 +1,14 @@
-# Plan de trabajo: Generador aleatorio (`random_generator`)
+# Plan de trabajo — Generador aleatorio (`random_generator`)
 
-Documento de planificación del proyecto. Se rige por las reglas de [CLAUDE.md](../CLAUDE.md). Cada fase termina con una revisión en el navegador y la aprobación de la persona dueña antes de pasar a la siguiente.
+Última actualización: 2026-12-04
+
+Documento de planificación del proyecto. Se rige por las reglas de [CLAUDE.md](../../CLAUDE.md). Cada fase termina con una revisión en el navegador y la aprobación de la persona dueña antes de pasar a la siguiente.
+
+Este plan viene del `PLAN.md` original, migrado el 2026-12-04 (D-13). El contenido conserva su redacción; las decisiones están en [02-decisiones-tecnicas.md](./02-decisiones-tecnicas.md) y la lógica de azar en [03-arquitectura.md](./03-arquitectura.md).
 
 ---
 
-## 1. Qué es este proyecto
+## 1. Visión
 
 Una página para dejar algo al azar de forma justa y rápida: sacar números en un rango, elegir a alguien de una lista, mezclar una lista o repartirla en equipos, y tirar dados o una moneda. Pensada para quien hace una rifa en la oficina, decide quién empieza un juego, arma los equipos de un partido, sortea un turno o necesita unos números al azar para una prueba, desde el computador o el celular, con un resultado grande que se pueda mostrar a los demás.
 
@@ -16,110 +20,46 @@ Funciona así:
 
 **No usa servidor ni cuentas.** Nada sale del navegador. Lo único que se recuerda en el equipo son las opciones y la lista escrita, para no tener que pegarla otra vez.
 
-### Qué no es
+## 2. Objetivos y criterio de éxito
 
-- **No genera contraseñas:** para eso está `password_generator`, que ya lo hace bien y con indicador de fuerza.
-- **No es una herramienta de estadística ni de simulación.** Da números enteros, elecciones y tiradas; no distribuciones, decimales con tantas cifras ni muestras de millones.
-- **No guarda ganadores en ningún lado** más allá del historial de la sesión en pantalla. Si una rifa necesita constancia, se copia el historial y se pega donde corresponda.
-- **No es un juego de azar con dinero.** Es una moneda y unos dados, no una ruleta ni un casino.
+Sin registro en el PLAN.md original de objetivos medibles aparte de la visión. El criterio de cierre que se usó fue el checklist de CLAUDE.md 2.11 (sección 7 de este documento).
 
----
+## 3. Alcance
 
-## 2. Decisiones tomadas
-
-| Tema | Decisión |
-|---|---|
-| Stack | HTML, CSS, JS vanilla, Three.js, Font Awesome. Todo por CDN según CLAUDE.md 2.3. Sin Lottie |
-| Datos | Ninguno en servidor. Las opciones, la lista y el historial de la sesión en `localStorage` |
-| Fuente de azar | `crypto.getRandomValues`, la misma del generador de contraseñas: azar de verdad del sistema, no `Math.random`. Los números en un rango se sacan por **rechazo** (se descartan los valores que harían que unos salieran más que otros), así todos tienen exactamente la misma probabilidad. Toda la lógica de azar recibe la fuente como parámetro, para probarla con una fuente fija |
-| Pestañas | **Números** (un rango, cuántos, sin repetir, ordenados), **Lista** (elegir uno o varios, mezclar, repartir en equipos) y **Dados y moneda** (de 1 a 10 dados de 4, 6, 8, 10, 12, 20 o 100 caras, y de 1 a 10 monedas). Son los tres usos que cubren casi todo lo que la gente sortea; lo que no cabe ahí se resuelve con una lista |
-| Resultado | Grande, centrado y legible desde lejos (para mostrarlo en una reunión). Con varios resultados, uno al lado del otro; con equipos, una columna por equipo. Una animación breve de "tirada" (los valores cambian unas décimas de segundo antes de quedarse quietos), que se omite con `prefers-reduced-motion` |
-| Historial | Las últimas 50 tiradas de la sesión, con su hora y lo que se hizo ("14:05 · Lista · Ana", "14:06 · Equipos · Equipo 1: Ana, Luis / Equipo 2: Sara", "14:07 · Dados · 4 + 6 = 10", "14:08 · Moneda · Cara"); el texto de cada tirada se acorta a 300 caracteres si es larguísimo (por ejemplo, 1.000 números). Se guarda en el equipo para que sobreviva a una recarga por accidente en mitad de una rifa. Botones Copiar historial y Borrar historial |
-| Lista | Un cuadro de texto, un elemento por línea (también se aceptan separados por coma o punto y coma si no hay saltos de línea). Las líneas vacías y los espacios de los bordes se ignoran; los repetidos se conservan, porque alguien puede tener dos boletas. Casilla **Quitar de la lista a quien salga** para rifas con varios premios: al elegir, el elegido desaparece del cuadro |
-| Equipos | De 2 a 20 equipos. Se mezcla la lista y se reparte en orden, de modo que los tamaños difieren a lo sumo en uno. Si hay menos personas que equipos, se avisa |
-| Números | Mínimo y máximo enteros (pueden ser negativos), entre −1.000.000.000 y 1.000.000.000; cantidad de 1 a 1.000; **Sin repetir** (marcada por defecto, y solo si el rango alcanza: si se piden 10 sin repetir entre 1 y 5, se avisa) y **Ordenar de menor a mayor** |
-| Copiar | El resultado como texto ("7, 23, 41"; "Equipo 1: Ana, Luis / Equipo 2: …"); si el navegador no deja, se selecciona y se avisa. El historial se copia como una línea por tirada |
-| Estética | La misma familia que las otras herramientas (tarjeta oscura, pestañas, botones grandes), con acento verde esmeralda para distinguirla. Animación 3D sutil de fondo con dados que giran despacio |
-| Idioma | Interfaz en español. La moneda muestra **Cara** y **Sello**, como se dice en Colombia |
-
----
-
-## 3. Pantalla
+### 3.1 Pantalla
 
 Todo vive en un solo `index.html`, en una sola pantalla.
 
-### 3.1 Pestañas
+**Pestañas**
 Tres botones con `role="tab"`: **Números**, **Lista**, **Dados y moneda**. Cada una muestra sus opciones y comparte el resultado y el historial de abajo.
 
-### 3.2 Opciones de cada pestaña
+**Opciones de cada pestaña**
 - **Números:** campos Mínimo (1 por defecto) y Máximo (100), Cantidad (1); casillas Sin repetir (marcada) y Ordenar de menor a mayor (sin marcar). Botón grande **Sacar número** (o "Sacar números" si la cantidad es más de uno).
 - **Lista:** cuadro de texto ("Escribe un nombre por línea"), debajo el contador "12 elementos". Campo Cuántos elegir (1) y casilla Quitar de la lista a quien salga. Tres botones: **Elegir**, **Mezclar** y **Repartir en equipos** (con un campo Equipos, 2 por defecto, al lado).
 - **Dados y moneda:** campo Dados (1) y lista Caras (6); botón **Tirar dados**. Campo Monedas (1); botón **Lanzar moneda**.
 
-### 3.3 Resultado
+**Resultado**
 - Un recuadro grande con el resultado en letras grandes: un número, varios números separados, un nombre o varios, la lista mezclada numerada, los equipos en columnas, los dados con su suma ("4 + 6 = 10") o las monedas ("Cara, Sello, Cara").
 - Debajo, el botón **Copiar** y una línea pequeña con qué se hizo ("Entre 1 y 100, sin repetir").
 - Antes de la primera tirada el recuadro muestra un texto atenuado ("Aquí aparece el resultado").
 
-### 3.4 Historial
+**Historial**
 - Un `<details>` plegado, "Historial (12)", con las tiradas de la sesión de la más reciente a la más vieja: hora, pestaña y resultado. Botones **Copiar historial** y **Borrar historial**.
 
-### 3.5 Comportamiento común
+**Comportamiento común**
 - Lo que se recuerda va en `localStorage` con la clave `random_generator_last`, en `try/catch`: pestaña activa, todos los campos y casillas, el texto de la lista (si pesa 50 KB o menos) y el historial. Si el almacenamiento falla, la página funciona igual.
 - Teclado: Tab recorre pestañas, campos, casillas, botones de acción, Copiar, el historial y sus botones; en las pestañas, las flechas, Inicio y Fin cambian de pestaña; Enter en un campo dispara la acción principal de su pestaña. Foco siempre visible.
 - Al tirar, el resultado se anuncia a lectores de pantalla una vez terminada la animación. Copiar dice "Copiado" dos segundos.
 - Los avisos (rango vacío, lista vacía, más elegidos que elementos) salen debajo de las opciones en el color de atención y no borran el resultado anterior.
 - Sin `console.log` ni errores en consola.
 
----
+### 3.2 Cómo se muestran los números
 
-## 4. Cómo se sortea
-
-Toda la lógica vive en `js/random_tools.js` como funciones puras que reciben la **fuente de azar** como parámetro (una función que devuelve un entero al azar entre 0 y un máximo, excluido), para probarlas con una fuente fija y para que `main.js` les pase la de `crypto`.
-
-### 4.1 Fuente de azar
-- `random_below(limit)`: entero entre 0 y `limit − 1` con la misma probabilidad para cada uno. Se piden 32 bits a `crypto.getRandomValues`; si el valor cae en el "sobrante" que haría el reparto desigual (los últimos `2^32 mod limit` valores), se descarta y se pide otro. Para `limit` hasta 2.000.000.001 (el rango máximo de Números) el descarte ocurre menos de la mitad de las veces, así que no se nota.
-- Si `crypto.getRandomValues` no existe (navegador muy viejo), se avisa en pantalla y no se sortea. No se cae a `Math.random` sin decirlo.
-
-### 4.2 Números
-- `random_integers(minimum, maximum, count, { unique, sorted }, random_below)`: cada número es `minimum + random_below(maximum − minimum + 1)`.
-- Sin repetir: si el rango tiene 2.000 valores o menos, se construye la lista del rango, se mezcla (4.3) y se toman los primeros, así nunca se queda dando vueltas aunque se pida el rango entero; con rangos más grandes la cantidad (máximo 1.000) es siempre menos de la mitad del rango, y se van sacando y descartando los repetidos.
-- Validación antes de sortear: mínimo y máximo enteros dentro de los límites, mínimo no mayor que máximo (si lo es, se intercambian solos), cantidad de 1 a 1.000, y con Sin repetir la cantidad no mayor que el tamaño del rango.
-
-### 4.3 Lista
-- `parse_list(text)`: parte por saltos de línea; si no hay ninguno y sí comas o puntos y coma, parte por esos. Recorta espacios y descarta vacíos. Conserva repetidos.
-- `shuffle(items, random_below)`: mezcla de Fisher-Yates (desde el final, cada elemento se intercambia con uno al azar entre los que quedan), que da todas las permutaciones con la misma probabilidad.
-- Elegir N: se mezcla y se toman los primeros N, en el orden en que salieron.
-- `split_into_teams(items, teams, random_below)`: se mezcla y se reparte en orden (el primero al equipo 1, el segundo al 2…). Los equipos quedan con tamaños que difieren a lo sumo en uno; los primeros son los que tienen uno más.
-- Quitar al elegido: `main.js` elimina de la lista la primera aparición de cada elegido y vuelve a escribir el cuadro.
-
-### 4.4 Dados y moneda
-- `roll_dice(count, faces, random_below)`: cada dado es `1 + random_below(faces)`; se devuelve la lista y la suma.
-- `flip_coins(count, random_below)`: cada moneda es `random_below(2)`, 0 = Cara, 1 = Sello.
-
-### 4.5 Textos
-- `format_result(result)`: números separados por coma y espacio; nombres igual; mezcla numerada "1. Ana"; equipos "Equipo 1: Ana, Luis"; dados "4 + 6 = 10" (un solo dado: "4"); monedas "Cara, Sello". Es lo que se muestra, se copia y va al historial.
-
-### 4.6 Valores de comprobación
-La fase 2 corre una prueba automática con una fuente fija (una lista de valores que se van devolviendo en orden) y otra estadística con la fuente real:
-- Con una fuente que devuelve siempre 0: `random_integers(5, 9, 3, { unique: false })` → `[5, 5, 5]`; `roll_dice(2, 6)` → `[1, 1]`, suma 2; `flip_coins(3)` → `["Cara", "Cara", "Cara"]`; `shuffle(["a", "b", "c"])` → la permutación que sale de intercambiar cada posición con la 0: `["b", "c", "a"]`.
-- Con la fuente real: 10.000 números entre 1 y 100 sin repetir en grupos de 100 → cada grupo es exactamente `1..100` ordenado; `random_integers(1, 1, 1)` → `[1]`; 1.000 sin repetir entre 1 y 1.000 → los mil, cada uno una vez.
-- `parse_list("Ana\n\n Luis \nAna")` → `["Ana", "Luis", "Ana"]`; `parse_list("a, b; c")` → `["a", "b", "c"]`; `parse_list("a\nb, c")` → `["a", "b, c"]` (hay saltos de línea, así que la coma es parte del nombre).
-- `split_into_teams` de 7 elementos en 3 equipos → tamaños `[3, 2, 2]`, y todos los elementos aparecen una sola vez; 2 elementos en 3 equipos → aviso.
-- Validación: cantidad 10 sin repetir entre 1 y 5 → aviso "solo hay 5 números en el rango"; mínimo 20 y máximo 10 → se intercambian; `maximum − minimum + 1` igual a 2.000.000.001 funciona sin desbordar.
-- Estadística (fuente real): 60.000 tiradas de un dado de 6 → cada cara sale entre 9.000 y 11.000 veces; 100.000 `random_below(3)` → cada valor entre 31.000 y 35.600; 20.000 mezclas de `["a", "b", "c"]` → cada una de las 6 permutaciones entre 2.900 y 3.800 veces. Se ejecuta con la fuente de Node (`crypto.getRandomValues` existe ahí también).
-- `format_result` de dados `[4, 6]` → `"4 + 6 = 10"`; de un dado `[4]` → `"4"`; de equipos → `"Equipo 1: Ana, Luis\nEquipo 2: Sara"`.
-
----
-
-## 5. Cómo se muestran los números
 - Los números del resultado salen tal cual, sin puntos de miles, para que se puedan copiar y usar (un "1.250" podría leerse como decimal). El contador de elementos y el del historial sí llevan punto de miles si pasan de 999.
 - La hora del historial en formato de 24 horas, "14:05".
 - Los campos numéricos son `type="number"` con `inputmode="numeric"`, para que el celular muestre el teclado de números.
 
----
-
-## 6. Diseño visual y animación
+### 3.3 Diseño visual y animación
 
 - Fondo oscuro neutro con acento verde esmeralda (`#34d399`) para la pestaña activa y los botones principales. El color de atención para los avisos. Contraste de al menos 4,5 a 1 en textos (WCAG AA). El contorno de foco es ámbar, para no confundirse con el verde.
 - Tarjeta de hasta 640 px de ancho; el resultado en una letra de hasta 3 rem que se reduce en celular (`clamp`). Los equipos en una rejilla de columnas que se parten en una sola en pantallas angostas.
@@ -128,9 +68,14 @@ La fase 2 corre una prueba automática con una fuente fija (una lista de valores
 - Según CLAUDE.md 2.10: `requestAnimationFrame`, tope de 30 cuadros por segundo, `pixelRatio` máximo 2, se ajusta al cambiar el tamaño, se pausa con la pestaña oculta y con `prefers-reduced-motion` se queda quieta.
 - Favicon de la marca y pie de copyright según CLAUDE.md 2.16.
 
----
+### 3.4 Queda fuera
 
-## 7. Fases de desarrollo
+- **No genera contraseñas:** para eso está `password_generator`, que ya lo hace bien y con indicador de fuerza.
+- **No es una herramienta de estadística ni de simulación.** Da números enteros, elecciones y tiradas; no distribuciones, decimales con tantas cifras ni muestras de millones.
+- **No guarda ganadores en ningún lado** más allá del historial de la sesión en pantalla. Si una rifa necesita constancia, se copia el historial y se pega donde corresponda.
+- **No es un juego de azar con dinero.** Es una moneda y unos dados, no una ruleta ni un casino.
+
+## 4. Fases
 
 | Fase | Contenido | Estado |
 |---|---|---|
@@ -140,39 +85,24 @@ La fase 2 corre una prueba automática con una fuente fija (una lista de valores
 | 4 | Animación de tirada, valores recordados y animación 3D de fondo (`js/animations.js`) | Hecha |
 | 5 | Cierre: checklist de CLAUDE.md 2.11, tarjeta en el portal, fila en CLAUDE.md 2.12, prueba en celular y en GitHub Pages | Hecha |
 
----
+Fechas de aprobación de cada fase: sin registro en el PLAN.md original.
 
-## 8. Estructura de archivos del proyecto
+## 5. Criterios de aceptación
 
-Según CLAUDE.md 2.5:
+Sin registro en el PLAN.md original de criterios por fase, salvo los valores de comprobación de la fase 2:
 
-```
-random_generator/
-├── index.html             # Única página
-├── README.md              # Título, descripción y ejecución local
-├── PLAN.md                # Este documento
-├── css/
-│   └── styles.css         # Todos los estilos
-├── js/
-│   ├── main.js            # Pantalla: pestañas, opciones, resultado, historial, copiar, memoria
-│   ├── random_tools.js    # Azar: fuente por rechazo, números, mezcla, equipos, dados, monedas, lista y textos. Funciones puras
-│   └── animations.js      # Fondo 3D con Three.js
-└── assets/
-    └── icons/
-        └── favicon.ico    # Favicon de la marca (CLAUDE.md 2.16)
-```
+### Valores de comprobación (fase 2)
 
-Sin `config.js` (no usa Supabase) y sin `lottie/` ni `img/` (no los necesita). `random_tools.js` es la división de `main.js` que permite 2.5: toda la lógica que se puede probar sin pantalla va ahí.
+La fase 2 corre una prueba automática con una fuente fija (una lista de valores que se van devolviendo en orden) y otra estadística con la fuente real:
+- Con una fuente que devuelve siempre 0: `random_integers(5, 9, 3, { unique: false })` → `[5, 5, 5]`; `roll_dice(2, 6)` → `[1, 1]`, suma 2; `flip_coins(3)` → `["Cara", "Cara", "Cara"]`; `shuffle(["a", "b", "c"])` → la permutación que sale de intercambiar cada posición con la 0: `["b", "c", "a"]`.
+- Con la fuente real: 10.000 números entre 1 y 100 sin repetir en grupos de 100 → cada grupo es exactamente `1..100` ordenado; `random_integers(1, 1, 1)` → `[1]`; 1.000 sin repetir entre 1 y 1.000 → los mil, cada uno una vez.
+- `parse_list("Ana\n\n Luis \nAna")` → `["Ana", "Luis", "Ana"]`; `parse_list("a, b; c")` → `["a", "b", "c"]`; `parse_list("a\nb, c")` → `["a", "b, c"]` (hay saltos de línea, así que la coma es parte del nombre).
+- `split_into_teams` de 7 elementos en 3 equipos → tamaños `[3, 2, 2]`, y todos los elementos aparecen una sola vez; 2 elementos en 3 equipos → aviso.
+- Validación: cantidad 10 sin repetir entre 1 y 5 → aviso "solo hay 5 números en el rango"; mínimo 20 y máximo 10 → se intercambian; `maximum − minimum + 1` igual a 2.000.000.001 funciona sin desbordar.
+- Estadística (fuente real): 60.000 tiradas de un dado de 6 → cada cara sale entre 9.000 y 11.000 veces; 100.000 `random_below(3)` → cada valor entre 31.000 y 35.600; 20.000 mezclas de `["a", "b", "c"]` → cada una de las 6 permutaciones entre 2.900 y 3.800 veces. Se ejecuta con la fuente de Node (`crypto.getRandomValues` existe ahí también).
+- `format_result` de dados `[4, 6]` → `"4 + 6 = 10"`; de un dado `[4]` → `"4"`; de equipos → `"Equipo 1: Ana, Luis\nEquipo 2: Sara"`.
 
----
-
-## 9. Ejecución local
-
-Desde esta carpeta, `python ../dev_server.py` y abrir http://localhost:8080 (ver CLAUDE.md 2.8).
-
----
-
-## 10. Riesgos y cómo se manejan
+## 6. Riesgos
 
 | Riesgo | Manejo |
 |---|---|
@@ -184,11 +114,11 @@ Desde esta carpeta, `python ../dev_server.py` y abrir http://localhost:8080 (ver
 | La animación de tirada confunde a un lector de pantalla o marea | Se anuncia solo el resultado final; con movimiento reducido no hay animación |
 | El 3D pesa en un equipo lento | Pocas piezas, tope de cuadros, y la página funciona sin 3D |
 
----
+Nota de la migración: el manejo del segundo riesgo («si la cantidad pasa de la mitad del rango») no coincide con [03-arquitectura.md](./03-arquitectura.md), sección 1.2, ni con el código (`js/random_tools.js`, `MAX_SHUFFLED_RANGE = 2000`), que mezclan el rango entero cuando tiene 2.000 valores o menos. Se deja tal cual estaba en el PLAN.md original.
 
-## 11. Cierre: checklist de CLAUDE.md 2.11
+## 7. Cierre: checklist de CLAUDE.md 2.11
 
-Revisión técnica hecha con la aplicación corriendo, servida desde el portal en una subcarpeta (`/random_generator/`), como quedará en GitHub Pages.
+Revisión técnica hecha con la aplicación corriendo, servida desde el portal en una subcarpeta (`/random_generator/`), como quedará en GitHub Pages. Fecha del cierre: sin registro en el PLAN.md original.
 
 | Punto | Estado |
 |---|---|
@@ -206,6 +136,8 @@ Revisión técnica hecha con la aplicación corriendo, servida desde el portal e
 | Agregado al portal | Cumple: tarjeta en el `index.html` de la raíz (abre `./random_generator/`), fila nueva en la tabla 2.12 de CLAUDE.md y carpeta en el árbol de 2.4 |
 | Una persona sin contexto lo entiende | Tres pestañas con nombres claros, cada una con un botón grande que dice qué hace ("Sacar número", "Elegir", "Tirar dados"), el resultado en letras grandes debajo, un texto atenuado antes de la primera tirada, los avisos en palabras ("Sin repetir, en ese rango solo hay 10 números…") y un texto arriba que explica que nada sale del navegador |
 
+Nota de la migración: la fila «Estructura como en 2.5» describe el estado al cierre, cuando el proyecto tenía `PLAN.md`. Desde el 2026-12-04 su lugar lo ocupan `CONTEXTO.md` y `docs/` (D-13).
+
 ### Cuánto hay que desplazarse (píxeles extra de alto de la página)
 
 Medido con la pestaña Números vacía, con un número, con el reparto de 4 personas en 2 equipos y con 2 dados.
@@ -220,16 +152,26 @@ Medido con la pestaña Números vacía, con un número, con el reparto de 4 pers
 | 1920×950 | 0 | 0 | 181 | 4 |
 
 Además:
-- **Azar:** 56 comprobaciones automáticas, entre ellas las de 4.6. Con la fuente real (`crypto`): 60.000 tiradas de un dado de 6 dan cada cara entre 9.000 y 11.000 veces; 100.000 sorteos entre 3 valores, entre 31.000 y 35.600; 20.000 mezclas de tres elementos dan las 6 permutaciones entre 2.900 y 3.800 veces cada una; 70.000 sorteos entre 7 valores (un límite que no divide a 2³²) quedan entre 9.400 y 10.600; 40.000 monedas, entre 19.000 y 21.000 caras; y con el límite máximo (2.000.000.001) la mitad inferior sale entre 19.000 y 21.000 de 40.000. El rechazo se probó con una fuente falsa: un valor del sobrante se descarta y se pide otro, y el último valor aceptado se acepta. En el navegador, 20 sacadas seguidas de 1 a 100 salieron repartidas (87, 78, 11, 47, 87, 86…).
+- **Azar:** 56 comprobaciones automáticas, entre ellas las de la sección 5. Con la fuente real (`crypto`): 60.000 tiradas de un dado de 6 dan cada cara entre 9.000 y 11.000 veces; 100.000 sorteos entre 3 valores, entre 31.000 y 35.600; 20.000 mezclas de tres elementos dan las 6 permutaciones entre 2.900 y 3.800 veces cada una; 70.000 sorteos entre 7 valores (un límite que no divide a 2³²) quedan entre 9.400 y 10.600; 40.000 monedas, entre 19.000 y 21.000 caras; y con el límite máximo (2.000.000.001) la mitad inferior sale entre 19.000 y 21.000 de 40.000. El rechazo se probó con una fuente falsa: un valor del sobrante se descarta y se pide otro, y el último valor aceptado se acepta. En el navegador, 20 sacadas seguidas de 1 a 100 salieron repartidas (87, 78, 11, 47, 87, 86…).
 - **Rangos:** 1 a 1.000 sin repetir en 1.000 números da el rango entero; 1.000 números sin repetir entre 1 y mil millones dan 1.000 distintos; el rango máximo de −1.000.000.000 a 1.000.000.000 funciona sin desbordar.
 - **Velocidad:** 200 sorteos de 1.000 números sin repetir, 0,5 s en total; mezclar 100.000 elementos, 0,25 s; repartir 20.000 personas en 5 equipos, 0,3 s en el navegador; dibujar 1.000 números, menos de 0,2 s.
 - **Contraste de colores (WCAG AA):** todos los textos superan 4,5 a 1 (el más bajo, el texto atenuado sobre las fichas, da 6,3). El foco, los bordes de los controles y el acento superan 3 a 1 (el más bajo, el borde de los controles sobre la tarjeta, da 4,0).
 - **Sin secretos ni datos personales:** el proyecto no usa claves, servidores ni cuentas. Nada de lo que se escribe sale del navegador. La lista de nombres, si la hay, queda solo en el equipo (si pesa 50 KB o menos).
 
 ### Pruebas que solo se pueden hacer a mano
+
 1. En **uno o dos celulares** (uno con iPhone si es posible): usar las tres pestañas con el teclado del teléfono (que los campos de número muestren el teclado numérico y que el teclado no tape el botón), pegar una lista de nombres, elegir, mezclar y repartir en equipos, tirar dados y moneda, y tocar **Copiar** y pegar en otra aplicación. Mirar que la animación de tirada y el fondo se vean fluidos.
 2. **Mirar el fondo y la animación a simple vista** en un monitor: dados verdes translúcidos que flotan detrás de la tarjeta, sin tapar el texto, con un destello en cada tirada, y la animación de tirada (valores que cambian unas décimas de segundo antes de quedarse quietos).
 3. **Copiar de verdad:** comprobar que **Copiar** y **Copiar historial** dejan el texto en el portapapeles (en el navegador de pruebas el portapapeles no se pudo usar y entró el aviso "Copia a mano" y "No se pudo copiar").
 4. En **GitHub Pages**, tras publicar: abrir `https://<usuario>.github.io/projects/random_generator/` y comprobar que carga sin errores, con iconos y fondo, y que Copiar funciona (el portapapeles solo funciona con https). Si se ve una versión vieja, recargar con Ctrl y F5.
 5. Activar "reducir movimiento" en el sistema y comprobar que el fondo queda quieto y que las tiradas muestran el resultado al instante.
 6. **Una rifa de verdad:** pegar una lista de participantes, marcar "Quitar de la lista a quien salga", elegir uno por uno, recargar la página a mitad y comprobar que la lista (sin los ya elegidos) y el historial siguen ahí.
+
+Si estas pruebas a mano se hicieron y con qué resultado: sin registro en el PLAN.md original.
+
+## 8. Registro de cambios
+
+| Fecha | Cambio |
+|---|---|
+| 2026-10-10 | Proyecto agregado al repositorio con su `PLAN.md` (commit `227b178`). Fases 1 a 5 hechas; sin registro en el PLAN.md original de la fecha de cada una |
+| 2026-12-04 | Documentación migrada desde PLAN.md por encargo del titular (ver D-13) |
