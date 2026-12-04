@@ -11,6 +11,12 @@ Recursos de terceros que usa `quotes_and_bills`. Ninguno se copia al repositorio
 | Font Awesome Free | 6.7.2 | Fonticons, Inc. | Iconos CC BY 4.0, fuentes SIL OFL 1.1, código MIT | https://fontawesome.com, por cdnjs | `index.html` y el JavaScript que arma la interfaz: iconos junto a los botones y los avisos | No |
 | Three.js (`three`) | 0.170.0 | mrdoob y colaboradores | MIT | https://github.com/mrdoob/three.js, por jsDelivr | `js/animations.js`: el fondo 3D decorativo | No |
 
+## Solo en las pruebas
+
+| Recurso | Versión | Autor | Licencia | Origen | Dónde se usa | Modificado |
+|---|---|---|---|---|---|---|
+| pdf.js (`pdfjs-dist`, compilación `legacy`) | 6.5.438 | Mozilla y colaboradores | Apache 2.0 | https://github.com/mozilla/pdf.js, por jsDelivr | `tests/`: leer el PDF que genera el proyecto, como lector independiente. La página publicada no lo carga | No |
+
 ## Datos y servicios
 
 | Qué | Autor | Licencia | Origen | Dónde se usa | Modificado |
