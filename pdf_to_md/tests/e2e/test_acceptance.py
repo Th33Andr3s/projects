@@ -1796,5 +1796,157 @@ class UrlJoinNeighboursRound3(PageCase):
         self.assertEqual(wrong, [], "continuesUrl differs from the expected value")
 
 
+
+# ---------------------------------------------------------------------------
+# Polish round (D-38): E-012, E-003, E-004, E-007, O-5 and what they must not break
+# ---------------------------------------------------------------------------
+
+
+def blocks_of(markdown):
+    """The non-empty blocks of the Markdown, separated by blank lines."""
+    return [block for block in markdown.split("\n\n") if block.strip()]
+
+
+def heading_lines(markdown):
+    return [line for line in markdown.split("\n") if line.startswith("#")]
+
+
+class PolishRound(PageCase):
+    # -- E-004: centered lines -----------------------------------------------
+
+    def test_centered_dedication_lines_are_paragraphs_of_their_own(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.centered_dedication_document())
+        blocks = blocks_of(markdown)
+        self.assertEqual(len(blocks), 4, markdown)
+        self.assertEqual(blocks[1], "pago bueno dado")
+        self.assertEqual(blocks[2], "dona pago")
+
+    def test_a_centered_line_above_a_paragraph_does_not_take_its_first_line(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.centered_line_then_body_document())
+        blocks = blocks_of(markdown)
+        self.assertEqual(len(blocks), 3, markdown)
+        self.assertEqual(blocks[1], "pago bueno dado")
+        self.assertTrue(blocks[2].startswith("Este parrafo de relleno"), blocks[2])
+
+    def test_a_centered_line_under_a_list_item_is_not_part_of_the_item(self):
+        # The line after a list item that closes its sentence is not a paragraph,
+        # so only the centered-line rule keeps the two apart.
+        self.open()
+        markdown = self.markdown_of(pdf_factory.centered_line_after_a_list_item_document())
+        blocks = blocks_of(markdown)
+        self.assertEqual(len(blocks), 4, markdown)
+        self.assertEqual(len([l for l in blocks[1].split("\n") if l.startswith("- ")]), 2, blocks[1])
+        self.assertEqual(blocks[2], "pago bueno dado")
+
+    def test_full_width_lines_symmetric_about_the_middle_are_not_centered(self):
+        # Control: a justified line is symmetric too, but it starts at the margin.
+        self.open()
+        markdown = self.markdown_of(pdf_factory.symmetric_full_width_lines_document())
+        blocks = blocks_of(markdown)
+        self.assertEqual(len(blocks), 2, markdown)
+        self.assertTrue(blocks[0].endswith("dona pago."), blocks[0])
+        self.assertGreater(len(blocks[0].split(" pago dado ")), 3, blocks[0])
+
+    def test_a_line_three_body_sizes_in_is_not_centered(self):
+        # Control: the minimum distance from the margin is 4.5 body sizes.
+        self.open()
+        markdown = self.markdown_of(pdf_factory.lines_a_little_away_from_the_margin_document())
+        blocks = blocks_of(markdown)
+        self.assertEqual(len(blocks), 2, markdown)
+        self.assertIn("pago dado bueno ando", blocks[0])
+
+    # -- E-003: title of the document and nested headings ----------------------
+
+    def test_a_centered_title_with_the_style_of_the_sections_is_level_one(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.document_with_centered_title_document())
+        self.assertEqual(heading_lines(markdown), ["# pago bueno dado", "## A. pago bueno", "## B. dado bueno"])
+
+    def test_a_bigger_heading_under_a_labelled_heading_is_one_level_deeper(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.document_with_centered_title_document(nested=True))
+        self.assertEqual(
+            heading_lines(markdown),
+            ["# pago bueno dado", "## A. pago bueno", "### dona pago", "## B. dado bueno"],
+        )
+
+    def test_a_first_heading_at_the_margin_is_not_a_title(self):
+        # Control: without the centered first heading nothing moves down a level.
+        self.open()
+        markdown = self.markdown_of(pdf_factory.document_with_centered_title_document(centered_title=False))
+        self.assertEqual(heading_lines(markdown), ["# pago bueno dado", "# A. pago bueno", "# B. dado bueno"])
+
+    def test_a_bigger_heading_under_a_heading_without_a_label_keeps_its_size_order(self):
+        # Control: only a section label ("A.", "2.") makes the bigger heading a child.
+        self.open()
+        markdown = self.markdown_of(pdf_factory.big_heading_under_a_plain_heading_document())
+        self.assertEqual(heading_lines(markdown), ["## pago bueno", "# dona pago", "## dado bueno"])
+
+    # -- E-007: lettered list of short answers ----------------------------------
+
+    def test_lone_short_lettered_lines_out_of_sequence_are_not_a_list(self):
+        # Control: "a." then "c." is not a run, so the lines stay abbreviations.
+        self.open()
+        markdown = self.markdown_of(pdf_factory.letters_out_of_sequence_document())
+        self.assertNotRegex(markdown, r"(?m)^- ", markdown)
+        self.assertIn("a. si.", markdown)
+        self.assertIn("c. no.", markdown)
+
+    # -- O-5: closing bracket in a caption --------------------------------------
+
+    def test_a_closing_bracket_in_a_caption_is_escaped(self):
+        self.open()
+        markdown = self.markdown_of(
+            pdf_factory.bracket_caption_document("Figura 1. Esquema [A] y final [fin]")
+        )
+        self.assertIn("[Imagen: Figura 1. Esquema [A\\] y final [fin\\]]", markdown)
+        mark = next(line for line in markdown.split("\n") if line.startswith("[Imagen"))
+        self.assertEqual(len(re.findall(r"(?<!\\)\]", mark)), 1, "only the last bracket closes the mark")
+
+    def test_a_caption_without_brackets_is_unchanged(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.bracket_caption_document("Figura 1. Esquema simple."))
+        self.assertIn("[Imagen: Figura 1. Esquema simple.]", markdown)
+
+    # -- the samples ------------------------------------------------------------
+
+    def convert_sample(self, name):
+        if not Path(SAMPLES[name]).is_file():
+            self.skipTest(f"sample {name} is not on this computer")
+        self.open()
+        state = self.convert(SAMPLES[name])
+        self.assertTrue(state["result"], state["message"])
+        return state["text"]
+
+    def test_sample_a_has_one_title_over_its_sections(self):
+        markdown = self.convert_sample("A")
+        headings = heading_lines(markdown)
+        self.assertEqual(len([h for h in headings if h.startswith("# ")]), 1, headings)
+        self.assertTrue(markdown.startswith("# "), "the title opens the document")
+        sections = [h for h in headings if re.match(r"## [A-E]\. ", h)]
+        self.assertEqual(len(sections), 5, headings)
+        position = headings.index(sections[0])
+        self.assertTrue(headings[position + 1].startswith("### "), "the title of the work sits under section A")
+        self.assertEqual(len([h for h in headings if h.startswith("### ")]), 1, headings)
+        # The centered lines of the title page are paragraphs of their own.
+        title_page = markdown.split("\n## A. ")[0]
+        self.assertEqual(len(blocks_of(title_page)), 3, title_page)
+
+    def test_sample_b_title_page_lines_are_separate(self):
+        markdown = self.convert_sample("B")
+        title_page = markdown.split("\n## 1. ")[0]
+        # title, subtitle, author and program, each on its own
+        self.assertEqual(len(blocks_of(title_page)), 4, title_page)
+
+    def test_sample_c_keeps_its_notes_and_headings(self):
+        markdown = self.convert_sample("C")
+        # The book came out identical before and after the polish (compared
+        # against the commit before it); here, only the structure that must hold.
+        self.assertGreaterEqual(len(re.findall(r"(?m)^\[\^\d+\]: ", markdown)), 80)
+        self.assertGreater(len(re.findall(r"(?m)^#{1,6} ", markdown)), 10)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

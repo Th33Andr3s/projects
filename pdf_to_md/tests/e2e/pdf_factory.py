@@ -592,3 +592,151 @@ def long_document(page_count):
             operations += body_lines(lines[block * 10:block * 10 + 10], y_top=700 - block * 200)
         pages.append(operations)
     return build_pdf(pages)
+
+
+# ---------------------------------------------------------------------------
+# Polish round (D-38): centered lines (E-004), document title (E-003)
+# ---------------------------------------------------------------------------
+
+PAGE_WIDTH = 612
+# Helvetica advance widths in 1/1000 of the size, for the letters the made-up
+# lines use, so a line can be centered on the page to the point.
+REGULAR_WIDTHS = {
+    " ": 278, "a": 556, "b": 556, "d": 556, "e": 556, "g": 556, "h": 556,
+    "n": 556, "o": 556, "p": 556, "q": 556, "u": 556, "s": 500, "c": 500,
+}
+BOLD_WIDTHS = {
+    " ": 278, "a": 556, "b": 611, "d": 611, "e": 556, "g": 611, "h": 611,
+    "n": 611, "o": 611, "p": 611, "q": 611, "u": 611, "s": 556, "c": 556,
+    "r": 389, "i": 278, "t": 333, "m": 889, "l": 278, "j": 278, "z": 500,
+    "A": 722, "B": 722, ".": 278,
+}
+
+
+def text_width(content, size, bold=False):
+    table = BOLD_WIDTHS if bold else REGULAR_WIDTHS
+    return sum(table[char] for char in content) * size / 1000
+
+
+def centered_text(y, size, content, bold=False):
+    """A line whose middle is the middle of the page."""
+    x = round(PAGE_WIDTH / 2 - text_width(content, size, bold) / 2, 1)
+    return text(x, y, size, content, "F2" if bold else "F1")
+
+
+def line_of_width(target, size=12, tolerance=3.0, words=("pago", "dado", "bueno", "ando", "dona", "agus")):
+    """Words (letters of known width only) that fill a line to `target` points,
+    give or take `tolerance`. Deterministic: it tries each starting word."""
+    for start in range(len(words)):
+        line = words[start]
+        index = start + 1
+        while text_width(line, size) < target - tolerance:
+            line += " " + words[index % len(words)]
+            index += 1
+        if text_width(line, size) <= target + tolerance:
+            return line
+    raise ValueError("no line of that width")
+
+
+def centered_dedication_document():
+    """A paragraph, two centered short lines (a dedication) and a paragraph."""
+    return build_pdf([[
+        *body_lines(FULL_LINE_PARAGRAPH, y_top=700),
+        centered_text(630, 12, "pago bueno dado"),
+        centered_text(614, 12, "dona pago"),
+        *body_lines(FULL_LINE_PARAGRAPH, y_top=570),
+    ]])
+
+
+def centered_line_then_body_document():
+    """One centered line right above a paragraph at the margin."""
+    return build_pdf([[
+        *body_lines(FULL_LINE_PARAGRAPH, y_top=700),
+        centered_text(630, 12, "pago bueno dado"),
+        *body_lines(FULL_LINE_PARAGRAPH, y_top=614),
+    ]])
+
+
+def symmetric_full_width_lines_document():
+    """Lines of one paragraph that start at the margin and end at the right
+    edge, so each one is symmetric about the middle of the page (E-004 control)."""
+    lines = [line_of_width(468, tolerance=4.0) for _ in range(3)]
+    lines.append("dona pago.")
+    return build_pdf([[
+        *body_lines(lines, y_top=700),
+        *body_lines(FULL_LINE_PARAGRAPH, y_top=620),
+    ]])
+
+
+def lines_a_little_away_from_the_margin_document():
+    """A paragraph whose middle line starts 3 body sizes in and is centered on
+    the page by chance: that is not a centered line (below the 4.5 sizes)."""
+    middle = line_of_width(396, tolerance=4.0)
+    x = round(PAGE_WIDTH / 2 - text_width(middle, 12) / 2, 1)
+    return build_pdf([[
+        text(72, 700, 12, FULL_LINE_PARAGRAPH[0]),
+        text(x, 684, 12, middle),
+        text(72, 668, 12, FULL_LINE_PARAGRAPH[2]),
+        *body_lines(FULL_LINE_PARAGRAPH, y_top=620),
+    ]])
+
+
+def document_with_centered_title_document(nested=False, centered_title=True):
+    """A title with the style of the sections (bold, a little over the body),
+    sections "A." and "B.", and optionally a bigger heading under "A."."""
+    title = "pago bueno dado"
+    if centered_title:
+        title_line = centered_text(740, 13, title, bold=True)
+    else:
+        title_line = text(72, 740, 13, title, "F2")
+    operations = [title_line, text(72, 704, 13, "A. pago bueno", "F2")]
+    top = 680
+    if nested:
+        operations.append(centered_text(676, 16, "dona pago", bold=True))
+        top = 640
+    operations += body_lines(FULL_LINE_PARAGRAPH, y_top=top)
+    operations.append(text(72, 540, 13, "B. dado bueno", "F2"))
+    operations += body_lines(FULL_LINE_PARAGRAPH, y_top=516)
+    return build_pdf([operations])
+
+
+def big_heading_under_a_plain_heading_document():
+    """A heading without a section label, then a bigger heading right under it."""
+    return build_pdf([[
+        text(72, 740, 13, "pago bueno", "F2"),
+        text(72, 700, 16, "dona pago", "F2"),
+        *body_lines(FULL_LINE_PARAGRAPH, y_top=660),
+        text(72, 580, 13, "dado bueno", "F2"),
+        *body_lines(FULL_LINE_PARAGRAPH, y_top=556),
+    ]])
+
+
+def bracket_caption_document(caption):
+    """An image with the given caption (O-5)."""
+    operations = body_lines(FULL_LINE_PARAGRAPH, y_top=720)
+    operations.append(image(100, 520, 300, 160))
+    operations.append(text(100, 500, 10, caption))
+    operations += body_lines(FULL_LINE_PARAGRAPH, y_top=440)
+    return build_pdf([operations])
+
+
+def letters_out_of_sequence_document():
+    """Two short lines "a." and "c." that are not a run of letters."""
+    return build_pdf([[
+        *body_lines(FULL_LINE_PARAGRAPH, y_top=700),
+        text(72, 630, 12, "Levy, Pierre."),
+        text(72, 614, 12, "a. si."),
+        text(72, 598, 12, "c. no."),
+        *body_lines(FULL_LINE_PARAGRAPH, y_top=570),
+    ]])
+
+
+def centered_line_after_a_list_item_document():
+    """A list item that closes its sentence, then a centered line right under it."""
+    return build_pdf([[
+        *body_lines(FULL_LINE_PARAGRAPH, y_top=700),
+        text(72, 630, 12, f"{BULLET_GLYPH} Primer elemento de la lista que es largo y llega al borde."),
+        text(72, 614, 12, f"{BULLET_GLYPH} Segundo elemento de la lista que tambien llega al borde."),
+        centered_text(598, 12, "pago bueno dado"),
+        *body_lines(FULL_LINE_PARAGRAPH, y_top=560),
+    ]])
