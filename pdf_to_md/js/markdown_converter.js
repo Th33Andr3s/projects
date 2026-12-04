@@ -51,6 +51,7 @@ import {
   assembleLine,
   collapseWhitespace,
   collectWords,
+  continuesUrl,
   getTextStyle,
   joinTexts,
   markIndexLines,
@@ -607,8 +608,10 @@ function buildBlocks(pageLines, pages, stats, words) {
         const gap = previousLine ? previousLine.y - line.y : Infinity;
         const indented =
           line.x - margin > PARAGRAPH_INDENT_RATIO * stats.bodySize;
+        // A URL cut after a dot is not a closed sentence: it goes on (E-008).
         const closesSentence = previousLine &&
-          SENTENCE_END_PATTERN.test(previousLine.text);
+          SENTENCE_END_PATTERN.test(previousLine.text) &&
+          !continuesUrl(previousLine.text, line.text);
         const previousIsShort = previousLine &&
           textWidth - (previousLine.xEnd - margin) >
             SHORT_LINE_SHORTFALL_RATIO * textWidth;
@@ -773,15 +776,18 @@ function findBlockToJoin(blocks, pageNumber, stats) {
 
 /**
  * A paragraph cut by a page break: the previous page ended without a closing
- * sign and this page starts in lowercase. Returns the block to keep filling,
+ * sign and this page starts in lowercase, or a URL cut by the break. Returns the block to keep filling,
  * or null if the line starts a new paragraph.
  */
 function tryJoinAcrossPages(blocks, line, pageNumber, stats, words) {
   const target = findBlockToJoin(blocks, pageNumber, stats);
+  if (!target || !isBodySized(line.size, stats.bodySize)) return null;
+  // A URL cut by the page break goes on whatever follows: it ends in a dot or
+  // starts in uppercase without closing a sentence (E-008).
+  const cutsUrl = continuesUrl(target.text, line.text);
   if (
-    !target || SENTENCE_END_PATTERN.test(target.text) ||
-    !LOWERCASE_START_PATTERN.test(line.text) ||
-    !isBodySized(line.size, stats.bodySize)
+    !cutsUrl && (SENTENCE_END_PATTERN.test(target.text) ||
+      !LOWERCASE_START_PATTERN.test(line.text))
   ) {
     return null;
   }

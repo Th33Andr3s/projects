@@ -149,7 +149,11 @@ export function collectWords(texts) {
 // Joining two lines (RF-11)
 // ---------------------------------------------------------------------------
 
-function continuesUrl(previousText, nextText) {
+/**
+ * True when the text ends in a URL that the next piece goes on with. Shared
+ * by the line join and by the page join (E-008).
+ */
+export function continuesUrl(previousText, nextText) {
   const lastToken = LAST_TOKEN_PATTERN.exec(previousText)?.[0] ?? "";
   if (!URL_START_PATTERN.test(lastToken)) return false;
   if (URL_STRONG_END_PATTERN.test(lastToken)) return true;

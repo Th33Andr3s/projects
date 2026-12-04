@@ -329,6 +329,58 @@ test("a paragraph cut by a page break is joined when the next page starts in low
   );
 });
 
+test("a URL cut after a dot by a page break is joined whole (E-008)", () => {
+  const pages = [
+    bodyPage(1, ["Reference: https://www.example-site."]),
+    bodyPage(2, ["org/one/two/final.html"]),
+  ];
+  assertEqual(
+    convert(pages),
+    "Reference: https://www.example-site.org/one/two/final.html\n",
+  );
+});
+
+test("a URL cut after a slash by a page break is joined even if the next page starts in uppercase (E-008)", () => {
+  const pages = [
+    bodyPage(1, ["Reference: https://www.example-site.org/"]),
+    bodyPage(2, ["Final/page.html"]),
+  ];
+  assertEqual(
+    convert(pages),
+    "Reference: https://www.example-site.org/Final/page.html\n",
+  );
+});
+
+test("a URL cut after a dot inside a hanging-indent entry goes on in the same paragraph (E-008)", () => {
+  const hangingIndent = 36;
+  const items = [
+    ...bodyLines(["Reference list with entries that have a hanging indent."]),
+    makeItem(
+      "Smith, J. (2020). Title. Retrieved from https://www.example-site.",
+      660,
+    ),
+    makeItem("org/one/two/final.html", 660 - LEADING, {
+      x: LEFT_MARGIN + hangingIndent,
+    }),
+  ];
+  assertEqual(
+    convert([makePage(1, items)]),
+    "Reference list with entries that have a hanging indent.\n\n" +
+      "Smith, J. (2020). Title. Retrieved from https://www.example-site.org/one/two/final.html\n",
+  );
+});
+
+test("a URL that ends with a dot is not joined to an uppercase line on the next page", () => {
+  const pages = [
+    bodyPage(1, ["Reference: https://www.example-site.org."]),
+    bodyPage(2, ["New paragraph on the next page."]),
+  ];
+  assertEqual(
+    convert(pages),
+    "Reference: https://www.example-site.org.\n\nNew paragraph on the next page.\n",
+  );
+});
+
 test("pages are not joined when the first one closes its sentence", () => {
   const pages = [
     bodyPage(1, ["The paragraph ends here."]),
