@@ -161,3 +161,4 @@ Se agregó el favicon de la marca (`assets/icons/favicon.ico`, enlazado en el `<
 | 2026-10-10 | Favicon de la marca y pie de copyright (commit 227b178; «Actualización posterior» de la sección 6) | Sin registro en el PLAN.md original |
 | 2026-12-04 | Documentación migrada desde `PLAN.md` por encargo del titular (ver D-14) | 2026-12-04, D-14 |
 | 2026-12-04 | Plan del encargo 2 aprobado: pruebas en `tests/` y `CREDITS.md` (ver D-15) |
+| 2026-12-04 | Encargo 2: el titular decide que los comentarios del código van en inglés, como pide `GUIA_PROYECTOS.md` (G.2) («Usar el idioma que indica la guia»), y que la fase de cada proyecto traduce también los comentarios en español que ya existen («En cada fase»). Amplía el plan del encargo 2 |

@@ -154,3 +154,4 @@ Lo que no se pudo comprobar y las pruebas a mano están en [CONTEXTO.md](../CONT
 | 2026-12-04 | Documentación migrada desde PLAN.md por encargo del titular (ver D-21) |
 | 2026-12-04 | Plan del encargo 2 aprobado: pruebas en `tests/` y `CREDITS.md` (ver D-22) |
 | 2026-12-04 | Fase 2 del encargo 2 aprobada por el titular («Sí, apruebo»): método de pruebas en el navegador y piloto en este proyecto (ver D-22) |
+| 2026-12-04 | Encargo 2: el titular decide que los comentarios del código van en inglés, como pide `GUIA_PROYECTOS.md` (G.2) («Usar el idioma que indica la guia»), y que la fase de cada proyecto traduce también los comentarios en español que ya existen («En cada fase»). Amplía el plan del encargo 2 |
