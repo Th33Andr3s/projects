@@ -77,10 +77,10 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 3: Damián terminó los pasos 3.2 y 3.3; falta la prueba de Violeta (3.4) |
+| Paso actual | Fase 3: Damián terminó los pasos 3.2 y 3.3; Violeta prueba (3.4) |
 | Vuelta | — |
-| «va» pendiente | Ninguno hasta el informe de Damián |
-| Último agente lanzado | Damián (aw:damian), pasos 3.2 y 3.3 de la fase 3, 2026-12-03; entregó su informe |
+| «va» pendiente | Encargo a Thiago para poner al día frases viejas y el árbol de `03-arquitectura.md` |
+| Último agente lanzado | Violeta (aw:violeta), prueba de la fase 3, 2026-12-03; en curso |
 | Fecha | 2026-12-03 |
 
 ## 3. Pendiente del titular
