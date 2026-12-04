@@ -18,19 +18,23 @@ of a sample is copied here.
 Exit code 0 when everything passes.
 """
 
+import base64
 import json
 import os
 import re
+import statistics
+import struct
 import sys
 import tempfile
 import time
 import unittest
+import zlib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import pdf_factory  # noqa: E402
-from cdp import Browser, CdpError  # noqa: E402
+from cdp import BASE_URL, Browser, CdpError  # noqa: E402
 
 PROJECT_DIR = Path(os.environ.get("PDF_TO_MD_PROJECT_DIR", Path(__file__).resolve().parent.parent.parent))
 DOWNLOADS = Path.home() / "Downloads"
@@ -1946,6 +1950,578 @@ class PolishRound(PageCase):
         # against the commit before it); here, only the structure that must hold.
         self.assertGreaterEqual(len(re.findall(r"(?m)^\[\^\d+\]: ", markdown)), 80)
         self.assertGreater(len(re.findall(r"(?m)^#{1,6} ", markdown)), 10)
+
+
+# ---------------------------------------------------------------------------
+# Phase 3: the 3D background (RF-16, RNF-10, D-48)
+# ---------------------------------------------------------------------------
+
+# Counts what the page asks WebGL to draw. `clear` runs once per rendered frame
+# and `drawArrays` once per visible piece and frame, so the counters show
+# whether the loop is really cancelled (not only hidden) without a graphics card.
+FRAME_COUNTER_JS = """(() => {
+  window.__frames = 0; window.__draws = 0;
+  if (typeof WebGL2RenderingContext === 'undefined') return;
+  const proto = WebGL2RenderingContext.prototype;
+  const clear = proto.clear, draw = proto.drawArrays;
+  proto.clear = function (...args) { window.__frames += 1; return clear.apply(this, args); };
+  proto.drawArrays = function (...args) { window.__draws += 1; return draw.apply(this, args); };
+})();"""
+
+NO_WEBGL_JS = """(() => {
+  const original = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+    return /webgl/i.test(String(type)) ? null : original.call(this, type, ...rest);
+  };
+})();"""
+
+# Times a conversion inside the page, from the moment the converting screen
+# shows to the moment the result shows, so the polling of the harness adds nothing.
+CONVERSION_TIMER_JS = """(() => {
+  window.__timer = {};
+  for (const [id, key] of [['screen_converting', 'start'], ['screen_result', 'end']]) {
+    const element = document.getElementById(id);
+    new MutationObserver(() => {
+      if (!element.hidden && window.__timer[key] === undefined) window.__timer[key] = performance.now();
+    }).observe(element, { attributes: true, attributeFilter: ['hidden'] });
+  }
+})()"""
+
+SCENE_STATE_JS = "document.getElementById('scene_canvas').dataset.animation"
+CONVERTING_VISIBLE_JS = "!document.getElementById('screen_converting').hidden"
+BACKGROUND_SERIES_LENGTH = 7  # D-48: 7 conversions with the background and 7 without
+LIGHT_SCENE_CONTRAST = 1.40  # docs/03-arquitectura.md, 7.8
+DARK_SCENE_CONTRAST = 2.18
+MAX_FRAMES_PER_SECOND = 30
+
+
+def decode_png(data):
+    """Reads a PNG made by Chrome (8-bit RGB or RGBA, not interlaced): (width, height, channels, rows)."""
+    assert data[:8] == b"\x89PNG\r\n\x1a\n"
+    position, packed = 8, b""
+    while position < len(data):
+        length, kind = struct.unpack(">I4s", data[position:position + 8])
+        body = data[position + 8:position + 8 + length]
+        position += 12 + length
+        if kind == b"IHDR":
+            width, height, depth, color, _, _, interlace = struct.unpack(">IIBBBBB", body)
+            assert depth == 8 and interlace == 0 and color in (2, 6), (depth, color, interlace)
+            channels = 3 if color == 2 else 4
+        elif kind == b"IDAT":
+            packed += body
+    raw = zlib.decompress(packed)
+    stride = width * channels
+    rows, previous, cursor = [], bytearray(stride), 0
+    for _ in range(height):
+        filter_type = raw[cursor]
+        line = bytearray(raw[cursor + 1:cursor + 1 + stride])
+        cursor += 1 + stride
+        for index in range(stride):
+            left = line[index - channels] if index >= channels else 0
+            above = previous[index]
+            upper_left = previous[index - channels] if index >= channels else 0
+            if filter_type == 1:
+                line[index] = (line[index] + left) & 255
+            elif filter_type == 2:
+                line[index] = (line[index] + above) & 255
+            elif filter_type == 3:
+                line[index] = (line[index] + (left + above) // 2) & 255
+            elif filter_type == 4:
+                estimate = left + above - upper_left
+                distances = (abs(estimate - left), abs(estimate - above), abs(estimate - upper_left))
+                best = (left, above, upper_left)[distances.index(min(distances))]
+                line[index] = (line[index] + best) & 255
+        rows.append(bytes(line))
+        previous = line
+    return width, height, channels, rows
+
+
+def differing_pixels(first, second):
+    _, _, channels, first_rows = first
+    _, _, _, second_rows = second
+    count = 0
+    for row_a, row_b in zip(first_rows, second_rows):
+        if row_a == row_b:
+            continue
+        for index in range(0, len(row_a), channels):
+            if row_a[index:index + channels] != row_b[index:index + channels]:
+                count += 1
+    return count
+
+
+def relative_luminance(rgb):
+    def channel(value):
+        value /= 255
+        return value / 12.92 if value <= 0.03928 else ((value + 0.055) / 1.055) ** 2.4
+    return 0.2126 * channel(rgb[0]) + 0.7152 * channel(rgb[1]) + 0.0722 * channel(rgb[2])
+
+
+def contrast_ratio(first, second):
+    high, low = sorted((relative_luminance(first), relative_luminance(second)), reverse=True)
+    return (high + 0.05) / (low + 0.05)
+
+
+class PhaseThreeBackground(PageCase):
+    """Criteria 1 and 2 of phase 3 and RNF-10, on the real page. Reduced motion is
+    emulated in both directions: Chrome on Windows inherits the system setting."""
+
+    def setUp(self):
+        self.init_scripts = [
+            browser.call("Page.addScriptToEvaluateOnNewDocument", {"source": FRAME_COUNTER_JS})["identifier"]
+        ]
+        self.hidden_tab = None
+
+    def tearDown(self):
+        for identifier in self.init_scripts:
+            browser.call("Page.removeScriptToEvaluateOnNewDocument", {"identifier": identifier})
+        browser.call("Network.setBlockedURLs", {"urls": []})
+        browser.call("Emulation.setCPUThrottlingRate", {"rate": 1})
+        browser.call("Fetch.disable")
+        browser.call("Network.setCacheDisabled", {"cacheDisabled": False})
+        browser.call("Emulation.setDeviceMetricsOverride", {
+            "width": 1440, "height": 900, "deviceScaleFactor": 1, "mobile": False,
+        })
+        if self.hidden_tab is not None:
+            self.show_tab()
+
+    # -- helpers -----------------------------------------------------------
+
+    def add_init_script(self, source):
+        self.init_scripts.append(
+            browser.call("Page.addScriptToEvaluateOnNewDocument", {"source": source})["identifier"]
+        )
+
+    def open_scene(self, scheme="light", reduced=False, width=1280, height=800, scale=1, expect="running"):
+        browser.events.clear()
+        browser.call("Emulation.setDeviceMetricsOverride", {
+            "width": width, "height": height, "deviceScaleFactor": scale, "mobile": False,
+        })
+        browser.call("Emulation.setEmulatedMedia", {"features": [
+            {"name": "prefers-color-scheme", "value": scheme},
+            {"name": "prefers-reduced-motion", "value": "reduce" if reduced else "no-preference"},
+        ]})
+        browser.call("Emulation.setFocusEmulationEnabled", {"enabled": True})
+        browser.call("Page.navigate", {"url": f"{BASE_URL}/"})
+        browser.wait_for("document.readyState === 'complete'", 30, "page load")
+        browser.pump(0.3)
+        if expect is not None:
+            self.wait_scene(expect)
+
+    def scene_state(self):
+        return browser.evaluate(SCENE_STATE_JS)
+
+    def wait_scene(self, expected, seconds=40):
+        try:
+            browser.wait_for(f"{SCENE_STATE_JS} === {json.dumps(expected)}", seconds, f"scene {expected}")
+        except CdpError:
+            self.fail(f"the scene should be {expected!r}, it is {self.scene_state()!r}")
+
+    def frames(self):
+        return browser.evaluate("window.__frames")
+
+    def draws(self):
+        return browser.evaluate("window.__draws")
+
+    def frames_during(self, seconds):
+        before = self.frames()
+        browser.pump(seconds)
+        return self.frames() - before
+
+    def screenshot(self):
+        """The page without the card, so only the background and the page color show."""
+        browser.evaluate("document.getElementById('card').style.visibility = 'hidden'")
+        browser.pump(0.1)
+        data = browser.call("Page.captureScreenshot", {"format": "png"})["data"]
+        browser.evaluate("document.getElementById('card').style.visibility = ''")
+        return base64.b64decode(data)
+
+    def convert_slowly(self, pages=150):
+        """Starts a conversion that lasts several seconds and waits until it shows."""
+        browser.call("Emulation.setCPUThrottlingRate", {"rate": 20})
+        browser.set_file_from_disk(write_fixture("fondo_largo.pdf", pdf_factory.long_document(pages)))
+        browser.wait_for(CONVERTING_VISIBLE_JS, 60, "the converting screen")
+
+    def finish_conversion(self):
+        browser.wait_for(FINISHED_JS, CONVERSION_TIMEOUT_SECONDS, "the end of the conversion")
+        browser.call("Emulation.setCPUThrottlingRate", {"rate": 1})
+
+    def hide_tab(self):
+        targets = browser.call("Target.getTargets")["targetInfos"]
+        own = next(t["targetId"] for t in targets if t["type"] == "page" and t["url"].startswith("http://localhost"))
+        # The page keeps its own focus emulated for the other tests; a real second
+        # tab hides it only when that emulation is off.
+        browser.call("Emulation.setFocusEmulationEnabled", {"enabled": False})
+        other = browser.call("Target.createTarget", {"url": "about:blank"})["targetId"]
+        self.hidden_tab = (own, other)
+        browser.pump(1.0)
+
+    def show_tab(self):
+        own, other = self.hidden_tab
+        self.hidden_tab = None
+        browser.call("Target.activateTarget", {"targetId": own})
+        browser.call("Target.closeTarget", {"targetId": other})
+        browser.call("Emulation.setFocusEmulationEnabled", {"enabled": True})
+        browser.pump(0.5)
+
+    # -- the canvas is decoration ------------------------------------------
+
+    def test_canvas_is_decoration_behind_the_page_and_out_of_the_way(self):
+        self.open_scene()
+        facts = browser.evaluate("""(() => {
+          const canvas = document.getElementById('scene_canvas');
+          const style = getComputedStyle(canvas);
+          const page = getComputedStyle(document.querySelector('.page'));
+          return {
+            hidden: canvas.getAttribute('aria-hidden'), position: style.position,
+            events: style.pointerEvents, tabIndex: canvas.tabIndex, role: canvas.getAttribute('role'),
+            layer: Number(style.zIndex), pageLayer: Number(page.zIndex),
+            width: canvas.clientWidth, height: canvas.clientHeight,
+            viewport: [document.documentElement.clientWidth, document.documentElement.clientHeight],
+            atCorner: document.elementFromPoint(4, 4).id,
+          };
+        })()""")
+        self.assertEqual(facts["hidden"], "true")
+        self.assertEqual(facts["position"], "fixed")
+        self.assertEqual(facts["events"], "none")
+        self.assertLess(facts["layer"], facts["pageLayer"])
+        self.assertEqual([facts["width"], facts["height"]], facts["viewport"], "covers the whole window")
+        self.assertNotEqual(facts["atCorner"], "scene_canvas")
+        # Real Tab presses never land on the canvas.
+        for _ in range(12):
+            browser.press("Tab")
+            self.assertNotEqual(browser.evaluate("document.activeElement.id"), "scene_canvas")
+
+    def test_background_is_drawn_and_changes_the_picture(self):
+        # With the background blocked the page has only its gradient; with it, the pieces show.
+        browser.call("Network.setBlockedURLs", {"urls": ["*three.module.js*"]})
+        self.open_scene(reduced=True, expect="off")
+        without = decode_png(self.screenshot())
+        browser.call("Network.setBlockedURLs", {"urls": []})
+        self.open_scene(reduced=True, expect="still")
+        with_background = decode_png(self.screenshot())
+        changed = differing_pixels(without, with_background)
+        total = with_background[0] * with_background[1]
+        self.assertGreater(changed, total * 0.001, f"the background draws almost nothing: {changed} of {total} pixels")
+        self.assertLess(changed, total * 0.5, f"the background covers the page: {changed} of {total} pixels")
+
+    def test_scene_colors_come_from_tokens_in_light_and_dark(self):
+        tokens = {}
+        for scheme in ("light", "dark"):
+            self.open_scene(scheme=scheme, reduced=True, expect="still")
+            tokens[scheme] = browser.evaluate("""(() => {
+              const root = getComputedStyle(document.documentElement);
+              return { color: root.getPropertyValue('--color_scene').trim(),
+                       opacity: Number(root.getPropertyValue('--scene_opacity')),
+                       accent: root.getPropertyValue('--color_accent').trim(),
+                       background: root.getPropertyValue('--color_background').trim(),
+                       cardAlpha: getComputedStyle(document.getElementById('card')).backgroundColor };
+            })()""")
+        self.assertEqual(tokens["light"]["color"], tokens["light"]["accent"])
+        self.assertEqual(tokens["dark"]["color"], tokens["dark"]["accent"])
+        self.assertNotEqual(tokens["light"]["color"], tokens["dark"]["color"])
+        self.assertEqual(tokens["light"]["opacity"], 0.22)
+        self.assertEqual(tokens["dark"]["opacity"], 0.40)
+        for scheme, expected in (("light", LIGHT_SCENE_CONTRAST), ("dark", DARK_SCENE_CONTRAST)):
+            token = tokens[scheme]
+            hex_to_rgb = lambda value: [int(value.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)]
+            piece, page = hex_to_rgb(token["color"]), hex_to_rgb(token["background"])
+            mixed = [round(p * token["opacity"] + b * (1 - token["opacity"])) for p, b in zip(piece, page)]
+            self.assertAlmostEqual(contrast_ratio(mixed, page), expected, delta=0.03, msg=scheme)
+            # The text sits on an opaque card, so the background never lowers its contrast.
+            self.assertTrue(token["cardAlpha"].startswith("rgb(") and not token["cardAlpha"].startswith("rgba"),
+                            token["cardAlpha"])
+
+    # -- RF-16 / criterion 1: still while converting -----------------------
+
+    def test_a_live_change_of_color_scheme_redraws_the_still_scene_like_a_fresh_load(self):
+        # Reduced motion keeps the pose fixed, so the two pictures can be compared byte for byte.
+        self.open_scene(scheme="dark", reduced=True, expect="still")
+        fresh_dark = self.screenshot()
+        self.open_scene(scheme="light", reduced=True, expect="still")
+        light = self.screenshot()
+        self.assertNotEqual(fresh_dark, light, "light and dark look the same")
+        browser.call("Emulation.setEmulatedMedia", {"features": [
+            {"name": "prefers-color-scheme", "value": "dark"},
+            {"name": "prefers-reduced-motion", "value": "reduce"},
+        ]})
+        browser.pump(1.0)
+        self.assertEqual(self.screenshot(), fresh_dark, "the scene kept its old colors after the change")
+
+    def test_background_moves_when_idle(self):
+        self.open_scene()
+        frames = self.frames_during(2.0)
+        self.assertGreaterEqual(frames, 20, f"only {frames} frames in 2 s")
+        first, second = self.screenshot(), None
+        browser.pump(1.0)
+        second = self.screenshot()
+        self.assertNotEqual(first, second, "the picture did not change in a second")
+
+    def test_background_never_draws_more_than_30_frames_per_second(self):
+        self.open_scene()
+        seconds = 3.0
+        frames = self.frames_during(seconds)
+        self.assertLessEqual(frames, MAX_FRAMES_PER_SECOND * seconds + 3, f"{frames} frames in {seconds} s")
+
+    def test_background_stands_still_while_converting_and_moves_again_after(self):
+        self.open_scene()
+        self.convert_slowly()
+        try:
+            self.assertEqual(self.scene_state(), "still")
+            frames_at_start = self.frames()
+            first = self.screenshot()
+            browser.pump(1.5)
+            second = self.screenshot()
+            self.assertTrue(browser.evaluate(CONVERTING_VISIBLE_JS), "the conversion ended too soon to judge")
+            self.assertEqual(self.frames(), frames_at_start, "frames were drawn while converting")
+            self.assertEqual(first, second, "the picture moved while converting")
+        finally:
+            self.finish_conversion()
+        self.wait_scene("running")
+        self.assertGreaterEqual(self.frames_during(1.0), 10, "the background did not move again")
+
+    def test_every_way_out_of_converting_starts_the_background_again(self):
+        self.open_scene()
+        # Result.
+        self.convert_slowly()
+        self.assertEqual(self.scene_state(), "still")
+        self.finish_conversion()
+        self.assertTrue(self.state()["result"])
+        self.wait_scene("running")
+        # Cancel.
+        self.open_scene()
+        self.convert_slowly()
+        self.assertEqual(self.scene_state(), "still")
+        browser.click("#cancel_button")
+        browser.call("Emulation.setCPUThrottlingRate", {"rate": 1})
+        browser.wait_for("!document.getElementById('screen_start').hidden", 60)
+        self.wait_scene("running")
+        # Another PDF after a result, and an unreadable file.
+        self.open_scene()
+        self.convert(write_fixture("fondo_ciclo.pdf", pdf_factory.structured_document()))
+        self.wait_scene("running")
+        self.convert(write_fixture("fondo_malo.pdf", b"nada" * 40))
+        self.assertIsNotNone(self.state()["message"])
+        self.wait_scene("running")
+        self.assertGreaterEqual(self.frames_during(1.0), 10)
+
+    def test_results_are_the_same_with_the_background_blocked_or_without_webgl(self):
+        document = pdf_factory.structured_document()
+        self.open_scene()
+        with_background = self.markdown_of(document)
+        browser.call("Network.setBlockedURLs", {"urls": ["*three.module.js*"]})
+        self.open_scene(expect="off")
+        blocked = self.markdown_of(document)
+        browser.call("Network.setBlockedURLs", {"urls": []})
+        self.add_init_script(NO_WEBGL_JS)
+        self.open_scene(expect="off")
+        without_webgl = self.markdown_of(document)
+        self.assertEqual(with_background, blocked)
+        self.assertEqual(with_background, without_webgl)
+
+    # -- criterion 2 and RNF-10: reduced motion and hidden tab --------------
+
+    def test_reduced_motion_leaves_the_background_still_in_both_schemes(self):
+        for scheme in ("light", "dark"):
+            with self.subTest(scheme=scheme):
+                self.open_scene(scheme=scheme, reduced=True, expect="still")
+                browser.pump(0.5)
+                frames_before = self.frames()
+                first = self.screenshot()
+                browser.pump(1.5)
+                second = self.screenshot()
+                self.assertEqual(self.frames(), frames_before, "frames were drawn with reduced motion")
+                self.assertEqual(first, second, "the picture moved with reduced motion")
+                self.assertEqual(self.scene_state(), "still")
+
+    def test_reduced_motion_is_followed_live_in_both_directions(self):
+        self.open_scene(reduced=False)
+        browser.call("Emulation.setEmulatedMedia", {"features": [
+            {"name": "prefers-color-scheme", "value": "light"},
+            {"name": "prefers-reduced-motion", "value": "reduce"},
+        ]})
+        self.wait_scene("still")
+        browser.pump(0.5)
+        self.assertEqual(self.frames_during(1.0), 0)
+        browser.call("Emulation.setEmulatedMedia", {"features": [
+            {"name": "prefers-color-scheme", "value": "light"},
+            {"name": "prefers-reduced-motion", "value": "no-preference"},
+        ]})
+        self.wait_scene("running")
+        self.assertGreaterEqual(self.frames_during(1.0), 10)
+
+    def test_background_pauses_with_a_hidden_tab_and_returns(self):
+        self.open_scene()
+        self.hide_tab()
+        self.assertTrue(browser.evaluate("document.hidden"))
+        self.wait_scene("still", 10)
+        self.show_tab()
+        self.assertFalse(browser.evaluate("document.hidden"))
+        self.wait_scene("running", 10)
+        self.assertGreaterEqual(self.frames_during(1.0), 10)
+
+    def test_a_hidden_tab_does_not_wake_the_background_after_a_conversion_ends(self):
+        # Converting and hidden at once: when the conversion ends the tab is still hidden.
+        self.open_scene()
+        self.convert_slowly()
+        self.hide_tab()
+        self.finish_conversion()
+        self.assertEqual(self.scene_state(), "still")
+        self.show_tab()
+        self.wait_scene("running", 10)
+
+    def test_reduced_motion_wins_over_leaving_the_converting_state(self):
+        self.open_scene(reduced=True, expect="still")
+        self.convert_slowly()
+        self.finish_conversion()
+        browser.pump(0.5)
+        self.assertEqual(self.scene_state(), "still")
+        self.assertEqual(self.frames_during(1.0), 0)
+
+    # -- WebGL, the CDN and the limits of the collection --------------------
+
+    def test_without_webgl_there_is_no_background_no_download_and_a_clean_console(self):
+        self.add_init_script(NO_WEBGL_JS)
+        self.open_scene(expect="off")
+        browser.pump(1.5)
+        self.assertEqual(self.scene_state(), "off")
+        self.assertEqual([r for r in browser.requests() if "three" in r["url"]], [], "three.js was downloaded")
+        self.assert_no_console_problems()
+        self.convert(write_fixture("fondo_sin_webgl.pdf", pdf_factory.structured_document()))
+        self.assert_no_console_problems()
+
+    def test_if_the_library_does_not_load_the_converter_does_not_notice(self):
+        browser.call("Network.setBlockedURLs", {"urls": ["*three.module.js*"]})
+        self.open_scene(expect="off")
+        browser.pump(1.0)
+        state = self.convert(write_fixture("fondo_cdn.pdf", pdf_factory.structured_document()))
+        self.assertTrue(state["result"])
+        self.assertEqual(self.scene_state(), "off")
+        exceptions = [e for e in browser.events if e["method"] == "Runtime.exceptionThrown"]
+        self.assertEqual(exceptions, [], "an uncaught exception reached the page")
+
+    def test_three_js_is_requested_after_the_page_loads_and_only_with_get(self):
+        self.open_scene()
+        loaded = [e["params"]["timestamp"] for e in browser.events if e["method"] == "Page.loadEventFired"]
+        requests = [e for e in browser.events
+                    if e["method"] == "Network.requestWillBeSent" and "three.module.js" in e["params"]["request"]["url"]]
+        self.assertEqual(len(requests), 1, "three.js is requested exactly once")
+        request = requests[0]["params"]
+        self.assertEqual(request["request"]["method"], "GET")
+        self.assertNotIn("postData", request["request"])
+        self.assertTrue(request["request"]["url"].startswith("https://cdn.jsdelivr.net/npm/three@0.170.0/"))
+        self.assertTrue(loaded, "no load event seen")
+        self.assertGreaterEqual(request["timestamp"], loaded[0], "three.js was requested before the page was painted")
+
+    def test_a_pdf_that_arrives_before_the_library_is_converted_first(self):
+        # With the cache off the library is asked of the network again, where it can be held.
+        browser.call("Network.setCacheDisabled", {"cacheDisabled": True})
+        browser.call("Fetch.enable", {"patterns": [{"urlPattern": "*three.module.js*", "requestStage": "Request"}]})
+        self.open_scene(expect=None)
+        browser.pump(1.0)
+        held = [e["params"]["requestId"] for e in browser.events if e["method"] == "Fetch.requestPaused"]
+        self.assertEqual(len(held), 1, "the library request was not held")
+        self.convert_slowly()
+        browser.call("Fetch.continueRequest", {"requestId": held[0]})
+        browser.pump(2.0)
+        self.assertTrue(browser.evaluate(CONVERTING_VISIBLE_JS), "the conversion ended too soon to judge")
+        self.assertEqual(self.scene_state(), "off", "the scene was built in the middle of a conversion")
+        self.assertEqual(self.frames(), 0)
+        self.finish_conversion()
+        self.wait_scene("running")
+        self.assert_no_console_problems()
+
+    def test_a_lost_graphics_context_leaves_it_still_and_a_restored_one_moves_it(self):
+        self.open_scene()
+        browser.evaluate("""(() => {
+          const canvas = document.getElementById('scene_canvas');
+          window.__lose = canvas.getContext('webgl2').getExtension('WEBGL_lose_context');
+          window.__lose.loseContext();
+        })()""")
+        self.wait_scene("still", 10)
+        self.assertEqual(self.frames_during(1.0), 0)
+        browser.evaluate("window.__lose.restoreContext()")
+        self.wait_scene("running", 10)
+        self.assertGreaterEqual(self.frames_during(1.0), 10)
+
+    def test_pixel_ratio_is_capped_at_two_and_the_canvas_follows_the_window(self):
+        self.open_scene(scale=3)
+        size = browser.evaluate("""(() => { const c = document.getElementById('scene_canvas');
+          return [c.width, c.height, c.clientWidth, c.clientHeight]; })()""")
+        self.assertEqual(size, [size[2] * 2, size[3] * 2, size[2], size[3]], size)
+        browser.call("Emulation.setDeviceMetricsOverride", {
+            "width": 900, "height": 600, "deviceScaleFactor": 1, "mobile": False,
+        })
+        browser.wait_for("document.getElementById('scene_canvas').width === 900", 10, "canvas resize")
+        self.assertEqual(browser.evaluate("document.getElementById('scene_canvas').height"), 600)
+
+    def test_fewer_pieces_on_a_small_screen(self):
+        counts = {}
+        for name, width, height in (("large", 1280, 800), ("small", 390, 844)):
+            self.open_scene(width=width, height=height)
+            frames_before, draws_before = self.frames(), self.draws()
+            browser.pump(2.0)
+            frames, draws = self.frames() - frames_before, self.draws() - draws_before
+            self.assertGreater(frames, 0)
+            counts[name] = draws / frames
+        self.assertLessEqual(counts["large"], 16, counts)
+        self.assertLessEqual(counts["small"], 8, counts)
+        self.assertGreater(counts["large"], counts["small"], counts)
+
+    def test_console_is_clean_with_the_background_in_both_schemes_and_a_full_cycle(self):
+        for scheme in ("light", "dark"):
+            with self.subTest(scheme=scheme):
+                self.open_scene(scheme=scheme)
+                browser.pump(1.0)
+                self.convert(write_fixture("fondo_consola.pdf", pdf_factory.structured_document()))
+                browser.pump(1.0)
+                self.assert_no_console_problems()
+
+    def test_animation_code_obeys_the_rules_of_the_collection(self):
+        source = (PROJECT_DIR / "js" / "animations.js").read_text(encoding="utf-8")
+        code = "\n".join(l for l in source.splitlines() if not l.strip().startswith("//"))
+        self.assertNotRegex(code, r"(?m)^import\s+(.*\sfrom\s+)?[\"']three", "Three.js must be loaded with import()")
+        self.assertIn('import("three")', code)
+        self.assertIn("requestAnimationFrame", code)
+        self.assertNotIn("setInterval", code)
+        self.assertNotIn("Math.random", code)
+        self.assertIsNone(re.search(r"[\"'`][^\"'`\n]*[áéíóúñ¿¡][^\"'`\n]*[\"'`]", code), "Spanish text in animations.js")
+        for name in ("main.js", "pdf_reader.js", "markdown_converter.js", "texts.js"):
+            other = (PROJECT_DIR / "js" / name).read_text(encoding="utf-8")
+            body = "\n".join(l for l in other.splitlines() if not l.strip().startswith("//"))
+            self.assertNotRegex(body, r"[\"']three[\"']", f"js/{name} knows Three.js")
+
+    # -- criterion 1, measured as D-48 fixes it ------------------------------
+
+    def timed_book_conversion(self, with_background):
+        browser.call("Network.setBlockedURLs", {"urls": [] if with_background else ["*three.module.js*"]})
+        self.open_scene(expect="running" if with_background else "off")
+        browser.evaluate(CONVERSION_TIMER_JS)
+        state = self.convert(SAMPLES["C"])
+        self.assertTrue(state["result"], state["message"])
+        timer = browser.evaluate("window.__timer")
+        return timer["end"] - timer["start"]
+
+    def test_the_book_is_not_slower_with_the_background_d48(self):
+        if not Path(SAMPLES["C"]).is_file():
+            self.skipTest("sample C is not on this computer")
+        with_background, without_background = [], []
+        for _ in range(BACKGROUND_SERIES_LENGTH):
+            # Alternated, with the background first, so any cold start counts against it.
+            with_background.append(self.timed_book_conversion(True))
+            without_background.append(self.timed_book_conversion(False))
+        median_with = statistics.median(with_background)
+        print(
+            "\nD-48 (ms) with:", [round(t) for t in with_background], "median", round(median_with),
+            "| without:", [round(t) for t in without_background], "median", round(statistics.median(without_background)),
+            "range", round(min(without_background)), "-", round(max(without_background)),
+        )
+        # D-48 passes when the median with the background is inside the range
+        # without it. Only the upper end can fail "not slower": a median below the
+        # fastest conversion without the background is not slower either (reported above).
+        self.assertLessEqual(
+            median_with, max(without_background),
+            "the median with the background is above the slowest conversion without it",
+        )
 
 
 if __name__ == "__main__":
