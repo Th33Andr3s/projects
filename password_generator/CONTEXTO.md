@@ -16,10 +16,10 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 4 del encargo 2: Thiago escribe el texto aprobado de la arquitectura (aprobado el 2026-12-04, «Apruebo») |
+| Paso actual | Fase 4 del encargo 2: Damián implementa (arquitectura escrita por Thiago, commits 98590d5, d9a04a3, a964954 y 3bc4220) |
 | Vuelta | — |
-| «Va» pendiente | Ninguno: al terminar Thiago, empieza Damián |
-| Último agente lanzado | Thiago |
+| «Va» pendiente | Ninguno de la cadena; aparte, la línea de `CREDITS.md` del árbol de la arquitectura |
+| Último agente lanzado | Damián |
 | Fecha | 2026-12-04 |
 
 ## 3. Pendiente del titular
