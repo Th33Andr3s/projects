@@ -156,3 +156,4 @@ Lo que no se pudo comprobar y las pruebas a mano están en [CONTEXTO.md](../CONT
 | 2026-12-04 | Fase 2 del encargo 2 aprobada por el titular («Sí, apruebo»): método de pruebas en el navegador y piloto en este proyecto (ver D-22) |
 | 2026-12-04 | Encargo 2: el titular decide que los comentarios del código van en inglés, como pide `GUIA_PROYECTOS.md` (G.2) («Usar el idioma que indica la guia»), y que la fase de cada proyecto traduce también los comentarios en español que ya existen («En cada fase»). Amplía el plan del encargo 2 |
 | 2026-12-04 | Fase 2 del encargo 2: el titular aprueba usar pdf.js 6.5.438 en las pruebas como lector independiente del PDF, con la fila ajustada de `CLAUDE.md` 2.2 y una fila nueva en `CREDITS.md`, sección «Solo en las pruebas» («Sí, apruebo») |
+| 2026-12-04 | Fase 2 del encargo 2: el titular elige puertos libres en cada corrida para el lanzador de pruebas, con el mismo lanzador en todos los proyectos («Opción 1, libres») |
