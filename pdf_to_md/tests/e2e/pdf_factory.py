@@ -346,6 +346,29 @@ def url_across_pages_document():
     return build_pdf([page_one, page_two])
 
 
+def two_page_document(last_line_of_page_one, first_line_of_page_two):
+    """A body paragraph, then one line at the foot of page one and one at the top of page two."""
+    page_one = body_lines(FULL_LINE_PARAGRAPH, y_top=700) + [text(72, 130, 12, last_line_of_page_one)]
+    page_two = [text(72, 700, 12, first_line_of_page_two)] + body_lines(FULL_LINE_PARAGRAPH, y_top=660)
+    return build_pdf([page_one, page_two])
+
+
+def references_with_hanging_indent_document(entries):
+    """A reference list: the first line of each entry at the margin, the others indented.
+
+    entries: list of lists of lines (the first line of each entry is at x=72, the
+    rest at x=90), as the reference list of sample B is laid out.
+    """
+    operations = body_lines(FULL_LINE_PARAGRAPH, y_top=700)
+    top = 620
+    for entry in entries:
+        for index, line in enumerate(entry):
+            operations.append(text(72 if index == 0 else 90, top, 12, line))
+            top -= 16
+        top -= 4
+    return build_pdf([operations])
+
+
 def hyphen_document():
     """Words cut with a hyphen at the end of a line, and dashes that look like them."""
     lines = [

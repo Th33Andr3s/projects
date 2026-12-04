@@ -1480,6 +1480,18 @@ class SamplesPhase2(PageCase):
         self.assertNotRegex(text, r"https?://\S*[./_-]\n\n\S+/", "a URL is cut by a paragraph break")
         self.assertNotRegex(text, r"https?://\S*_ \S", "a URL has a space inside")
 
+    def test_b_the_url_cut_inside_a_page_is_whole_and_the_list_has_every_url(self):
+        # E-008 (vuelta 1): the URL that used to come out in two paragraphs, and
+        # one with a space inside, are now whole; every URL of the list is there.
+        text = self.markdown_of_sample("B")
+        self.assertIn(
+            "https://www.toyota-global.com/company/history_of_toyota/75years/data/company_information/"
+            "management_and_finances/management/tqm/change.html", text)
+        self.assertNotIn("management_and_ finances", text)
+        urls = re.findall(r"https?://\S+", text)
+        self.assertEqual(len(urls), 15, "sample B gives 15 URLs in the output")
+        self.assertEqual([u for u in urls if u.endswith(".") or u.endswith("-")], [], "a URL ends cut")
+
     def test_b_urls_are_found_in_the_reference_list(self):
         text = self.markdown_of_sample("B")
         self.assertGreaterEqual(len(re.findall(r"https?://", text)), 14)
@@ -1590,6 +1602,56 @@ class PhaseTwoRegression(PageCase):
         self.open()
         self.markdown_of(pdf_factory.footnotes_document())
         self.assertEqual(browser.evaluate("localStorage.length + sessionStorage.length + document.cookie.length"), 0)
+
+
+class UrlJoinNeighbours(PageCase):
+    """E-008, vuelta 1: cases next to the fix (lesson: test the neighbours of a heuristic)."""
+
+    def test_url_cut_after_a_hyphen_at_the_end_of_the_page_is_whole(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.two_page_document(
+            "Referencia: https://www.ejemplo-sitio.org/uno-", "dos/final.html"))
+        self.assertIn("https://www.ejemplo-sitio.org/uno-dos/final.html", markdown)
+
+    def test_url_cut_after_a_slash_at_the_end_of_the_page_goes_on_in_uppercase_path(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.two_page_document(
+            "Referencia: https://www.ejemplo-sitio.org/", "Articulo/Final.html"))
+        self.assertIn("https://www.ejemplo-sitio.org/Articulo/Final.html", markdown)
+
+    def test_a_url_ending_a_sentence_at_the_end_of_the_page_does_not_swallow_the_next_page(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.two_page_document(
+            "Consulte la fuente en https://www.ejemplo-sitio.org.", "Esta es otra frase que empieza en mayuscula."))
+        self.assertIn("https://www.ejemplo-sitio.org.", markdown)
+        self.assertNotIn("org.Esta", markdown)
+        self.assertRegex(markdown, r"(?m)^Esta es otra frase que empieza en mayuscula\.")
+
+    def test_a_complete_url_at_the_end_of_the_page_does_not_swallow_the_next_reference(self):
+        # A URL that ends in a slash may be complete: a new entry in capitals
+        # at the top of the next page is a paragraph of its own.
+        self.open()
+        markdown = self.markdown_of(pdf_factory.two_page_document(
+            "Referencia: https://www.ejemplo-sitio.org/articulo/", "Otra referencia independiente que empieza en mayuscula."))
+        self.assertNotIn("articulo/Otra", markdown)
+        self.assertNotIn("articulo/ Otra", markdown)
+
+    def test_references_with_hanging_indent_keep_every_url_whole(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.references_with_hanging_indent_document([
+            ["Autor, A. (2020). Una obra citada. https://www.ejemplo-sitio.", "org/uno/dos/final.html"],
+            ["Otro, B. (2021). Otra obra citada. https://www.otro-sitio.com/", "ruta/larga/pagina.html"],
+            ["Tercero, C. (2022). Una obra mas sin enlace."],
+        ]))
+        self.assertIn("https://www.ejemplo-sitio.org/uno/dos/final.html", markdown)
+        self.assertIn("https://www.otro-sitio.com/ruta/larga/pagina.html", markdown)
+
+    def test_a_dotted_url_followed_by_an_uppercase_line_in_the_page_stays_apart(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.url_document(
+            "Consulte https://www.ejemplo-sitio.org/uno/dos.", "Despues viene una frase nueva que sigue aparte."))
+        self.assertNotIn("dos.Despues", markdown)
+        self.assertIn("https://www.ejemplo-sitio.org/uno/dos.", markdown)
 
 
 if __name__ == "__main__":
