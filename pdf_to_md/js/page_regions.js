@@ -436,6 +436,10 @@ const FIGURE_LABEL_ONLY_PATTERN = buildCaptionPattern(
 const TABLE_LABEL_ONLY_PATTERN = buildCaptionPattern(TABLE_CAPTION_WORDS, true);
 const SENTENCE_END_PATTERN = /[.!?\u{2026}]["'\u{201D}\u{2019}\u{BB})\]]*$/u;
 
+// A closing bracket in a caption would end the mark `[Imagen: ...]` early
+// (O-5).
+const CLOSING_BRACKET_PATTERN = /\]/gu;
+
 function getCaptionKind(text) {
   const normalized = normalizeForMatching(text);
   if (FIGURE_CAPTION_PATTERN.test(normalized)) {
@@ -713,7 +717,7 @@ export function planPageRegions(
     added.push(
       makeSyntheticLine(
         "mark",
-        marks.image(caption.text),
+        marks.image(caption.text.replace(CLOSING_BRACKET_PATTERN, "\\]")),
         Math.max(caption.y, top(region)),
         region.x,
       ),

@@ -1034,6 +1034,19 @@ test("an image with its caption becomes a mark with the caption", () => {
   );
 });
 
+test("a closing bracket inside a caption is escaped so the mark stays closed (O-5)", () => {
+  const page = makePage(1, [
+    ...bodyParagraph(),
+    makeItem("Figura 2. Nodos [A] y [B] unidos", 330),
+  ], { images: [{ x: LEFT_MARGIN, y: 350, width: 200, height: 150 }] });
+  assertEqual(
+    convert([page]).endsWith(
+      "\n\n[Imagen: Figura 2. Nodos [A\\] y [B\\] unidos]\n",
+    ),
+    true,
+  );
+});
+
 test("an image with no caption becomes the plain mark", () => {
   const page = makePage(1, bodyParagraph(), {
     images: [{ x: LEFT_MARGIN, y: 300, width: 200, height: 150 }],

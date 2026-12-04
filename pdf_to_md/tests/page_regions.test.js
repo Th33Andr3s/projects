@@ -192,6 +192,14 @@ test("an image with its caption below becomes one mark with the caption", () => 
   ]);
 });
 
+test("a closing bracket inside a caption is escaped in the mark (O-5)", () => {
+  const lines = [makeLine("Figura 3. Rango [1, 5] medido", 380)];
+  const result = plan(makePage({ images: [PICTURE] }), lines);
+  assertDeepEqual(result.map((line) => line.text), [
+    "[Imagen: Figura 3. Rango [1, 5\\] medido]",
+  ]);
+});
+
 test("an image with its caption above is found too", () => {
   const lines = [makeLine("Figura 2. Vista aérea", 570)];
   const result = plan(makePage({ images: [PICTURE] }), lines);
