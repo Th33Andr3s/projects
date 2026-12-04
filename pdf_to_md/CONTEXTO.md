@@ -76,7 +76,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 |---|---|
 | Paso actual | Fase 3, paso 3.1: propuesta de Thiago entregada; dudas con el titular |
 | Vuelta | — |
-| «va» pendiente | Duda 7 de la propuesta y la propuesta de la fase 3 (duda 1: D-42; duda 2: capturas enviadas; duda 3: D-43; duda 4: D-44; duda 5a: D-45; duda 5b: D-46; duda 5c: D-47; duda 6: D-48) |
+| «va» pendiente | La propuesta de la fase 3 (duda 1: D-42; duda 2: capturas enviadas; duda 3: D-43; duda 4: D-44; duda 5a: D-45; duda 5b: D-46; duda 5c: D-47; duda 6: D-48; duda 7: D-49) |
 | Último agente lanzado | Thiago (aw:thiago), propuesta de la fase 3, 2026-12-03; terminada |
 | Fecha | 2026-12-03 |
 

@@ -155,6 +155,8 @@ Violeta prueba sin abrir un navegador a mano y no tiene un celular. Estos criter
 | Fase 1, criterio 7: RNF-09, consola de la página real | Abrir la página real en un navegador y revisar su consola | El titular o el responsable técnico |
 | Fase 3, criterio 6: Copiar en un celular | Un celular real y la web publicada en `https` | El titular o el responsable técnico |
 | Fase 2, criterio 5: el libro de 142 páginas en un celular, como en la fase 1 | Un celular real | El titular o el responsable técnico |
+| Fase 3: RNF-09, consola de la web publicada, con la política de seguridad (CSP) | Abrir la web publicada en un navegador, convertir una muestra y revisar la consola | El titular o el responsable técnico |
+| Fase 3, criterios 1 y 2: el fondo en un celular | Un celular real con la web publicada: el fondo se ve y se queda quieto mientras convierte | El titular o el responsable técnico |
 
 ## 5. Estimación de tiempo (estimación, no dato)
 
