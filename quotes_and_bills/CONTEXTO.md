@@ -16,9 +16,9 @@ Una página para que un negocio pequeño o una persona independiente haga sus co
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Encargo 2, fase 2: Violeta dio todo por bueno tras la vuelta 1; documentos del cierre escritos; informe de cierre presentado al titular |
-| Vuelta | 1 (automática) |
-| «Va» pendiente | Cierre de la fase 2 |
+| Paso actual | Ninguna fase en curso: fase 2 del encargo 2 cerrada («Cerrada fase 2») |
+| Vuelta | — |
+| «Va» pendiente | Ninguno |
 | Último agente lanzado | Damián |
 | Fecha | 2026-12-04 |
 
