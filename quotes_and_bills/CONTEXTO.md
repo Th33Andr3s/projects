@@ -16,10 +16,10 @@ Una página para que un negocio pequeño o una persona independiente haga sus co
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Encargo 2, fase 2: propuesta técnica aprobada; Thiago prepara el texto de `docs/03-arquitectura.md` |
+| Paso actual | Encargo 2, fase 2: Damián implementa (arquitectura escrita en la sección 10, commit c155963) |
 | Vuelta | — |
-| «Va» pendiente | Texto exacto de la arquitectura de la fase 2 |
-| Último agente lanzado | Thiago |
+| «Va» pendiente | Ninguno hasta el cierre de la fase 2 |
+| Último agente lanzado | Damián |
 | Fecha | 2026-12-04 |
 
 ## 3. Pendiente del titular
