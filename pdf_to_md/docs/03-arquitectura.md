@@ -1,7 +1,7 @@
 # Arquitectura y sistema de diseño — Convertidor de PDF a Markdown
 
-Última actualización: 2026-12-04 (puesta al día de D-51: frases de antes de implementar en 5.2, 5.9, 6, 8.1 y 10, y árbol de la sección 3 con `tests/e2e/` y `docs/pruebas/`; antes, propuesta de la fase 3, D-50: fondo 3D con Three.js, con las respuestas D-42 a D-49; antes, pulido de D-38: sección 5.9 y resultado de la política de seguridad en la sección 6; antes, propuesta de la fase 2: lectura ampliada de pdf.js, formato, índice, imágenes, tablas y notas al pie; avisos de D-31 a D-33)
-Estado: refleja la propuesta técnica y de diseño de la fase 1, aprobada el 2026-12-02 (D-07 en `02-decisiones-tecnicas.md`); la de la fase 2, aprobada el 2026-12-03 (D-24), con las respuestas del titular a sus dudas (D-25 a D-29 y D-31 a D-33); y la de la fase 3, aprobada el 2026-12-03 (D-50), con las respuestas del titular a sus dudas (D-42 a D-49). Las fases 1 y 2 están implementadas y cerradas (D-22 y D-37), y el pulido terminó (D-40); sus resultados medidos están en los informes de `pruebas/`. Los pasos 3.2 y 3.3 de la fase 3 están implementados (Damián, 2026-12-03) y Violeta dio por buenos los criterios 1 a 4 (`pruebas/2026-12-03-fase-3.md`); faltan los criterios 5 y 6 y las comprobaciones de D-49, con la web publicada. Lo que este documento dice de la fase 3 es el diseño aprobado, y el código lo sigue salvo lo anotado en el informe de Damián (`--color_scene` se define como `var(--color_accent)`, que vale lo mismo que la tabla de 7.8).
+Última actualización: 2026-12-04 (puesta al día de D-56: la web publicada y los criterios 5 y 6 de la fase 3, en el estado y en las secciones 6, 8.2, 8.5 y 10; antes, puesta al día de D-51: frases de antes de implementar en 5.2, 5.9, 6, 8.1 y 10, y árbol de la sección 3 con `tests/e2e/` y `docs/pruebas/`; antes, propuesta de la fase 3, D-50: fondo 3D con Three.js, con las respuestas D-42 a D-49; antes, pulido de D-38: sección 5.9 y resultado de la política de seguridad en la sección 6; antes, propuesta de la fase 2: lectura ampliada de pdf.js, formato, índice, imágenes, tablas y notas al pie; avisos de D-31 a D-33)
+Estado: refleja la propuesta técnica y de diseño de la fase 1, aprobada el 2026-12-02 (D-07 en `02-decisiones-tecnicas.md`); la de la fase 2, aprobada el 2026-12-03 (D-24), con las respuestas del titular a sus dudas (D-25 a D-29 y D-31 a D-33); y la de la fase 3, aprobada el 2026-12-03 (D-50), con las respuestas del titular a sus dudas (D-42 a D-49). Las fases 1 y 2 están implementadas y cerradas (D-22 y D-37), y el pulido terminó (D-40); sus resultados medidos están en los informes de `pruebas/`. Los pasos 3.2 y 3.3 de la fase 3 están implementados (Damián, 2026-12-03) y Violeta dio por buenos los criterios 1 a 4 (`pruebas/2026-12-03-fase-3.md`). El titular publicó la web el 2026-12-04 y dio su visto bueno a los tres `.md` (criterio 5). Con la web publicada, informó de que la consola no da ningún error y confirmó que, en un celular, Copiar funcionó (criterio 6) y el fondo se quedó quieto mientras convertía (D-49). Sus palabras están en `../CONTEXTO.md`, y el resumen, en 8.2. Lo que este documento dice de la fase 3 es el diseño aprobado, y el código lo sigue salvo lo anotado en el informe de Damián (`--color_scene` se define como `var(--color_accent)`, que vale lo mismo que la tabla de 7.8).
 
 Fuentes: `01-plan-de-trabajo.md` (RF-01 a RF-16, RNF-01 a RNF-10), `02-decisiones-tecnicas.md` (D-01 a D-07, D-16, D-22, D-24 a D-29, D-31 a D-33, D-37 a D-40 y D-41 a D-51) y `../../CLAUDE.md`.
 
@@ -472,7 +472,7 @@ default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net b
 - `blob:` hace falta porque pdf.js arranca su hilo de lectura desde otro origen con un envoltorio local.
 - **Condición aprobada:** si la política produce algún error de consola, en local o publicada, se retira y se informa.
 
-Comprobado el 2026-12-02 en Chrome 158 con una página temporal: cero infracciones al cargar pdf.js y leer un PDF. Comprobado después con la página real, en local y con Font Awesome cargado desde cdnjs: cero errores y avisos de consola al cargar, en claro y en oscuro, y al convertir las muestras A, B y C; las peticiones van solo al propio sitio, a jsDelivr y a cdnjs; y la política bloquea los envíos a otros sitios (informes de Violeta, de `pruebas/2026-12-02-fase-1.md` a `pruebas/2026-12-03-fase-3.md`; responsable técnico, sobre el commit 4461e55, en `../CONTEXTO.md`). No comprobado por separado: que cada icono se dibuje en la página del proyecto. Falta la web publicada (D-49).
+Comprobado el 2026-12-02 en Chrome 158 con una página temporal: cero infracciones al cargar pdf.js y leer un PDF. Comprobado después con la página real, en local y con Font Awesome cargado desde cdnjs: cero errores y avisos de consola al cargar, en claro y en oscuro, y al convertir las muestras A, B y C; las peticiones van solo al propio sitio, a jsDelivr y a cdnjs; y la política bloquea los envíos a otros sitios (informes de Violeta, de `pruebas/2026-12-02-fase-1.md` a `pruebas/2026-12-03-fase-3.md`; responsable técnico, sobre el commit 4461e55, en `../CONTEXTO.md`). No comprobado por separado: que cada icono se dibuje en la página del proyecto. Web publicada (D-49): el titular la publicó el 2026-12-04 e informó de que no sale ningún error en la consola (sus palabras, en 8.2). No consta con qué navegador ni con qué PDF.
 
 **Quitar `'unsafe-inline'` (D-38): no se aplicó.** Comprobado el 2026-12-03 en Chrome con una copia del proyecto que sustituye `'unsafe-inline'` por el hash SHA-256 del `importmap` (`sha256-6Eu3mTVp5mvxDcpqTtDuK0zs/EtOg1q0fkg/lWWM8ic=`): el `importmap` funciona, pero `../dev_server.py` agrega a cada página HTML su propio script en línea y la política lo bloquea con un error de consola («Executing inline script violates the following Content Security Policy directive»). Eso incumple la condición de arriba en local. Publicada no se pudo comprobar (publica el titular), pero allí no existe ese script. El titular decidió dejar la política como está (D-39).
 
@@ -489,7 +489,7 @@ Comprobado el 2026-12-02 en Chrome 158 con una página temporal: cero infraccion
 - **Una petición más al abrir la página:** la descarga de Three.js desde jsDelivr. Hasta la fase 2, la página inicial solo pedía Font Awesome. No lleva datos del PDF: RNF-01 no cambia.
 - Comprobado el 2026-12-03 con el prototipo de la sección 1 y la política actual: cero errores, avisos e infracciones al cargar Three.js, dibujar y convertir el libro.
 - Sigue valiendo la condición aprobada: si la política produce algún error de consola, en local o publicada, se retira y se informa.
-- **No comprobado: la política en la web publicada.** Nunca se ha visto publicada. La comprueba el titular o el responsable técnico al publicar (D-49, sección 8.5).
+- **La política en la web publicada (D-49):** el titular publicó la web el 2026-12-04 e informó de que no sale ningún error en la consola y de que todo funciona bien; después, de que funciona bien en el celular, sin errores (sus palabras, en 8.2). No consta otra comprobación de la web publicada.
 
 ## 7. Sistema de diseño
 
@@ -756,6 +756,17 @@ Cómo se comprueba cada criterio de la fase 3:
 | Consola de la web publicada, con la política (D-49) | Abrir la web publicada, convertir una muestra y revisar la consola | Titular o responsable técnico |
 | El fondo en un celular (D-49) | Celular real con la web publicada: el fondo se ve y se queda quieto mientras convierte | Titular o responsable técnico |
 
+**Resultado de las cuatro filas que no comprueba Violeta (2026-12-04).** Las comprobó el titular. Sus palabras, con la pregunta de cada una, están en `../CONTEXTO.md` (sección 2).
+
+| Fila | Lo que dijo el titular |
+|---|---|
+| 5. Tres `.md` | «Visto bueno», a la pregunta de si lo daba a los tres `.md` de las muestras A, B y C |
+| 6. Copiar en celular | «Sí, las dos», a la pregunta de si, en el celular y con la web publicada, Copiar funcionó y el fondo se quedó quieto mientras convertía |
+| Consola de la web publicada | «ya subi los cambios y no sale ningun error en consola, y todo funciona bien». Después: «Si funciona bien en movil sin errores» |
+| El fondo en un celular | El mismo «Sí, las dos» de la fila 6: el fondo se quedó quieto mientras convertía |
+
+Es lo que informó el titular; no consta otra comprobación de la web publicada. No consta con qué celular, navegador ni PDF, ni si la consola mostró avisos. No se midió nada: el tiempo, la batería y la fluidez del fondo en un celular siguen sin medir (sección 10).
+
 **Orden de entrega de la fase 3:** Damián hace los pasos 3.2 y 3.3 (sección 8.6) → Violeta prueba → el titular sube los commits (publica él) → el titular o el responsable técnico hacen las comprobaciones en la web publicada y el titular da el visto bueno a los tres `.md` → cierre. GitHub Pages puede tardar hasta 10 minutos en mostrar lo nuevo (2.8 de `../../CLAUDE.md`).
 
 ### 8.3 Contrato de la página de pruebas
@@ -811,7 +822,7 @@ Comprobado el 2026-12-02 con un prototipo temporal de este lanzador, Chrome 158 
 - **La pestaña de red** (RNF-01) y **la consola de la página real** (RNF-09): son revisiones aparte.
 - **Otros navegadores.** Solo se ejecuta en Chrome.
 - **El aviso al salir** (RF-07): lo muestra el navegador y exige una persona.
-- **La web publicada** (fase 3, D-21 y D-49): Copiar con `https`, la consola con la política de la sección 6, y el fondo en un celular. Publica el titular.
+- **La web publicada** (fase 3, D-21 y D-49): Copiar con `https`, la consola con la política de la sección 6, y el fondo en un celular. Publica el titular, que las comprobó el 2026-12-04 (resultado en 8.2).
 
 Quién comprueba cada uno lo fija el plan de trabajo.
 
@@ -964,8 +975,8 @@ Viabilidad de la fase 3 (guía C.5): **viable**. Coste inicial, mensual y anual:
 
 ### Límites que añade la fase 3
 
-- **El fondo en un celular real:** tiempo, batería y fluidez sin medir. Se comprueba con la web publicada (D-49).
-- **La web publicada:** la política de seguridad, la consola y Copiar con `https` no se han visto nunca publicados. Publica el titular (D-21, D-49).
+- **El fondo en un celular real:** tiempo, batería y fluidez sin medir. Lo que consta es lo que dijo el titular el 2026-12-04, con la web publicada: el fondo se quedó quieto mientras convertía y la web funciona bien en el celular, sin errores (8.2).
+- **La web publicada:** la consola con la política de seguridad y Copiar con `https` constan solo por lo que informó el titular el 2026-12-04 (8.2). No se anotó con qué navegador, celular ni PDF, y no hay ninguna prueba automática sobre la web publicada: las del proyecto corren en local (8.4 y 8.5).
 - **Otros navegadores:** el fondo solo se probó en Chrome 158.
 - **Las cifras del prototipo son indicativas.** No es el código final.
 - **El aspecto** se juzgó sobre cuatro capturas del prototipo. Las capturas estaban en una carpeta temporal y no entran al repositorio: el titular revisa el aspecto final sobre la web construida.
