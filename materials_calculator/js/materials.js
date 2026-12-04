@@ -1,6 +1,6 @@
 // Tablas de obra y fórmulas de cada trabajo: muro, concreto, pañete, pintura y piso. Son funciones puras: reciben
 // números y devuelven cantidades sin redondear, sin tocar la pantalla. Así se pueden probar con valores conocidos
-// (ver PLAN.md, sección 4.6) y ajustar los rendimientos en un solo lugar.
+// (ver docs/01-plan-de-trabajo.md, sección 5) y ajustar los rendimientos en un solo lugar.
 //
 // Todos los valores son de referencia, los habituales en obras pequeñas en Colombia. Dependen del material, de la
 // mano de obra y del proveedor, por eso la pantalla siempre avisa que son aproximados y deja editar el desperdicio.

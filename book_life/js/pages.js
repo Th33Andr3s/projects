@@ -1,6 +1,6 @@
 // Páginas del libro: ver la lista, editar, borrar, descargar el libro para revisarlo y
 // aplicar correcciones (ortografía, tildes) preparadas fuera de la aplicación.
-// Los formatos JSON están documentados en PLAN.md, sección "Formatos JSON de intercambio".
+// Los formatos JSON están documentados en docs/03-arquitectura.md, sección 5.1 "Formatos JSON de intercambio".
 //
 // Uso de recursos: nunca se descarga el libro completo para mostrar la lista. La base entrega
 // solo las 10 páginas que se ven; la descarga completa y las correcciones trabajan por trozos.

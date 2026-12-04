@@ -1,8 +1,8 @@
 // Fórmulas financieras: tasas, cuota de un préstamo con su tabla de amortización, interés simple y compuesto, y
 // ahorro con aportes mensuales. Son funciones puras: reciben números y devuelven números, sin tocar la pantalla.
-// Así se pueden probar con valores conocidos (ver PLAN.md, sección 4.5).
+// Así se pueden probar con valores conocidos (ver docs/03-arquitectura.md, sección 3.5).
 //
-// Las tasas se manejan como fracción: 18 % es 0,18. Las fórmulas están explicadas en PLAN.md, sección 4.
+// Las tasas se manejan como fracción: 18 % es 0,18. Las fórmulas están explicadas en docs/03-arquitectura.md, sección 3.
 
 const MONTHS_PER_YEAR = 12;
 

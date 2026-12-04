@@ -1,6 +1,6 @@
 // Reglas de fechas del calendario: cuadrícula del mes, festivos de Colombia y formato en español. Son funciones
 // puras: reciben y devuelven texto o números, sin tocar la pantalla, para poder probarlas con valores conocidos
-// (ver PLAN.md, sección 4.4).
+// (ver docs/03-arquitectura.md, sección 4.4).
 //
 // Toda fecha se maneja como texto "AAAA-MM-DD" en la zona horaria del equipo. Cuando hace falta un objeto Date se
 // construye con año, mes y día por separado (hora local) y a mediodía, nunca con new Date("AAAA-MM-DD"), que lo

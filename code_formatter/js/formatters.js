@@ -1,6 +1,6 @@
 // Formateadores de código: la limpieza común de espacios, la detección del lenguaje y el formateador de CSS. Son
 // funciones puras: reciben texto y opciones y devuelven texto, sin tocar la pantalla, para poder probarlas con valores
-// conocidos (ver PLAN.md, sección 4.6).
+// conocidos (ver docs/03-arquitectura.md, sección 4.6).
 //
 // Regla de oro: un formateador nunca cambia el contenido, solo los espacios. Por eso el CSS se recorre con un
 // tokenizador que trata las cadenas y los comentarios como bloques intocables, en vez de hacerle reemplazos al texto.
@@ -16,7 +16,7 @@ function normalize_newlines(text) {
 }
 
 // ---------------------------------------------------------------------------
-// Limpieza común (PLAN 4.1)
+// Limpieza común (arquitectura 4.1)
 // ---------------------------------------------------------------------------
 
 // Saltos de línea a \n, sin espacios ni tabulaciones al final de cada línea (la sangría del inicio no se toca), nunca
@@ -43,7 +43,7 @@ function format_text(text, { indent }) {
 }
 
 // ---------------------------------------------------------------------------
-// Detección del lenguaje (PLAN 4.5)
+// Detección del lenguaje (arquitectura 4.5)
 // ---------------------------------------------------------------------------
 
 function strip_leading_comments(text) {
@@ -88,7 +88,7 @@ export function detect_language(text) {
 }
 
 // ---------------------------------------------------------------------------
-// CSS (PLAN 4.2)
+// CSS (arquitectura 4.2)
 // ---------------------------------------------------------------------------
 
 // Una sentencia (un selector, una declaración…) se guarda como segmentos: el texto, con los espacios ya reducidos a uno,
@@ -374,7 +374,7 @@ function format_css(text, { mode, indent }) {
 }
 
 // ---------------------------------------------------------------------------
-// HTML (PLAN 4.3)
+// HTML (arquitectura 4.3)
 // ---------------------------------------------------------------------------
 
 // Etiquetas que ocupan su propia línea
@@ -724,7 +724,7 @@ function format_html(text, { mode, indent }) {
 }
 
 // ---------------------------------------------------------------------------
-// SQL (PLAN 4.4)
+// SQL (arquitectura 4.4)
 // ---------------------------------------------------------------------------
 
 // Palabras clave que pasan a mayúscula si la casilla está marcada. Los nombres de tablas y columnas nunca se tocan.

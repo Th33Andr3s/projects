@@ -10,7 +10,7 @@ const MAX_TITLE_LENGTH = 100;
 const UNIQUE_VIOLATION_CODE = "23505";
 // Códigos de "la tabla o la función no existe": falta ejecutar el SQL de los capítulos en Supabase.
 const MISSING_SETUP_CODES = ["42P01", "42883", "PGRST202", "PGRST205"];
-const MISSING_SETUP_MESSAGE = "Falta crear los capítulos en Supabase. Ejecuta el SQL de la sección de capítulos del PLAN.md y vuelve a intentar.";
+const MISSING_SETUP_MESSAGE = "Falta crear los capítulos en Supabase. Ejecuta el SQL de la tabla book_chapters, en docs/03-arquitectura.md, y vuelve a intentar.";
 
 let dom = {};
 let chapters = [];

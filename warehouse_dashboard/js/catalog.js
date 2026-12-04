@@ -40,7 +40,7 @@ export const BOX_SIZES = [
 // unidad. Son productos reales que se venden en Colombia (marca y presentación). El precio de venta (`price`, con IVA) es el que se vio en
 // Falabella.com.co, Studio F y Arturo Calle el 12 de octubre de 2026; el de compra al proveedor (`cost`, sin IVA) y las unidades por caja
 // son estimados: no hay precios mayoristas públicos, así que se derivaron con márgenes brutos típicos de cada categoría
-// (juguetes 30–45 %, ropa 42–60 %, celulares y tablets 10–12 %, accesorios 28–30 %). Ver PLAN.md, sección 29.
+// (juguetes 30–45 %, ropa 42–60 %, celulares y tablets 10–12 %, accesorios 28–30 %). Ver docs/01-plan-de-trabajo.md, sección 29.
 const DEFAULT_CATEGORIES = [
   { key: "toys", name: "Juguetes", color: "#f97316" },
   { key: "women_clothes", name: "Ropa de mujer", color: "#ec4899" },

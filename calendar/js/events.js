@@ -1,5 +1,5 @@
 // Eventos del calendario: forma de un evento, validación, repeticiones y guardado en localStorage. Son funciones que
-// no tocan la pantalla, para poder probarlas con valores conocidos (ver PLAN.md, sección 4.4).
+// no tocan la pantalla, para poder probarlas con valores conocidos (ver docs/03-arquitectura.md, sección 4.4).
 //
 // Un evento es { id, title, date, all_day, start, end, color, repeat, notes }:
 // - date es la fecha del primer día, como texto AAAA-MM-DD (ver dates.js).

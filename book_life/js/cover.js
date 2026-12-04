@@ -11,7 +11,7 @@ import { describe_error } from "./utils.js";
 const MAX_NAMES_LENGTH = 120;
 // Códigos de "la tabla no existe": falta ejecutar el SQL de la portada en Supabase.
 const MISSING_SETUP_CODES = ["42P01", "PGRST205"];
-const MISSING_SETUP_MESSAGE = "Falta crear la portada en Supabase. Ejecuta el SQL de la sección de portada del PLAN.md y vuelve a intentar.";
+const MISSING_SETUP_MESSAGE = "Falta crear la portada en Supabase. Ejecuta el SQL de la tabla book_settings, en docs/03-arquitectura.md, y vuelve a intentar.";
 
 let dom = {};
 // Lo que hay guardado, y los cambios de foto que aún no se guardan

@@ -1,6 +1,6 @@
 // Análisis y escritura de JSON: un analizador propio que conserva el texto original de cada valor, un escritor que solo
 // cambia los espacios, y las estadísticas. Son funciones puras: reciben texto y devuelven texto o números, sin tocar la
-// pantalla, para poder probarlas con valores conocidos (ver PLAN.md, sección 4.4).
+// pantalla, para poder probarlas con valores conocidos (ver docs/01-plan-de-trabajo.md, sección 5).
 //
 // Por qué no se usa JSON.parse: un formateador no debe cambiar nada del contenido, y JSON.parse pierde cifras en los
 // números grandes (12345678901234567890), reordena las claves que parecen números ("2" y "1" pasan a "1" y "2"),
