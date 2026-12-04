@@ -828,8 +828,8 @@ function findBlockToJoin(blocks, pageNumber, stats) {
 
 /**
  * A paragraph cut by a page break: the previous page ended without a closing
- * sign and this page starts in lowercase, or a URL cut by the break. Returns the block to keep filling,
- * or null if the line starts a new paragraph.
+ * sign and this page starts in lowercase, or a URL cut by the break. Returns
+ * the block to keep filling, or null if the line starts a new paragraph.
  */
 function tryJoinAcrossPages(blocks, line, pageNumber, stats, words) {
   const target = findBlockToJoin(blocks, pageNumber, stats);
