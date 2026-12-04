@@ -17,12 +17,17 @@
     {
       "imports": {
         "pdfjs": "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.min.mjs",
-        "pdfjs/": "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/"
+        "pdfjs/": "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/",
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
       }
     }
     </script>
   </head>
   <body>
+    <!-- Fondo 3D decorativo (RF-16): no lleva información ni recibe foco -->
+    <canvas id="scene_canvas" class="scene_canvas" aria-hidden="true"></canvas>
+
     <main id="main_content" class="page">
       <section class="card" id="card" aria-labelledby="page_title">
         <h1 id="page_title"

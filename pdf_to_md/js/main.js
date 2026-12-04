@@ -2,6 +2,7 @@
 // in pdf_reader.js, the rules are in markdown_converter.js and the texts in
 // texts.js. Nothing of the PDF or of the result is stored anywhere (RNF-02).
 
+import { setBackgroundConverting, startBackground } from "./animations.js";
 import { convertPagesToMarkdown } from "./markdown_converter.js";
 import { PdfReaderError, READER_ERROR, readPdf } from "./pdf_reader.js";
 import { TEXTS } from "./texts.js";
@@ -34,6 +35,7 @@ const DOWNLOAD_URL_LIFETIME_MS = 10000;
 const elements = Object.fromEntries(
   [
     "card",
+    "scene_canvas",
     "drop_zone",
     "choose_button",
     "file_input",
@@ -73,6 +75,9 @@ function showScreen(name) {
   for (const screen of SCREENS) {
     elements[`screen_${screen}`].hidden = screen !== name;
   }
+  // The background stands still while converting (RF-16); every way out of
+  // that screen (result, error, cancel) comes through here.
+  setBackgroundConverting(name === "converting");
   updateUnloadGuard();
 }
 
@@ -373,6 +378,7 @@ function isBrowserSupported() {
 
 if (isBrowserSupported()) {
   bindEvents();
+  startBackground(elements.scene_canvas);
 } else {
   elements.choose_button.disabled = true;
   showMessage("error", TEXTS.oldBrowser);

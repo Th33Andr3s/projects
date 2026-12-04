@@ -58,6 +58,12 @@
   --hover_brightness: 0.92;
   --pressed_brightness: 0.85;
   --disabled_opacity: 0.55;
+
+  /* 3D background (section 7.8): the colors are read by js/animations.js. */
+  --color_scene: var(--color_accent);
+  --scene_opacity: 0.22;
+  --layer_scene: 0;
+  --layer_page: 1;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -79,6 +85,7 @@
     --color_error: #fda4af;
     --color_backdrop: rgb(0 0 0 / 65%);
     --shadow_card: 0 8px 24px rgb(0 0 0 / 35%);
+    --scene_opacity: 0.4;
   }
 }
 
@@ -112,7 +119,19 @@ body {
 
 /* Layout */
 
+/* The 3D background is decoration: behind everything, no clicks, no focus. */
+.scene_canvas {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer_scene);
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 .page {
+  position: relative;
+  z-index: var(--layer_page);
   display: flex;
   align-items: center;
   justify-content: center;
