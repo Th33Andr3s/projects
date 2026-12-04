@@ -113,7 +113,7 @@ Las pruebas que solo se pueden hacer a mano están en [CONTEXTO.md](../CONTEXTO.
 
 | Riesgo | Manejo |
 |---|---|
-| Una fórmula mal escrita da cuotas equivocadas | Cada fórmula se toma de su definición y se comprueba con los valores de la sección 4.5 de la arquitectura en una prueba automática |
+| Una fórmula mal escrita da cuotas equivocadas | Cada fórmula se toma de su definición y se comprueba con los valores de la sección 3.5 de la arquitectura en una prueba automática |
 | Confundir tasa nominal con efectiva | Toda tasa que se escribe es E.A. y así se etiqueta. La pestaña Tasas muestra las equivalencias con nombre completo |
 | Errores de redondeo que descuadran la tabla | Se calcula con decimales; el último abono se ajusta y el saldo final queda en cero exacto |
 | Creer que la cuota es la del banco | Aviso fijo bajo el resultado: no incluye seguros, comisiones ni cambios de tasa |

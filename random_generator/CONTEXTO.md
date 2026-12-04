@@ -29,7 +29,7 @@ Página para dejar algo al azar de forma justa: números en un rango, elegir de 
 
 ## 4. Decisiones abiertas
 
-Ninguna. Ver [02-decisiones-tecnicas.md](./docs/02-decisiones-tecnicas.md).
+Ninguna registrada en el PLAN.md original. Ver [02-decisiones-tecnicas.md](./docs/02-decisiones-tecnicas.md).
 
 ## 5. Mapa de documentos
 

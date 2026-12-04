@@ -52,6 +52,6 @@ Desde esta carpeta, `python ../dev_server.py` y abrir http://localhost:8080 (ver
 ## 7. Notas técnicas que no son obvias
 
 - Todo el cálculo vive en `js/finance.js`, en funciones puras; ver [docs/03-arquitectura.md](./docs/03-arquitectura.md).
-- La prueba automática de la fase 2 se ejecutó en el navegador importando `finance.js` y no se guardó como archivo (ver la sección 4.5 de la arquitectura).
+- La prueba automática de la fase 2 se ejecutó en el navegador importando `finance.js` y no se guardó como archivo (ver la sección 3.5 de la arquitectura).
 - Three.js se importa con `import()` dentro de `animations.js`, para que su caída no rompa la calculadora.
 - Tras agregar el pie de copyright, los píxeles de desplazamiento medidos en el cierre aumentan unos 30 px; en 1366×768 la pestaña Préstamo necesita 24 px de desplazamiento.

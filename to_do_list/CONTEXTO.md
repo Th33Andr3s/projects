@@ -29,7 +29,7 @@ Lista de tareas personal de una sola pantalla: t√≠tulo y, si se quiere, fecha l√
 
 ## 4. Decisiones abiertas
 
-Ninguna. Ver [02-decisiones-tecnicas.md](./docs/02-decisiones-tecnicas.md).
+Ninguna registrada en el PLAN.md original. Ver [02-decisiones-tecnicas.md](./docs/02-decisiones-tecnicas.md).
 
 ## 5. Mapa de documentos
 
