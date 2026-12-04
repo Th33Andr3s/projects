@@ -25,7 +25,7 @@ Página para pegar un JSON y dejarlo legible: lo formatea con sangría o lo mini
 ## 3. Pendiente del titular
 
 - Las pruebas a mano listadas en [01-plan-de-trabajo.md](./docs/01-plan-de-trabajo.md), sección 7 (celular, copiar y descargar, GitHub Pages, movimiento reducido, JSON real y JSON grande en el celular). La fase 5 las dejó para la persona dueña; sin registro en el PLAN.md original de si se hicieron.
-- Brechas de la auditoría del repositorio del 2026-12-04 que afectan a este proyecto y quedan para encargos aparte: pruebas en `tests/`, textos en `js/texts.js`, `CREDITS.md` y CSP.
+- Brechas de la auditoría del repositorio del 2026-12-04 que afectan a este proyecto: pruebas en `tests/` (encargo 2, fase 5), textos en `js/texts.js` y CSP (sin encargo). `CREDITS.md` se agregó el 2026-12-04 (encargo 2, fase 1).
 
 ## 4. Decisiones abiertas
 

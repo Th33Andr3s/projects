@@ -18,7 +18,7 @@ No son recursos con licencia: son reglas legales y matemáticas que el código a
 | Dato o regla | Origen | Dónde se usa |
 |---|---|---|
 | Festivos de Colombia | Ley 51 de 1983, según cita el propio código | `js/dates.js`: la tabla de festivos fijos, los que pasan al lunes y los que dependen de la Pascua |
-| Domingo de Pascua | Algoritmo de Meeus (Jean Meeus, Astronomical Algorithms), según `docs/03-arquitectura.md` | `js/dates.js`: los festivos de Semana Santa, Ascensión, Corpus Christi y Sagrado Corazón |
+| Domingo de Pascua | Algoritmo de Meeus, Jones y Butcher (Jean Meeus, Astronomical Algorithms), según `docs/03-arquitectura.md` | `js/dates.js`: los festivos de Semana Santa, Ascensión, Corpus Christi y Sagrado Corazón |
 
 ## Contenido
 

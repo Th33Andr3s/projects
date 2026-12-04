@@ -42,6 +42,6 @@ El archivo de cada paquete trae otras librerías empaquetadas. Se anotan las que
 
 `assets/icons/favicon.ico` es la marca personal del titular, no un recurso de terceros.
 
-**Animaciones Lottie propias del proyecto, pendientes de confirmar.** Los tres archivos de `assets/lottie/` (`save_heart.json`, `loading_heart.json` y `end_hearts.json`) no tienen su origen registrado: el commit que los agregó (12e8e0d) no lo anota. Sus capas tienen nombres propios en snake_case y todas usan las mismas curvas de suavizado, lo que sugiere que se hicieron para el proyecto, pero no hay constancia. Hasta que el titular confirme su origen y su licencia no se declaran como propias.
+**Animaciones Lottie propias del proyecto.** Los tres archivos de `assets/lottie/` (`save_heart.json`, `loading_heart.json` y `end_hearts.json`) se hicieron para este proyecto: lo confirmó el titular el 2026-12-04 («1, son propios»). Están cubiertos por la licencia MIT del repositorio (`../LICENSE`).
 
 No hay otras imágenes ni sonidos de terceros. Las fotos del libro viven en Supabase y no forman parte del repositorio. En el código y los documentos no se encontró ningún otro recurso de terceros distinto de los anteriores.

@@ -81,4 +81,4 @@ materials_calculator/
 
 `materials.js` es un archivo de lógica importado desde `main.js`, como permite CLAUDE.md 2.5.
 
-Nota de la migración: el árbol del `PLAN.md` original decía «Sin carpeta `assets/`: no hay imágenes, iconos propios ni Lottie» y listaba `PLAN.md`. Después se agregó `assets/icons/favicon.ico` (sección «Actualización posterior» del plan) y el 2026-12-04 `CONTEXTO.md` y `docs/` reemplazaron a `PLAN.md`; el árbol de arriba muestra los archivos que hay hoy. El proyecto no tiene `tests/` ni `CREDITS.md`, que 2.5 pide (auditoría del repositorio del 2026-12-04); quedan fuera de esta migración.
+Nota de la migración: el árbol del `PLAN.md` original decía «Sin carpeta `assets/`: no hay imágenes, iconos propios ni Lottie» y listaba `PLAN.md`. Después se agregó `assets/icons/favicon.ico` (sección «Actualización posterior» del plan) y el 2026-12-04 `CONTEXTO.md` y `docs/` reemplazaron a `PLAN.md`; el árbol de arriba muestra los archivos que hay hoy. El proyecto no tiene `tests/` ni `CREDITS.md`, que 2.5 pide (auditoría del repositorio del 2026-12-04); quedan fuera de esta migración. `CREDITS.md` se agregó el 2026-12-04 (encargo 2, fase 1).
