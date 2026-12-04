@@ -1029,3 +1029,134 @@ test("pages with no graphics fields still convert (text only)", () => {
   assertEqual(result.markdown.startsWith("A paragraph of body text"), true);
   assertEqual(result.pagesWithoutGraphics, 0);
 });
+
+// A line of `text` centered on the page, as a title page does.
+function centeredItem(text, y, options = {}) {
+  const size = options.size ?? BODY_SIZE;
+  const width = text.length * size * AVERAGE_CHAR_WIDTH_RATIO;
+  return makeItem(text, y, { ...options, x: (PAGE_WIDTH - width) / 2 });
+}
+
+test("a centered first heading with the style of the sections is the title, above them (E-003)", () => {
+  const items = [
+    centeredItem("DOCUMENT TITLE", 740, { font: "bold_font" }),
+    makeItem("A. Research title", 700, { font: "bold_font" }),
+    centeredItem("Analysis of the picking process in a large center", 678, {
+      font: "bold_font",
+      size: 14,
+    }),
+    ...bodyLines(
+      ["Body line one of the section", "line two of the section."],
+      640,
+    ),
+    makeItem("B. Description", 580, { font: "bold_font" }),
+    ...bodyLines(["Body line one of the next section."], 550),
+  ];
+  assertEqual(
+    convert([makePage(1, items)]),
+    "# DOCUMENT TITLE\n\n## A. Research title\n\n" +
+      "### Analysis of the picking process in a large center\n\n" +
+      "Body line one of the section line two of the section.\n\n" +
+      "## B. Description\n\nBody line one of the next section.\n",
+  );
+});
+
+test("a first heading that is not centered is not a title (E-003)", () => {
+  const items = [
+    makeItem("A. First section", 740, { font: "bold_font" }),
+    ...bodyLines(["Body line one of the section."], 700),
+    makeItem("B. Second section", 640, { font: "bold_font" }),
+    ...bodyLines(["Body line one of the next section."], 600),
+  ];
+  assertEqual(
+    convert([makePage(1, items)]),
+    "# A. First section\n\nBody line one of the section.\n\n" +
+      "# B. Second section\n\nBody line one of the next section.\n",
+  );
+});
+
+test("a larger heading under a heading with no section label stays above it (E-003)", () => {
+  const items = [
+    makeItem("Chapter one", 740, { font: "bold_font" }),
+    makeItem("The long title of the chapter", 710, {
+      font: "bold_font",
+      size: 14,
+    }),
+    ...bodyLines(["Body line one of the chapter."], 670),
+  ];
+  assertEqual(
+    convert([makePage(1, items)]),
+    "## Chapter one\n\n# The long title of the chapter\n\n" +
+      "Body line one of the chapter.\n",
+  );
+});
+
+test("short centered lines are paragraphs of their own, and so is the line after them (E-004)", () => {
+  const wide = "w".repeat(74);
+  const items = [
+    centeredItem("Program of Industrial Engineering", 700),
+    centeredItem("Initial proposal for a degree project", 686),
+    makeItem(wide, 672, { x: (PAGE_WIDTH - wide.length * 6) / 2 }),
+    ...bodyLines(["Body line one of the", "text goes on."], 600),
+  ];
+  assertEqual(
+    convert([makePage(1, items)]),
+    "Program of Industrial Engineering\n\n" +
+      "Initial proposal for a degree project\n\n" + `${wide}\n\n` +
+      "Body line one of the text goes on.\n",
+  );
+});
+
+test("left-aligned short lines and full-width lines are still one paragraph (E-004)", () => {
+  const full = "f".repeat(78);
+  const items = [
+    ...bodyLines(["Short line one", "short line two"], 700),
+    ...bodyLines([full, full, "and the end"], 640),
+  ];
+  assertEqual(
+    convert([makePage(1, items)]),
+    `Short line one short line two\n\n${full} ${full} and the end\n`,
+  );
+});
+
+test("an indented first line that happens to end symmetric to its start is not centered (E-004)", () => {
+  const indent = 3 * BODY_SIZE;
+  const first = "f".repeat(66);
+  const items = [
+    makeItem(first, 700, { x: LEFT_MARGIN + indent }),
+    makeItem("and the paragraph goes on", 700 - LEADING),
+  ];
+  assertEqual(
+    convert([makePage(1, items)]),
+    `${first} and the paragraph goes on\n`,
+  );
+});
+
+test("a centered first heading that is bigger than the body keeps the level of its size (E-003)", () => {
+  const items = [
+    centeredItem("Small centered title", 740, { size: 14, font: "title_font" }),
+    ...bodyLines(["Body line one of the section."], 700),
+    makeItem("Bigger section", 640, { size: 16, font: "title_font" }),
+    ...bodyLines(["Body line one of the next section."], 600),
+  ];
+  assertEqual(
+    convert([makePage(1, items)]),
+    "## Small centered title\n\nBody line one of the section.\n\n" +
+      "# Bigger section\n\nBody line one of the next section.\n",
+  );
+});
+
+test("a line that goes on from a full line is not a centered line even if it sits at the middle (E-004)", () => {
+  const full = "f".repeat(70);
+  const short = "g".repeat(50);
+  const items = [
+    ...bodyLines([full, full, full], 700),
+    makeItem(short, 700 - 3 * LEADING, {
+      x: (PAGE_WIDTH - short.length * 6) / 2,
+    }),
+  ];
+  assertEqual(
+    convert([makePage(1, items)]),
+    `${full} ${full} ${full} ${short}\n`,
+  );
+});

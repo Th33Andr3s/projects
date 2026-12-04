@@ -63,6 +63,17 @@ export const MARGIN_ROUNDING_STEP = 2;
 // lines that the most common position has.
 export const MARGIN_MIN_SHARE = 0.2;
 
+// A line is centered on the page (a title page, a dedication) when the middle
+// of the line is within this share of the page width of the middle of the page
+// and it starts at least this many body sizes to the right of the leftmost line
+// of the page. A full-width line of justified text is symmetric too, but starts
+// at that edge (E-004). The tolerance is tight on purpose: a short indented
+// line can sit near the middle by chance, so the minimum distance is larger
+// than the indent of the first line of a paragraph (3.5 body sizes in the
+// book sample).
+export const CENTER_TOLERANCE_RATIO = 0.005;
+export const CENTERED_MIN_INDENT_RATIO = 4.5;
+
 // Header and footer bands, as a fraction of the page height.
 export const PAGE_EDGE_BAND_RATIO = 0.1;
 // A line is a repeated header or footer when it shows up in the band of at

@@ -13,6 +13,8 @@
 
 import {
   CALL_MAX_SIZE_RATIO,
+  CENTER_TOLERANCE_RATIO,
+  CENTERED_MIN_INDENT_RATIO,
   DEFAULT_LEADING_RATIO,
   FONT_HEADING_MAX_CHARS,
   FONT_HEADING_MAX_LINES,
@@ -431,6 +433,14 @@ function parseListMarker(text) {
   return null;
 }
 
+// A line centered on the page and clearly away from the left margin: a title
+// page line, not a justified line of body text (E-004).
+function isCenteredLine(line, pageWidth, margin, bodySize) {
+  const middle = (line.x + line.xEnd) / 2;
+  return line.x - margin >= CENTERED_MIN_INDENT_RATIO * bodySize &&
+    Math.abs(middle - pageWidth / 2) <= CENTER_TOLERANCE_RATIO * pageWidth;
+}
+
 // Marks, tables, captions and index entries are blocks of their own.
 function isStandalone(line) {
   return Boolean(line.kind || line.index);
@@ -574,16 +584,22 @@ function buildBlocks(pageLines, pages, stats, words) {
     const firstBlockOfPage = blocks.length;
     const margin = findLeftMargin(lines, stats.bodySize);
     const textWidth = findRightEdge(lines, stats.bodySize) - margin;
+    const pageWidth = pages[pageIndex].width;
+    const leftEdge = Math.min(...lines.map((line) => line.x));
+    const isCentered = (line) =>
+      isCenteredLine(line, pageWidth, leftEdge, stats.bodySize);
     const runs = classifyRuns(lines, stats);
 
     let current = null;
     let previousLine = null;
+    let previousWasCenteredOwn = false;
 
     for (const run of runs) {
       if (isStandalone(run.lines[0])) {
         blocks.push(buildStandaloneBlock(run.lines[0], pageNumber));
         current = null;
         previousLine = null;
+        previousWasCenteredOwn = false;
         continue;
       }
 
@@ -593,6 +609,7 @@ function buildBlocks(pageLines, pages, stats, words) {
           kind: run.headingKind,
           size: run.lines[0].size,
           fontId: run.lines[0].fontId,
+          centered: run.lines.length === 1 && isCentered(run.lines[0]),
           text: "",
           styles: [],
           page: pageNumber,
@@ -601,6 +618,7 @@ function buildBlocks(pageLines, pages, stats, words) {
         blocks.push(heading);
         current = null;
         previousLine = run.lines.at(-1);
+        previousWasCenteredOwn = false;
         continue;
       }
 
@@ -630,6 +648,11 @@ function buildBlocks(pageLines, pages, stats, words) {
         // rest of that line's block.
         const goesOnFromPrevious = current && gap <= paragraphGap &&
           !closesSentence && !previousIsShort;
+        // A centered line is a paragraph of its own, unless it merely goes on
+        // from a full line above, and so is the line that follows it (E-004).
+        const isCenteredOwn = isCentered(line) &&
+          (!goesOnFromPrevious || previousWasCenteredOwn);
+        const isOwnParagraph = isCenteredOwn || previousWasCenteredOwn;
         const startsDrawnBullet = !marker && line.startsWithEmptyItem &&
           !goesOnFromPrevious &&
           isBodySized(line.size, stats.bodySize) &&
@@ -637,7 +660,7 @@ function buildBlocks(pageLines, pages, stats, words) {
 
         const startsNewParagraph = !current || gap > paragraphGap ||
           previousStopsShort || previousIsShortIndentedItem ||
-          startsDrawnBullet ||
+          startsDrawnBullet || isOwnParagraph ||
           (current.type === "paragraph" && indented && closesSentence);
         // A letter ("s. f.") or a dash can also start a line that merely
         // wraps a sentence (E-005). With no sign of a new item (normal gap,
@@ -723,6 +746,7 @@ function buildBlocks(pageLines, pages, stats, words) {
           }
         }
         previousLine = line;
+        previousWasCenteredOwn = isCenteredOwn;
       }
     }
     turnIndentedParagraphsIntoList(blocks, firstBlockOfPage, margin, stats);
@@ -796,23 +820,55 @@ function tryJoinAcrossPages(blocks, line, pageNumber, stats, words) {
   return target;
 }
 
+// A heading with a section label ("A. Title", "2. Title") whose next block is
+// a bigger heading: the bigger one is the content of that section (the title
+// of the work in a proposal), not a title above it (E-003).
+function findNestedHeadings(blocks) {
+  const nested = new Set();
+  blocks.forEach((block, index) => {
+    const previous = blocks[index - 1];
+    if (
+      block.type === "heading" && previous?.type === "heading" &&
+      block.size > previous.size && !nested.has(previous) &&
+      /^(number|letter)$/u.test(parseListMarker(previous.text)?.kind ?? "")
+    ) {
+      nested.add(block);
+    }
+  });
+  return nested;
+}
+
 /**
  * Headings that are bigger than the body get the first levels, the biggest
  * being level 1. Headings that differ only by font come after them: bigger
  * size first, then the style that shows up first in the document.
+ *
+ * Two exceptions follow the order of the document (E-003). A first heading
+ * centered on the page, with the style of the sections that follow, is the
+ * title of the document: level 1, with the rest one level down. A bigger
+ * heading right under a heading with a section label is one level deeper than
+ * that heading.
  */
 function assignHeadingLevels(blocks) {
   const headings = blocks.filter((block) => block.type === "heading");
+  const nested = findNestedHeadings(blocks);
+  const ranked = headings.filter((block) => !nested.has(block));
+
+  const first = blocks[0];
+  const hasTitle = first?.type === "heading" && first.kind === "font" &&
+    first.centered && ranked.length > 1;
+  const titleOffset = hasTitle ? 1 : 0;
+  const rankedBelowTitle = hasTitle ? ranked.slice(1) : ranked;
 
   const sizedSizes = [
     ...new Set(
-      headings.filter((block) => block.kind === "sized")
+      rankedBelowTitle.filter((block) => block.kind === "sized")
         .map((block) => block.size),
     ),
   ].sort((a, b) => b - a);
 
   const fontStyles = [];
-  for (const block of headings) {
+  for (const block of rankedBelowTitle) {
     const key = `${block.size}|${block.fontId}`;
     if (
       block.kind === "font" && !fontStyles.some((style) => style.key === key)
@@ -823,14 +879,23 @@ function assignHeadingLevels(blocks) {
   // The sort is stable, so equal sizes keep the order of first appearance.
   fontStyles.sort((a, b) => b.size - a.size);
 
+  let previousHeading = null;
   for (const block of headings) {
-    const level = block.kind === "sized"
-      ? sizedSizes.indexOf(block.size) + 1
-      : sizedSizes.length + 1 +
+    let level;
+    if (hasTitle && block === first) {
+      level = 1;
+    } else if (nested.has(block)) {
+      level = previousHeading.level + 1;
+    } else if (block.kind === "sized") {
+      level = titleOffset + sizedSizes.indexOf(block.size) + 1;
+    } else {
+      level = titleOffset + sizedSizes.length + 1 +
         fontStyles.findIndex((style) =>
           style.key === `${block.size}|${block.fontId}`
         );
+    }
     block.level = Math.min(level, HEADING_MAX_LEVEL);
+    previousHeading = block;
   }
 }
 
