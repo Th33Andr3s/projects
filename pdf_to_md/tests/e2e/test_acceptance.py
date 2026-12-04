@@ -1654,5 +1654,56 @@ class UrlJoinNeighbours(PageCase):
         self.assertIn("https://www.ejemplo-sitio.org/uno/dos.", markdown)
 
 
+class UrlJoinNeighboursRound2(PageCase):
+    """E-009, vuelta 2: the neighbours of the corrected rule (lesson: test "joins" and "does not join" together)."""
+
+    def test_url_ending_in_a_hyphen_does_not_take_an_entry_that_starts_with_a_hyphenated_surname(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.two_page_document(
+            "Referencia: https://www.ejemplo-sitio.org/articulo-", "Garcia-Perez, J. (2020). Un titulo largo."))
+        self.assertIn("https://www.ejemplo-sitio.org/articulo-\n", markdown)
+        self.assertNotIn("articulo-Garcia", markdown)
+
+    def test_url_ending_in_a_slash_does_not_take_an_entry_that_starts_with_an_abbreviation(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.two_page_document(
+            "Referencia: https://www.ejemplo-sitio.org/articulo/", "Dr. Smith, J. (2020). Un titulo largo."))
+        self.assertIn("https://www.ejemplo-sitio.org/articulo/\n", markdown)
+        self.assertNotIn("articulo/Dr", markdown)
+
+    def test_url_cut_after_a_slash_goes_on_with_a_digit_piece_at_the_next_page(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.two_page_document(
+            "Referencia: https://www.ejemplo-sitio.org/articulo/", "2020/final.html"))
+        self.assertIn("https://www.ejemplo-sitio.org/articulo/2020/final.html", markdown)
+
+    def test_url_cut_after_a_query_sign_goes_on_with_a_lowercase_piece_at_the_next_page(self):
+        self.open()
+        markdown = self.markdown_of(pdf_factory.two_page_document(
+            "Referencia: https://www.ejemplo-sitio.org/ver?id=", "abc123"))
+        self.assertIn("https://www.ejemplo-sitio.org/ver?id=abc123", markdown)
+
+    def test_url_cut_after_a_slash_goes_on_with_a_single_uppercase_word(self):
+        # E-010: it joined before the fix of E-009 and does not now.
+        self.open()
+        markdown = self.markdown_of(pdf_factory.two_page_document(
+            "Fuente: https://es.wikipedia.org/wiki/", "Japon"))
+        self.assertIn("https://es.wikipedia.org/wiki/Japon", markdown)
+
+    def test_url_cut_after_a_query_sign_goes_on_with_an_uppercase_code_in_the_page(self):
+        # E-010 (same cause, inside a page).
+        self.open()
+        markdown = self.markdown_of(pdf_factory.url_document(
+            "Video: https://www.ejemplo-sitio.org/watch?v=", "Xy3QaB9"))
+        self.assertIn("https://www.ejemplo-sitio.org/watch?v=Xy3QaB9", markdown)
+
+    def test_a_complete_url_does_not_take_an_entry_whose_first_word_has_a_slash(self):
+        # E-011: "I/O" has a slash, so the rule of E-009 reads the entry as a URL piece.
+        self.open()
+        markdown = self.markdown_of(pdf_factory.two_page_document(
+            "Referencia: https://www.ejemplo-sitio.org/articulo/", "I/O Systems Inc. (2019). Un titulo largo."))
+        self.assertNotIn("articulo/I/O", markdown)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
