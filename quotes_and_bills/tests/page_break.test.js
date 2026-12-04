@@ -1,7 +1,6 @@
 // Extra tests written by QA (Violeta) for the phase 2 check of the project:
-// they pin things the first tests left loose. They are not listed in
-// tests/index.html yet (TEST_FILES), so `python tests/run_tests.py` does not
-// run them until Damian adds "./page_break.test.js" there.
+// they pin things the first tests left loose. They are listed in TEST_FILES
+// of tests/index.html, so `python tests/run_tests.py` runs them.
 //
 // 1. Where the PDF breaks the page. The architecture (section 10.5) lists
 //    "move BOTTOM_LIMIT" as a mutation the tests must catch, but a shift of
