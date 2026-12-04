@@ -6,7 +6,7 @@ Viene de las secciones «Cómo se calcula» y «Estructura de archivos del proye
 
 ## 1. Cómo se calcula
 
-Todo el cálculo vive en `js/materials.js`, funciones puras sin tocar la pantalla, para probarlas con valores conocidos. Las tablas de este apartado son los valores iniciales; están en ese archivo con su fuente anotada.
+Todo el cálculo vive en `js/materials.js`, funciones puras sin tocar la pantalla, para probarlas con valores conocidos. Las tablas de este apartado son los valores iniciales; están en ese archivo como valores de referencia habituales.
 
 ### 1.1 Muro
 - Área neta `= largo × alto − vanos`.
