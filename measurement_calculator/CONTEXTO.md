@@ -16,10 +16,10 @@ Una página para convertir un valor entre unidades de medida (longitud, masa, vo
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 3 del encargo 2: Damián implementa (arquitectura escrita por Thiago el 2026-12-04) |
+| Paso actual | Fase 3 del encargo 2: Violeta prueba lo que entregó Damián (12 commits, de 93d814f a 15e08ed) |
 | Vuelta | — |
 | «Va» pendiente | Ninguno |
-| Último agente lanzado | Damián |
+| Último agente lanzado | Violeta |
 | Fecha | 2026-12-04 |
 
 ## 3. Pendiente del titular
