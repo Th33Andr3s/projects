@@ -267,7 +267,7 @@ function format_money_field(input, name, allow_zero) {
 function select_node_text(node) {
   const range = document.createRange();
   range.selectNodeContents(node);
-  const selection = window.getSelection();
+  const selection = globalThis.getSelection();
   selection.removeAllRanges();
   selection.addRange(range);
 }

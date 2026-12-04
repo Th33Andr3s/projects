@@ -90,7 +90,7 @@ function random_between(minimum, maximum) {
 }
 
 function build_scene(THREE, canvas) {
-  const reduced_motion_query = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const reduced_motion_query = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
 
   // Las barras son rectángulos de colores suaves: no necesitan suavizado de bordes.
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: "low-power" });
@@ -100,7 +100,7 @@ function build_scene(THREE, canvas) {
   const camera = new THREE.PerspectiveCamera(CAMERA_FOV, 1, 0.1, 100);
   camera.position.z = CAMERA_Z;
 
-  const is_small = window.innerWidth < SMALL_SCREEN_WIDTH;
+  const is_small = globalThis.innerWidth < SMALL_SCREEN_WIDTH;
   const cluster_count = is_small ? CLUSTERS_SMALL_SCREEN : CLUSTERS_LARGE_SCREEN;
   const bars_per_cluster = is_small ? BARS_PER_CLUSTER_SMALL_SCREEN : BARS_PER_CLUSTER_LARGE_SCREEN;
 
@@ -218,9 +218,9 @@ function build_scene(THREE, canvas) {
   }
 
   function resize() {
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO));
+    const width = globalThis.innerWidth;
+    const height = globalThis.innerHeight;
+    renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, MAX_PIXEL_RATIO));
     renderer.setSize(width, height);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
@@ -242,7 +242,7 @@ function build_scene(THREE, canvas) {
     start_loop();
   });
 
-  window.addEventListener("resize", resize);
+  globalThis.addEventListener("resize", resize);
   // Pausa al ocultar la pestaña para no gastar batería.
   document.addEventListener("visibilitychange", () => (document.hidden ? stop_loop() : start_loop()));
   reduced_motion_query.addEventListener("change", () => {
