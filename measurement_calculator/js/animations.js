@@ -1,13 +1,13 @@
-// Animación de fondo: anillos con marcas finas, como diales de medición o el borde de una regla, que giran y suben
-// despacio detrás de la tarjeta y hacen un leve destello cada vez que cambia el resultado. Es solo decoración:
-// nunca bloquea ni retrasa nada de lo que hace la persona.
-//
-// Reglas de CLAUDE.md 2.10: bucle con requestAnimationFrame, tope de 30 cuadros por segundo, pixelRatio máximo
-// de 2, se ajusta al tamaño de la ventana, se pausa con la pestaña oculta y, con movimiento reducido, queda
-// como una imagen quieta.
-//
-// Three.js se carga con import() dentro de start_scene, no con un import estático arriba: si la CDN falla o el
-// navegador no tiene WebGL, la calculadora sigue funcionando igual y este archivo no la rompe.
+// Background animation: rings with fine tick marks, like measuring dials or the
+// edge of a ruler, that turn and slowly rise behind the card and flash slightly
+// every time the result changes. It is only decoration: it never blocks or
+// delays anything the person does. Rules of CLAUDE.md 2.10: loop with
+// requestAnimationFrame, cap of 30 frames per second, pixelRatio of 2 at most,
+// it adjusts to the window size, it pauses when the tab is hidden and, with
+// reduced motion, it stays as a still image. Three.js is loaded with import()
+// inside start_scene, not with a static import at the top: if the CDN fails or
+// the browser has no WebGL, the calculator keeps working the same and this file
+// does not break it.
 
 const MIN_FRAME_MILLISECONDS = 1000 / 30;
 const MAX_DELTA_SECONDS = 0.1;
@@ -18,10 +18,11 @@ const DIALS_LARGE_SCREEN = 7;
 
 const CAMERA_FOV = 60;
 const CAMERA_Z = 22;
-// Cuánto más grande que la pantalla es la zona donde viven los diales, y cuánta profundidad tiene
+// How much bigger than the screen the area where the dials live is, and how
+// deep it is
 const FIELD_MARGIN = 1.1;
 const FIELD_DEPTH = 6;
-// Tamaño de un dial (radio en unidades de la escena) y su velocidad de giro y de subida
+// Size of a dial (radius in scene units) and its turning and rising speed
 const MIN_DIAL_RADIUS = 2.5;
 const MAX_DIAL_RADIUS = 6;
 const MIN_SPIN = 0.04;
@@ -29,10 +30,11 @@ const MAX_SPIN = 0.14;
 const MAX_TILT = 0.55;
 const MIN_DRIFT = 0.008;
 const MAX_DRIFT = 0.025;
-// Un dial sube hasta salir por arriba (un poco más allá del borde, para que no desaparezca a la vista) y vuelve por abajo
+// A dial rises until it leaves through the top (a little past the edge, so it
+// does not vanish in plain sight) and comes back from below
 const WRAP_LIMIT = 1.25;
 
-// Las marcas: cada 6 grados una corta y cada 30 una larga
+// The tick marks: a short one every 6 degrees and a long one every 30
 const RING_SEGMENTS = 120;
 const TICK_COUNT = 60;
 const LONG_TICK_EVERY = 5;
@@ -41,18 +43,21 @@ const LONG_TICK_LENGTH = 0.13;
 
 const DIAL_COLOR = 0x5aa9ff;
 const BASE_OPACITY = 0.34;
-// Destello: sube a 1 al cambiar el resultado y se apaga solo, más rápido cuanto mayor es este número
+// Flash: rises to 1 when the result changes and fades out by itself, faster the
+// bigger this number is
 const FLASH_DECAY_PER_SECOND = 3;
 const FLASH_OPACITY = 0.5;
 const FLASH_SCALE = 0.05;
 const FLASH_WHITENING = 0.75;
-// Durante el destello los diales giran más rápido, como un dial que "salta" a la nueva medida
+// During the flash the dials turn faster, like a dial that "jumps" to the new
+// measure
 const FLASH_SPIN_BOOST = 1.6;
 
 let scene_state = null;
 let is_started = false;
 
-// Prepara la escena en el lienzo dado. Si algo falla, no pasa nada: la página se ve y funciona sin el fondo.
+// Sets up the scene on the given canvas. If something fails, nothing happens:
+// the page looks and works without the background.
 export async function start_scene(canvas) {
   if (is_started || !canvas) return;
   is_started = true;
@@ -64,12 +69,14 @@ export async function start_scene(canvas) {
   }
 }
 
-// Destello breve de los diales. Sin escena o con movimiento reducido no hace nada.
+// Brief flash of the dials. With no scene or with reduced motion it does
+// nothing.
 export function flash_scene() {
   if (scene_state) scene_state.flash();
 }
 
-// Un dial de radio 1: un anillo y las marcas hacia adentro. Todo en un solo conjunto de segmentos.
+// A dial of radius 1: a ring and the tick marks pointing inward. All in a
+// single set of segments.
 function make_dial_geometry(THREE) {
   const points = [];
   for (let index = 0; index < RING_SEGMENTS; index += 1) {
@@ -116,8 +123,9 @@ function build_scene(THREE, canvas) {
     "(prefers-reduced-motion: reduce)",
   );
 
-  // Las líneas finas se ven dentadas sin suavizado. En pantallas de alta densidad ya no se nota, y ahí el
-  // suavizado costaría memoria de más en los equipos justos, así que solo se activa en las de densidad normal.
+  // Thin lines look jagged without smoothing. On high-density screens it is no
+  // longer noticeable, and there smoothing would cost extra memory on modest
+  // devices, so it is only turned on for normal-density ones.
   const renderer = new THREE.WebGLRenderer({
     canvas,
     alpha: true,
@@ -133,7 +141,8 @@ function build_scene(THREE, canvas) {
   const geometry = make_dial_geometry(THREE);
   const base_color = new THREE.Color(DIAL_COLOR);
   const flash_color = new THREE.Color(0xffffff);
-  // Un solo material para todos los diales: así el destello los ilumina juntos con un solo cambio
+  // A single material for all the dials: this way the flash lights them up
+  // together with a single change
   const material = new THREE.LineBasicMaterial({
     color: DIAL_COLOR,
     transparent: true,
@@ -142,8 +151,9 @@ function build_scene(THREE, canvas) {
     blending: THREE.AdditiveBlending,
   });
 
-  // Cada dial es un grupo (posición, inclinación y tamaño) con las líneas dentro, que son las que giran.
-  // La posición se guarda en coordenadas de -1 a 1 y se convierte a la pantalla en resize().
+  // Each dial is a group (position, tilt and size) with the lines inside, which
+  // are the ones that turn. The position is stored in coordinates from -1 to 1
+  // and converted to the screen in resize().
   const dial_count = globalThis.innerWidth < SMALL_SCREEN_WIDTH
     ? DIALS_SMALL_SCREEN
     : DIALS_LARGE_SCREEN;
@@ -215,14 +225,15 @@ function build_scene(THREE, canvas) {
     renderer.render(scene, camera);
   }
 
-  // Con movimiento reducido se dibuja un solo cuadro quieto.
+  // With reduced motion a single still frame is drawn.
   function render_once() {
     render_frame(0);
   }
 
   function frame(now) {
     frame_id = requestAnimationFrame(frame);
-    // Se salta el cuadro si todavía no toca: así la animación corre a 30 cuadros por segundo como máximo.
+    // The frame is skipped if it is not yet time: this way the animation runs
+    // at 30 frames per second at most.
     const interval = now - last_render_time;
     if (interval < MIN_FRAME_MILLISECONDS - 2) return;
     last_render_time = now;
@@ -252,17 +263,20 @@ function build_scene(THREE, canvas) {
     half_height = Math.tan((CAMERA_FOV * Math.PI) / 360) * CAMERA_Z *
       FIELD_MARGIN;
     half_width = half_height * camera.aspect;
-    // En pantallas estrechas los diales se achican en proporción, para que no tapen todo el fondo
+    // On narrow screens the dials shrink in proportion, so they do not cover
+    // the whole background
     const size_factor = Math.min(1, camera.aspect);
     dials.forEach((dial) => {
       dial.base_scale = dial.radius * size_factor;
       place_dial(dial);
     });
-    // Si el bucle no está corriendo (movimiento reducido), se redibuja una vez con el nuevo tamaño.
+    // If the loop is not running (reduced motion), it is redrawn once with the
+    // new size.
     if (!frame_id) render_once();
   }
 
-  // Si el navegador pierde el contexto gráfico (memoria, cambio de tarjeta), se pausa y se retoma al volver.
+  // If the browser loses the graphics context (memory, graphics card change),
+  // it pauses and resumes on return.
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
     stop_loop();
@@ -273,7 +287,7 @@ function build_scene(THREE, canvas) {
   });
 
   globalThis.addEventListener("resize", resize);
-  // Pausa al ocultar la pestaña para no gastar batería.
+  // Pauses when the tab is hidden so it does not use up battery.
   document.addEventListener(
     "visibilitychange",
     () => (document.hidden ? stop_loop() : start_loop()),

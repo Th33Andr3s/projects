@@ -1,21 +1,24 @@
-// Tabla de magnitudes y unidades, y la conversión entre ellas. Es solo datos y matemática: no toca la pantalla.
-//
-// Cómo se convierte: cada magnitud tiene una unidad base y cada unidad sabe pasar un valor suyo a la base
-// (to_base) y de la base a ella (from_base). Convertir es llevar el valor a la base y de ahí a la unidad destino.
-// Las unidades proporcionales lo hacen con un factor; la temperatura, que no es proporcional (0 °C no es 0 °F),
-// con fórmulas propias. Agregar una unidad es agregar una línea a su magnitud.
-//
-// Los factores salen de la definición oficial de cada unidad (por ejemplo, 1 pulgada = 0,0254 m exactos).
-// Las claves de las magnitudes son las mismas que lleva cada pestaña en data-magnitude del index.html.
+// Table of magnitudes and units, and the conversion between them. It is only
+// data and math: it does not touch the screen. How it converts: each magnitude
+// has a base unit and each unit knows how to turn a value of its own into the
+// base (to_base) and from the base into itself (from_base). Converting is
+// taking the value to the base and from there to the target unit. Proportional
+// units do it with a factor; temperature, which is not proportional (0 °C is
+// not 0 °F), with its own formulas. Adding a unit is adding a line to its
+// magnitude. The factors come from the official definition of each unit (for
+// example, 1 inch = 0,0254 m exactly). The keys of the magnitudes are the same
+// ones each tab carries in data-magnitude in index.html.
 
 function capitalize(text) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-// Unidad proporcional: factor = cuántas unidades base vale una de ellas.
-// - singular y plural: para escribir la frase ("1 metro", "12 metros").
-// - symbol: lo que se ve junto al resultado; null si no hay un símbolo conocido (entonces se usa la palabra).
-// - name: cómo aparece en la lista; note: aclaración opcional que se añade entre paréntesis.
+// Proportional unit: factor = how many base units one of them is worth.
+// - singular and plural: to write the sentence ("1 metro", "12 metros").
+// - symbol: what is seen next to the result; null if there is no known symbol
+//   (then the word is used).
+// - name: how it appears in the list; note: an optional clarification added in
+//   parentheses.
 function unit(
   key,
   singular,
@@ -37,7 +40,8 @@ function unit(
   };
 }
 
-// Cómo se muestra la unidad en una lista desplegable: "Kilómetro (km)", "Gibibyte (GiB, ×1024)".
+// How the unit is shown in a dropdown list: "Kilómetro (km)", "Gibibyte (GiB,
+// ×1024)".
 export function get_unit_label(unit_item) {
   if (!unit_item.symbol) return unit_item.name;
   return `${unit_item.name} (${unit_item.symbol}${
@@ -45,7 +49,8 @@ export function get_unit_label(unit_item) {
   })`;
 }
 
-// Lo que se escribe junto a un número: el símbolo, o la palabra (en singular o plural) si no hay símbolo.
+// What is written next to a number: the symbol, or the word (in singular or
+// plural) if there is no symbol.
 export function get_unit_text(unit_item, amount) {
   if (unit_item.symbol) return unit_item.symbol;
   return Math.abs(amount) === 1 ? unit_item.singular : unit_item.plural;
@@ -55,8 +60,9 @@ export function get_unit_word(unit_item, amount) {
   return Math.abs(amount) === 1 ? unit_item.singular : unit_item.plural;
 }
 
-// Temperatura: la base es el kelvin. zero_tolerance limpia los residuos de la aritmética (por ejemplo 5e-14 en
-// lugar de 0 al pasar 32 °F a Celsius).
+// Temperature: the base is the kelvin. zero_tolerance cleans the residues of
+// the arithmetic (for example 5e-14 instead of 0 when passing 32 °F to
+// Celsius).
 const KELVIN_AT_ZERO_CELSIUS = 273.15;
 const TEMPERATURE_UNITS = [
   {
@@ -95,7 +101,8 @@ const TEMPERATURE_UNITS = [
   },
 ];
 
-// La fórmula de cada par de temperaturas, para mostrarla en lugar de una simple relación 1 a 1.
+// The formula of each pair of temperatures, to show it instead of a simple 1 to
+// 1 relation.
 export const TEMPERATURE_FORMULAS = {
   "celsius>fahrenheit": "°F = °C × 9/5 + 32",
   "fahrenheit>celsius": "°C = (°F − 32) × 5/9",
@@ -105,9 +112,12 @@ export const TEMPERATURE_FORMULAS = {
   "kelvin>fahrenheit": "°F = (K − 273,15) × 9/5 + 32",
 };
 
-// allows_negative: en la temperatura un valor negativo tiene sentido; en las demás magnitudes no.
-// default_from y default_to: el par más común, con el que se abre la magnitud la primera vez.
-// One line per unit keeps its columns (key, singular, plural, symbol, factor) readable.
+// allows_negative: in temperature a negative value makes sense; in the other
+// magnitudes it does not.
+// default_from and default_to: the most common pair, with which the magnitude
+// opens the first time.
+// One line per unit keeps its columns (key, singular, plural, symbol, factor)
+// readable.
 // deno-fmt-ignore
 export const MAGNITUDES = {
   length: {
@@ -187,12 +197,14 @@ export const MAGNITUDES = {
       unit("hour", "hora", "horas", "h", 3600),
       unit("day", "día", "días", "d", 86400),
       unit("week", "semana", "semanas", null, 604800),
-      // Un mes y un año no miden lo mismo siempre: en una conversión general se toman estas medidas fijas.
+      // A month and a year are not always the same length: in a general
+      // conversion these fixed measures are used.
       unit("month", "mes", "meses", null, 2592000, { name: "Mes de 30 días" }),
       unit("year", "año", "años", null, 31536000, { name: "Año de 365 días" }),
     ],
   },
-  // La base de la cocina es el mililitro. El gramo solo entra cuando hay un ingrediente (ver get_unit_list).
+  // The base of cooking is the milliliter. The gram only comes in when there is
+  // an ingredient (see get_unit_list).
   cooking: {
     allows_negative: false,
     default_from: "cup",
@@ -218,7 +230,8 @@ export const MAGNITUDES = {
       unit("foot_per_second", "pie por segundo", "pies por segundo", "ft/s", 0.3048),
     ],
   },
-  // Las unidades KB, MB, GB y TB son decimales (×1000); KiB, MiB, GiB y TiB son binarias (×1024).
+  // The units KB, MB, GB and TB are decimal (×1000); KiB, MiB, GiB and TiB are
+  // binary (×1024).
   data: {
     allows_negative: false,
     default_from: "gigabyte",
@@ -266,8 +279,9 @@ export const MAGNITUDES = {
   },
 };
 
-// Gramos por mililitro, aproximados. Las claves son los value de la lista de ingredientes del index.html.
-// Son promedios de referencia: la harina tamizada pesa menos y la compacta más.
+// Grams per milliliter, approximate. The keys are the value of the ingredient
+// list in index.html. They are reference averages: sifted flour weighs less and
+// packed flour more.
 export const INGREDIENT_DENSITIES = {
   water: 1.0,
   milk: 1.03,
@@ -281,12 +295,14 @@ export const INGREDIENT_DENSITIES = {
   cocoa: 0.5,
 };
 
-// El gramo de un ingrediente: como la base es el mililitro, un gramo ocupa 1 / densidad mililitros.
+// The gram of an ingredient: since the base is the milliliter, one gram takes
+// up 1 / density milliliters.
 function make_gram_unit(density) {
   return unit("gram", "gramo", "gramos", "g", 1 / density);
 }
 
-// Las unidades de una magnitud. En cocina, con un ingrediente elegido, se agrega el gramo.
+// The units of a magnitude. In cooking, with a chosen ingredient, the gram is
+// added.
 export function get_unit_list(magnitude_key, ingredient_key = "") {
   const units = MAGNITUDES[magnitude_key].units;
   const density = INGREDIENT_DENSITIES[ingredient_key];

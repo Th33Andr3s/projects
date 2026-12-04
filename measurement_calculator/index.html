@@ -20,10 +20,10 @@
     </head>
     
     <body>
-        <!-- Enlace para saltar directo al contenido con teclado -->
+        <!-- Link to jump straight to the content with the keyboard -->
         <a class="skip_link" href="#main_content">Ir al contenido</a>
 
-    <!-- Fondo animado: solo decoración, detrás de todo y sin recibir toques -->
+    <!-- Animated background: only decoration, behind everything and receiving no touches -->
     <canvas id="scene_canvas" aria-hidden="true"></canvas>
 
     <main id="main_content" class="page">
@@ -36,7 +36,7 @@
             <p class="page_subtitle">Convierte entre unidades al instante.</p>
             </header>
 
-        <!-- Magnitud. El valor de data-magnitude es la clave de esa magnitud en js/units.js -->
+        <!-- Magnitude. The value of data-magnitude is the key of that magnitude in js/units.js -->
         <div class="tabs" role="tablist" aria-label="Magnitud">
         <button id="tab_length" class="tab" type="button" role="tab" aria-selected="true" aria-controls="converter_panel"
             data-magnitude="length">
@@ -86,7 +86,7 @@
         </div>
 
         <div id="converter_panel" class="panel" role="tabpanel" aria-labelledby="tab_length">
-            <!-- Solo se ve en Cocina: con un ingrediente, el gramo entra entre las unidades -->
+            <!-- Only shown in Cocina: with an ingredient, the gram comes in among the units -->
             <div id="ingredient_field" class="field" hidden>
                 <label for="ingredient_select">Ingrediente</label>
                 <select id="ingredient_select">
@@ -151,7 +151,7 @@
             </div>
             </div>
 
-        <!-- Resultado: lo que la persona vino a buscar. Se anuncia a lectores de pantalla al cambiar -->
+        <!-- Result: what the person came looking for. It is announced to screen readers when it changes -->
         <div class="result" role="status">
             <p class="result_value">
                 <span id="result_number" class="result_number">3,28084</span>
@@ -167,7 +167,7 @@
             <i class="fa-regular fa-copy" aria-hidden="true"></i>
             <span id="copy_label">Copiar resultado</span>
             </button>
-            <!-- Avisa a lectores de pantalla cuando se copia -->
+            <!-- Warns screen readers when something is copied -->
             <p id="copy_status" class="visually_hidden" role="status"></p>
             </div>
 <footer class="copyright">

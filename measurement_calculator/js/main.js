@@ -1,5 +1,6 @@
-// Calculadora de medidas: pestañas de magnitud, conversión al instante, formato de números, copiar y memoria
-// de la última conversión. Las unidades y la conversión viven en units.js.
+// Measurement calculator: magnitude tabs, instant conversion, number format,
+// copying, and the memory of the last conversion. The units and the conversion
+// live in units.js.
 import { flash_scene, start_scene } from "./animations.js";
 import {
   convert_value,
@@ -20,12 +21,15 @@ const COPIED_MILLISECONDS = 2000;
 
 const NUMBER_LOCALE = "es";
 const RESULT_SIGNIFICANT_DIGITS = 6;
-// Al repetir lo que la persona escribió se conservan más cifras, para no alterar su número
+// When repeating what the person typed, more digits are kept, so their number
+// is not altered
 const ECHO_SIGNIFICANT_DIGITS = 15;
-// Fuera de este rango los números se muestran con exponente para que no se corten
+// Outside this range numbers are shown with an exponent so they do not get cut
+// off
 const EXPONENT_ABOVE = 1e15;
 const EXPONENT_BELOW = 1e-6;
-// Tolerancia al comparar con el cero absoluto, por los residuos de la aritmética decimal
+// Tolerance when comparing with absolute zero, because of the residues of
+// decimal arithmetic
 const ABSOLUTE_ZERO_TOLERANCE = 1e-9;
 const NUMBER_PATTERN = /^[+-]?(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?$/i;
 
@@ -50,7 +54,8 @@ const dom = {
 };
 dom.copy_icon = dom.copy_button.querySelector("i");
 
-// magnitude: la magnitud activa. pairs: el último par de unidades usado en cada magnitud.
+// magnitude: the active magnitude. pairs: the last pair of units used in each
+// magnitude.
 let state = {
   magnitude: DEFAULT_MAGNITUDE,
   value: DEFAULT_VALUE,
@@ -58,19 +63,20 @@ let state = {
   pairs: {},
 };
 let copied_timer = 0;
-// Último resultado mostrado: el fondo solo hace su destello cuando el resultado cambia de verdad
+// Last result shown: the background only flashes when the result really changes
 let last_result_text = "";
 
 // ---------------------------------------------------------------------------
-// Números: leer lo que se escribe y mostrar el resultado
+// Numbers: reading what is typed and showing the result
 // ---------------------------------------------------------------------------
 
-// Lee el valor escrito. La coma y el punto valen como decimal; si aparecen los dos, el último es el decimal y el
-// otro separa miles ("1.234,5" y "1,234.5" valen lo mismo); si un mismo signo se repite, separa miles.
-// Devuelve { is_empty }, { error } o { value }.
+// Reads the typed value. The comma and the dot both count as decimal; if both
+// appear, the last one is the decimal and the other separates thousands
+// ("1.234,5" and "1,234.5" are the same); if the same sign is repeated, it
+// separates thousands. Returns { is_empty }, { error } or { value }.
 function parse_number(text) {
   let cleaned = text.replace(/[\s  ]/g, "");
-  // Un signo o un punto solos son un número a medio escribir: no es un error todavía
+  // A lone sign or dot is a number half typed: it is not an error yet
   if (/^[+-]?[.,]?$/.test(cleaned)) return { is_empty: true };
 
   const commas = (cleaned.match(/,/g) || []).length;
@@ -97,8 +103,9 @@ function parse_number(text) {
   return { value };
 }
 
-// Hasta N cifras significativas, sin ceros de más, con separadores y coma decimal en español. Los números muy
-// grandes o muy pequeños llevan exponente ("1,23457e+21").
+// Up to N significant digits, with no extra zeros, with separators and a
+// decimal comma in Spanish. Very large or very small numbers carry an exponent
+// ("1,23457e+21").
 function format_number(value, significant_digits = RESULT_SIGNIFICANT_DIGITS) {
   if (value === 0) return "0";
   const absolute = Math.abs(value);
@@ -117,7 +124,7 @@ function format_number(value, significant_digits = RESULT_SIGNIFICANT_DIGITS) {
 }
 
 // ---------------------------------------------------------------------------
-// Memoria de la última conversión
+// Memory of the last conversion
 // ---------------------------------------------------------------------------
 
 function is_valid_pair(magnitude_key, ingredient_key, pair) {
@@ -128,7 +135,8 @@ function is_valid_pair(magnitude_key, ingredient_key, pair) {
     keys.includes(pair.from) && keys.includes(pair.to);
 }
 
-// Acepta solo valores válidos de lo guardado: si alguien lo editó a mano, se usan los iniciales.
+// Accepts only valid values from what was saved: if someone edited it by hand,
+// the initial ones are used.
 function sanitize_state(stored) {
   const ingredient = typeof stored?.ingredient === "string" &&
       stored.ingredient in INGREDIENT_DENSITIES
@@ -155,7 +163,8 @@ function sanitize_state(stored) {
   };
 }
 
-// El almacenamiento puede fallar (modo privado, bloqueado): la página funciona igual con lo inicial.
+// Storage can fail (private mode, blocked): the page works the same with the
+// initial values.
 function load_state() {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
@@ -169,12 +178,12 @@ function save_state() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
-    // Sin almacenamiento la última conversión solo dura mientras la página está abierta.
+    // Without storage the last conversion only lasts while the page is open.
   }
 }
 
 // ---------------------------------------------------------------------------
-// Pantalla
+// Screen
 // ---------------------------------------------------------------------------
 
 function fill_select(select, units, selected_key) {
@@ -188,8 +197,9 @@ function fill_select(select, units, selected_key) {
   select.value = selected_key;
 }
 
-// Llena las dos listas con las unidades de la magnitud activa. Si el par recordado ya no sirve (por ejemplo, era
-// el gramo y se quitó el ingrediente), se vuelve al par más común.
+// Fills the two lists with the units of the active magnitude. If the remembered
+// pair no longer works (for example, it was the gram and the ingredient was
+// removed), it goes back to the most common pair.
 function render_units() {
   const magnitude = MAGNITUDES[state.magnitude];
   const units = get_unit_list(state.magnitude, state.ingredient);
@@ -205,7 +215,8 @@ function render_tabs() {
   dom.tabs.forEach((tab) => {
     const is_active = tab.dataset.magnitude === state.magnitude;
     tab.setAttribute("aria-selected", String(is_active));
-    // Solo la pestaña activa entra en el orden de Tab; con las flechas se pasa a las demás.
+    // Only the active tab is in the Tab order; the arrow keys move to the
+    // others.
     tab.tabIndex = is_active ? 0 : -1;
     if (is_active) dom.panel.setAttribute("aria-labelledby", tab.id);
   });
@@ -219,7 +230,8 @@ function reset_copy_state() {
   dom.copy_status.textContent = "";
 }
 
-// Deja el resultado vacío. Si hay un mensaje, lo muestra bajo el campo de valor.
+// Leaves the result empty. If there is a message, it shows it below the value
+// field.
 function clear_result(message = "") {
   last_result_text = "";
   dom.result_number.textContent = "—";
@@ -232,7 +244,8 @@ function clear_result(message = "") {
   reset_copy_state();
 }
 
-// Avisa si el valor no tiene sentido en la magnitud: negativo donde no cabe, o por debajo del cero absoluto.
+// Warns if the value makes no sense in the magnitude: negative where it does
+// not fit, or below absolute zero.
 function get_range_error(magnitude, from_unit, value) {
   if (!magnitude.allows_negative && value < 0) {
     return "En esta magnitud el valor no puede ser negativo.";
@@ -255,7 +268,7 @@ function get_formula(from_unit, to_unit) {
   }`;
 }
 
-// Recalcula el resultado con lo que hay en pantalla y recuerda la conversión.
+// Recalculates the result with what is on screen and remembers the conversion.
 function update() {
   const magnitude = MAGNITUDES[state.magnitude];
   const units = get_unit_list(state.magnitude, state.ingredient);
@@ -285,7 +298,8 @@ function update() {
   }
 
   const result = convert_value(from_unit, to_unit, parsed.value);
-  // El resultado se redondea primero, y con ese número se decide si va en singular o plural
+  // The result is rounded first, and with that number it is decided whether it
+  // goes in singular or plural
   const rounded = Number(result.toPrecision(RESULT_SIGNIFICANT_DIGITS));
   const result_text = format_number(result);
   const verb = Math.abs(parsed.value) === 1 ? "equivale a" : "equivalen a";
@@ -307,7 +321,7 @@ function update() {
 }
 
 // ---------------------------------------------------------------------------
-// Copiar
+// Copying
 // ---------------------------------------------------------------------------
 
 function select_result_text() {
@@ -326,7 +340,7 @@ function show_copy_result(label, icon_class, status) {
   copied_timer = setTimeout(reset_copy_state, COPIED_MILLISECONDS);
 }
 
-// Se copia solo el número, tal como se ve, sin la unidad.
+// Only the number is copied, as it looks, without the unit.
 async function copy_result() {
   try {
     await navigator.clipboard.writeText(dom.result_number.textContent);
@@ -336,7 +350,8 @@ async function copy_result() {
       "Resultado copiado al portapapeles.",
     );
   } catch {
-    // El navegador no deja copiar (por ejemplo, página sin https): se deja el número seleccionado para copiarlo a mano.
+    // The browser does not allow copying (for example, a page without https):
+    // the number is left selected to copy it by hand.
     select_result_text();
     show_copy_result(
       "Copia a mano",
@@ -347,10 +362,11 @@ async function copy_result() {
 }
 
 // ---------------------------------------------------------------------------
-// Eventos
+// Events
 // ---------------------------------------------------------------------------
 
-// Cambia de magnitud: se guarda el par que se estaba usando y se abre el último par usado en la nueva.
+// Changes magnitude: the pair that was being used is saved and the last pair
+// used in the new one is opened.
 function select_magnitude(magnitude_key) {
   if (magnitude_key === state.magnitude) return;
   state.pairs[state.magnitude] = {
@@ -361,7 +377,7 @@ function select_magnitude(magnitude_key) {
   render_tabs();
   render_units();
   update();
-  // La pestaña activa siempre queda a la vista, aunque la fila esté desplazada
+  // The active tab always stays in view, even if the row is scrolled
   const active_tab = dom.tabs.find((tab) =>
     tab.dataset.magnitude === magnitude_key
   );
@@ -387,7 +403,8 @@ function handle_tab_keydown(event) {
 
 function handle_ingredient_change() {
   state.ingredient = dom.ingredient_select.value;
-  // Si se quita el ingrediente, el gramo desaparece de las listas y, si estaba elegido, se vuelve al par común
+  // If the ingredient is removed, the gram disappears from the lists and, if it
+  // was chosen, it goes back to the common pair
   const stored_pair = { from: dom.from_select.value, to: dom.to_select.value };
   state.pairs[state.magnitude] = stored_pair;
   render_units();
@@ -421,5 +438,6 @@ render_tabs();
 render_units();
 setup_events();
 update();
-// El fondo es decorativo: se prepara sin esperar y la calculadora ya funciona mientras carga.
+// The background is decorative: it is prepared without waiting and the
+// calculator already works while it loads.
 start_scene(document.getElementById("scene_canvas"));
