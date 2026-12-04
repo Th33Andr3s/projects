@@ -1,6 +1,6 @@
 # Arquitectura y sistema de diseño — Convertidor de PDF a Markdown
 
-Última actualización: 2026-12-04 (puesta al día de D-56: la web publicada y los criterios 5 y 6 de la fase 3, en el estado y en las secciones 6, 8.2, 8.5 y 10; antes, puesta al día de D-51: frases de antes de implementar en 5.2, 5.9, 6, 8.1 y 10, y árbol de la sección 3 con `tests/e2e/` y `docs/pruebas/`; antes, propuesta de la fase 3, D-50: fondo 3D con Three.js, con las respuestas D-42 a D-49; antes, pulido de D-38: sección 5.9 y resultado de la política de seguridad en la sección 6; antes, propuesta de la fase 2: lectura ampliada de pdf.js, formato, índice, imágenes, tablas y notas al pie; avisos de D-31 a D-33)
+Última actualización: 2026-12-04 (puesta al día de D-57: la prueba del libro en un celular al cierre de la fase 2, en las secciones 1, 8.5, 9 y 11; antes, puesta al día de D-56: la web publicada y los criterios 5 y 6 de la fase 3, en el estado y en las secciones 6, 8.2, 8.5 y 10; antes, puesta al día de D-51: frases de antes de implementar en 5.2, 5.9, 6, 8.1 y 10, y árbol de la sección 3 con `tests/e2e/` y `docs/pruebas/`; antes, propuesta de la fase 3, D-50: fondo 3D con Three.js, con las respuestas D-42 a D-49; antes, pulido de D-38: sección 5.9 y resultado de la política de seguridad en la sección 6; antes, propuesta de la fase 2: lectura ampliada de pdf.js, formato, índice, imágenes, tablas y notas al pie; avisos de D-31 a D-33)
 Estado: refleja la propuesta técnica y de diseño de la fase 1, aprobada el 2026-12-02 (D-07 en `02-decisiones-tecnicas.md`); la de la fase 2, aprobada el 2026-12-03 (D-24), con las respuestas del titular a sus dudas (D-25 a D-29 y D-31 a D-33); y la de la fase 3, aprobada el 2026-12-03 (D-50), con las respuestas del titular a sus dudas (D-42 a D-49). Las fases 1 y 2 están implementadas y cerradas (D-22 y D-37), y el pulido terminó (D-40); sus resultados medidos están en los informes de `pruebas/`. Los pasos 3.2 y 3.3 de la fase 3 están implementados (Damián, 2026-12-03) y Violeta dio por buenos los criterios 1 a 4 (`pruebas/2026-12-03-fase-3.md`). El titular publicó la web el 2026-12-04 y dio su visto bueno a los tres `.md` (criterio 5). Con la web publicada, informó de que la consola no da ningún error y confirmó que, en un celular, Copiar funcionó (criterio 6) y el fondo se quedó quieto mientras convertía (D-49). Sus palabras están en `../CONTEXTO.md`, y el resumen, en 8.2. Lo que este documento dice de la fase 3 es el diseño aprobado, y el código lo sigue salvo lo anotado en el informe de Damián (`--color_scene` se define como `var(--color_accent)`, que vale lo mismo que la tabla de 7.8).
 
 Fuentes: `01-plan-de-trabajo.md` (RF-01 a RF-16, RNF-01 a RNF-10), `02-decisiones-tecnicas.md` (D-01 a D-07, D-16, D-22, D-24 a D-29, D-31 a D-33, D-37 a D-40 y D-41 a D-51) y `../../CLAUDE.md`.
@@ -67,7 +67,7 @@ Comprobado el 2026-12-03 con sondas temporales fuera del repositorio, en Chrome 
 - Tiempo del libro (142 páginas) en escritorio, tres corridas: 446, 445 y 484 ms con solo texto; 772, 813 y 726 ms con la lectura ampliada.
 - Un PDF inventado de 30 páginas con una imagen de 8,7 megapíxeles en cada una: de 0,06 s a unos 5 s (5,3, 5,5 y 4,6 s). pdf.js decodifica las imágenes aunque la web no las use.
 
-No comprobado: el tiempo y la memoria en un celular, y la memoria que ocupan las imágenes dentro del hilo de lectura (sección 10).
+No medido: el tiempo y la memoria en un celular, y la memoria que ocupan las imágenes dentro del hilo de lectura (sección 10). Del celular consta lo que dijo el titular al cerrar la fase 2 (2026-12-03; criterio 5 de la fase 2, D-30 y D-37), con el libro de 142 páginas: «Fue muy rápido, menos de 5 segundos, la barra avanzo al 100» (`../CONTEXTO.md`, sección 2). No dijo si terminó completo o mostró el aviso; el criterio se cumple con cualquiera de los dos. No consta con qué celular ni navegador, y el tiempo es su apreciación, no una medición.
 
 ### Carga de Three.js (fase 3, D-50)
 
@@ -818,7 +818,7 @@ Comprobado el 2026-12-02 con un prototipo temporal de este lanzador, Chrome 158 
 
 ### 8.5 Lo que esta vía no cubre
 
-- **Un celular.** Chrome sin ventana en el computador no mide la memoria ni el tiempo de un teléfono. La lectura ampliada de la fase 2 cambia los dos: el criterio 5 de la fase 2 obliga a repetir la prueba del libro en un celular al cierre.
+- **Un celular.** Chrome sin ventana en el computador no mide la memoria ni el tiempo de un teléfono. La lectura ampliada de la fase 2 cambia los dos: por eso el criterio 5 de la fase 2 pedía repetir la prueba del libro en un celular al cierre (D-30). El titular la repitió el 2026-12-03, al cerrar la fase 2 (D-37); lo que dijo está en la sección 1, «Lectura ampliada».
 - **La pestaña de red** (RNF-01) y **la consola de la página real** (RNF-09): son revisiones aparte.
 - **Otros navegadores.** Solo se ejecuta en Chrome.
 - **El aviso al salir** (RF-07): lo muestra el navegador y exige una persona.
@@ -912,7 +912,7 @@ Alternativas descartadas en la fase 2:
 - **Tablas.** Por alineación del texto: confunde el diagrama de cajas de la muestra B con una tabla. Las dos vías a la vez: la más compleja, con los falsos positivos de la alineación.
 - **Guiones.** Quitar siempre el guion: 12 errores en el libro («espaciotiempo»). Dejarlo siempre: mismo resultado que la regla C en las muestras, pero una palabra partida de verdad («informa-ción») quedaría siempre con guion.
 
-Viabilidad de la fase 2 (guía C.5): **viable con condiciones**. Coste inicial, mensual y anual: 0. Condiciones: RF-10, RF-11, RF-14 y RF-15 siguen siendo aproximaciones, y el tiempo en un celular se vuelve a comprobar al cierre.
+Viabilidad de la fase 2 (guía C.5): **viable con condiciones**. Coste inicial, mensual y anual: 0. Condiciones: RF-10, RF-11, RF-14 y RF-15 siguen siendo aproximaciones, y el tiempo en un celular se vuelve a comprobar al cierre. Esa comprobación se hizo: el titular repitió el libro en un celular el 2026-12-03, al cerrar la fase 2 (D-37); lo que dijo está en la sección 1, «Lectura ampliada». El tiempo no se midió con reloj.
 
 ### Fase 3 (D-42 a D-50)
 
@@ -1005,7 +1005,7 @@ El titular respondió las cinco primeras el 2026-12-03. La sexta la responde el 
 | 3 | Figuras dibujadas: ¿qué se hace con el texto de dentro? | D-27: se conserva justo después de la marca, incluidos los números de los ejes |
 | 4 | Imagen sin pie de figura: ¿qué marca deja? | D-28: `[Imagen]` |
 | 5 | Página en la que no se pueden leer las imágenes ni las líneas: ¿aviso? | D-29: se convierte su texto y la web avisa |
-| 6 | ¿Se repite la prueba del libro en un celular al cierre de la fase 2? | Sí: lo exige el criterio 5 de la fase 2 del plan |
+| 6 | ¿Se repite la prueba del libro en un celular al cierre de la fase 2? | Sí: lo exige el criterio 5 de la fase 2 del plan (D-30). El titular la repitió al cerrar la fase 2 (D-37) |
 | 7 | Texto del aviso de D-29 cuando es una sola página | D-31: el singular, «En 1 página no se pudieron leer las imágenes ni las tablas»; con dos o más, el plural de D-29 |
 | 8 | Si en el mismo PDF coinciden el aviso de D-12 y el de D-29, ¿se muestran los dos o solo uno? | D-32: se muestran los dos |
 | 9 | Cuando coinciden los dos avisos, ¿van en un solo recuadro con dos líneas o en dos recuadros separados? | D-33: en un solo recuadro de aviso, cada frase en su línea; no cambia el HTML ni añade componentes |
