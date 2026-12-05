@@ -16,10 +16,10 @@ Una agenda personal: calendario de mes con eventos por día (título, hora, colo
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 4 del encargo 2: Damián implementa (arquitectura escrita por Thiago, commits 98590d5, d9a04a3, a964954 y 3bc4220) |
+| Paso actual | Fase 4 del encargo 2: Violeta prueba lo que entregó Damián |
 | Vuelta | — |
-| «Va» pendiente | Ninguno de la cadena; aparte, la línea de `CREDITS.md` del árbol de la arquitectura |
-| Último agente lanzado | Damián |
+| «Va» pendiente | Ninguno: primera vuelta automática si hay defectos |
+| Último agente lanzado | Violeta |
 | Fecha | 2026-12-04 |
 
 ## 3. Pendiente del titular
