@@ -1,5 +1,6 @@
-// Generador aleatorio: pestañas (Números, Lista, Dados y moneda), tirada con su animación, resultado grande, historial,
-// copiar y la memoria de los últimos valores. El azar y los textos viven en random_tools.js.
+// Random generator: tabs (Numbers, List, Dice and coin), the roll with its
+// animation, large result, history, copy and the memory of the last values. The
+// randomness and the texts live in random_tools.js.
 import { flash_scene, start_scene } from "./animations.js";
 import {
   create_random_source,
@@ -21,7 +22,8 @@ const ROLL_FRAME_MILLISECONDS = 70;
 const COPIED_MILLISECONDS = 2000;
 const ANNOUNCE_DELAY_MILLISECONDS = 50;
 const MAX_HISTORY = 50;
-// El texto de cada tirada del historial se acorta si es larguísimo (por ejemplo, 1.000 números)
+// The text of each roll in the history is shortened if it is very long (for
+// example, 1.000 numbers)
 const MAX_HISTORY_TEXT = 300;
 const MAX_SAVED_LIST_BYTES = 50 * 1024;
 const MANY_RESULTS = 12;
@@ -71,7 +73,8 @@ const dom = {
   action_buttons: [...document.querySelectorAll(".action_button")],
 };
 
-// La fuente de azar de verdad (crypto). Si el navegador no la tiene, no se sortea: nunca se cae a Math.random sin decirlo.
+// The real source of randomness (crypto). If the browser does not have it,
+// nothing is drawn: it never falls back to Math.random without saying so.
 let random_below = null;
 try {
   random_below = create_random_source(globalThis.crypto);
@@ -83,15 +86,17 @@ let current_tab = "numbers";
 let is_rolling = false;
 let roll_timer = 0;
 let roll_frame = 0;
-// El último resultado (para copiarlo) y el historial, de la tirada más reciente a la más vieja
+// The last result (to copy it) and the history, from the most recent roll to
+// the oldest
 let current_result = null;
 let history = [];
 
 // ---------------------------------------------------------------------------
-// Números y avisos
+// Numbers and warnings
 // ---------------------------------------------------------------------------
 
-// Puntos para los miles, como en Colombia: 1250 → "1.250". Se arma a mano para no depender del idioma del navegador.
+// Dots for thousands, as in Colombia: 1250 → "1.250". It is built by hand so it
+// does not depend on the browser's language.
 function format_count(count) {
   return String(count).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 }
@@ -100,13 +105,14 @@ function count_text(count, singular, plural) {
   return `${format_count(count)} ${count === 1 ? singular : plural}`;
 }
 
-// El valor entero de un campo; un campo vacío o con decimales da NaN o un número no entero, y la validación lo rechaza
+// The whole value of a field; an empty field or one with decimals gives NaN or
+// a non-integer number, and the validation rejects it
 function read_number(input) {
   return input.value.trim() === "" ? Number.NaN : Number(input.value);
 }
 
-// Lo que se avisa a lectores de pantalla, con un momento de pausa para que se vuelva a leer aunque el texto sea igual
-// al anterior
+// What is announced to screen readers, with a moment of pause so it is read
+// again even if the text is the same as the previous one
 function announce(message) {
   dom.live_status.textContent = "";
   setTimeout(
@@ -125,7 +131,7 @@ function hide_warning() {
 }
 
 // ---------------------------------------------------------------------------
-// Memoria de los últimos valores
+// Memory of the last values
 // ---------------------------------------------------------------------------
 
 function is_number_field(value) {
@@ -140,7 +146,8 @@ function is_history_entry(entry) {
     entry.text.length <= MAX_HISTORY_TEXT + 1;
 }
 
-// Acepta solo valores válidos de lo guardado: si alguien lo editó a mano, se usan los iniciales campo por campo.
+// It accepts only valid values from what was saved: if someone edited it by
+// hand, the initial ones are used field by field.
 function load_state() {
   const state = {};
   try {
@@ -181,12 +188,13 @@ function load_state() {
       );
     }
   } catch {
-    // Sin almacenamiento, o con datos dañados, se usan los valores iniciales.
+    // Without storage, or with damaged data, the initial values are used.
   }
   return state;
 }
 
-// El almacenamiento puede fallar (modo privado, bloqueado): la página funciona igual, solo que sin recordar nada.
+// Storage can fail (private mode, blocked): the page works the same, only
+// without remembering anything.
 function save_state() {
   const list_text = dom.list_input.value;
   const state = {
@@ -216,14 +224,16 @@ function save_state() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
-    // Sin almacenamiento los valores solo duran mientras la página está abierta.
+    // Without storage the values only last while the page is open.
   }
 }
 
 // ---------------------------------------------------------------------------
-// Qué se sortea en cada acción: valida las opciones y devuelve { error } o { label, detail, compute, finish }.
-// compute(source) calcula el resultado con la fuente de azar que se le dé (la real, o la de adorno de la animación);
-// finish(resultado) (opcional) se llama cuando el resultado de verdad ya se mostró.
+// What is drawn in each action: it validates the options and returns { error }
+// or { label, detail, compute, finish }. compute(source) calculates the result
+// with the source of randomness it is given (the real one, or the decorative
+// one of the animation); finish(result) (optional) is called when the real
+// result has already been shown.
 // ---------------------------------------------------------------------------
 
 function prepare_numbers() {
@@ -238,7 +248,7 @@ function prepare_numbers() {
   });
   if (validation.error) return { error: validation.error };
   const { minimum, maximum } = validation;
-  // Si el mínimo estaba por encima del máximo, los campos quedan en su orden
+  // If the minimum was above the maximum, the fields are left in their order
   dom.numbers_minimum.value = String(minimum);
   dom.numbers_maximum.value = String(maximum);
   const range_text = `entre ${minimum} y ${maximum}${
@@ -297,7 +307,8 @@ function prepare_pick() {
     }),
     finish: (result) => {
       if (!remove_picked) return;
-      // Se quita la primera aparición de cada elegido y la lista se vuelve a escribir, un elemento por línea
+      // The first appearance of each picked item is removed and the list is
+      // written again, one item per line
       const remaining = [...items];
       result.values.forEach((value) =>
         remaining.splice(remaining.indexOf(value), 1)
@@ -391,7 +402,7 @@ const ACTIONS = {
 };
 
 // ---------------------------------------------------------------------------
-// Resultado
+// Result
 // ---------------------------------------------------------------------------
 
 function make_element(tag, class_name, text) {
@@ -412,7 +423,8 @@ function make_chips(values) {
   return list;
 }
 
-// Dibuja el resultado en letras grandes: según lo que se sorteó, fichas, una lista numerada o una columna por equipo
+// Draws the result in large letters: depending on what was drawn, chips, a
+// numbered list or one column per team
 function render_result(result) {
   const content = dom.result_content;
   content.replaceChildren();
@@ -449,7 +461,8 @@ function render_result(result) {
   content.hidden = false;
 }
 
-// Mientras dura la tirada, los valores van cambiando en un solo texto (aria-hidden: solo cuenta el resultado final)
+// While the roll lasts, the values keep changing in a single text (aria-hidden:
+// only the final result counts)
 function render_rolling(result) {
   const fake = make_element(
     "p",
@@ -479,7 +492,7 @@ function show_result(result, detail) {
 }
 
 // ---------------------------------------------------------------------------
-// Historial
+// History
 // ---------------------------------------------------------------------------
 
 function two_digits(value) {
@@ -524,10 +537,11 @@ function add_to_history(label, result) {
 }
 
 // ---------------------------------------------------------------------------
-// Tirada
+// Roll
 // ---------------------------------------------------------------------------
 
-// Fuente de azar solo para la animación (los valores que se ven cambiar): nunca decide el resultado
+// Source of randomness only for the animation (the values that are seen
+// changing): it never decides the result
 function visual_source(limit) {
   return Math.floor(Math.random() * limit);
 }
@@ -569,9 +583,10 @@ function perform(action_id) {
     finish_roll(prepared, result);
     return;
   }
-  // La tirada dura unas décimas de segundo: los botones quedan desactivados y el resultado solo se muestra, se anuncia y
-  // se guarda al terminar. El final lo marca un temporizador (no se retrasa si la pestaña se oculta); los cuadros de la
-  // animación, el bucle de dibujo.
+  // The roll lasts a few tenths of a second: the buttons are disabled and the
+  // result is only shown, announced and saved at the end. The end is marked by
+  // a timer (it is not delayed if the tab is hidden); the frames of the
+  // animation, by the draw loop.
   is_rolling = true;
   set_buttons_disabled(true);
   let last_frame = 0;
@@ -590,7 +605,7 @@ function perform(action_id) {
 }
 
 // ---------------------------------------------------------------------------
-// Copiar y borrar
+// Copy and delete
 // ---------------------------------------------------------------------------
 
 const copy_icon = dom.copy_button.querySelector("i");
@@ -616,7 +631,8 @@ async function handle_copy() {
     );
     flash_scene();
   } catch {
-    // El navegador no deja copiar (por ejemplo, página sin https): se muestra el texto seleccionado para copiarlo a mano
+    // The browser does not allow copying (for example, a page without https):
+    // the text is shown selected so it can be copied by hand
     dom.copy_fallback_text.value = text;
     dom.copy_fallback.hidden = false;
     dom.copy_fallback_text.focus();
@@ -660,7 +676,7 @@ function handle_clear_history() {
 }
 
 // ---------------------------------------------------------------------------
-// Pestañas
+// Tabs
 // ---------------------------------------------------------------------------
 
 function select_tab(tab_name) {
@@ -668,7 +684,8 @@ function select_tab(tab_name) {
   dom.tabs.forEach((tab) => {
     const is_active = tab.dataset.tab === tab_name;
     tab.setAttribute("aria-selected", String(is_active));
-    // Solo la pestaña activa entra en el orden de Tab; con las flechas se pasa a las otras.
+    // Only the active tab enters the Tab order; the arrow keys move to the
+    // others.
     tab.tabIndex = is_active ? 0 : -1;
   });
   TABS.forEach((name) => (dom.panels[name].hidden = name !== tab_name));
@@ -694,7 +711,7 @@ function handle_tab_keydown(event) {
 }
 
 // ---------------------------------------------------------------------------
-// Lista y botón de números
+// List and numbers button
 // ---------------------------------------------------------------------------
 
 function update_list_count() {
@@ -705,7 +722,7 @@ function update_list_count() {
   );
 }
 
-// "Sacar número" o "Sacar números" según la cantidad
+// "Sacar número" or "Sacar números" depending on the amount
 function update_draw_label() {
   dom.draw_numbers_label.textContent = read_number(dom.numbers_count) > 1
     ? "Sacar números"
@@ -713,7 +730,7 @@ function update_draw_label() {
 }
 
 // ---------------------------------------------------------------------------
-// Eventos
+// Events
 // ---------------------------------------------------------------------------
 
 function setup_events() {
@@ -728,7 +745,7 @@ function setup_events() {
     )
   );
 
-  // Enter en un campo dispara la acción principal de su pestaña
+  // Enter in a field triggers the main action of its tab
   document.querySelectorAll("[data-enter]").forEach((field) => {
     field.addEventListener("keydown", (event) => {
       if (event.key !== "Enter") return;
@@ -737,7 +754,7 @@ function setup_events() {
     });
   });
 
-  // Los campos y casillas se recuerdan al cambiar
+  // The fields and checkboxes are remembered when they change
   document.querySelectorAll("input, select, textarea").forEach((field) => {
     field.addEventListener(
       field.type === "checkbox" || field.tagName === "SELECT"
@@ -789,5 +806,6 @@ if (!random_below) {
   );
   set_buttons_disabled(true);
 }
-// El fondo es decorativo: se prepara sin esperar y el generador ya funciona mientras carga.
+// The background is decorative: it is set up without waiting and the generator
+// already works while it loads.
 start_scene(document.getElementById("scene_canvas"));

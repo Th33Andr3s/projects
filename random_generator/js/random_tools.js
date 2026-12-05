@@ -1,18 +1,24 @@
-// Azar justo: funciones puras que reciben la fuente de azar como parámetro (una función random_below(limit) que devuelve
-// un entero entre 0 y limit − 1), para probarlas con una fuente fija y para que main.js les pase la de crypto.
+// Fair randomness: pure functions that receive the source of randomness as a
+// parameter (a function random_below(limit) that returns an integer from 0 to
+// limit − 1), so they can be tested with a fixed source and so main.js can pass
+// them the one from crypto.
 
 const MIN_NUMBER = -1000000000;
 const MAX_NUMBER = 1000000000;
 const MAX_COUNT = 1000;
-// Hasta este tamaño de rango, "sin repetir" se resuelve mezclando el rango entero, que nunca se queda dando vueltas;
-// con rangos más grandes la cantidad (máximo 1.000) es siempre menos de la mitad del rango y basta sacar y descartar
+// Up to this range size, "without repeating" is solved by shuffling the whole
+// range, which never keeps going around; with larger ranges the amount (1.000
+// at most) is always less than half of the range and it is enough to draw and
+// discard
 const MAX_SHUFFLED_RANGE = 2000;
 const UINT32_RANGE = 2 ** 32;
 const COIN_SIDES = ["Cara", "Sello"];
 
-// La fuente de azar del sistema (crypto.getRandomValues). Cada número se saca por rechazo: se descartan los valores
-// del "sobrante" que harían que unos salieran más que otros, así todos tienen exactamente la misma probabilidad.
-// Lanza un error si el navegador no tiene crypto: no se cae a Math.random sin decirlo.
+// The system's source of randomness (crypto.getRandomValues). Each number is
+// drawn by rejection: the values of the "remainder" that would make some come
+// out more than others are discarded, so all of them have exactly the same
+// probability. It throws an error if the browser has no crypto: it does not
+// fall back to Math.random without saying so.
 export function create_random_source(crypto_source) {
   if (!crypto_source || typeof crypto_source.getRandomValues !== "function") {
     throw new Error("No hay generador de azar seguro");
@@ -30,15 +36,16 @@ export function create_random_source(crypto_source) {
 }
 
 // ---------------------------------------------------------------------------
-// Números
+// Numbers
 // ---------------------------------------------------------------------------
 
 function format_integer(value) {
   return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 }
 
-// Revisa las opciones de Números antes de sortear. Si el mínimo es mayor que el máximo, se intercambian solos.
-// Devuelve { error, minimum, maximum }; error es null si todo está bien.
+// Checks the Numbers options before drawing. If the minimum is greater than the
+// maximum, they are swapped by themselves. It returns { error, minimum, maximum
+// }; error is null if everything is fine.
 export function validate_numbers({ minimum, maximum, count, unique }) {
   if (!Number.isInteger(minimum) || !Number.isInteger(maximum)) {
     return { error: "El mínimo y el máximo deben ser números enteros." };
@@ -73,8 +80,9 @@ export function validate_numbers({ minimum, maximum, count, unique }) {
   return { error: null, minimum: low, maximum: high };
 }
 
-// Mezcla de Fisher-Yates: desde el final, cada elemento se intercambia con uno al azar entre los que quedan, lo que da
-// todas las permutaciones con la misma probabilidad. Devuelve una lista nueva.
+// Fisher-Yates shuffle: from the end, each element is swapped with a random one
+// among those that remain, which gives all the permutations the same
+// probability. It returns a new list.
 export function shuffle(items, random_below) {
   const result = [...items];
   for (let index = result.length - 1; index > 0; index -= 1) {
@@ -84,7 +92,8 @@ export function shuffle(items, random_below) {
   return result;
 }
 
-// Números enteros al azar entre minimum y maximum, ya validados (ver validate_numbers)
+// Random integers between minimum and maximum, already validated (see
+// validate_numbers)
 export function random_integers(
   minimum,
   maximum,
@@ -114,11 +123,12 @@ export function random_integers(
 }
 
 // ---------------------------------------------------------------------------
-// Lista
+// List
 // ---------------------------------------------------------------------------
 
-// Un elemento por línea; si no hay ningún salto de línea, también se separa por comas o puntos y coma. Los espacios de los
-// bordes y las líneas vacías se ignoran; los repetidos se conservan.
+// One item per line; if there is no line break at all, it is also split by
+// commas or semicolons. The spaces at the edges and the empty lines are
+// ignored; repeated items are kept.
 export function parse_list(text) {
   const normalized = text.replace(/\r\n?/g, "\n");
   const parts = normalized.includes("\n")
@@ -127,12 +137,13 @@ export function parse_list(text) {
   return parts.map((part) => part.trim()).filter((part) => part !== "");
 }
 
-// Elige `count` elementos distintos de la lista, en el orden en que salieron
+// Picks `count` different items from the list, in the order they came out
 export function pick_items(items, count, random_below) {
   return shuffle(items, random_below).slice(0, count);
 }
 
-// Reparte la lista en equipos: se mezcla y se reparte en orden, así los tamaños difieren a lo sumo en uno
+// Splits the list into teams: it is shuffled and dealt in order, so the sizes
+// differ by one at most
 export function split_into_teams(items, team_count, random_below) {
   const teams = Array.from({ length: team_count }, () => []);
   shuffle(items, random_below).forEach((item, index) =>
@@ -142,7 +153,7 @@ export function split_into_teams(items, team_count, random_below) {
 }
 
 // ---------------------------------------------------------------------------
-// Dados y moneda
+// Dice and coin
 // ---------------------------------------------------------------------------
 
 export function roll_dice(count, faces, random_below) {
@@ -155,11 +166,12 @@ export function flip_coins(count, random_below) {
 }
 
 // ---------------------------------------------------------------------------
-// Textos
+// Texts
 // ---------------------------------------------------------------------------
 
-// El resultado como texto: lo que se copia y, con los saltos de línea cambiados por " / ", lo que va al historial.
-// result es { kind, ... } con kind "numbers", "pick", "shuffle", "teams", "dice" o "coins".
+// The result as text: what is copied and, with the line breaks changed to " /
+// ", what goes to the history. result is { kind, ... } with kind "numbers",
+// "pick", "shuffle", "teams", "dice" or "coins".
 export function format_result(result) {
   switch (result.kind) {
     case "numbers":

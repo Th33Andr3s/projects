@@ -1,10 +1,10 @@
-/* Estilo sobrio: fondo oscuro neutro con un solo acento verde esmeralda; el color de atención solo marca los avisos; el foco es ámbar para no confundirse con el acento. */
+/* Sober style: dark neutral background with a single emerald green accent; the attention color only marks warnings; the focus is amber so it is not confused with the accent. */
 :root {
   --color_background: #0f1720;
   --color_background_glow: #0b3b2c;
   --color_card: #17212c;
   --color_card_edge: #263443;
-  /* Borde de los controles (campos, listas y botones): más claro que el de la tarjeta para que se distingan bien */
+  /* Border of the controls (fields, lists and buttons): lighter than the card's so they stand out well */
   --color_control_edge: #6a8094;
   --color_field: #0f1720;
   --color_chip: #202d3b;
@@ -18,7 +18,7 @@
   --radius: 16px;
   --font_ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font_code: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", monospace;
-  /* Hace que las listas desplegables y las barras de desplazamiento nativas también salgan oscuras */
+  /* Makes the dropdown lists and the native scroll bars come out dark too */
   color-scheme: dark;
 }
 
@@ -30,7 +30,7 @@
   padding: 0;
 }
 
-/* El atributo hidden siempre gana, aunque otra regla defina display */
+/* The hidden attribute always wins, even if another rule sets display */
 [hidden] {
   display: none !important;
 }
@@ -62,7 +62,7 @@ body {
   top: 16px;
 }
 
-/* Texto solo para lectores de pantalla */
+/* Text for screen readers only */
 .visually_hidden {
   position: absolute;
   width: 1px;
@@ -72,7 +72,7 @@ body {
   white-space: nowrap;
 }
 
-/* Lienzo 3D de fondo: decorativo, nunca recibe toques */
+/* 3D background canvas: decorative, it never receives touches */
 #scene_canvas {
   position: fixed;
   inset: 0;
@@ -88,7 +88,7 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;
-  /* La columna nunca pasa del ancho de la pantalla: así, un contenido ancho no estira la página en celular */
+  /* The column never goes past the screen width: this way, wide content does not stretch the page on a phone */
   grid-template-columns: minmax(0, 1fr);
   place-items: start center;
   padding: 24px 16px;
@@ -132,7 +132,7 @@ label {
   font-weight: 600;
 }
 
-/* Pestañas: tres del mismo ancho, con el icono junto al nombre */
+/* Tabs: three of the same width, with the icon next to the name */
 .tabs {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -169,7 +169,7 @@ label {
   background: var(--color_accent);
 }
 
-/* Opciones de cada pestaña */
+/* Options of each tab */
 .panel {
   display: grid;
   gap: 12px;
@@ -188,7 +188,7 @@ select,
   min-height: 48px;
   padding: 10px 14px;
   font: inherit;
-  /* 16px evita que iOS haga zoom al enfocar el campo */
+  /* 16px keeps iOS from zooming when the field is focused */
   font-size: 1rem;
   color: var(--color_text);
   background: var(--color_field);
@@ -224,7 +224,7 @@ select {
   color: var(--color_text_muted);
 }
 
-/* Casillas: cada opción mide al menos 48 px de alto para tocarla con el dedo */
+/* Checkboxes: each option is at least 48 px tall so it can be tapped with a finger */
 .options_row {
   display: flex;
   flex-wrap: wrap;
@@ -249,7 +249,7 @@ select {
   cursor: pointer;
 }
 
-/* Botones */
+/* Buttons */
 .button {
   min-height: 48px;
   display: inline-flex;
@@ -337,7 +337,7 @@ select {
   color: var(--color_error);
 }
 
-/* Resultado: grande, centrado y legible desde lejos */
+/* Result: large, centered and readable from afar */
 .result {
   margin-top: 20px;
 }
@@ -388,7 +388,7 @@ select {
   border-radius: 16px;
 }
 
-/* Muchos resultados: más chicos para que quepan */
+/* Many results: smaller so they fit */
 .chips.is_many {
   gap: 6px;
 }
@@ -444,7 +444,7 @@ select {
   overflow-wrap: anywhere;
 }
 
-/* Mientras dura la tirada: los valores van cambiando en un solo texto */
+/* While the roll lasts: the values keep changing in a single text */
 .result_fake {
   font-size: clamp(1.6rem, 8vw, 2.6rem);
   font-weight: 700;
@@ -469,7 +469,7 @@ select {
   margin-top: 12px;
 }
 
-/* Historial */
+/* History */
 .history {
   margin-top: 16px;
   border-top: 1px solid var(--color_card_edge);
@@ -512,7 +512,7 @@ select {
   margin-top: 8px;
 }
 
-/* Foco siempre visible con teclado */
+/* Focus always visible with the keyboard */
 .tab:focus-visible,
 .button:focus-visible,
 input:focus-visible,
@@ -525,7 +525,7 @@ select:focus-visible,
   outline-offset: 2px;
 }
 
-/* Pantallas bajas (portátiles, celulares): menos aire */
+/* Short screens (laptops, phones): less spacing */
 @media (max-height: 880px) {
   .page {
     padding-block: 12px;
@@ -544,7 +544,7 @@ select:focus-visible,
   }
 }
 
-/* Pantallas muy angostas: menos relleno lateral */
+/* Very narrow screens: less side padding */
 @media (max-width: 380px) {
   .page {
     padding-inline: 8px;
@@ -561,7 +561,7 @@ select:focus-visible,
   }
 }
 
-/* Movimiento reducido: sin transiciones */
+/* Reduced motion: no transitions */
 @media (prefers-reduced-motion: reduce) {
   .tab,
   .button {
@@ -573,7 +573,7 @@ select:focus-visible,
   }
 }
 
-/* Derechos de autor: una línea discreta al pie de la tarjeta */
+/* Copyright: a discreet line at the foot of the card */
 .copyright {
   margin-top: 12px;
   font-size: 0.8rem;
