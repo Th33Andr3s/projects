@@ -1,10 +1,10 @@
-/* Estilo sobrio: fondo oscuro neutro con un solo acento coral. El rojo solo marca lo vencido y la prioridad alta (siempre con texto); el verde, "Nada pendiente"; el foco es cian para no confundirse con el acento. */
+/* Sober style: dark neutral background with a single coral accent. Red only marks what is overdue and high priority (always with text); green, "Nada pendiente"; the focus is cyan so it is not confused with the accent. */
 :root {
   --color_background: #0f1720;
   --color_background_glow: #4a2410;
   --color_card: #17212c;
   --color_card_edge: #263443;
-  /* Borde de los controles (campos, listas y botones): más claro que el de la tarjeta para que se distingan bien */
+  /* Border of the controls (fields, lists and buttons): lighter than the card's so they stand out well */
   --color_control_edge: #6a8094;
   --color_field: #0f1720;
   --color_chip: #202d3b;
@@ -18,7 +18,7 @@
   --color_error: #fda4af;
   --radius: 16px;
   --font_ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  /* Hace que las listas desplegables, el selector de fecha y las barras de desplazamiento nativas también salgan oscuros */
+  /* Makes the dropdown lists, the date picker and the native scroll bars come out dark too */
   color-scheme: dark;
 }
 
@@ -30,7 +30,7 @@
   padding: 0;
 }
 
-/* El atributo hidden siempre gana, aunque otra regla defina display */
+/* The hidden attribute always wins, even if another rule sets display */
 [hidden] {
   display: none !important;
 }
@@ -62,7 +62,7 @@ body {
   top: 16px;
 }
 
-/* Texto solo para lectores de pantalla */
+/* Text for screen readers only */
 .visually_hidden {
   position: absolute;
   width: 1px;
@@ -72,7 +72,7 @@ body {
   white-space: nowrap;
 }
 
-/* Lienzo 3D de fondo: decorativo, nunca recibe toques */
+/* 3D background canvas: decorative, it never receives touches */
 #scene_canvas {
   position: fixed;
   inset: 0;
@@ -88,7 +88,7 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;
-  /* La columna nunca pasa del ancho de la pantalla: así, un contenido ancho no estira la página en celular */
+  /* The column never goes past the screen width: this way, wide content does not stretch the page on a phone */
   grid-template-columns: minmax(0, 1fr);
   place-items: start center;
   padding: 24px 16px 96px;
@@ -144,7 +144,7 @@ legend {
   font-weight: 600;
 }
 
-/* Campos */
+/* Fields */
 input[type="text"],
 input[type="search"],
 input[type="date"],
@@ -154,7 +154,7 @@ textarea {
   min-height: 48px;
   padding: 10px 14px;
   font: inherit;
-  /* 16px evita que iOS haga zoom al enfocar el campo */
+  /* 16px keeps iOS from zooming when the field is focused */
   font-size: 1rem;
   color: var(--color_text);
   background: var(--color_field);
@@ -200,7 +200,7 @@ textarea {
   flex: 0 0 150px;
 }
 
-/* Agregar */
+/* Add */
 .add_row {
   display: flex;
   gap: 8px;
@@ -261,7 +261,7 @@ textarea {
   width: auto;
 }
 
-/* Prioridad: tres botones del mismo ancho; por debajo son casillas de opción de las de siempre (con flechas y foco) */
+/* Priority: three buttons of the same width; below that they are ordinary option checkboxes (with arrows and focus) */
 .segmented {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -310,7 +310,7 @@ textarea {
   outline-offset: 2px;
 }
 
-/* Botones */
+/* Buttons */
 .button {
   min-height: 48px;
   display: inline-flex;
@@ -367,7 +367,7 @@ textarea {
   padding: 6px 14px;
 }
 
-/* Las tareas, agrupadas */
+/* The tasks, grouped */
 .task_groups {
   margin-top: 8px;
 }
@@ -407,7 +407,7 @@ textarea {
   opacity: 0.25;
 }
 
-/* La casilla: el cuadro mide 28 px y el área para tocar, 44 */
+/* The checkbox: the square is 28 px and the area to tap is 44 */
 .check {
   flex: 0 0 44px;
   position: relative;
@@ -507,7 +507,7 @@ textarea {
   color: var(--color_text_muted);
 }
 
-/* Hechas */
+/* Done */
 .done_section {
   margin-top: 16px;
 }
@@ -525,7 +525,7 @@ textarea {
   margin-top: 12px;
 }
 
-/* Respaldo */
+/* Backup */
 .backup_row {
   display: flex;
   gap: 8px;
@@ -545,7 +545,7 @@ textarea {
   color: var(--color_error);
 }
 
-/* Aviso de deshacer: al pie de la pantalla, sobre todo lo demás */
+/* Undo notice: at the foot of the screen, above everything else */
 .undo_bar {
   position: fixed;
   left: 50%;
@@ -569,7 +569,7 @@ textarea {
   font-weight: 600;
 }
 
-/* Diálogos de edición y de confirmación */
+/* Edit and confirmation dialogs */
 .dialog {
   width: calc(100% - 32px);
   max-width: 480px;
@@ -605,7 +605,7 @@ textarea {
   flex: 1 1 100px;
 }
 
-/* Foco siempre visible con teclado */
+/* Focus always visible with the keyboard */
 .button:focus-visible,
 .link_button:focus-visible,
 .icon_button:focus-visible,
@@ -620,7 +620,7 @@ textarea:focus-visible,
   outline-offset: 2px;
 }
 
-/* Pantallas bajas (portátiles, celulares): menos aire */
+/* Short screens (laptops, phones): less spacing */
 @media (max-height: 880px) {
   .page {
     padding-top: 12px;
@@ -635,7 +635,7 @@ textarea:focus-visible,
   }
 }
 
-/* Pantallas muy angostas: menos relleno lateral, y el filtro debajo de la búsqueda */
+/* Very narrow screens: less side padding, and the filter below the search */
 @media (max-width: 380px) {
   .page {
     padding-inline: 8px;
@@ -654,7 +654,7 @@ textarea:focus-visible,
   }
 }
 
-/* Movimiento reducido: sin transiciones */
+/* Reduced motion: no transitions */
 @media (prefers-reduced-motion: reduce) {
   .button,
   .segment span,
@@ -668,7 +668,7 @@ textarea:focus-visible,
   }
 }
 
-/* Derechos de autor: una línea discreta al pie de la tarjeta */
+/* Copyright: a discreet line at the foot of the card */
 .copyright {
   margin-top: 12px;
   font-size: 0.8rem;

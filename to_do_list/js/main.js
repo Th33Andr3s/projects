@@ -1,5 +1,6 @@
-// Lista de tareas: agregar, tareas agrupadas por cuándo tocan, marcar hechas, editar, borrar con Deshacer, buscar, filtrar,
-// respaldo en JSON y guardado en el navegador. Las reglas (fechas, grupos, orden, validación, respaldo) viven en task_tools.js.
+// Task list: add, tasks grouped by when they are due, mark as done, edit,
+// delete with Undo, search, filter, JSON backup and saving in the browser. The
+// rules (dates, groups, order, validation, backup) live in task_tools.js.
 import { flash_scene, start_scene } from "./animations.js";
 import {
   add_days,
@@ -40,7 +41,8 @@ const FADE_MILLISECONDS = 250;
 const DAY_CHECK_MILLISECONDS = 60000;
 const ANNOUNCE_DELAY_MILLISECONDS = 50;
 const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
-// Se espera un momento antes de soltar el archivo temporal, para que el navegador alcance a descargarlo
+// It waits a moment before releasing the temporary file, so the browser has
+// time to download it
 const REVOKE_URL_DELAY_MILLISECONDS = 1000;
 const BACKUP_FILE_NAME = "tareas.json";
 
@@ -93,23 +95,24 @@ const dom = {
 let tasks = [];
 let filter = "pending";
 let query = "";
-// El día que se dibujó por última vez: si la página queda abierta de un día para otro, la lista se redibuja sola
+// The day it was last drawn: if the page stays open from one day to the next,
+// the list redraws itself
 let rendered_day = "";
-// La tarea que se está editando, y a cuál volver al cerrar el diálogo
+// The task being edited, and which one to go back to when the dialog closes
 let editing_id = null;
-// Lo último que se borró y el temporizador del aviso de deshacer
+// The last thing deleted and the timer of the undo notice
 let undo_tasks = [];
 let undo_timer = 0;
 
 // ---------------------------------------------------------------------------
-// Utilidades
+// Utilities
 // ---------------------------------------------------------------------------
 
 function now_iso() {
   return new Date().toISOString();
 }
 
-// Un texto único para cada tarea. No es un secreto: solo tiene que no repetirse.
+// A unique text for each task. It is not a secret: it only has to not repeat.
 function make_id() {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
   const bytes = new Uint8Array(12);
@@ -124,7 +127,8 @@ function make_id() {
   return [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-// Puntos para los miles, como en Colombia: 1250 → "1.250". Se arma a mano para no depender del idioma del navegador.
+// Dots for thousands, as in Colombia: 1250 → "1.250". It is built by hand so it
+// does not depend on the browser's language.
 function count_text(count, singular, plural) {
   return `${String(count).replace(/\B(?=(\d{3})+(?!\d))/g, ".")} ${
     count === 1 ? singular : plural
@@ -135,8 +139,8 @@ function capitalize(text) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-// Lo que se avisa a lectores de pantalla, con un momento de pausa para que se vuelva a leer aunque el texto sea igual
-// al anterior
+// What is announced to screen readers, with a moment of pause so it is read
+// again even if the text is the same as the previous one
 function announce(message) {
   dom.live_status.textContent = "";
   setTimeout(
@@ -170,7 +174,7 @@ function set_priority(name, value) {
 }
 
 // ---------------------------------------------------------------------------
-// Guardado
+// Saving
 // ---------------------------------------------------------------------------
 
 function load_tasks() {
@@ -181,12 +185,13 @@ function load_tasks() {
       ? stored.map((item) => sanitize_task(item, now)).filter(Boolean)
       : [];
   } catch {
-    // Sin almacenamiento, o con datos dañados, se empieza con la lista vacía.
+    // Without storage, or with damaged data, it starts with an empty list.
     return [];
   }
 }
 
-// El almacenamiento puede fallar (modo privado, bloqueado): la página funciona igual mientras esté abierta, y avisa una vez.
+// Storage can fail (private mode, blocked): the page works the same while it is
+// open, and warns once.
 function save_tasks() {
   try {
     localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
@@ -202,7 +207,7 @@ function load_view() {
     if (FILTERS.includes(stored?.filter)) view.filter = stored.filter;
     if (stored?.more_open === true) view.more_open = true;
   } catch {
-    // Sin almacenamiento, o con datos dañados, se usan los valores iniciales.
+    // Without storage, or with damaged data, the initial values are used.
   }
   return view;
 }
@@ -214,12 +219,13 @@ function save_view() {
       JSON.stringify({ filter, more_open: !dom.more_options.hidden }),
     );
   } catch {
-    // Las opciones de pantalla no son importantes: sin almacenamiento simplemente no se recuerdan.
+    // The screen options are not important: without storage they are simply not
+    // remembered.
   }
 }
 
 // ---------------------------------------------------------------------------
-// Dibujo de la lista
+// Drawing the list
 // ---------------------------------------------------------------------------
 
 function render_summary(stats) {
@@ -249,7 +255,7 @@ function render_summary(stats) {
   }
 }
 
-// La fecha en que se hizo una tarea: "hecha hoy", "hecha ayer", "hecha el mar 13 oct"
+// The date a task was done: "hecha hoy", "hecha ayer", "hecha el mar 13 oct"
 function done_text(task, today) {
   const text = format_due_date(
     today_key(new Date(task.done_at ?? task.created_at)),
@@ -354,7 +360,7 @@ function make_group(key, group_tasks_list, today) {
   return section;
 }
 
-// Qué decir cuando no hay nada que mostrar
+// What to say when there is nothing to show
 function empty_text(pending_count, done_count) {
   if (tasks.length === 0) {
     return "Todavía no hay tareas. Escribe la primera arriba.";
@@ -366,7 +372,8 @@ function empty_text(pending_count, done_count) {
     : "No hay tareas pendientes.";
 }
 
-// Dibuja todo con lo que hay: es una lista personal, así que redibujarla entera en cada cambio es barato
+// It draws everything with what there is: it is a personal list, so redrawing
+// all of it on every change is cheap
 function render() {
   const today = today_key(new Date());
   rendered_day = today;
@@ -400,13 +407,14 @@ function render() {
   dom.export_button.disabled = tasks.length === 0;
 }
 
-// Si la página queda abierta de un día para otro, o se vuelve a ella después de un rato, lo "de hoy" puede haber cambiado
+// If the page stays open from one day to the next, or is returned to after a
+// while, what is "today" may have changed
 function check_day() {
   if (today_key(new Date()) !== rendered_day) render();
 }
 
 // ---------------------------------------------------------------------------
-// Agregar
+// Add
 // ---------------------------------------------------------------------------
 
 function set_more_open(is_open) {
@@ -439,7 +447,8 @@ function handle_add(event) {
   dom.add_warning.hidden = true;
   tasks = [...tasks, result.task];
   save_tasks();
-  // Para que la tarea nueva se vea, se quita lo que la esconda: el filtro de hechas o una búsqueda que no la encuentra
+  // So the new task is seen, whatever hides it is removed: the done filter or a
+  // search that does not find it
   if (filter === "done") {
     set_filter("pending");
     save_view();
@@ -459,10 +468,11 @@ function handle_add(event) {
 }
 
 // ---------------------------------------------------------------------------
-// Marcar, borrar y deshacer
+// Mark, delete and undo
 // ---------------------------------------------------------------------------
 
-// A qué tarea pasa el foco cuando una desaparece de la pantalla: la siguiente, o la anterior
+// Which task gets the focus when one disappears from the screen: the next one,
+// or the previous one
 function neighbor_id(id) {
   const ids = [...document.querySelectorAll(".task")].map((item) =>
     item.dataset.id
@@ -477,7 +487,8 @@ function focus_task(id, selector) {
     : null;
   if (!target) return false;
   target.focus();
-  // Un elemento dentro de las hechas plegadas existe pero no recibe el foco: en ese caso no cuenta como logrado
+  // An element inside the folded done tasks exists but does not receive focus:
+  // in that case it does not count as achieved
   return document.activeElement === target;
 }
 
@@ -497,7 +508,8 @@ function toggle_done(id, done, item, checkbox) {
         ? `Tarea hecha: ${task.title}.`
         : `Tarea pendiente otra vez: ${task.title}.`,
     );
-    // Si la tarea cambió de sección, el foco pasa a la que quedó en su lugar
+    // If the task changed section, the focus goes to the one that took its
+    // place
     if (
       !focus_task(id, ".check input") && !focus_task(fallback_id, ".task_title")
     ) dom.title_input.focus();
@@ -507,7 +519,7 @@ function toggle_done(id, done, item, checkbox) {
     apply();
     return;
   }
-  // Una transición breve antes de que la tarea cambie de sitio
+  // A short transition before the task changes place
   checkbox.disabled = true;
   item.classList.add("is_fading");
   setTimeout(apply, FADE_MILLISECONDS);
@@ -559,9 +571,10 @@ function handle_undo() {
   }
 }
 
-// Pregunta antes de una acción que cambia muchas tareas de una vez. Devuelve una promesa que dice si se aceptó. Los botones
-// deciden por su cuenta (sin esperar al evento "close" del diálogo); Escape, que cierra el diálogo sin pasar por ellos,
-// cuenta como cancelar.
+// Asks before an action that changes many tasks at once. It returns a promise
+// that says whether it was accepted. The buttons decide on their own (without
+// waiting for the dialog's "close" event); Escape, which closes the dialog
+// without going through them, counts as cancel.
 function ask_confirmation(message, ok_label) {
   return new Promise((resolve) => {
     const listeners = new AbortController();
@@ -582,7 +595,8 @@ function ask_confirmation(message, ok_label) {
       signal: listeners.signal,
     });
     dom.confirm_dialog.showModal();
-    // El foco empieza en Cancelar: aceptar sin querer con Enter es lo que no se quiere
+    // The focus starts on Cancel: accepting by accident with Enter is what is
+    // not wanted
     dom.confirm_cancel_button.focus();
   });
 }
@@ -610,7 +624,7 @@ async function handle_clear_done() {
 }
 
 // ---------------------------------------------------------------------------
-// Editar
+// Edit
 // ---------------------------------------------------------------------------
 
 function open_edit(id) {
@@ -627,8 +641,9 @@ function open_edit(id) {
   dom.edit_title_input.select();
 }
 
-// Cierra el diálogo y devuelve la tarea que se editaba. Se vacía editing_id antes de cerrar para que, cuando llegue el
-// evento "close", no haya nada que hacer: el foco lo decide quien cerró.
+// Closes the dialog and returns the task that was being edited. editing_id is
+// emptied before closing so that, when the "close" event arrives, there is
+// nothing to do: the focus is decided by whoever closed it.
 function close_edit_dialog() {
   const id = editing_id;
   editing_id = null;
@@ -636,7 +651,8 @@ function close_edit_dialog() {
   return id;
 }
 
-// El foco vuelve a la tarea que se editaba, o al cuadro de agregar si ya no está
+// The focus goes back to the task that was being edited, or to the add box if
+// it is no longer there
 function return_focus(id) {
   if (!focus_task(id, ".task_title")) dom.title_input.focus();
 }
@@ -674,7 +690,7 @@ function handle_edit_cancel() {
   return_focus(close_edit_dialog());
 }
 
-// Escape cierra el diálogo por su cuenta: el foco vuelve igual que al cancelar
+// Escape closes the dialog on its own: the focus returns just as when canceling
 function handle_edit_closed() {
   if (editing_id === null) return;
   const id = editing_id;
@@ -687,10 +703,11 @@ function handle_edit_delete() {
 }
 
 // ---------------------------------------------------------------------------
-// Buscar y filtrar
+// Search and filter
 // ---------------------------------------------------------------------------
 
-// Cambia el filtro: con "Pendientes" las hechas quedan plegadas; con "Hechas" y "Todas", abiertas
+// Changes the filter: with "Pendientes" the done tasks stay folded; with
+// "Hechas" and "Todas", open
 function set_filter(value) {
   filter = value;
   dom.filter_select.value = value;
@@ -698,7 +715,7 @@ function set_filter(value) {
 }
 
 // ---------------------------------------------------------------------------
-// Respaldo
+// Backup
 // ---------------------------------------------------------------------------
 
 function show_backup_message(message, is_error) {
@@ -723,7 +740,7 @@ function handle_export() {
 
 async function handle_import() {
   const file = dom.import_file.files[0];
-  // Se vacía el campo para poder abrir el mismo archivo otra vez
+  // The field is emptied so the same file can be opened again
   dom.import_file.value = "";
   if (!file) return;
   dom.backup_message.hidden = true;
@@ -779,10 +796,10 @@ async function handle_import() {
 }
 
 // ---------------------------------------------------------------------------
-// Eventos
+// Events
 // ---------------------------------------------------------------------------
 
-// Botones Hoy, Mañana y Quitar de un campo de fecha
+// Today, Tomorrow and Clear buttons of a date field
 function setup_date_buttons(
   input,
   today_button,
@@ -858,5 +875,6 @@ setup_events();
 set_more_open(saved_view.more_open);
 set_filter(saved_view.filter);
 render();
-// El fondo es decorativo: se prepara sin esperar y la lista ya funciona mientras carga.
+// The background is decorative: it is set up without waiting and the list
+// already works while it loads.
 start_scene(document.getElementById("scene_canvas"));

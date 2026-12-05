@@ -1,10 +1,13 @@
-// Lista de tareas: funciones puras, sin tocar la pantalla, para probarlas con valores conocidos. Las que dependen de
-// "hoy" lo reciben como parámetro (una clave "AAAA-MM-DD" de la fecha local), y las que ponen fechas de creación reciben
-// la hora actual como texto ISO.
+// Task list: pure functions, without touching the screen, so they can be tested
+// with known values. The ones that depend on "today" receive it as a parameter
+// (a "YYYY-MM-DD" key of the local date), and the ones that set creation dates
+// receive the current time as ISO text.
 //
-// Las fechas de las tareas son claves "AAAA-MM-DD" sin hora ni zona horaria: una tarea del 15 nunca aparece vencida la
-// noche del 14 por culpa de la zona horaria. Por eso nunca pasan por Date.toISOString(); los cálculos con días se hacen en
-// UTC con una fecha de mediodía, donde no existen los cambios de hora.
+// Task dates are "YYYY-MM-DD" keys with no time or time zone: a task of the
+// 15th never shows as overdue on the night of the 14th because of the time
+// zone. That is why they never go through Date.toISOString(); the day
+// calculations are done in UTC with a noon date, where clock changes do not
+// exist.
 
 const MAX_TITLE_LENGTH = 200;
 const MAX_NOTE_LENGTH = 2000;
@@ -32,21 +35,22 @@ const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 const KEY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 // ---------------------------------------------------------------------------
-// Fechas
+// Dates
 // ---------------------------------------------------------------------------
 
 function pad(value, length) {
   return String(value).padStart(length, "0");
 }
 
-// "AAAA-MM-DD" de una fecha, con los números locales del equipo
+// "YYYY-MM-DD" of a date, with the equipment's local numbers
 export function today_key(date) {
   return `${pad(date.getFullYear(), 4)}-${pad(date.getMonth() + 1, 2)}-${
     pad(date.getDate(), 2)
   }`;
 }
 
-// La fecha de una clave a las 12:00 UTC, o null si la clave no existe en el calendario (por ejemplo, 2026-02-30)
+// The date of a key at 12:00 UTC, or null if the key does not exist in the
+// calendar (for example, 2026-02-30)
 function key_to_utc(key) {
   const match = typeof key === "string" ? KEY_PATTERN.exec(key) : null;
   if (!match) return null;
@@ -77,13 +81,14 @@ export function add_days(key, days) {
   );
 }
 
-// El domingo de la semana de una fecha (la semana empieza en lunes, como en Colombia)
+// The Sunday of a date's week (the week starts on Monday, as in Colombia)
 function end_of_week(key) {
   const weekday = key_to_utc(key).getUTCDay();
   return add_days(key, weekday === 0 ? 0 : 7 - weekday);
 }
 
-// "hoy", "mañana", "ayer" o "mié 15 oct" (con ", 2027" si el año no es el de hoy)
+// "hoy", "mañana", "ayer" or "mié 15 oct" (with ", 2027" if the year is not
+// today's)
 export function format_due_date(key, today) {
   const date = key_to_utc(key);
   const difference = Math.round(
@@ -101,10 +106,11 @@ export function format_due_date(key, today) {
 }
 
 // ---------------------------------------------------------------------------
-// Grupos y orden
+// Groups and order
 // ---------------------------------------------------------------------------
 
-// A qué grupo va una tarea: "done", "no_date", "overdue", "today", "tomorrow", "this_week" (hasta el domingo) o "later"
+// Which group a task goes to: "done", "no_date", "overdue", "today",
+// "tomorrow", "this_week" (until Sunday) or "later"
 function group_of(task, today) {
   if (task.done) return "done";
   if (!task.due_date) return "no_date";
@@ -120,7 +126,8 @@ function compare_text(first, second) {
   return first > second ? 1 : 0;
 }
 
-// Primero por prioridad (alta, normal, baja), luego por fecha (sin fecha al final) y luego por orden de creación
+// First by priority (high, normal, low), then by date (no date last) and then
+// by creation order
 function sort_tasks(tasks) {
   return [...tasks].sort((first, second) => {
     const by_priority = PRIORITY_ORDER[first.priority] -
@@ -135,7 +142,8 @@ function sort_tasks(tasks) {
   });
 }
 
-// { overdue, today, tomorrow, this_week, later, no_date, done }, cada grupo ya ordenado; las hechas, de la más reciente
+// { overdue, today, tomorrow, this_week, later, no_date, done }, each group
+// already sorted; the done ones, from the most recent
 export function group_tasks(tasks, today) {
   const groups = {
     overdue: [],
@@ -166,11 +174,12 @@ export function summarize(tasks, today) {
 }
 
 // ---------------------------------------------------------------------------
-// Búsqueda
+// Search
 // ---------------------------------------------------------------------------
 
-// Minúsculas y sin tildes ni diéresis, con los espacios seguidos reducidos a uno. La ñ pierde su tilde: "ano" encuentra
-// "año", que es lo que se espera al escribir sin cuidado.
+// Lowercase and without accents or diaeresis, with consecutive spaces reduced
+// to one. The ñ loses its tilde: "ano" finds "año", which is what is expected
+// when typing carelessly.
 function normalize_text(text) {
   return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim().replace(
     /\s+/g,
@@ -187,10 +196,11 @@ export function matches(task, query) {
 }
 
 // ---------------------------------------------------------------------------
-// Tareas
+// Tasks
 // ---------------------------------------------------------------------------
 
-// Revisa y limpia los campos que escribe la persona. Devuelve { fields } o { error }.
+// Checks and cleans the fields the person writes. It returns { fields } or {
+// error }.
 function validate_fields({ title, note, due_date, priority }) {
   const clean_title = String(title ?? "").trim();
   if (clean_title === "") return { error: "La tarea necesita un título." };
@@ -218,7 +228,8 @@ function validate_fields({ title, note, due_date, priority }) {
   };
 }
 
-// Una tarea nueva. now es la hora actual en texto ISO e id, un texto único. Devuelve { task } o { error }.
+// A new task. now is the current time as ISO text and id, a unique text. It
+// returns { task } or { error }.
 export function create_task(fields, now, id) {
   const result = validate_fields(fields);
   if (result.error) return { error: result.error };
@@ -227,7 +238,8 @@ export function create_task(fields, now, id) {
   };
 }
 
-// La tarea con los cambios dados (title, note, due_date, priority y/o done). Marcarla hecha pone done_at; desmarcarla lo quita.
+// The task with the given changes (title, note, due_date, priority and/or
+// done). Marking it done sets done_at; unmarking it removes it.
 export function update_task(task, changes, now) {
   const result = validate_fields({ ...task, ...changes });
   if (result.error) return { error: result.error };
@@ -243,9 +255,10 @@ function is_iso_date(value) {
     !Number.isNaN(Date.parse(value));
 }
 
-// Convierte cualquier cosa (lo guardado en localStorage o lo que trae un archivo) en una tarea válida, o null si no se
-// puede salvar. Lo dañado se arregla campo por campo donde se puede: una fecha mala queda sin fecha, una prioridad mala
-// queda normal.
+// Converts anything (what is saved in localStorage or what a file brings) into
+// a valid task, or null if it cannot be saved. What is damaged is fixed field
+// by field where possible: a bad date is left without a date, a bad priority is
+// left as normal.
 export function sanitize_task(value, now) {
   if (!value || typeof value !== "object") return null;
   if (
@@ -274,7 +287,7 @@ export function sanitize_task(value, now) {
 }
 
 // ---------------------------------------------------------------------------
-// Respaldo
+// Backup
 // ---------------------------------------------------------------------------
 
 export function export_backup(tasks, exported_at) {
@@ -285,7 +298,8 @@ export function export_backup(tasks, exported_at) {
   );
 }
 
-// Lee un archivo de respaldo. Devuelve { tasks } o { error } con el motivo en palabras.
+// Reads a backup file. It returns { tasks } or { error } with the reason in
+// words.
 export function parse_backup(text, now) {
   let data;
   try {
@@ -308,7 +322,8 @@ export function parse_backup(text, now) {
   return { tasks };
 }
 
-// Las tareas importadas reemplazan a las que tienen el mismo id y se agregan las demás (si el archivo repite un id, vale la última)
+// The imported tasks replace the ones with the same id and the rest are added
+// (if the file repeats an id, the last one wins)
 export function merge_tasks(current, imported) {
   const imported_by_id = new Map(imported.map((task) => [task.id, task]));
   const current_ids = new Set(current.map((task) => task.id));

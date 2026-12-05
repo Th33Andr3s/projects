@@ -24,10 +24,10 @@
     </script>
   </head>
   <body>
-    <!-- Enlace para saltar directo al contenido con teclado -->
+    <!-- Link to jump straight to the content with the keyboard -->
     <a class="skip_link" href="#main_content">Ir al contenido</a>
 
-    <!-- Fondo animado: solo decoración, detrás de todo y sin recibir toques -->
+    <!-- Animated background: decoration only, behind everything and not receiving touches -->
     <canvas id="scene_canvas" aria-hidden="true"></canvas>
 
     <main id="main_content" class="page">
@@ -40,7 +40,7 @@
           <p id="summary" class="summary">Sin tareas</p>
         </header>
 
-        <!-- Buscar y filtrar -->
+        <!-- Search and filter -->
         <div class="filters">
           <div class="field field_search">
             <label for="search_input" class="visually_hidden"
@@ -64,7 +64,7 @@
           </div>
         </div>
 
-        <!-- Agregar una tarea -->
+        <!-- Add a task -->
         <form id="add_form" class="add_form" novalidate>
           <div class="add_row">
             <label for="title_input" class="visually_hidden">Nueva tarea</label>
@@ -156,11 +156,11 @@
           </div>
         </form>
 
-        <!-- Las tareas, agrupadas por cuándo tocan -->
+        <!-- The tasks, grouped by when they are due -->
         <div id="task_groups" class="task_groups"></div>
         <p id="empty_message" class="empty_message" hidden></p>
 
-        <!-- Hechas: plegada al final -->
+        <!-- Done: folded at the end -->
         <details id="done_section" class="done_section" hidden>
           <summary id="done_summary">Hechas · 0</summary>
           <ul id="done_list" class="task_list"></ul>
@@ -174,7 +174,7 @@
           </button>
         </details>
 
-        <!-- Respaldo -->
+        <!-- Backup -->
         <div class="backup_row">
           <button
             id="export_button"
@@ -204,7 +204,7 @@
           mientras no cierres la página. Usa Exportar para guardar una copia.
         </p>
 
-        <!-- Avisa a lectores de pantalla: tarea agregada, hecha, borrada, importada -->
+        <!-- Tells screen readers: task added, done, deleted, imported -->
         <p id="live_status" class="visually_hidden" role="status"></p>
 
         <footer class="copyright">
@@ -213,7 +213,7 @@
       </section>
     </main>
 
-    <!-- Aviso de deshacer, al pie de la pantalla -->
+    <!-- Undo notice, at the foot of the screen -->
     <div id="undo_bar" class="undo_bar" hidden>
       <span id="undo_text">Tarea borrada</span>
       <button
@@ -225,7 +225,7 @@
       </button>
     </div>
 
-    <!-- Editar una tarea -->
+    <!-- Edit a task -->
     <dialog id="edit_dialog" class="dialog" aria-labelledby="edit_title">
       <form id="edit_form" novalidate>
         <h2 id="edit_title" class="dialog_title">Editar tarea</h2>
@@ -313,7 +313,7 @@
       </form>
     </dialog>
 
-    <!-- Confirmaciones: borrar las hechas e importar un respaldo -->
+    <!-- Confirmations: delete the done tasks and import a backup -->
     <dialog id="confirm_dialog" class="dialog" aria-labelledby="confirm_text">
       <p id="confirm_text" class="dialog_text"></p>
       <div class="dialog_buttons">
