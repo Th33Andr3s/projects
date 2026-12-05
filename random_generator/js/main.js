@@ -70,7 +70,7 @@ const dom = {
 // La fuente de azar de verdad (crypto). Si el navegador no la tiene, no se sortea: nunca se cae a Math.random sin decirlo.
 let random_below = null;
 try {
-  random_below = create_random_source(window.crypto);
+  random_below = create_random_source(globalThis.crypto);
 } catch {
   random_below = null;
 }
@@ -434,7 +434,7 @@ function perform(action_id) {
   hide_warning();
   const result = prepared.compute(random_below);
 
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     finish_roll(prepared, result);
     return;
   }
