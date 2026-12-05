@@ -16,9 +16,9 @@ Una agenda personal: calendario de mes con eventos por día (título, hora, colo
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 4 del encargo 2: vuelta 1, Violeta reprueba (Damián registró sus pruebas: 47f657f, cac9eed, 53ac068 y 3afc557) |
+| Paso actual | Fase 4 del encargo 2: vuelta 1 en verde (484 pruebas); Antonella prepara los documentos de cierre |
 | Vuelta | 1 (automática) |
-| «Va» pendiente | Ninguno: primera vuelta automática si hay defectos |
+| «Va» pendiente | Texto exacto de los documentos de cierre de la fase 4 |
 | Último agente lanzado | Violeta |
 | Fecha | 2026-12-04 |
 
