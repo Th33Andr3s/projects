@@ -51,7 +51,10 @@ const DOT_POSITIONS = {
   3: [[0.28, 0.28], [0.5, 0.5], [0.72, 0.72]],
   4: [[0.28, 0.28], [0.72, 0.28], [0.28, 0.72], [0.72, 0.72]],
   5: [[0.28, 0.28], [0.72, 0.28], [0.5, 0.5], [0.28, 0.72], [0.72, 0.72]],
-  6: [[0.28, 0.25], [0.72, 0.25], [0.28, 0.5], [0.72, 0.5], [0.28, 0.75], [0.72, 0.75]],
+  6: [[0.28, 0.25], [0.72, 0.25], [0.28, 0.5], [0.72, 0.5], [0.28, 0.75], [
+    0.72,
+    0.75,
+  ]],
 };
 
 let scene_state = null;
@@ -83,8 +86,9 @@ function make_face_texture(THREE, value) {
   const inner = FACE_TEXTURE_SIZE - FACE_MARGIN * 2;
   context.beginPath();
   // roundRect no existe en navegadores un poco viejos: ahí la cara queda con esquinas rectas
-  if (context.roundRect) context.roundRect(FACE_MARGIN, FACE_MARGIN, inner, inner, 22);
-  else context.rect(FACE_MARGIN, FACE_MARGIN, inner, inner);
+  if (context.roundRect) {
+    context.roundRect(FACE_MARGIN, FACE_MARGIN, inner, inner, 22);
+  } else context.rect(FACE_MARGIN, FACE_MARGIN, inner, inner);
   context.fillStyle = "rgba(255, 255, 255, 0.12)";
   context.fill();
   context.lineWidth = 5;
@@ -93,7 +97,13 @@ function make_face_texture(THREE, value) {
   context.fillStyle = "rgba(255, 255, 255, 0.95)";
   DOT_POSITIONS[value].forEach(([x, y]) => {
     context.beginPath();
-    context.arc(x * FACE_TEXTURE_SIZE, y * FACE_TEXTURE_SIZE, DOT_RADIUS, 0, Math.PI * 2);
+    context.arc(
+      x * FACE_TEXTURE_SIZE,
+      y * FACE_TEXTURE_SIZE,
+      DOT_RADIUS,
+      0,
+      Math.PI * 2,
+    );
     context.fill();
   });
   const texture = new THREE.CanvasTexture(canvas);
@@ -106,17 +116,26 @@ function random_between(minimum, maximum) {
 }
 
 function build_scene(THREE, canvas) {
-  const reduced_motion_query = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
+  const reduced_motion_query = globalThis.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  );
 
   // Los dados son formas de colores suaves: no necesitan suavizado de bordes.
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: "low-power" });
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    alpha: true,
+    antialias: false,
+    powerPreference: "low-power",
+  });
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(CAMERA_FOV, 1, 0.1, 100);
   camera.position.z = CAMERA_Z;
 
-  const dice_count = globalThis.innerWidth < SMALL_SCREEN_WIDTH ? DICE_SMALL_SCREEN : DICE_LARGE_SCREEN;
+  const dice_count = globalThis.innerWidth < SMALL_SCREEN_WIDTH
+    ? DICE_SMALL_SCREEN
+    : DICE_LARGE_SCREEN;
   const geometry = new THREE.BoxGeometry(DIE_SIZE, DIE_SIZE, DIE_SIZE);
 
   // Las seis caras (de 1 a 6 puntos) son seis materiales que comparten todos los dados, así el destello los toca a todos
@@ -136,7 +155,11 @@ function build_scene(THREE, canvas) {
     const mesh = new THREE.Mesh(geometry, materials);
     // Las posiciones cambian cada cuadro: el cálculo de visibilidad por caja no sirve, así que se dibuja siempre
     mesh.frustumCulled = false;
-    mesh.rotation.set(random_between(0, Math.PI * 2), random_between(0, Math.PI * 2), random_between(0, Math.PI * 2));
+    mesh.rotation.set(
+      random_between(0, Math.PI * 2),
+      random_between(0, Math.PI * 2),
+      random_between(0, Math.PI * 2),
+    );
     scene.add(mesh);
     return {
       mesh,
@@ -168,7 +191,9 @@ function build_scene(THREE, canvas) {
     dice.forEach((die) => {
       die.mesh.position.set(
         die.unit_x * half_width,
-        die.unit_y * half_height + Math.sin(time * die.float_speed + die.phase) * FLOAT_AMPLITUDE * float_factor * size_factor,
+        die.unit_y * half_height +
+          Math.sin(time * die.float_speed + die.phase) * FLOAT_AMPLITUDE *
+            float_factor * size_factor,
         die.unit_z * FIELD_DEPTH,
       );
       die.mesh.scale.setScalar(die.scale * size_factor * growth);
@@ -188,7 +213,10 @@ function build_scene(THREE, canvas) {
     if (flash_level < 0.002) flash_level = 0;
     materials.forEach((material) => {
       material.opacity = BASE_OPACITY + FLASH_OPACITY * flash_level;
-      material.color.copy(base_color).lerp(flash_color, flash_level * FLASH_WHITENING);
+      material.color.copy(base_color).lerp(
+        flash_color,
+        flash_level * FLASH_WHITENING,
+      );
     });
     place_dice(time);
   }
@@ -226,11 +254,14 @@ function build_scene(THREE, canvas) {
   function resize() {
     const width = globalThis.innerWidth;
     const height = globalThis.innerHeight;
-    renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, MAX_PIXEL_RATIO));
+    renderer.setPixelRatio(
+      Math.min(globalThis.devicePixelRatio || 1, MAX_PIXEL_RATIO),
+    );
     renderer.setSize(width, height);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    half_height = Math.tan((CAMERA_FOV * Math.PI) / 360) * CAMERA_Z * FIELD_MARGIN;
+    half_height = Math.tan((CAMERA_FOV * Math.PI) / 360) * CAMERA_Z *
+      FIELD_MARGIN;
     half_width = half_height * camera.aspect;
     // En pantallas estrechas los dados se achican en proporción, para que no tapen todo el fondo
     size_factor = Math.min(1, camera.aspect);
@@ -250,7 +281,10 @@ function build_scene(THREE, canvas) {
 
   globalThis.addEventListener("resize", resize);
   // Pausa al ocultar la pestaña para no gastar batería.
-  document.addEventListener("visibilitychange", () => (document.hidden ? stop_loop() : start_loop()));
+  document.addEventListener(
+    "visibilitychange",
+    () => (document.hidden ? stop_loop() : start_loop()),
+  );
   reduced_motion_query.addEventListener("change", () => {
     if (reduced_motion_query.matches) {
       stop_loop();

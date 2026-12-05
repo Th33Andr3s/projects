@@ -43,17 +43,32 @@ export function validate_numbers({ minimum, maximum, count, unique }) {
   if (!Number.isInteger(minimum) || !Number.isInteger(maximum)) {
     return { error: "El mínimo y el máximo deben ser números enteros." };
   }
-  if (minimum < MIN_NUMBER || maximum > MAX_NUMBER || maximum < MIN_NUMBER || minimum > MAX_NUMBER) {
-    return { error: `Los números deben estar entre −${format_integer(-MIN_NUMBER)} y ${format_integer(MAX_NUMBER)}.` };
+  if (
+    minimum < MIN_NUMBER || maximum > MAX_NUMBER || maximum < MIN_NUMBER ||
+    minimum > MAX_NUMBER
+  ) {
+    return {
+      error: `Los números deben estar entre −${format_integer(-MIN_NUMBER)} y ${
+        format_integer(MAX_NUMBER)
+      }.`,
+    };
   }
   if (!Number.isInteger(count) || count < 1 || count > MAX_COUNT) {
-    return { error: `La cantidad debe estar entre 1 y ${format_integer(MAX_COUNT)}.` };
+    return {
+      error: `La cantidad debe estar entre 1 y ${format_integer(MAX_COUNT)}.`,
+    };
   }
   const low = Math.min(minimum, maximum);
   const high = Math.max(minimum, maximum);
   const range_size = high - low + 1;
   if (unique && count > range_size) {
-    return { error: `Sin repetir, en ese rango solo hay ${format_integer(range_size)} ${range_size === 1 ? "número" : "números"}: pide ${format_integer(range_size)} o menos, o desmarca «Sin repetir».` };
+    return {
+      error: `Sin repetir, en ese rango solo hay ${
+        format_integer(range_size)
+      } ${range_size === 1 ? "número" : "números"}: pide ${
+        format_integer(range_size)
+      } o menos, o desmarca «Sin repetir».`,
+    };
   }
   return { error: null, minimum: low, maximum: high };
 }
@@ -70,13 +85,25 @@ export function shuffle(items, random_below) {
 }
 
 // Números enteros al azar entre minimum y maximum, ya validados (ver validate_numbers)
-export function random_integers(minimum, maximum, count, { unique, sorted }, random_below) {
+export function random_integers(
+  minimum,
+  maximum,
+  count,
+  { unique, sorted },
+  random_below,
+) {
   const range_size = maximum - minimum + 1;
   let values;
   if (!unique) {
-    values = Array.from({ length: count }, () => minimum + random_below(range_size));
+    values = Array.from(
+      { length: count },
+      () => minimum + random_below(range_size),
+    );
   } else if (range_size <= MAX_SHUFFLED_RANGE) {
-    const range = Array.from({ length: range_size }, (_, offset) => minimum + offset);
+    const range = Array.from(
+      { length: range_size },
+      (_, offset) => minimum + offset,
+    );
     values = shuffle(range, random_below).slice(0, count);
   } else {
     const seen = new Set();
@@ -94,7 +121,9 @@ export function random_integers(minimum, maximum, count, { unique, sorted }, ran
 // bordes y las líneas vacías se ignoran; los repetidos se conservan.
 export function parse_list(text) {
   const normalized = text.replace(/\r\n?/g, "\n");
-  const parts = normalized.includes("\n") ? normalized.split("\n") : normalized.split(/[,;]/);
+  const parts = normalized.includes("\n")
+    ? normalized.split("\n")
+    : normalized.split(/[,;]/);
   return parts.map((part) => part.trim()).filter((part) => part !== "");
 }
 
@@ -106,7 +135,9 @@ export function pick_items(items, count, random_below) {
 // Reparte la lista en equipos: se mezcla y se reparte en orden, así los tamaños difieren a lo sumo en uno
 export function split_into_teams(items, team_count, random_below) {
   const teams = Array.from({ length: team_count }, () => []);
-  shuffle(items, random_below).forEach((item, index) => teams[index % team_count].push(item));
+  shuffle(items, random_below).forEach((item, index) =>
+    teams[index % team_count].push(item)
+  );
   return teams;
 }
 
@@ -136,11 +167,17 @@ export function format_result(result) {
     case "coins":
       return result.values.join(", ");
     case "shuffle":
-      return result.values.map((value, index) => `${index + 1}. ${value}`).join("\n");
+      return result.values.map((value, index) => `${index + 1}. ${value}`).join(
+        "\n",
+      );
     case "teams":
-      return result.teams.map((team, index) => `Equipo ${index + 1}: ${team.join(", ")}`).join("\n");
+      return result.teams.map((team, index) =>
+        `Equipo ${index + 1}: ${team.join(", ")}`
+      ).join("\n");
     case "dice":
-      return result.values.length === 1 ? String(result.values[0]) : `${result.values.join(" + ")} = ${result.sum}`;
+      return result.values.length === 1
+        ? String(result.values[0])
+        : `${result.values.join(" + ")} = ${result.sum}`;
     default:
       return "";
   }

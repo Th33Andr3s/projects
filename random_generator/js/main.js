@@ -1,6 +1,6 @@
 // Generador aleatorio: pestañas (Números, Lista, Dados y moneda), tirada con su animación, resultado grande, historial,
 // copiar y la memoria de los últimos valores. El azar y los textos viven en random_tools.js.
-import { start_scene, flash_scene } from "./animations.js";
+import { flash_scene, start_scene } from "./animations.js";
 import {
   create_random_source,
   flip_coins,
@@ -33,7 +33,11 @@ const NOT_A_NUMBER_FIELD_LENGTH = 12;
 const dom = {
   tabs: [...document.querySelectorAll(".tab")],
   tab_list: document.querySelector(".tabs"),
-  panels: { numbers: document.getElementById("panel_numbers"), list: document.getElementById("panel_list"), dice: document.getElementById("panel_dice") },
+  panels: {
+    numbers: document.getElementById("panel_numbers"),
+    list: document.getElementById("panel_list"),
+    dice: document.getElementById("panel_dice"),
+  },
   numbers_minimum: document.getElementById("numbers_minimum"),
   numbers_maximum: document.getElementById("numbers_maximum"),
   numbers_count: document.getElementById("numbers_count"),
@@ -105,7 +109,10 @@ function read_number(input) {
 // al anterior
 function announce(message) {
   dom.live_status.textContent = "";
-  setTimeout(() => (dom.live_status.textContent = message), ANNOUNCE_DELAY_MILLISECONDS);
+  setTimeout(
+    () => (dom.live_status.textContent = message),
+    ANNOUNCE_DELAY_MILLISECONDS,
+  );
 }
 
 function show_warning(message) {
@@ -122,11 +129,15 @@ function hide_warning() {
 // ---------------------------------------------------------------------------
 
 function is_number_field(value) {
-  return typeof value === "string" && value.length <= NOT_A_NUMBER_FIELD_LENGTH && /^-?\d*$/.test(value);
+  return typeof value === "string" &&
+    value.length <= NOT_A_NUMBER_FIELD_LENGTH && /^-?\d*$/.test(value);
 }
 
 function is_history_entry(entry) {
-  return Boolean(entry) && ["time", "label", "text"].every((key) => typeof entry[key] === "string") && entry.time.length <= 5 && entry.label.length <= 20 && entry.text.length <= MAX_HISTORY_TEXT + 1;
+  return Boolean(entry) &&
+    ["time", "label", "text"].every((key) => typeof entry[key] === "string") &&
+    entry.time.length <= 5 && entry.label.length <= 20 &&
+    entry.text.length <= MAX_HISTORY_TEXT + 1;
 }
 
 // Acepta solo valores válidos de lo guardado: si alguien lo editó a mano, se usan los iniciales campo por campo.
@@ -137,22 +148,38 @@ function load_state() {
     if (TABS.includes(stored?.tab)) state.tab = stored.tab;
     const numbers = stored?.numbers;
     ["minimum", "maximum", "count"].forEach((key) => {
-      if (is_number_field(numbers?.[key])) (state.numbers ??= {})[key] = numbers[key];
+      if (is_number_field(numbers?.[key])) {
+        (state.numbers ??= {})[key] = numbers[key];
+      }
     });
     ["unique", "sorted"].forEach((key) => {
-      if (typeof numbers?.[key] === "boolean") (state.numbers ??= {})[key] = numbers[key];
+      if (typeof numbers?.[key] === "boolean") {
+        (state.numbers ??= {})[key] = numbers[key];
+      }
     });
     const list = stored?.list;
-    if (typeof list?.text === "string" && new TextEncoder().encode(list.text).length <= MAX_SAVED_LIST_BYTES) (state.list ??= {}).text = list.text;
+    if (
+      typeof list?.text === "string" &&
+      new TextEncoder().encode(list.text).length <= MAX_SAVED_LIST_BYTES
+    ) (state.list ??= {}).text = list.text;
     ["pick_count", "teams"].forEach((key) => {
       if (is_number_field(list?.[key])) (state.list ??= {})[key] = list[key];
     });
-    if (typeof list?.remove_picked === "boolean") (state.list ??= {}).remove_picked = list.remove_picked;
+    if (typeof list?.remove_picked === "boolean") {
+      (state.list ??= {}).remove_picked = list.remove_picked;
+    }
     const dice = stored?.dice;
     if (is_number_field(dice?.count)) (state.dice ??= {}).count = dice.count;
     if (is_number_field(dice?.coins)) (state.dice ??= {}).coins = dice.coins;
-    if ([...dom.dice_faces.options].some((option) => option.value === dice?.faces)) (state.dice ??= {}).faces = dice.faces;
-    if (Array.isArray(stored?.history)) state.history = stored.history.filter(is_history_entry).slice(0, MAX_HISTORY);
+    if (
+      [...dom.dice_faces.options].some((option) => option.value === dice?.faces)
+    ) (state.dice ??= {}).faces = dice.faces;
+    if (Array.isArray(stored?.history)) {
+      state.history = stored.history.filter(is_history_entry).slice(
+        0,
+        MAX_HISTORY,
+      );
+    }
   } catch {
     // Sin almacenamiento, o con datos dañados, se usan los valores iniciales.
   }
@@ -172,12 +199,18 @@ function save_state() {
       sorted: dom.numbers_sorted.checked,
     },
     list: {
-      text: new TextEncoder().encode(list_text).length <= MAX_SAVED_LIST_BYTES ? list_text : "",
+      text: new TextEncoder().encode(list_text).length <= MAX_SAVED_LIST_BYTES
+        ? list_text
+        : "",
       pick_count: dom.list_pick_count.value,
       teams: dom.list_teams.value,
       remove_picked: dom.list_remove_picked.checked,
     },
-    dice: { count: dom.dice_count.value, faces: dom.dice_faces.value, coins: dom.coin_count.value },
+    dice: {
+      count: dom.dice_count.value,
+      faces: dom.dice_faces.value,
+      coins: dom.coin_count.value,
+    },
     history,
   };
   try {
@@ -197,41 +230,78 @@ function prepare_numbers() {
   const unique = dom.numbers_unique.checked;
   const sorted = dom.numbers_sorted.checked;
   const count = read_number(dom.numbers_count);
-  const validation = validate_numbers({ minimum: read_number(dom.numbers_minimum), maximum: read_number(dom.numbers_maximum), count, unique });
+  const validation = validate_numbers({
+    minimum: read_number(dom.numbers_minimum),
+    maximum: read_number(dom.numbers_maximum),
+    count,
+    unique,
+  });
   if (validation.error) return { error: validation.error };
   const { minimum, maximum } = validation;
   // Si el mínimo estaba por encima del máximo, los campos quedan en su orden
   dom.numbers_minimum.value = String(minimum);
   dom.numbers_maximum.value = String(maximum);
-  const range_text = `entre ${minimum} y ${maximum}${unique ? ", sin repetir" : ""}${sorted ? ", de menor a mayor" : ""}`;
+  const range_text = `entre ${minimum} y ${maximum}${
+    unique ? ", sin repetir" : ""
+  }${sorted ? ", de menor a mayor" : ""}`;
   return {
     label: "Números",
-    detail: count > 1 ? `${format_count(count)} números ${range_text}` : `Un número ${range_text}`,
-    compute: (source) => ({ kind: "numbers", values: random_integers(minimum, maximum, count, { unique, sorted }, source) }),
+    detail: count > 1
+      ? `${format_count(count)} números ${range_text}`
+      : `Un número ${range_text}`,
+    compute: (source) => ({
+      kind: "numbers",
+      values: random_integers(
+        minimum,
+        maximum,
+        count,
+        { unique, sorted },
+        source,
+      ),
+    }),
   };
 }
 
 function list_items_or_error() {
   const items = parse_list(dom.list_input.value);
-  return items.length === 0 ? { error: "Escribe al menos un elemento en la lista, uno por línea." } : { items };
+  return items.length === 0
+    ? { error: "Escribe al menos un elemento en la lista, uno por línea." }
+    : { items };
 }
 
 function prepare_pick() {
   const { items, error } = list_items_or_error();
   if (error) return { error };
   const count = read_number(dom.list_pick_count);
-  if (!Number.isInteger(count) || count < 1) return { error: "«Cuántos elegir» debe ser un número entero de 1 en adelante." };
-  if (count > items.length) return { error: `Pides elegir ${format_count(count)}, pero la lista tiene ${count_text(items.length, "elemento", "elementos")}.` };
+  if (!Number.isInteger(count) || count < 1) {
+    return {
+      error: "«Cuántos elegir» debe ser un número entero de 1 en adelante.",
+    };
+  }
+  if (count > items.length) {
+    return {
+      error: `Pides elegir ${format_count(count)}, pero la lista tiene ${
+        count_text(items.length, "elemento", "elementos")
+      }.`,
+    };
+  }
   const remove_picked = dom.list_remove_picked.checked;
   return {
     label: "Lista",
-    detail: `Elegir ${format_count(count)} de ${count_text(items.length, "elemento", "elementos")}${remove_picked ? ", quitando a quien sale" : ""}`,
-    compute: (source) => ({ kind: "pick", values: pick_items(items, count, source) }),
+    detail: `Elegir ${format_count(count)} de ${
+      count_text(items.length, "elemento", "elementos")
+    }${remove_picked ? ", quitando a quien sale" : ""}`,
+    compute: (source) => ({
+      kind: "pick",
+      values: pick_items(items, count, source),
+    }),
     finish: (result) => {
       if (!remove_picked) return;
       // Se quita la primera aparición de cada elegido y la lista se vuelve a escribir, un elemento por línea
       const remaining = [...items];
-      result.values.forEach((value) => remaining.splice(remaining.indexOf(value), 1));
+      result.values.forEach((value) =>
+        remaining.splice(remaining.indexOf(value), 1)
+      );
       dom.list_input.value = remaining.join("\n");
       update_list_count();
     },
@@ -252,18 +322,42 @@ function prepare_teams() {
   const { items, error } = list_items_or_error();
   if (error) return { error };
   const team_count = read_number(dom.list_teams);
-  if (!Number.isInteger(team_count) || team_count < MIN_TEAMS || team_count > MAX_TEAMS) return { error: `Los equipos deben ser un número entero entre ${MIN_TEAMS} y ${MAX_TEAMS}.` };
-  if (team_count > items.length) return { error: `Hay ${count_text(items.length, "elemento", "elementos")} y ${team_count} equipos: no alcanza para uno por equipo.` };
+  if (
+    !Number.isInteger(team_count) || team_count < MIN_TEAMS ||
+    team_count > MAX_TEAMS
+  ) {
+    return {
+      error:
+        `Los equipos deben ser un número entero entre ${MIN_TEAMS} y ${MAX_TEAMS}.`,
+    };
+  }
+  if (team_count > items.length) {
+    return {
+      error: `Hay ${
+        count_text(items.length, "elemento", "elementos")
+      } y ${team_count} equipos: no alcanza para uno por equipo.`,
+    };
+  }
   return {
     label: "Equipos",
-    detail: `${count_text(items.length, "elemento", "elementos")} repartidos en ${team_count} equipos`,
-    compute: (source) => ({ kind: "teams", teams: split_into_teams(items, team_count, source) }),
+    detail: `${
+      count_text(items.length, "elemento", "elementos")
+    } repartidos en ${team_count} equipos`,
+    compute: (source) => ({
+      kind: "teams",
+      teams: split_into_teams(items, team_count, source),
+    }),
   };
 }
 
 function prepare_dice() {
   const count = read_number(dom.dice_count);
-  if (!Number.isInteger(count) || count < 1 || count > MAX_DICE_OR_COINS) return { error: `Los dados deben ser un número entero entre 1 y ${MAX_DICE_OR_COINS}.` };
+  if (!Number.isInteger(count) || count < 1 || count > MAX_DICE_OR_COINS) {
+    return {
+      error:
+        `Los dados deben ser un número entero entre 1 y ${MAX_DICE_OR_COINS}.`,
+    };
+  }
   const faces = Number(dom.dice_faces.value);
   return {
     label: "Dados",
@@ -274,7 +368,12 @@ function prepare_dice() {
 
 function prepare_coins() {
   const count = read_number(dom.coin_count);
-  if (!Number.isInteger(count) || count < 1 || count > MAX_DICE_OR_COINS) return { error: `Las monedas deben ser un número entero entre 1 y ${MAX_DICE_OR_COINS}.` };
+  if (!Number.isInteger(count) || count < 1 || count > MAX_DICE_OR_COINS) {
+    return {
+      error:
+        `Las monedas deben ser un número entero entre 1 y ${MAX_DICE_OR_COINS}.`,
+    };
+  }
   return {
     label: "Moneda",
     detail: count_text(count, "moneda", "monedas"),
@@ -303,8 +402,13 @@ function make_element(tag, class_name, text) {
 }
 
 function make_chips(values) {
-  const list = make_element("ul", values.length > MANY_RESULTS ? "chips is_many" : "chips");
-  values.forEach((value) => list.append(make_element("li", "chip", String(value))));
+  const list = make_element(
+    "ul",
+    values.length > MANY_RESULTS ? "chips is_many" : "chips",
+  );
+  values.forEach((value) =>
+    list.append(make_element("li", "chip", String(value)))
+  );
   return list;
 }
 
@@ -314,13 +418,21 @@ function render_result(result) {
   content.replaceChildren();
   if (result.kind === "shuffle") {
     const list = make_element("ol", "shuffle_list");
-    result.values.forEach((value) => list.append(make_element("li", "", value)));
+    result.values.forEach((value) =>
+      list.append(make_element("li", "", value))
+    );
     content.append(list);
   } else if (result.kind === "teams") {
     const teams = make_element("div", "teams");
     result.teams.forEach((team, index) => {
       const section = make_element("section", "team");
-      section.append(make_element("h3", "team_title", `Equipo ${index + 1} (${team.length})`));
+      section.append(
+        make_element(
+          "h3",
+          "team_title",
+          `Equipo ${index + 1} (${team.length})`,
+        ),
+      );
       const members = make_element("ul", "");
       team.forEach((member) => members.append(make_element("li", "", member)));
       section.append(members);
@@ -329,7 +441,9 @@ function render_result(result) {
     content.append(teams);
   } else {
     content.append(make_chips(result.values));
-    if (result.kind === "dice" && result.values.length > 1) content.append(make_element("p", "result_sum", `Suma: ${result.sum}`));
+    if (result.kind === "dice" && result.values.length > 1) {
+      content.append(make_element("p", "result_sum", `Suma: ${result.sum}`));
+    }
   }
   dom.result_placeholder.hidden = true;
   content.hidden = false;
@@ -337,7 +451,11 @@ function render_result(result) {
 
 // Mientras dura la tirada, los valores van cambiando en un solo texto (aria-hidden: solo cuenta el resultado final)
 function render_rolling(result) {
-  const fake = make_element("p", "result_fake", format_result(result).replace(/\n/g, "   "));
+  const fake = make_element(
+    "p",
+    "result_fake",
+    format_result(result).replace(/\n/g, "   "),
+  );
   fake.setAttribute("aria-hidden", "true");
   dom.result_content.replaceChildren(fake);
   dom.result_placeholder.hidden = true;
@@ -373,11 +491,16 @@ function history_line(entry) {
 }
 
 function render_history() {
-  dom.history_summary.textContent = `Historial (${format_count(history.length)})`;
+  dom.history_summary.textContent = `Historial (${
+    format_count(history.length)
+  })`;
   dom.history_list.replaceChildren();
   history.forEach((entry) => {
     const item = make_element("li", "");
-    item.append(make_element("span", "history_time", `${entry.time} · `), document.createTextNode(`${entry.label} · ${entry.text}`));
+    item.append(
+      make_element("span", "history_time", `${entry.time} · `),
+      document.createTextNode(`${entry.label} · ${entry.text}`),
+    );
     dom.history_list.append(item);
   });
   dom.history_empty.hidden = history.length > 0;
@@ -389,8 +512,14 @@ function render_history() {
 function add_to_history(label, result) {
   const now = new Date();
   let text = format_result(result).replace(/\n/g, " / ");
-  if (text.length > MAX_HISTORY_TEXT) text = `${text.slice(0, MAX_HISTORY_TEXT)}…`;
-  history = [{ time: `${two_digits(now.getHours())}:${two_digits(now.getMinutes())}`, label, text }, ...history].slice(0, MAX_HISTORY);
+  if (text.length > MAX_HISTORY_TEXT) {
+    text = `${text.slice(0, MAX_HISTORY_TEXT)}…`;
+  }
+  history = [{
+    time: `${two_digits(now.getHours())}:${two_digits(now.getMinutes())}`,
+    label,
+    text,
+  }, ...history].slice(0, MAX_HISTORY);
   render_history();
 }
 
@@ -423,7 +552,9 @@ function finish_roll(prepared, result) {
 function perform(action_id) {
   if (is_rolling) return;
   if (!random_below) {
-    show_warning("Tu navegador no tiene un generador de azar seguro, así que no se puede sortear. Prueba con otro navegador.");
+    show_warning(
+      "Tu navegador no tiene un generador de azar seguro, así que no se puede sortear. Prueba con otro navegador.",
+    );
     return;
   }
   const prepared = ACTIONS[action_id]();
@@ -452,7 +583,10 @@ function perform(action_id) {
     roll_frame = requestAnimationFrame(frame);
   };
   roll_frame = requestAnimationFrame(frame);
-  roll_timer = setTimeout(() => finish_roll(prepared, result), ROLL_MILLISECONDS);
+  roll_timer = setTimeout(
+    () => finish_roll(prepared, result),
+    ROLL_MILLISECONDS,
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -475,7 +609,11 @@ async function handle_copy() {
   const text = format_result(current_result);
   try {
     await navigator.clipboard.writeText(text);
-    show_copy_state("Copiado", "fa-solid fa-check", "Resultado copiado al portapapeles.");
+    show_copy_state(
+      "Copiado",
+      "fa-solid fa-check",
+      "Resultado copiado al portapapeles.",
+    );
     flash_scene();
   } catch {
     // El navegador no deja copiar (por ejemplo, página sin https): se muestra el texto seleccionado para copiarlo a mano
@@ -483,7 +621,11 @@ async function handle_copy() {
     dom.copy_fallback.hidden = false;
     dom.copy_fallback_text.focus();
     dom.copy_fallback_text.select();
-    show_copy_state("Copia a mano", "fa-regular fa-copy", "No se pudo copiar solo. El texto quedó seleccionado en un cuadro: cópialo con Ctrl y C, o mantén pulsado sobre él.");
+    show_copy_state(
+      "Copia a mano",
+      "fa-regular fa-copy",
+      "No se pudo copiar solo. El texto quedó seleccionado en un cuadro: cópialo con Ctrl y C, o mantén pulsado sobre él.",
+    );
   }
 }
 
@@ -503,7 +645,9 @@ async function handle_copy_history() {
     announce("Historial copiado al portapapeles.");
   } catch {
     dom.copy_history_label.textContent = "No se pudo copiar";
-    announce("No se pudo copiar el historial. Tu navegador no lo permite en esta página.");
+    announce(
+      "No se pudo copiar el historial. Tu navegador no lo permite en esta página.",
+    );
   }
   copy_history_timer = setTimeout(reset, COPIED_MILLISECONDS);
 }
@@ -533,7 +677,9 @@ function select_tab(tab_name) {
 }
 
 function handle_tab_keydown(event) {
-  const current_index = dom.tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true");
+  const current_index = dom.tabs.findIndex((tab) =>
+    tab.getAttribute("aria-selected") === "true"
+  );
   const last_index = dom.tabs.length - 1;
   const next_index = {
     ArrowRight: current_index === last_index ? 0 : current_index + 1,
@@ -552,12 +698,18 @@ function handle_tab_keydown(event) {
 // ---------------------------------------------------------------------------
 
 function update_list_count() {
-  dom.list_count.textContent = count_text(parse_list(dom.list_input.value).length, "elemento", "elementos");
+  dom.list_count.textContent = count_text(
+    parse_list(dom.list_input.value).length,
+    "elemento",
+    "elementos",
+  );
 }
 
 // "Sacar número" o "Sacar números" según la cantidad
 function update_draw_label() {
-  dom.draw_numbers_label.textContent = read_number(dom.numbers_count) > 1 ? "Sacar números" : "Sacar número";
+  dom.draw_numbers_label.textContent = read_number(dom.numbers_count) > 1
+    ? "Sacar números"
+    : "Sacar número";
 }
 
 // ---------------------------------------------------------------------------
@@ -565,9 +717,16 @@ function update_draw_label() {
 // ---------------------------------------------------------------------------
 
 function setup_events() {
-  dom.tabs.forEach((tab) => tab.addEventListener("click", () => select_tab(tab.dataset.tab)));
+  dom.tabs.forEach((tab) =>
+    tab.addEventListener("click", () => select_tab(tab.dataset.tab))
+  );
   dom.tab_list.addEventListener("keydown", handle_tab_keydown);
-  Object.keys(ACTIONS).forEach((action_id) => document.getElementById(action_id).addEventListener("click", () => perform(action_id)));
+  Object.keys(ACTIONS).forEach((action_id) =>
+    document.getElementById(action_id).addEventListener(
+      "click",
+      () => perform(action_id),
+    )
+  );
 
   // Enter en un campo dispara la acción principal de su pestaña
   document.querySelectorAll("[data-enter]").forEach((field) => {
@@ -580,7 +739,12 @@ function setup_events() {
 
   // Los campos y casillas se recuerdan al cambiar
   document.querySelectorAll("input, select, textarea").forEach((field) => {
-    field.addEventListener(field.type === "checkbox" || field.tagName === "SELECT" ? "change" : "input", save_state);
+    field.addEventListener(
+      field.type === "checkbox" || field.tagName === "SELECT"
+        ? "change"
+        : "input",
+      save_state,
+    );
   });
   dom.list_input.addEventListener("input", update_list_count);
   dom.numbers_count.addEventListener("input", update_draw_label);
@@ -620,7 +784,9 @@ update_draw_label();
 render_history();
 select_tab(saved_state.tab ?? "numbers");
 if (!random_below) {
-  show_warning("Tu navegador no tiene un generador de azar seguro, así que no se puede sortear. Prueba con otro navegador.");
+  show_warning(
+    "Tu navegador no tiene un generador de azar seguro, así que no se puede sortear. Prueba con otro navegador.",
+  );
   set_buttons_disabled(true);
 }
 // El fondo es decorativo: se prepara sin esperar y el generador ya funciona mientras carga.
