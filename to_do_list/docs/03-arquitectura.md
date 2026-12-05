@@ -43,6 +43,7 @@ to_do_list/
 ├── index.html             # Única página
 ├── README.md              # Título, descripción y ejecución local
 ├── CONTEXTO.md            # Estado actual y cómo retomar
+├── CREDITS.md             # Librerías y recursos de terceros, con su licencia
 ├── docs/
 │   ├── 01-plan-de-trabajo.md
 │   ├── 02-decisiones-tecnicas.md

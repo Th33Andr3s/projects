@@ -45,6 +45,7 @@ calendar/
 ├── index.html
 ├── README.md
 ├── CONTEXTO.md              # Estado y cómo retomar
+├── CREDITS.md               # Librerías y recursos de terceros, con su licencia
 ├── docs/
 │   ├── 01-plan-de-trabajo.md
 │   ├── 02-decisiones-tecnicas.md
