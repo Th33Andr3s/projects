@@ -1,17 +1,20 @@
-// Eventos del calendario: forma de un evento, validación, repeticiones y guardado en localStorage. Son funciones que
-// no tocan la pantalla, para poder probarlas con valores conocidos (ver docs/03-arquitectura.md, sección 4.4).
+// Calendar events: shape of an event, validation, repetitions and saving in
+// localStorage. They are functions that do not touch the screen, so they can be
+// tested with known values (see docs/03-arquitectura.md, section 4.4).
 //
-// Un evento es { id, title, date, all_day, start, end, color, repeat, notes }:
-// - date es la fecha del primer día, como texto AAAA-MM-DD (ver dates.js).
-// - start y end son "HH:MM", o "" cuando el evento dura todo el día (end también puede ir vacío con start).
-// - repeat es "none", "weekly", "monthly" o "yearly". Un evento repetido se guarda una sola vez: sus apariciones
-//   se calculan al dibujar, no se guardan copias.
+// An event is { id, title, date, all_day, start, end, color, repeat, notes }:
+// - date is the date of the first day, as YYYY-MM-DD text (see dates.js).
+// - start and end are "HH:MM", or "" when the event lasts all day (end can also
+//   be empty with start).
+// - repeat is "none", "weekly", "monthly" or "yearly". A repeated event is
+//   saved only once: its occurrences are calculated when drawing, no copies are
+//   saved.
 
 import { add_days, days_between, parse_iso, parse_time } from "./dates.js";
 
 const STORAGE_KEY = "calendar_events";
 const DAYS_PER_WEEK = 7;
-// Posiciones del mes y del día dentro de un texto AAAA-MM-DD
+// Positions of the month and the day within a YYYY-MM-DD text
 const DAY_START = 8;
 const MONTH_DAY_START = 5;
 
@@ -28,19 +31,20 @@ const MAX_TITLE_LENGTH = 80;
 const MAX_NOTES_LENGTH = 500;
 export const MAX_EVENTS = 5000;
 const MAX_ID_LENGTH = 64;
-// Años que acepta el calendario, los mismos que limitan el selector de fecha del diálogo
+// Years the calendar accepts, the same ones that limit the date picker of the
+// dialog
 export const MIN_YEAR = 1900;
 export const MAX_YEAR = 2200;
 
 // ---------------------------------------------------------------------------
-// Forma y validación
+// Shape and validation
 // ---------------------------------------------------------------------------
 
 export function create_id() {
   try {
     return crypto.randomUUID();
   } catch {
-    // crypto.randomUUID solo existe en páginas seguras (https o localhost)
+    // crypto.randomUUID only exists in secure pages (https or localhost)
     return `${Date.now().toString(36)}${
       Math.random().toString(36).slice(2, 10)
     }`;
@@ -52,8 +56,9 @@ function is_valid_date(text) {
   return Boolean(parsed) && parsed.year >= MIN_YEAR && parsed.year <= MAX_YEAR;
 }
 
-// Revisa lo que escribió la persona en el diálogo. Devuelve un mensaje por cada campo con problema:
-// { title, date, times }. Sin mensajes, todo sirve.
+// Checks what the person wrote in the dialog. It returns a message for each
+// field with a problem: { title, date, times }. With no messages, everything is
+// fine.
 export function validate_event_fields({ title, date, all_day, start, end }) {
   const errors = {};
   if (!title.trim()) errors.title = "Escribe un título.";
@@ -67,9 +72,11 @@ export function validate_event_fields({ title, date, all_day, start, end }) {
   return errors;
 }
 
-// Deja un evento con la forma exacta que espera el resto del programa, o devuelve null si no sirve (sin título o
-// sin fecha real). Se usa con lo guardado y con lo que traiga un archivo importado: lo dañado se descarta y los
-// campos opcionales con valores raros se arreglan en vez de perder el evento.
+// Leaves an event in the exact shape the rest of the program expects, or
+// returns null if it is no good (no title or no real date). It is used with
+// what was saved and with what an imported file brings: what is damaged is
+// discarded and the optional fields with odd values are fixed instead of losing
+// the event.
 export function sanitize_event(raw) {
   if (!raw || typeof raw !== "object") return null;
   const title = typeof raw.title === "string"
@@ -100,11 +107,12 @@ export function sanitize_event(raw) {
 }
 
 // ---------------------------------------------------------------------------
-// Repeticiones
+// Repetitions
 // ---------------------------------------------------------------------------
 
-// ¿Aparece el evento en este día? Cada mes: el mismo día del mes, así un día 31 no aparece en los meses de 30. Cada
-// año: la misma fecha, así un 29 de febrero solo aparece en años bisiestos. Nunca aparece antes de su fecha.
+// Does the event appear on this day? Every month: the same day of the month, so
+// a 31st does not appear in 30-day months. Every year: the same date, so a 29
+// February only appears in leap years. It never appears before its date.
 function occurs_on(event, iso) {
   if (iso < event.date) return false;
   switch (event.repeat) {
@@ -119,14 +127,14 @@ function occurs_on(event, iso) {
   }
 }
 
-// Todo-el-día primero, luego por hora de inicio y por título
+// All-day first, then by start time and by title
 function compare_in_day(first, second) {
   if (first.start !== second.start) return first.start < second.start ? -1 : 1;
   return first.title.localeCompare(second.title, "es");
 }
 
-// Los eventos de cada día entre dos fechas (ambas incluidas): { "AAAA-MM-DD": [eventos en orden] }. Solo trae los
-// días que tienen algo.
+// The events of each day between two dates (both included): { "YYYY-MM-DD":
+// [events in order] }. It only brings the days that have something.
 export function group_by_day(events, from_iso, to_iso) {
   const days = {};
   for (let iso = from_iso; iso <= to_iso; iso = add_days(iso, 1)) {
@@ -137,11 +145,12 @@ export function group_by_day(events, from_iso, to_iso) {
 }
 
 // ---------------------------------------------------------------------------
-// Guardado
+// Saving
 // ---------------------------------------------------------------------------
 
-// Devuelve { events, can_save }. Con el almacenamiento bloqueado o con datos dañados la lista queda vacía; solo en
-// el primer caso se avisa que no se podrá guardar.
+// Returns { events, can_save }. With the storage blocked or with damaged data
+// the list is left empty; only in the first case is the person warned that
+// saving will not be possible.
 export function load_events() {
   try {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
@@ -150,12 +159,13 @@ export function load_events() {
       : [];
     return { events, can_save: true };
   } catch (error) {
-    // Un JSON dañado se puede reemplazar al guardar; un almacenamiento bloqueado, no.
+    // A damaged JSON can be replaced when saving; a blocked storage cannot.
     return { events: [], can_save: error instanceof SyntaxError };
   }
 }
 
-// Devuelve false si el navegador no dejó guardar (modo privado, almacenamiento lleno o bloqueado)
+// Returns false if the browser did not allow saving (private mode, full or
+// blocked storage)
 export function save_events(events) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
@@ -166,7 +176,7 @@ export function save_events(events) {
 }
 
 // ---------------------------------------------------------------------------
-// Respaldo en un archivo JSON
+// Backup in a JSON file
 // ---------------------------------------------------------------------------
 
 const BACKUP_APP = "calendar";
@@ -174,7 +184,8 @@ const BACKUP_VERSION = 1;
 export const MAX_BACKUP_BYTES = 5 * 1024 * 1024;
 const NOT_A_BACKUP_MESSAGE = "Este archivo no es un respaldo del calendario.";
 
-// El texto del archivo que se descarga: { "app": "calendar", "version": 1, "events": [...] }
+// The text of the file that is downloaded: { "app": "calendar", "version": 1,
+// "events": [...] }
 export function build_backup(events) {
   return JSON.stringify(
     { app: BACKUP_APP, version: BACKUP_VERSION, events },
@@ -183,8 +194,10 @@ export function build_backup(events) {
   );
 }
 
-// Lee el texto de un archivo de respaldo. Devuelve { error } si no sirve, o { events, discarded }: los eventos válidos
-// y cuántos del archivo no servían y se dejaron fuera. Si un identificador se repite dentro del archivo, queda el último.
+// Reads the text of a backup file. It returns { error } if it is no good, or {
+// events, discarded }: the valid events and how many in the file were no good
+// and were left out. If an identifier is repeated inside the file, the last one
+// stays.
 export function parse_backup(text) {
   let data;
   try {
@@ -208,8 +221,9 @@ export function parse_backup(text) {
   return { events: unique, discarded: data.events.length - valid.length };
 }
 
-// Junta los eventos del archivo con los que ya hay: uno con el mismo id reemplaza al que estaba.
-// Devuelve { events, replaced }, con replaced = cuántos reemplazaron a uno existente.
+// Joins the events of the file with the ones already there: one with the same
+// id replaces the one that was there. It returns { events, replaced }, with
+// replaced = how many replaced an existing one.
 export function merge_events(existing, incoming) {
   const merged = new Map(existing.map((event) => [event.id, event]));
   const replaced = incoming.filter((event) => merged.has(event.id)).length;

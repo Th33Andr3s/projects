@@ -1,6 +1,7 @@
-// Calendario: pestañas, cuadrícula del mes navegable con dedo y teclado, detalle del día, lista de próximos y el
-// diálogo para agregar, editar y borrar eventos. Las reglas de fechas y los festivos de Colombia viven en dates.js, y
-// la forma de los eventos, sus repeticiones y su guardado en events.js.
+// Calendar: tabs, month grid that can be navigated by finger and keyboard, day
+// detail, upcoming list and the dialog to add, edit and delete events. The date
+// rules and the holidays of Colombia live in dates.js, and the shape of the
+// events, their repetitions and their saving in events.js.
 import {
   add_days,
   build_month_grid,
@@ -43,7 +44,8 @@ const LAST_WEEKDAY_POSITION = DAYS_PER_WEEK - 1;
 const MAX_MARKS_PER_DAY = 3;
 const ANNOUNCE_DELAY_MILLISECONDS = 50;
 const BACKUP_FILE_NAME = "calendario.json";
-// Se espera un momento antes de soltar el archivo temporal, para que el navegador alcance a descargarlo
+// It waits a moment before releasing the temporary file, so the browser has
+// time to download it
 const REVOKE_URL_DELAY_MILLISECONDS = 1000;
 
 const dom = {
@@ -66,7 +68,7 @@ const dom = {
   upcoming_list: document.getElementById("upcoming_list"),
   upcoming_empty: document.getElementById("upcoming_empty"),
   upcoming_add_button: document.getElementById("upcoming_add_button"),
-  // Respaldo
+  // Backup
   export_button: document.getElementById("export_button"),
   import_button: document.getElementById("import_button"),
   import_file: document.getElementById("import_file"),
@@ -74,7 +76,7 @@ const dom = {
   import_summary_text: document.getElementById("import_summary_text"),
   import_confirm: document.getElementById("import_confirm"),
   import_cancel: document.getElementById("import_cancel"),
-  // Diálogo del evento
+  // Event dialog
   dialog: document.getElementById("event_dialog"),
   form: document.getElementById("event_form"),
   dialog_title: document.getElementById("dialog_title"),
@@ -98,17 +100,19 @@ const dom = {
   delete_no: document.getElementById("delete_no"),
 };
 
-// "Hoy" y el día elegido, como texto AAAA-MM-DD. El mes que se ve es siempre el del día elegido.
+// "Today" and the chosen day, as YYYY-MM-DD text. The month that is shown is
+// always the one of the chosen day.
 let today = today_iso();
 let selected_day = today;
 let events = [];
-// El evento que se está editando en el diálogo (null si se está agregando uno nuevo)
+// The event being edited in the dialog (null if a new one is being added)
 let editing_event = null;
-// Lo que traería un archivo de respaldo mientras la persona decide si lo importa: { merged, imported }
+// What a backup file would bring while the person decides whether to import it:
+// { merged, imported }
 let pending_import = null;
 
 // ---------------------------------------------------------------------------
-// Eventos en pantalla
+// Events on the screen
 // ---------------------------------------------------------------------------
 
 // 5000 → "5.000"
@@ -121,7 +125,8 @@ function count_events(count) {
   return `${format_count(count)} ${count === 1 ? "evento" : "eventos"}`;
 }
 
-// "Todo el día" o la hora, y si se repite: "Todo el día · Se repite cada mes"
+// "Todo el día" or the time, and if it repeats: "Todo el día · Se repite cada
+// mes"
 function describe_event_time(event) {
   const time = format_time_range(event.start, event.end);
   return event.repeat === "none"
@@ -129,8 +134,8 @@ function describe_event_time(event) {
     : `${time} · ${REPEAT_DESCRIPTIONS[event.repeat]}`;
 }
 
-// Lo que se avisa a lectores de pantalla ("Evento guardado.") con un momento de pausa para que se vuelva a leer
-// aunque el texto sea igual al anterior.
+// What is announced to screen readers ("Evento guardado.") with a moment of
+// pause so it is read again even if the text is the same as the previous one.
 function announce(message) {
   dom.live_status.textContent = "";
   setTimeout(
@@ -139,7 +144,8 @@ function announce(message) {
   );
 }
 
-// Si el navegador no deja guardar, se avisa una sola vez arriba; el calendario sigue funcionando en esta sesión.
+// If the browser does not allow saving, the person is warned only once at the
+// top; the calendar keeps working in this session.
 function warn_cannot_save() {
   dom.storage_warning.hidden = false;
 }
@@ -149,7 +155,7 @@ function persist_events() {
 }
 
 // ---------------------------------------------------------------------------
-// Mes
+// Month
 // ---------------------------------------------------------------------------
 
 function render_weekday_headers() {
@@ -163,7 +169,8 @@ function render_weekday_headers() {
   dom.grid_head_row.replaceChildren(...headers);
 }
 
-// Lo que lee un lector de pantalla al llegar a un día: la fecha completa, si es hoy, si es festivo y cuántos eventos tiene
+// What a screen reader reads on reaching a day: the full date, whether it is
+// today, whether it is a holiday and how many events it has
 function describe_day_for_screen_reader(iso, holiday_name, day_events) {
   const parts = [format_long_date(iso)];
   if (iso === today) parts.push("hoy");
@@ -172,7 +179,8 @@ function describe_day_for_screen_reader(iso, holiday_name, day_events) {
   return parts.join(", ");
 }
 
-// Los puntos de un día: el anillo del festivo, un punto por evento (hasta tres) y "+N" si hay más
+// The marks of a day: the holiday ring, one dot per event (up to three) and
+// "+N" if there are more
 function build_day_marks(has_holiday, day_events) {
   const marks = document.createElement("span");
   marks.className = "day_marks";
@@ -205,7 +213,8 @@ function build_day_cell({ iso, day, is_outside }, day_events) {
   button.className = "day_button";
   button.classList.toggle("is_outside", is_outside);
   button.classList.toggle("is_today", iso === today);
-  // Solo el día elegido entra en el orden de Tab; con las flechas se pasa a los demás.
+  // Only the chosen day enters the Tab order; the arrow keys move to the
+  // others.
   button.tabIndex = is_selected ? 0 : -1;
   button.dataset.date = iso;
   button.setAttribute(
@@ -294,8 +303,9 @@ function render_day_detail() {
   dom.day_empty.hidden = day_events.length > 0;
 }
 
-// Elige un día (y, si hace falta, cambia de mes). focus_day deja el foco en ese día de la cuadrícula: lo piden el
-// dedo y el teclado al usar la cuadrícula, no los botones de mes ni "Hoy", que conservan su foco.
+// Chooses a day (and, if needed, changes the month). focus_day leaves the focus
+// on that day of the grid: finger and keyboard ask for it when using the grid,
+// not the month buttons or "Hoy", which keep their focus.
 function select_day(iso, focus_day) {
   selected_day = iso;
   render_month();
@@ -308,8 +318,9 @@ function handle_grid_click(event) {
   if (button) select_day(button.dataset.date, true);
 }
 
-// Flechas: de un día en un día y de una semana en otra. Inicio y Fin: primer y último día de la semana. Re Pág y
-// Av Pág: mes anterior y siguiente. Enter: agregar un evento ese día.
+// Arrows: one day at a time and one week at a time. Home and End: first and
+// last day of the week. Page Up and Page Down: previous and next month. Enter:
+// add an event on that day.
 function handle_grid_keydown(event) {
   if (event.key === "Enter") {
     event.preventDefault();
@@ -333,7 +344,7 @@ function handle_grid_keydown(event) {
 }
 
 // ---------------------------------------------------------------------------
-// Próximos
+// Upcoming
 // ---------------------------------------------------------------------------
 
 function build_upcoming_event(event) {
@@ -368,7 +379,8 @@ function build_upcoming_event(event) {
   return item;
 }
 
-// Cada día con algo (un festivo, eventos o ambos) desde hoy hasta dentro de 90 días
+// Each day with something (a holiday, events or both) from today up to 90 days
+// ahead
 function build_upcoming_day(iso, index, holiday_name, day_events) {
   const title = document.createElement("h2");
   title.id = `upcoming_day_${index}`;
@@ -414,12 +426,12 @@ function render_upcoming() {
     ),
   );
   const has_events = Object.keys(events_by_day).length > 0;
-  // Los festivos solos no cuentan: el aviso habla de eventos de la persona
+  // Holidays alone do not count: the notice is about the person's events
   dom.upcoming_empty.hidden = has_events;
 }
 
 // ---------------------------------------------------------------------------
-// Diálogo del evento
+// Event dialog
 // ---------------------------------------------------------------------------
 
 function get_selected_color() {
@@ -449,7 +461,8 @@ function clear_form_errors() {
   });
 }
 
-// Muestra un aviso bajo cada campo con problema y lleva el foco al primero
+// Shows a warning under each field with a problem and moves the focus to the
+// first one
 function show_form_errors(errors) {
   clear_form_errors();
   const with_errors = FIELD_ERRORS.filter(({ key }) => errors[key]);
@@ -459,7 +472,8 @@ function show_form_errors(errors) {
     inputs.forEach((input) => input.setAttribute("aria-invalid", "true"));
   });
   const first = with_errors[0];
-  // En las horas, el foco va a la que falta: el inicio si está vacío y, si no, el fin
+  // In the times, the focus goes to the one that is missing: the start if it is
+  // empty and, if not, the end
   const target = first.key === "times" && dom.start.value
     ? dom.end
     : first.inputs[0];
@@ -481,7 +495,8 @@ function fill_form(event, date) {
   clear_form_errors();
 }
 
-// Abre el diálogo para agregar (event = null, con la fecha dada) o para editar un evento
+// Opens the dialog to add (event = null, with the given date) or to edit an
+// event
 function open_event_dialog(event, date) {
   editing_event = event;
   dom.dialog_title.textContent = event ? "Editar evento" : "Agregar evento";
@@ -502,8 +517,9 @@ function read_form() {
   };
 }
 
-// Después de guardar o borrar, el foco vuelve a donde estaba la persona: al día en la cuadrícula o, en Próximos, al
-// evento (si sigue existiendo) o a la pestaña.
+// After saving or deleting, the focus returns to where the person was: to the
+// day in the grid or, in Upcoming, to the event (if it still exists) or to the
+// tab.
 function restore_focus(event_id) {
   if (get_current_view() === "month") {
     dom.grid_body.querySelector(`[data-date="${selected_day}"]`).focus();
@@ -549,7 +565,7 @@ function handle_form_submit(submit_event) {
   persist_events();
 
   dom.dialog.close();
-  // Se muestra el día del evento, aunque esté en otro mes
+  // The day of the event is shown, even if it is in another month
   selected_day = saved_event.date;
   refresh_all();
   restore_focus(saved_event.id);
@@ -575,7 +591,8 @@ function setup_dialog() {
   dom.repeat.addEventListener("change", update_repeat_hint);
   dom.form.addEventListener("submit", handle_form_submit);
   dom.cancel_button.addEventListener("click", () => dom.dialog.close());
-  // Pedir confirmación antes de borrar, dentro del mismo diálogo; el foco va a "No", la opción segura
+  // Ask for confirmation before deleting, inside the same dialog; the focus
+  // goes to "No", the safe option
   dom.delete_button.addEventListener("click", () => {
     dom.delete_confirm.hidden = false;
     dom.delete_no.focus();
@@ -585,7 +602,8 @@ function setup_dialog() {
     dom.delete_button.focus();
   });
   dom.delete_yes.addEventListener("click", handle_delete_confirmed);
-  // Cada vez que se cierra (con Guardar, Cancelar o Escape) la confirmación de borrado vuelve a estar oculta
+  // Every time it closes (with Save, Cancel or Escape) the delete confirmation
+  // is hidden again
   dom.dialog.addEventListener(
     "close",
     () => (dom.delete_confirm.hidden = true),
@@ -599,7 +617,8 @@ function setup_dialog() {
     "click",
     () => open_event_dialog(null, today),
   );
-  // Tocar el lápiz de un evento (en el detalle del día) o el evento mismo (en Próximos) abre su edición
+  // Tapping the pencil of an event (in the day detail) or the event itself (in
+  // Upcoming) opens its editing
   [dom.day_events, dom.upcoming_list].forEach((container) =>
     container.addEventListener("click", (click_event) => {
       const button = click_event.target.closest("[data-event-id]");
@@ -611,10 +630,10 @@ function setup_dialog() {
 }
 
 // ---------------------------------------------------------------------------
-// Respaldo: exportar e importar
+// Backup: export and import
 // ---------------------------------------------------------------------------
 
-// Sin eventos no hay nada que exportar
+// With no events there is nothing to export
 function update_backup_buttons() {
   dom.export_button.disabled = events.length === 0;
 }
@@ -635,12 +654,14 @@ function handle_export() {
 function hide_import_summary() {
   pending_import = null;
   dom.import_summary.hidden = true;
-  // Se vacía el selector para que elegir otra vez el mismo archivo también cuente como un cambio
+  // The picker is emptied so choosing the same file again also counts as a
+  // change
   dom.import_file.value = "";
 }
 
-// Muestra qué trae el archivo (o por qué no sirve). Solo con can_confirm se ofrece importar; si no, solo cerrar. El
-// foco pasa al botón, que lee el resumen como su descripción.
+// Shows what the file brings (or why it is no good). Only with can_confirm is
+// importing offered; otherwise, only closing. The focus goes to the button,
+// which reads the summary as its description.
 function show_import_summary(message, can_confirm) {
   dom.import_summary_text.textContent = message;
   dom.import_confirm.hidden = !can_confirm;
@@ -736,7 +757,7 @@ function setup_backup() {
 }
 
 // ---------------------------------------------------------------------------
-// Memoria de la última vista
+// Memory of the last view
 // ---------------------------------------------------------------------------
 
 function get_current_view() {
@@ -746,7 +767,8 @@ function get_current_view() {
   return active_tab ? active_tab.dataset.view : DEFAULT_VIEW;
 }
 
-// Acepta solo una vista que exista: si alguien editó lo guardado, se usa la inicial.
+// It accepts only a view that exists: if someone edited what was saved, the
+// initial one is used.
 function load_view() {
   try {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
@@ -757,7 +779,8 @@ function load_view() {
   }
 }
 
-// El almacenamiento puede fallar (modo privado, bloqueado): la página funciona igual, solo que sin recordar la vista.
+// Storage can fail (private mode, blocked): the page works the same, only
+// without remembering the view.
 function save_view() {
   try {
     localStorage.setItem(
@@ -765,19 +788,20 @@ function save_view() {
       JSON.stringify({ view: get_current_view() }),
     );
   } catch {
-    // Sin almacenamiento la vista solo dura mientras la página está abierta.
+    // Without storage the view only lasts while the page is open.
   }
 }
 
 // ---------------------------------------------------------------------------
-// Pestañas
+// Tabs
 // ---------------------------------------------------------------------------
 
 function select_view(view_key) {
   dom.tabs.forEach((tab) => {
     const is_active = tab.dataset.view === view_key;
     tab.setAttribute("aria-selected", String(is_active));
-    // Solo la pestaña activa entra en el orden de Tab; con las flechas se pasa a la otra.
+    // Only the active tab enters the Tab order; the arrow keys move to the
+    // other one.
     tab.tabIndex = is_active ? 0 : -1;
     document.getElementById(tab.getAttribute("aria-controls")).hidden =
       !is_active;
@@ -803,10 +827,11 @@ function handle_tab_keydown(event) {
 }
 
 // ---------------------------------------------------------------------------
-// Eventos de la página
+// Page events
 // ---------------------------------------------------------------------------
 
-// Si la página quedó abierta de un día para otro, al volver a ella se actualiza qué día es "hoy".
+// If the page stayed open from one day to the next, on returning to it the day
+// that is "today" is updated.
 function refresh_today() {
   const now = today_iso();
   if (now === today) return;
@@ -847,5 +872,6 @@ render_weekday_headers();
 refresh_all();
 select_view(load_view());
 setup_events();
-// El fondo es decorativo: se prepara sin esperar y el calendario ya funciona mientras carga.
+// The background is decorative: it is set up without waiting and the calendar
+// already works while it loads.
 start_scene(document.getElementById("scene_canvas"));

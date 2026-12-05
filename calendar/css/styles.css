@@ -1,10 +1,10 @@
-/* Estilo sobrio: fondo oscuro neutro con un solo acento azul. El foco es ámbar para no confundirse con el acento. */
+/* Sober style: dark neutral background with a single blue accent. The focus is amber so it is not confused with the accent. */
 :root {
   --color_background: #0f1720;
   --color_background_glow: #14305a;
   --color_card: #17212c;
   --color_card_edge: #263443;
-  /* Borde de los controles (campos, listas y botones): más claro que el de la tarjeta para que se distingan bien */
+  /* Border of the controls (fields, lists and buttons): lighter than the card's so they stand out well */
   --color_control_edge: #6a8094;
   --color_field: #0f1720;
   --color_chip: #202d3b;
@@ -16,7 +16,7 @@
   --color_focus: #fbbf24;
   --color_error: #fda4af;
   --color_danger: #f87171;
-  /* Los seis colores de evento: se distinguen entre sí y ninguno se confunde con el azul del acento */
+  /* The six event colors: they can be told apart from each other and none is confused with the accent blue */
   --color_event_red: #f87171;
   --color_event_orange: #fb923c;
   --color_event_green: #4ade80;
@@ -25,7 +25,7 @@
   --color_event_pink: #f472b6;
   --radius: 16px;
   --font_ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  /* Hace que las listas, el selector de fecha y el de hora nativos también salgan oscuros */
+  /* Makes the native lists, the date picker and the time picker come out dark too */
   color-scheme: dark;
 }
 
@@ -37,7 +37,7 @@
   padding: 0;
 }
 
-/* El atributo hidden siempre gana, aunque otra regla defina display */
+/* The hidden attribute always wins, even if another rule sets display */
 [hidden] {
   display: none !important;
 }
@@ -69,7 +69,7 @@ body {
   top: 16px;
 }
 
-/* Texto solo para lectores de pantalla */
+/* Text for screen readers only */
 .visually_hidden {
   position: absolute;
   width: 1px;
@@ -79,7 +79,7 @@ body {
   white-space: nowrap;
 }
 
-/* Lienzo 3D de fondo: decorativo, nunca recibe toques */
+/* 3D background canvas: decorative, it never receives touches */
 #scene_canvas {
   position: fixed;
   inset: 0;
@@ -95,7 +95,7 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;
-  /* La columna nunca pasa del ancho de la pantalla: así, un contenido ancho no estira la página en celular */
+  /* The column never goes past the screen width: this way, wide content does not stretch the page on a phone */
   grid-template-columns: minmax(0, 1fr);
   place-items: start center;
   padding: 24px 16px;
@@ -142,7 +142,7 @@ body {
   border-radius: 12px;
 }
 
-/* Vistas: dos pestañas del mismo ancho, con el icono junto al nombre */
+/* Views: two tabs of the same width, with the icon next to the name */
 .tabs {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -177,7 +177,7 @@ body {
   background: var(--color_accent);
 }
 
-/* Botones */
+/* Buttons */
 .button {
   min-height: 48px;
   display: inline-flex;
@@ -241,7 +241,7 @@ body {
   padding: 6px 14px;
 }
 
-/* Botón cuadrado de 44 px solo con icono */
+/* Square 44 px button with only an icon */
 .icon_button {
   width: 44px;
   height: 44px;
@@ -261,7 +261,7 @@ body {
   border-color: var(--color_accent);
 }
 
-/* Foco siempre visible con teclado */
+/* Focus always visible with the keyboard */
 .tab:focus-visible,
 .button:focus-visible,
 .icon_button:focus-visible,
@@ -276,7 +276,7 @@ select:focus-visible,
   outline-offset: 2px;
 }
 
-/* ===== Mes ===== */
+/* ===== Month ===== */
 .month_layout {
   display: grid;
   gap: 18px;
@@ -315,7 +315,7 @@ select:focus-visible,
   padding: 2px;
 }
 
-/* Un día: número arriba y los puntos de sus eventos debajo */
+/* A day: number on top and the dots of its events below */
 .day_button {
   width: 100%;
   min-height: 52px;
@@ -348,7 +348,7 @@ select:focus-visible,
   border-radius: 50%;
 }
 
-/* Días del mes anterior y siguiente que completan la cuadrícula */
+/* Days of the previous and next month that complete the grid */
 .day_button.is_outside {
   color: var(--color_text_muted);
 }
@@ -359,7 +359,7 @@ select:focus-visible,
   background: var(--color_accent);
 }
 
-/* El día elegido lleva un borde y un fondo, además del color, para verse sin depender de él */
+/* The chosen day carries a border and a background, besides the color, so it is seen without depending on it */
 td[aria-selected="true"] .day_button {
   background: var(--color_chip);
   border-color: var(--color_accent);
@@ -386,7 +386,7 @@ td[aria-selected="true"] .day_button {
   color: var(--color_text_muted);
 }
 
-/* El festivo es un anillo, no un punto de color: se distingue por la forma */
+/* The holiday is a ring, not a colored dot: it is told apart by its shape */
 .holiday_mark {
   display: inline-block;
   width: 7px;
@@ -409,7 +409,7 @@ td[aria-selected="true"] .day_button {
   gap: 6px;
 }
 
-/* Cada clase de color define el color con el que pintan sus hijos */
+/* Each color class defines the color its children paint with */
 .color_red {
   --event_color: var(--color_event_red);
 }
@@ -434,7 +434,7 @@ td[aria-selected="true"] .day_button {
   --event_color: var(--color_event_pink);
 }
 
-/* Detalle del día */
+/* Day detail */
 .day_detail {
   padding: 14px;
   background: var(--color_field);
@@ -497,7 +497,7 @@ td[aria-selected="true"] .day_button {
   color: var(--color_text_muted);
 }
 
-/* ===== Próximos ===== */
+/* ===== Upcoming ===== */
 .panel_intro {
   margin-bottom: 12px;
   font-size: 0.9rem;
@@ -527,7 +527,7 @@ td[aria-selected="true"] .day_button {
   list-style: none;
 }
 
-/* Todo el evento es un botón que abre su edición */
+/* The whole event is a button that opens its editing */
 .upcoming_event {
   width: 100%;
   min-height: 48px;
@@ -556,7 +556,7 @@ td[aria-selected="true"] .day_button {
   font-weight: 600;
 }
 
-/* Las notas se recortan a una línea en la lista */
+/* The notes are cut to one line in the list */
 .event_notes {
   font-size: 0.85rem;
   color: var(--color_text_muted);
@@ -573,7 +573,7 @@ td[aria-selected="true"] .day_button {
   color: var(--color_text_muted);
 }
 
-/* ===== Respaldo ===== */
+/* ===== Backup ===== */
 .backup {
   margin-top: 22px;
   padding-top: 14px;
@@ -608,7 +608,7 @@ td[aria-selected="true"] .day_button {
   margin-bottom: 10px;
 }
 
-/* ===== Campos ===== */
+/* ===== Fields ===== */
 .field {
   margin-bottom: 14px;
 }
@@ -632,7 +632,7 @@ select,
   min-height: 48px;
   padding: 10px 14px;
   font: inherit;
-  /* 16px evita que iOS haga zoom al enfocar el campo */
+  /* 16px keeps iOS from zooming when the field is focused */
   font-size: 1rem;
   color: var(--color_text);
   background: var(--color_field);
@@ -649,7 +649,7 @@ textarea.text_control {
   resize: vertical;
 }
 
-/* Un campo con un valor que no sirve se marca en el color de aviso, además del mensaje bajo el campo */
+/* A field with a value that is no good is marked in the warning color, besides the message under the field */
 .text_control[aria-invalid="true"] {
   border-color: var(--color_error);
 }
@@ -672,7 +672,7 @@ textarea.text_control {
   margin: -8px 0 14px;
 }
 
-/* Casillas: cada opción mide al menos 48 px de alto para tocarla con el dedo */
+/* Checkboxes: each option is at least 48 px tall so it can be tapped with a finger */
 .option {
   display: flex;
   align-items: center;
@@ -691,7 +691,7 @@ textarea.text_control {
   cursor: pointer;
 }
 
-/* Selector de color: seis círculos; el elegido lleva un anillo y una marca, no solo el color */
+/* Color picker: six circles; the chosen one carries a ring and a mark, not only the color */
 .color_picker {
   margin-bottom: 14px;
   border: 0;
@@ -703,7 +703,7 @@ textarea.text_control {
   font-weight: 600;
 }
 
-/* Seis columnas iguales: en pantallas angostas los círculos se achican un poco en vez de partirse en dos filas */
+/* Six equal columns: on narrow screens the circles shrink a little instead of splitting into two rows */
 .color_options {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 44px));
@@ -738,7 +738,7 @@ textarea.text_control {
   font-weight: 700;
 }
 
-/* ===== Diálogo ===== */
+/* ===== Dialog ===== */
 .dialog {
   width: min(92vw, 480px);
   max-height: 92vh;
@@ -790,7 +790,7 @@ textarea.text_control {
   font-size: 0.9rem;
 }
 
-/* Pantallas anchas: la cuadrícula a la izquierda y el detalle del día a la derecha, para que quepa sin desplazarse */
+/* Wide screens: the grid on the left and the day detail on the right, so it fits without scrolling */
 @media (min-width: 900px) {
   .card {
     max-width: 960px;
@@ -802,7 +802,7 @@ textarea.text_control {
   }
 }
 
-/* Pantallas muy angostas: menos relleno para que las siete columnas respiren */
+/* Very narrow screens: less padding so the seven columns can breathe */
 @media (max-width: 380px) {
   .page {
     padding-inline: 8px;
@@ -816,7 +816,7 @@ textarea.text_control {
     padding: 14px;
   }
 
-  /* Inicio y fin de un evento no caben lado a lado en el diálogo: pasan a una columna */
+  /* Start and end of an event do not fit side by side in the dialog: they go into one column */
   .field_row {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -826,7 +826,7 @@ textarea.text_control {
   }
 }
 
-/* Pantallas bajas (portátiles): menos aire para que el calendario entero quepa sin desplazarse de más */
+/* Short screens (laptops): less spacing so the whole calendar fits without extra scrolling */
 @media (max-height: 880px) {
   .page {
     padding-block: 12px;
@@ -858,7 +858,7 @@ textarea.text_control {
   }
 }
 
-/* Movimiento reducido: sin transiciones */
+/* Reduced motion: no transitions */
 @media (prefers-reduced-motion: reduce) {
   .tab,
   .button {
@@ -870,7 +870,7 @@ textarea.text_control {
   }
 }
 
-/* Derechos de autor: una línea discreta al pie de la tarjeta */
+/* Copyright: a discreet line at the foot of the card */
 .copyright {
   margin-top: 12px;
   font-size: 0.8rem;

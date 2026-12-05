@@ -20,10 +20,10 @@
     </head>
     
     <body>
-        <!-- Enlace para saltar directo al contenido con teclado -->
+        <!-- Link to jump straight to the content with the keyboard -->
         <a class="skip_link" href="#main_content">Ir al contenido</a>
 
-    <!-- Fondo animado: solo decoración, detrás de todo y sin recibir toques -->
+    <!-- Animated background: decoration only, behind everything and not receiving touches -->
     <canvas id="scene_canvas" aria-hidden="true"></canvas>
 
     <main id="main_content" class="page">
@@ -38,13 +38,13 @@
         </p>
         </header>
 
-        <!-- Aviso que solo se muestra si el navegador no deja guardar -->
+        <!-- Notice that is only shown if the browser does not allow saving -->
         <p id="storage_warning" class="notice" role="status" hidden>
         Tu navegador no permite guardar. Los eventos se perderán al cerrar la
         página.
         </p>
 
-        <!-- Vista. El valor de data-view es el nombre de la pestaña en js/main.js -->
+        <!-- View. The value of data-view is the name of the tab in js/main.js -->
         <div class="tabs" role="tablist" aria-label="Vista">
         <button id="tab_month" class="tab" type="button" role="tab" aria-selected="true" aria-controls="panel_month"
             data-view="month">
@@ -56,7 +56,7 @@
         </button>
         </div>
 
-        <!-- ===== Mes ===== -->
+        <!-- ===== Month ===== -->
         <div id="panel_month" class="panel" role="tabpanel" aria-labelledby="tab_month">
             <div class="month_layout">
                 <div class="calendar_block">
@@ -90,7 +90,7 @@
                 </p>
                 </div>
 
-            <!-- Detalle del día elegido -->
+            <!-- Detail of the chosen day -->
             <section class="day_detail" aria-labelledby="day_title">
                 <h3 id="day_title" class="day_title"></h3>
             <p id="day_holiday" class="day_holiday" hidden>
@@ -109,12 +109,12 @@
             </div>
             </div>
 
-        <!-- ===== Próximos ===== -->
+        <!-- ===== Upcoming ===== -->
         <div id="panel_upcoming" class="panel" role="tabpanel" aria-labelledby="tab_upcoming" hidden>
             <p class="panel_intro">Lo que viene en los próximos 90 días.</p>
             <div id="upcoming_list" class="upcoming_list"></div>
 
-        <!-- Solo se muestra cuando no hay nada en los próximos 90 días -->
+        <!-- Only shown when there is nothing in the next 90 days -->
         <div id="upcoming_empty" class="upcoming_empty" hidden>
             <p>No tienes eventos en los próximos 90 días.</p>
             <button id="upcoming_add_button" class="button button_primary" type="button">
@@ -123,7 +123,7 @@
             </div>
             </div>
 
-        <!-- Respaldo: los eventos viven solo en este navegador -->
+        <!-- Backup: the events live only in this browser -->
         <footer class="backup">
         <p class="backup_text">
             Tus eventos se guardan solo en este navegador. Descarga un respaldo
@@ -139,7 +139,7 @@
             </div>
         <input id="import_file" class="visually_hidden" type="file" accept=".json,application/json" tabindex="-1"
             aria-label="Archivo de respaldo" />
-        <!-- Resumen de lo que trae el archivo, antes de confirmar la importación -->
+        <!-- Summary of what the file brings, before confirming the import -->
         <div id="import_summary" class="import_summary" hidden>
             <p id="import_summary_text"></p>
             <div class="backup_buttons">
@@ -153,7 +153,7 @@
             </div>
             </footer>
 
-        <!-- Avisa a lectores de pantalla cuando se guarda o se borra algo -->
+        <!-- Tells screen readers when something is saved or deleted -->
         <p id="live_status" class="visually_hidden" role="status"></p>
 <footer class="copyright">
     <p>© 2026 Andres Felipe Olaya - Dev Layer</p>
@@ -163,7 +163,7 @@
 
     <script type="module" src="./js/main.js"></script>
 
-    <!-- Diálogo para agregar o editar un evento -->
+    <!-- Dialog to add or edit an event -->
     <dialog id="event_dialog" class="dialog" aria-labelledby="dialog_title">
         <form id="event_form" class="event_form" method="dialog" novalidate>
             <h2 id="dialog_title" class="dialog_title">Agregar evento</h2>
@@ -186,7 +186,7 @@
         <span>Todo el día</span>
         </label>
 
-        <!-- Solo se ven al desmarcar "Todo el día" -->
+        <!-- Only seen when "Todo el día" is unchecked -->
         <div id="event_times" class="field_row" hidden>
             <div class="field">
                 <label for="event_start">Inicio</label>
@@ -225,7 +225,7 @@
                 <option value="monthly">Cada mes</option>
                 <option value="yearly">Cada año</option>
             </select>
-            <!-- Solo se ve si el evento se repite -->
+            <!-- Only seen if the event repeats -->
         <p id="event_repeat_hint" class="field_hint" hidden>
             La fecha es la del primer día. Los cambios valen para todas las
             repeticiones.
@@ -244,13 +244,13 @@
         <button id="cancel_button" class="button button_secondary" type="button">
             Cancelar
         </button>
-        <!-- Solo al editar un evento que ya existe -->
+        <!-- Only when editing an event that already exists -->
         <button id="delete_button" class="button button_danger" type="button" hidden>
             <i class="fa-regular fa-trash-can" aria-hidden="true"></i> Borrar
         </button>
         </div>
 
-        <!-- Confirmación de borrado, dentro del mismo diálogo -->
+        <!-- Delete confirmation, inside the same dialog -->
         <div id="delete_confirm" class="delete_confirm" role="alert" hidden>
         <p>
             ¿Borrar este evento? Si se repite, se borran todas sus repeticiones.
