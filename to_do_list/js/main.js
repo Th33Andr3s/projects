@@ -1,13 +1,40 @@
 // Lista de tareas: agregar, tareas agrupadas por cuándo tocan, marcar hechas, editar, borrar con Deshacer, buscar, filtrar,
 // respaldo en JSON y guardado en el navegador. Las reglas (fechas, grupos, orden, validación, respaldo) viven en task_tools.js.
-import { start_scene, flash_scene } from "./animations.js";
-import { add_days, create_task, export_backup, format_due_date, group_tasks, matches, merge_tasks, parse_backup, sanitize_task, summarize, today_key, update_task } from "./task_tools.js";
+import { flash_scene, start_scene } from "./animations.js";
+import {
+  add_days,
+  create_task,
+  export_backup,
+  format_due_date,
+  group_tasks,
+  matches,
+  merge_tasks,
+  parse_backup,
+  sanitize_task,
+  summarize,
+  today_key,
+  update_task,
+} from "./task_tools.js";
 
 const TASKS_KEY = "to_do_list_tasks";
 const VIEW_KEY = "to_do_list_view";
 const FILTERS = ["pending", "done", "all"];
-const GROUP_ORDER = ["overdue", "today", "tomorrow", "this_week", "later", "no_date"];
-const GROUP_TITLES = { overdue: "Vencidas", today: "Hoy", tomorrow: "Mañana", this_week: "Esta semana", later: "Más adelante", no_date: "Sin fecha" };
+const GROUP_ORDER = [
+  "overdue",
+  "today",
+  "tomorrow",
+  "this_week",
+  "later",
+  "no_date",
+];
+const GROUP_TITLES = {
+  overdue: "Vencidas",
+  today: "Hoy",
+  tomorrow: "Mañana",
+  this_week: "Esta semana",
+  later: "Más adelante",
+  no_date: "Sin fecha",
+};
 const UNDO_MILLISECONDS = 6000;
 const FADE_MILLISECONDS = 250;
 const DAY_CHECK_MILLISECONDS = 60000;
@@ -89,14 +116,19 @@ function make_id() {
   try {
     globalThis.crypto.getRandomValues(bytes);
   } catch {
-    bytes.forEach((_, index) => (bytes[index] = Math.floor(Math.random() * 256)));
+    bytes.forEach((
+      _,
+      index,
+    ) => (bytes[index] = Math.floor(Math.random() * 256)));
   }
   return [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 // Puntos para los miles, como en Colombia: 1250 → "1.250". Se arma a mano para no depender del idioma del navegador.
 function count_text(count, singular, plural) {
-  return `${String(count).replace(/\B(?=(\d{3})+(?!\d))/g, ".")} ${count === 1 ? singular : plural}`;
+  return `${String(count).replace(/\B(?=(\d{3})+(?!\d))/g, ".")} ${
+    count === 1 ? singular : plural
+  }`;
 }
 
 function capitalize(text) {
@@ -107,7 +139,10 @@ function capitalize(text) {
 // al anterior
 function announce(message) {
   dom.live_status.textContent = "";
-  setTimeout(() => (dom.live_status.textContent = message), ANNOUNCE_DELAY_MILLISECONDS);
+  setTimeout(
+    () => (dom.live_status.textContent = message),
+    ANNOUNCE_DELAY_MILLISECONDS,
+  );
 }
 
 function make_element(tag, class_name, text) {
@@ -130,7 +165,8 @@ function get_priority(name) {
 }
 
 function set_priority(name, value) {
-  document.querySelector(`input[name="${name}"][value="${value}"]`).checked = true;
+  document.querySelector(`input[name="${name}"][value="${value}"]`).checked =
+    true;
 }
 
 // ---------------------------------------------------------------------------
@@ -141,7 +177,9 @@ function load_tasks() {
   try {
     const stored = JSON.parse(localStorage.getItem(TASKS_KEY));
     const now = now_iso();
-    return Array.isArray(stored) ? stored.map((item) => sanitize_task(item, now)).filter(Boolean) : [];
+    return Array.isArray(stored)
+      ? stored.map((item) => sanitize_task(item, now)).filter(Boolean)
+      : [];
   } catch {
     // Sin almacenamiento, o con datos dañados, se empieza con la lista vacía.
     return [];
@@ -171,7 +209,10 @@ function load_view() {
 
 function save_view() {
   try {
-    localStorage.setItem(VIEW_KEY, JSON.stringify({ filter, more_open: !dom.more_options.hidden }));
+    localStorage.setItem(
+      VIEW_KEY,
+      JSON.stringify({ filter, more_open: !dom.more_options.hidden }),
+    );
   } catch {
     // Las opciones de pantalla no son importantes: sin almacenamiento simplemente no se recuerdan.
   }
@@ -190,17 +231,33 @@ function render_summary(stats) {
     dom.summary.textContent = "Nada pendiente";
     dom.summary.classList.add("is_clear");
   } else {
-    dom.summary.append(document.createTextNode(count_text(stats.pending, "pendiente", "pendientes")));
+    dom.summary.append(
+      document.createTextNode(
+        count_text(stats.pending, "pendiente", "pendientes"),
+      ),
+    );
     if (stats.overdue > 0) {
-      dom.summary.append(document.createTextNode(" · "), make_element("span", "overdue_count", count_text(stats.overdue, "vencida", "vencidas")));
+      dom.summary.append(
+        document.createTextNode(" · "),
+        make_element(
+          "span",
+          "overdue_count",
+          count_text(stats.overdue, "vencida", "vencidas"),
+        ),
+      );
     }
   }
 }
 
 // La fecha en que se hizo una tarea: "hecha hoy", "hecha ayer", "hecha el mar 13 oct"
 function done_text(task, today) {
-  const text = format_due_date(today_key(new Date(task.done_at ?? task.created_at)), today);
-  return text === "hoy" || text === "ayer" ? `hecha ${text}` : `hecha el ${text}`;
+  const text = format_due_date(
+    today_key(new Date(task.done_at ?? task.created_at)),
+    today,
+  );
+  return text === "hoy" || text === "ayer"
+    ? `hecha ${text}`
+    : `hecha el ${text}`;
 }
 
 function make_meta(task, today) {
@@ -211,12 +268,26 @@ function make_meta(task, today) {
     if (task.due_date) {
       const is_overdue = task.due_date < today;
       const text = format_due_date(task.due_date, today);
-      meta.append(make_element("span", is_overdue ? "is_overdue" : "", is_overdue ? `Vencida · ${text}` : capitalize(text)));
+      meta.append(
+        make_element(
+          "span",
+          is_overdue ? "is_overdue" : "",
+          is_overdue ? `Vencida · ${text}` : capitalize(text),
+        ),
+      );
     }
-    if (task.priority === "high") meta.append(make_element("span", "is_high", "Prioridad alta"));
-    if (task.priority === "low") meta.append(make_element("span", "", "Prioridad baja"));
+    if (task.priority === "high") {
+      meta.append(make_element("span", "is_high", "Prioridad alta"));
+    }
+    if (task.priority === "low") {
+      meta.append(make_element("span", "", "Prioridad baja"));
+    }
   }
-  if (task.note) meta.append(make_element("span", "task_note", task.note.replace(/\s+/g, " ")));
+  if (task.note) {
+    meta.append(
+      make_element("span", "task_note", task.note.replace(/\s+/g, " ")),
+    );
+  }
   return meta;
 }
 
@@ -228,8 +299,16 @@ function make_task_item(task, today) {
   const checkbox = make_element("input", "");
   checkbox.type = "checkbox";
   checkbox.checked = task.done;
-  checkbox.setAttribute("aria-label", `${task.done ? "Marcar como pendiente" : "Marcar como hecha"}: ${task.title}`);
-  checkbox.addEventListener("change", () => toggle_done(task.id, checkbox.checked, item, checkbox));
+  checkbox.setAttribute(
+    "aria-label",
+    `${
+      task.done ? "Marcar como pendiente" : "Marcar como hecha"
+    }: ${task.title}`,
+  );
+  checkbox.addEventListener(
+    "change",
+    () => toggle_done(task.id, checkbox.checked, item, checkbox),
+  );
   check.append(checkbox);
 
   const body = make_element("div", "task_body");
@@ -237,7 +316,9 @@ function make_task_item(task, today) {
   title.type = "button";
   title.addEventListener("click", () => open_edit(task.id));
   body.append(title);
-  if (task.done || task.due_date || task.priority !== "normal" || task.note) body.append(make_meta(task, today));
+  if (task.done || task.due_date || task.priority !== "normal" || task.note) {
+    body.append(make_meta(task, today));
+  }
 
   const edit = make_element("button", "icon_button");
   edit.type = "button";
@@ -251,7 +332,10 @@ function make_task_item(task, today) {
   remove.setAttribute("aria-label", `Borrar: ${task.title}`);
   remove.append(make_element("i", "fa-regular fa-trash-can"));
   remove.firstChild.setAttribute("aria-hidden", "true");
-  remove.addEventListener("click", () => delete_tasks([task.id], "Tarea borrada"));
+  remove.addEventListener(
+    "click",
+    () => delete_tasks([task.id], "Tarea borrada"),
+  );
 
   item.append(check, body, edit, remove);
   return item;
@@ -259,7 +343,11 @@ function make_task_item(task, today) {
 
 function make_group(key, group_tasks_list, today) {
   const section = make_element("section", "group");
-  const title = make_element("h2", key === "overdue" ? "group_title is_overdue" : "group_title", `${GROUP_TITLES[key]} · ${group_tasks_list.length}`);
+  const title = make_element(
+    "h2",
+    key === "overdue" ? "group_title is_overdue" : "group_title",
+    `${GROUP_TITLES[key]} · ${group_tasks_list.length}`,
+  );
   const list = make_element("ul", "task_list");
   group_tasks_list.forEach((task) => list.append(make_task_item(task, today)));
   section.append(title, list);
@@ -268,17 +356,24 @@ function make_group(key, group_tasks_list, today) {
 
 // Qué decir cuando no hay nada que mostrar
 function empty_text(pending_count, done_count) {
-  if (tasks.length === 0) return "Todavía no hay tareas. Escribe la primera arriba.";
+  if (tasks.length === 0) {
+    return "Todavía no hay tareas. Escribe la primera arriba.";
+  }
   if (pending_count > 0 || done_count > 0) return "";
   if (query.trim() !== "") return `Nada coincide con «${query.trim()}».`;
-  return filter === "done" ? "Todavía no hay tareas hechas." : "No hay tareas pendientes.";
+  return filter === "done"
+    ? "Todavía no hay tareas hechas."
+    : "No hay tareas pendientes.";
 }
 
 // Dibuja todo con lo que hay: es una lista personal, así que redibujarla entera en cada cambio es barato
 function render() {
   const today = today_key(new Date());
   rendered_day = today;
-  const groups = group_tasks(tasks.filter((task) => matches(task, query)), today);
+  const groups = group_tasks(
+    tasks.filter((task) => matches(task, query)),
+    today,
+  );
   render_summary(summarize(tasks, today));
 
   const show_pending = filter !== "done";
@@ -293,7 +388,9 @@ function render() {
   }
   dom.task_groups.replaceChildren(fragment);
 
-  dom.done_list.replaceChildren(...groups.done.map((task) => make_task_item(task, today)));
+  dom.done_list.replaceChildren(
+    ...groups.done.map((task) => make_task_item(task, today)),
+  );
   dom.done_summary.textContent = `Hechas · ${groups.done.length}`;
   dom.done_section.hidden = groups.done.length === 0;
 
@@ -324,7 +421,16 @@ function show_add_warning(message) {
 
 function handle_add(event) {
   event.preventDefault();
-  const result = create_task({ title: dom.title_input.value, note: dom.note_input.value, due_date: dom.due_input.value, priority: get_priority("priority") }, now_iso(), make_id());
+  const result = create_task(
+    {
+      title: dom.title_input.value,
+      note: dom.note_input.value,
+      due_date: dom.due_input.value,
+      priority: get_priority("priority"),
+    },
+    now_iso(),
+    make_id(),
+  );
   if (result.error) {
     show_add_warning(result.error);
     dom.title_input.focus();
@@ -358,13 +464,17 @@ function handle_add(event) {
 
 // A qué tarea pasa el foco cuando una desaparece de la pantalla: la siguiente, o la anterior
 function neighbor_id(id) {
-  const ids = [...document.querySelectorAll(".task")].map((item) => item.dataset.id);
+  const ids = [...document.querySelectorAll(".task")].map((item) =>
+    item.dataset.id
+  );
   const index = ids.indexOf(id);
   return ids[index + 1] ?? ids[index - 1] ?? null;
 }
 
 function focus_task(id, selector) {
-  const target = id ? document.querySelector(`.task[data-id="${CSS.escape(id)}"] ${selector}`) : null;
+  const target = id
+    ? document.querySelector(`.task[data-id="${CSS.escape(id)}"] ${selector}`)
+    : null;
   if (!target) return false;
   target.focus();
   // Un elemento dentro de las hechas plegadas existe pero no recibe el foco: en ese caso no cuenta como logrado
@@ -377,12 +487,20 @@ function toggle_done(id, done, item, checkbox) {
     const task = find_task(id);
     if (!task) return;
     const result = update_task(task, { done }, now_iso());
-    tasks = tasks.map((existing) => (existing.id === id ? result.task : existing));
+    tasks = tasks.map((
+      existing,
+    ) => (existing.id === id ? result.task : existing));
     save_tasks();
     render();
-    announce(done ? `Tarea hecha: ${task.title}.` : `Tarea pendiente otra vez: ${task.title}.`);
+    announce(
+      done
+        ? `Tarea hecha: ${task.title}.`
+        : `Tarea pendiente otra vez: ${task.title}.`,
+    );
     // Si la tarea cambió de sección, el foco pasa a la que quedó en su lugar
-    if (!focus_task(id, ".check input") && !focus_task(fallback_id, ".task_title")) dom.title_input.focus();
+    if (
+      !focus_task(id, ".check input") && !focus_task(fallback_id, ".task_title")
+    ) dom.title_input.focus();
   };
   if (done) flash_scene();
   if (prefers_reduced_motion()) {
@@ -429,8 +547,16 @@ function handle_undo() {
   save_tasks();
   hide_undo();
   render();
-  announce(restored.length === 1 ? "Tarea restaurada." : `${count_text(restored.length, "tarea restaurada", "tareas restauradas")}.`);
-  if (!(restored.length === 1 && focus_task(restored[0].id, ".task_title"))) dom.title_input.focus();
+  announce(
+    restored.length === 1
+      ? "Tarea restaurada."
+      : `${
+        count_text(restored.length, "tarea restaurada", "tareas restauradas")
+      }.`,
+  );
+  if (!(restored.length === 1 && focus_task(restored[0].id, ".task_title"))) {
+    dom.title_input.focus();
+  }
 }
 
 // Pregunta antes de una acción que cambia muchas tareas de una vez. Devuelve una promesa que dice si se aceptó. Los botones
@@ -446,9 +572,15 @@ function ask_confirmation(message, ok_label) {
     };
     dom.confirm_text.textContent = message;
     dom.confirm_ok_button.textContent = ok_label;
-    dom.confirm_ok_button.addEventListener("click", () => settle(true), { signal: listeners.signal });
-    dom.confirm_cancel_button.addEventListener("click", () => settle(false), { signal: listeners.signal });
-    dom.confirm_dialog.addEventListener("close", () => settle(false), { signal: listeners.signal });
+    dom.confirm_ok_button.addEventListener("click", () => settle(true), {
+      signal: listeners.signal,
+    });
+    dom.confirm_cancel_button.addEventListener("click", () => settle(false), {
+      signal: listeners.signal,
+    });
+    dom.confirm_dialog.addEventListener("close", () => settle(false), {
+      signal: listeners.signal,
+    });
     dom.confirm_dialog.showModal();
     // El foco empieza en Cancelar: aceptar sin querer con Enter es lo que no se quiere
     dom.confirm_cancel_button.focus();
@@ -456,11 +588,25 @@ function ask_confirmation(message, ok_label) {
 }
 
 async function handle_clear_done() {
-  const done_ids = group_tasks(tasks.filter((task) => matches(task, query)), today_key(new Date())).done.map((task) => task.id);
+  const done_ids = group_tasks(
+    tasks.filter((task) => matches(task, query)),
+    today_key(new Date()),
+  ).done.map((task) => task.id);
   if (done_ids.length === 0) return;
-  const accepted = await ask_confirmation(`¿Borrar ${count_text(done_ids.length, "tarea hecha", "tareas hechas")}? Podrás deshacerlo unos segundos.`, "Borrar");
-  if (accepted) delete_tasks(done_ids, done_ids.length === 1 ? "Tarea borrada" : `${count_text(done_ids.length, "tarea borrada", "tareas borradas")}`);
-  else dom.clear_done_button.focus();
+  const accepted = await ask_confirmation(
+    `¿Borrar ${
+      count_text(done_ids.length, "tarea hecha", "tareas hechas")
+    }? Podrás deshacerlo unos segundos.`,
+    "Borrar",
+  );
+  if (accepted) {
+    delete_tasks(
+      done_ids,
+      done_ids.length === 1
+        ? "Tarea borrada"
+        : `${count_text(done_ids.length, "tarea borrada", "tareas borradas")}`,
+    );
+  } else dom.clear_done_button.focus();
 }
 
 // ---------------------------------------------------------------------------
@@ -502,14 +648,21 @@ function handle_edit_submit(event) {
     close_edit_dialog();
     return;
   }
-  const result = update_task(task, { title: dom.edit_title_input.value, note: dom.edit_note_input.value, due_date: dom.edit_due_input.value, priority: get_priority("edit_priority") }, now_iso());
+  const result = update_task(task, {
+    title: dom.edit_title_input.value,
+    note: dom.edit_note_input.value,
+    due_date: dom.edit_due_input.value,
+    priority: get_priority("edit_priority"),
+  }, now_iso());
   if (result.error) {
     dom.edit_warning.textContent = result.error;
     dom.edit_warning.hidden = false;
     dom.edit_title_input.focus();
     return;
   }
-  tasks = tasks.map((existing) => (existing.id === editing_id ? result.task : existing));
+  tasks = tasks.map((
+    existing,
+  ) => (existing.id === editing_id ? result.task : existing));
   save_tasks();
   const id = close_edit_dialog();
   render();
@@ -555,7 +708,9 @@ function show_backup_message(message, is_error) {
 }
 
 function handle_export() {
-  const url = URL.createObjectURL(new Blob([export_backup(tasks, now_iso())], { type: "application/json" }));
+  const url = URL.createObjectURL(
+    new Blob([export_backup(tasks, now_iso())], { type: "application/json" }),
+  );
   const link = document.createElement("a");
   link.href = url;
   link.download = BACKUP_FILE_NAME;
@@ -573,7 +728,10 @@ async function handle_import() {
   if (!file) return;
   dom.backup_message.hidden = true;
   if (file.size > MAX_IMPORT_BYTES) {
-    show_backup_message("Este archivo es demasiado grande para ser un respaldo de la lista de tareas.", true);
+    show_backup_message(
+      "Este archivo es demasiado grande para ser un respaldo de la lista de tareas.",
+      true,
+    );
     return;
   }
   let text;
@@ -589,8 +747,17 @@ async function handle_import() {
     return;
   }
   const merged = merge_tasks(tasks, parsed.tasks);
-  const replaced_text = merged.replaced > 0 ? ` (${count_text(merged.replaced, "reemplaza", "reemplazan")} a una que ya está)` : "";
-  const accepted = await ask_confirmation(`El archivo trae ${count_text(parsed.tasks.length, "tarea", "tareas")}${replaced_text}. ¿Importar?`, "Importar");
+  const replaced_text = merged.replaced > 0
+    ? ` (${
+      count_text(merged.replaced, "reemplaza", "reemplazan")
+    } a una que ya está)`
+    : "";
+  const accepted = await ask_confirmation(
+    `El archivo trae ${
+      count_text(parsed.tasks.length, "tarea", "tareas")
+    }${replaced_text}. ¿Importar?`,
+    "Importar",
+  );
   if (!accepted) {
     dom.import_button.focus();
     return;
@@ -598,8 +765,17 @@ async function handle_import() {
   tasks = merged.tasks;
   save_tasks();
   render();
-  show_backup_message(`${count_text(parsed.tasks.length, "tarea importada", "tareas importadas")}.`, false);
-  announce(`${count_text(parsed.tasks.length, "tarea importada", "tareas importadas")}.`);
+  show_backup_message(
+    `${
+      count_text(parsed.tasks.length, "tarea importada", "tareas importadas")
+    }.`,
+    false,
+  );
+  announce(
+    `${
+      count_text(parsed.tasks.length, "tarea importada", "tareas importadas")
+    }.`,
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -607,21 +783,45 @@ async function handle_import() {
 // ---------------------------------------------------------------------------
 
 // Botones Hoy, Mañana y Quitar de un campo de fecha
-function setup_date_buttons(input, today_button, tomorrow_button, clear_button) {
-  today_button.addEventListener("click", () => (input.value = today_key(new Date())));
-  tomorrow_button.addEventListener("click", () => (input.value = add_days(today_key(new Date()), 1)));
+function setup_date_buttons(
+  input,
+  today_button,
+  tomorrow_button,
+  clear_button,
+) {
+  today_button.addEventListener(
+    "click",
+    () => (input.value = today_key(new Date())),
+  );
+  tomorrow_button.addEventListener(
+    "click",
+    () => (input.value = add_days(today_key(new Date()), 1)),
+  );
   clear_button.addEventListener("click", () => (input.value = ""));
 }
 
 function setup_events() {
   dom.add_form.addEventListener("submit", handle_add);
-  dom.title_input.addEventListener("input", () => (dom.add_warning.hidden = true));
+  dom.title_input.addEventListener(
+    "input",
+    () => (dom.add_warning.hidden = true),
+  );
   dom.more_button.addEventListener("click", () => {
     set_more_open(dom.more_options.hidden);
     save_view();
   });
-  setup_date_buttons(dom.due_input, dom.due_today_button, dom.due_tomorrow_button, dom.due_clear_button);
-  setup_date_buttons(dom.edit_due_input, dom.edit_due_today_button, dom.edit_due_tomorrow_button, dom.edit_due_clear_button);
+  setup_date_buttons(
+    dom.due_input,
+    dom.due_today_button,
+    dom.due_tomorrow_button,
+    dom.due_clear_button,
+  );
+  setup_date_buttons(
+    dom.edit_due_input,
+    dom.edit_due_today_button,
+    dom.edit_due_tomorrow_button,
+    dom.edit_due_clear_button,
+  );
 
   dom.search_input.addEventListener("input", () => {
     query = dom.search_input.value;
