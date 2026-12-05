@@ -16,10 +16,10 @@ Una agenda personal: calendario de mes con eventos por día (título, hora, colo
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 4 del encargo 2: vuelta 1 de corrección (Damián registra las pruebas de Violeta) |
+| Paso actual | Fase 4 del encargo 2: vuelta 1, Violeta reprueba (Damián registró sus pruebas: 47f657f, cac9eed, 53ac068 y 3afc557) |
 | Vuelta | 1 (automática) |
 | «Va» pendiente | Ninguno: primera vuelta automática si hay defectos |
-| Último agente lanzado | Damián |
+| Último agente lanzado | Violeta |
 | Fecha | 2026-12-04 |
 
 ## 3. Pendiente del titular
