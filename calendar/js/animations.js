@@ -95,17 +95,26 @@ function random_between(minimum, maximum) {
 }
 
 function build_scene(THREE, canvas) {
-  const reduced_motion_query = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
+  const reduced_motion_query = globalThis.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  );
 
   // Las hojas son rectángulos de colores suaves: no necesitan suavizado de bordes.
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: "low-power" });
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    alpha: true,
+    antialias: false,
+    powerPreference: "low-power",
+  });
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(CAMERA_FOV, 1, 0.1, 100);
   camera.position.z = CAMERA_Z;
 
-  const sheet_count = globalThis.innerWidth < SMALL_SCREEN_WIDTH ? SHEETS_SMALL_SCREEN : SHEETS_LARGE_SCREEN;
+  const sheet_count = globalThis.innerWidth < SMALL_SCREEN_WIDTH
+    ? SHEETS_SMALL_SCREEN
+    : SHEETS_LARGE_SCREEN;
   const sheets_data = Array.from({ length: sheet_count }, () => ({
     unit_x: random_between(-1, 1),
     unit_y: random_between(-1, 1),
@@ -131,7 +140,11 @@ function build_scene(THREE, canvas) {
     side: THREE.DoubleSide,
     blending: THREE.AdditiveBlending,
   });
-  const sheets = new THREE.InstancedMesh(new THREE.PlaneGeometry(SHEET_WIDTH, SHEET_HEIGHT), material, sheet_count);
+  const sheets = new THREE.InstancedMesh(
+    new THREE.PlaneGeometry(SHEET_WIDTH, SHEET_HEIGHT),
+    material,
+    sheet_count,
+  );
   sheets.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   // Las posiciones cambian cada cuadro: el cálculo de visibilidad por caja no sirve, así que se dibuja siempre
   sheets.frustumCulled = false;
@@ -154,10 +167,16 @@ function build_scene(THREE, canvas) {
     sheets_data.forEach((sheet, index) => {
       placeholder.position.set(
         sheet.unit_x * half_width,
-        sheet.unit_y * half_height + Math.sin(time * sheet.float_speed + sheet.phase) * FLOAT_AMPLITUDE * float_factor * size_factor,
+        sheet.unit_y * half_height +
+          Math.sin(time * sheet.float_speed + sheet.phase) * FLOAT_AMPLITUDE *
+            float_factor * size_factor,
         sheet.unit_z * FIELD_DEPTH,
       );
-      placeholder.rotation.set(sheet.rotation_x, sheet.rotation_y, sheet.rotation_z);
+      placeholder.rotation.set(
+        sheet.rotation_x,
+        sheet.rotation_y,
+        sheet.rotation_z,
+      );
       placeholder.scale.setScalar(sheet.scale * size_factor * growth);
       placeholder.updateMatrix();
       sheets.setMatrixAt(index, placeholder.matrix);
@@ -177,7 +196,10 @@ function build_scene(THREE, canvas) {
     flash_level *= Math.exp(-FLASH_DECAY_PER_SECOND * delta);
     if (flash_level < 0.002) flash_level = 0;
     material.opacity = BASE_OPACITY + FLASH_OPACITY * flash_level;
-    material.color.copy(base_color).lerp(flash_color, flash_level * FLASH_WHITENING);
+    material.color.copy(base_color).lerp(
+      flash_color,
+      flash_level * FLASH_WHITENING,
+    );
     place_sheets(time);
   }
 
@@ -214,11 +236,14 @@ function build_scene(THREE, canvas) {
   function resize() {
     const width = globalThis.innerWidth;
     const height = globalThis.innerHeight;
-    renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, MAX_PIXEL_RATIO));
+    renderer.setPixelRatio(
+      Math.min(globalThis.devicePixelRatio || 1, MAX_PIXEL_RATIO),
+    );
     renderer.setSize(width, height);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    half_height = Math.tan((CAMERA_FOV * Math.PI) / 360) * CAMERA_Z * FIELD_MARGIN;
+    half_height = Math.tan((CAMERA_FOV * Math.PI) / 360) * CAMERA_Z *
+      FIELD_MARGIN;
     half_width = half_height * camera.aspect;
     // En pantallas estrechas las hojas se achican en proporción, para que no tapen todo el fondo
     size_factor = Math.min(1, camera.aspect);
@@ -238,7 +263,10 @@ function build_scene(THREE, canvas) {
 
   globalThis.addEventListener("resize", resize);
   // Pausa al ocultar la pestaña para no gastar batería.
-  document.addEventListener("visibilitychange", () => (document.hidden ? stop_loop() : start_loop()));
+  document.addEventListener(
+    "visibilitychange",
+    () => (document.hidden ? stop_loop() : start_loop()),
+  );
   reduced_motion_query.addEventListener("change", () => {
     if (reduced_motion_query.matches) {
       stop_loop();

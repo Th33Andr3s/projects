@@ -16,20 +16,20 @@ import {
   today_iso,
   weekday_position,
 } from "./dates.js";
-import { start_scene, flash_scene } from "./animations.js";
+import { flash_scene, start_scene } from "./animations.js";
 import {
+  build_backup,
+  create_id,
   DEFAULT_COLOR,
+  group_by_day,
+  load_events,
   MAX_BACKUP_BYTES,
   MAX_EVENTS,
   MAX_YEAR,
-  MIN_YEAR,
-  REPEAT_DESCRIPTIONS,
-  build_backup,
-  create_id,
-  group_by_day,
-  load_events,
   merge_events,
+  MIN_YEAR,
   parse_backup,
+  REPEAT_DESCRIPTIONS,
   sanitize_event,
   save_events,
   validate_event_fields,
@@ -124,14 +124,19 @@ function count_events(count) {
 // "Todo el día" o la hora, y si se repite: "Todo el día · Se repite cada mes"
 function describe_event_time(event) {
   const time = format_time_range(event.start, event.end);
-  return event.repeat === "none" ? time : `${time} · ${REPEAT_DESCRIPTIONS[event.repeat]}`;
+  return event.repeat === "none"
+    ? time
+    : `${time} · ${REPEAT_DESCRIPTIONS[event.repeat]}`;
 }
 
 // Lo que se avisa a lectores de pantalla ("Evento guardado.") con un momento de pausa para que se vuelva a leer
 // aunque el texto sea igual al anterior.
 function announce(message) {
   dom.live_status.textContent = "";
-  setTimeout(() => (dom.live_status.textContent = message), ANNOUNCE_DELAY_MILLISECONDS);
+  setTimeout(
+    () => (dom.live_status.textContent = message),
+    ANNOUNCE_DELAY_MILLISECONDS,
+  );
 }
 
 // Si el navegador no deja guardar, se avisa una sola vez arriba; el calendario sigue funcionando en esta sesión.
@@ -203,7 +208,10 @@ function build_day_cell({ iso, day, is_outside }, day_events) {
   // Solo el día elegido entra en el orden de Tab; con las flechas se pasa a los demás.
   button.tabIndex = is_selected ? 0 : -1;
   button.dataset.date = iso;
-  button.setAttribute("aria-label", describe_day_for_screen_reader(iso, holiday_name, day_events));
+  button.setAttribute(
+    "aria-label",
+    describe_day_for_screen_reader(iso, holiday_name, day_events),
+  );
   if (iso === today) button.setAttribute("aria-current", "date");
 
   const number = document.createElement("span");
@@ -223,8 +231,14 @@ function render_month() {
   dom.month_title.textContent = format_month_title(year, month);
 
   const grid = build_month_grid(year, month);
-  const events_by_day = group_by_day(events, grid[0].iso, grid[grid.length - 1].iso);
-  const cells = grid.map((day) => build_day_cell(day, events_by_day[day.iso] || []));
+  const events_by_day = group_by_day(
+    events,
+    grid[0].iso,
+    grid[grid.length - 1].iso,
+  );
+  const cells = grid.map((day) =>
+    build_day_cell(day, events_by_day[day.iso] || [])
+  );
   const rows = [];
   for (let start = 0; start < cells.length; start += DAYS_PER_WEEK) {
     const row = document.createElement("tr");
@@ -269,9 +283,12 @@ function render_day_detail() {
   dom.day_title.textContent = format_long_date(selected_day);
   const holiday_name = get_holiday_name(selected_day);
   dom.day_holiday.hidden = !holiday_name;
-  dom.day_holiday_name.textContent = holiday_name ? `Festivo: ${holiday_name}` : "";
+  dom.day_holiday_name.textContent = holiday_name
+    ? `Festivo: ${holiday_name}`
+    : "";
 
-  const day_events = group_by_day(events, selected_day, selected_day)[selected_day] || [];
+  const day_events =
+    group_by_day(events, selected_day, selected_day)[selected_day] || [];
   dom.day_events.replaceChildren(...day_events.map(build_event_item));
   dom.day_events.hidden = day_events.length === 0;
   dom.day_empty.hidden = day_events.length > 0;
@@ -384,10 +401,18 @@ function build_upcoming_day(iso, index, holiday_name, day_events) {
 function render_upcoming() {
   const last_day = add_days(today, UPCOMING_DAYS);
   const events_by_day = group_by_day(events, today, last_day);
-  const holidays = Object.fromEntries(get_holidays_between(today, last_day).map(({ iso, name }) => [iso, name]));
-  const days = [...new Set([...Object.keys(events_by_day), ...Object.keys(holidays)])].sort();
+  const holidays = Object.fromEntries(
+    get_holidays_between(today, last_day).map(({ iso, name }) => [iso, name]),
+  );
+  const days = [
+    ...new Set([...Object.keys(events_by_day), ...Object.keys(holidays)]),
+  ].sort();
 
-  dom.upcoming_list.replaceChildren(...days.map((iso, index) => build_upcoming_day(iso, index, holidays[iso], events_by_day[iso] || [])));
+  dom.upcoming_list.replaceChildren(
+    ...days.map((iso, index) =>
+      build_upcoming_day(iso, index, holidays[iso], events_by_day[iso] || [])
+    ),
+  );
   const has_events = Object.keys(events_by_day).length > 0;
   // Los festivos solos no cuentan: el aviso habla de eventos de la persona
   dom.upcoming_empty.hidden = has_events;
@@ -435,7 +460,9 @@ function show_form_errors(errors) {
   });
   const first = with_errors[0];
   // En las horas, el foco va a la que falta: el inicio si está vacío y, si no, el fin
-  const target = first.key === "times" && dom.start.value ? dom.end : first.inputs[0];
+  const target = first.key === "times" && dom.start.value
+    ? dom.end
+    : first.inputs[0];
   target.focus();
 }
 
@@ -482,7 +509,9 @@ function restore_focus(event_id) {
     dom.grid_body.querySelector(`[data-date="${selected_day}"]`).focus();
     return;
   }
-  const button = event_id ? dom.upcoming_list.querySelector(`[data-event-id="${event_id}"]`) : null;
+  const button = event_id
+    ? dom.upcoming_list.querySelector(`[data-event-id="${event_id}"]`)
+    : null;
   (button || dom.tabs.find((tab) => tab.dataset.view === "upcoming")).focus();
 }
 
@@ -497,7 +526,11 @@ function handle_form_submit(submit_event) {
   submit_event.preventDefault();
   const fields = read_form();
   const errors = validate_event_fields(fields);
-  if (!editing_event && events.length >= MAX_EVENTS) errors.title = `Llegaste al máximo de ${format_count(MAX_EVENTS)} eventos. Borra alguno para agregar otro.`;
+  if (!editing_event && events.length >= MAX_EVENTS) {
+    errors.title = `Llegaste al máximo de ${
+      format_count(MAX_EVENTS)
+    } eventos. Borra alguno para agregar otro.`;
+  }
   if (Object.keys(errors).length) {
     show_form_errors(errors);
     return;
@@ -510,7 +543,9 @@ function handle_form_submit(submit_event) {
     repeat: dom.repeat.value,
     notes: dom.notes.value,
   });
-  events = editing_event ? events.map((event) => (event.id === saved_event.id ? saved_event : event)) : [...events, saved_event];
+  events = editing_event
+    ? events.map((event) => (event.id === saved_event.id ? saved_event : event))
+    : [...events, saved_event];
   persist_events();
 
   dom.dialog.close();
@@ -551,10 +586,19 @@ function setup_dialog() {
   });
   dom.delete_yes.addEventListener("click", handle_delete_confirmed);
   // Cada vez que se cierra (con Guardar, Cancelar o Escape) la confirmación de borrado vuelve a estar oculta
-  dom.dialog.addEventListener("close", () => (dom.delete_confirm.hidden = true));
+  dom.dialog.addEventListener(
+    "close",
+    () => (dom.delete_confirm.hidden = true),
+  );
 
-  dom.add_event_button.addEventListener("click", () => open_event_dialog(null, selected_day));
-  dom.upcoming_add_button.addEventListener("click", () => open_event_dialog(null, today));
+  dom.add_event_button.addEventListener(
+    "click",
+    () => open_event_dialog(null, selected_day),
+  );
+  dom.upcoming_add_button.addEventListener(
+    "click",
+    () => open_event_dialog(null, today),
+  );
   // Tocar el lápiz de un evento (en el detalle del día) o el evento mismo (en Próximos) abre su edición
   [dom.day_events, dom.upcoming_list].forEach((container) =>
     container.addEventListener("click", (click_event) => {
@@ -562,7 +606,7 @@ function setup_dialog() {
       if (!button) return;
       const found = events.find((event) => event.id === button.dataset.eventId);
       if (found) open_event_dialog(found, found.date);
-    }),
+    })
   );
 }
 
@@ -607,8 +651,20 @@ function show_import_summary(message, can_confirm) {
 
 function describe_import(imported, replaced, discarded) {
   const parts = [`El archivo trae ${count_events(imported)}.`];
-  if (replaced) parts.push(replaced === 1 ? "1 reemplazará a uno que ya tienes." : `${replaced} reemplazarán a otros que ya tienes.`);
-  if (discarded) parts.push(discarded === 1 ? "1 evento no servía y se dejó fuera." : `${discarded} eventos no servían y se dejaron fuera.`);
+  if (replaced) {
+    parts.push(
+      replaced === 1
+        ? "1 reemplazará a uno que ya tienes."
+        : `${replaced} reemplazarán a otros que ya tienes.`,
+    );
+  }
+  if (discarded) {
+    parts.push(
+      discarded === 1
+        ? "1 evento no servía y se dejó fuera."
+        : `${discarded} eventos no servían y se dejaron fuera.`,
+    );
+  }
   return parts.join(" ");
 }
 
@@ -617,7 +673,10 @@ async function handle_import_file_change() {
   if (!file) return;
   pending_import = null;
   if (file.size > MAX_BACKUP_BYTES) {
-    show_import_summary("El archivo es demasiado grande para ser un respaldo del calendario.", false);
+    show_import_summary(
+      "El archivo es demasiado grande para ser un respaldo del calendario.",
+      false,
+    );
     return;
   }
 
@@ -639,11 +698,19 @@ async function handle_import_file_change() {
   }
   const { events: merged, replaced } = merge_events(events, parsed.events);
   if (merged.length > MAX_EVENTS) {
-    show_import_summary(`Con estos eventos pasarías el máximo de ${format_count(MAX_EVENTS)}. Borra algunos antes de importar.`, false);
+    show_import_summary(
+      `Con estos eventos pasarías el máximo de ${
+        format_count(MAX_EVENTS)
+      }. Borra algunos antes de importar.`,
+      false,
+    );
     return;
   }
   pending_import = { merged, imported: parsed.events.length };
-  show_import_summary(describe_import(parsed.events.length, replaced, parsed.discarded), true);
+  show_import_summary(
+    describe_import(parsed.events.length, replaced, parsed.discarded),
+    true,
+  );
 }
 
 function handle_import_confirmed() {
@@ -673,7 +740,9 @@ function setup_backup() {
 // ---------------------------------------------------------------------------
 
 function get_current_view() {
-  const active_tab = dom.tabs.find((tab) => tab.getAttribute("aria-selected") === "true");
+  const active_tab = dom.tabs.find((tab) =>
+    tab.getAttribute("aria-selected") === "true"
+  );
   return active_tab ? active_tab.dataset.view : DEFAULT_VIEW;
 }
 
@@ -691,7 +760,10 @@ function load_view() {
 // El almacenamiento puede fallar (modo privado, bloqueado): la página funciona igual, solo que sin recordar la vista.
 function save_view() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ view: get_current_view() }));
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ view: get_current_view() }),
+    );
   } catch {
     // Sin almacenamiento la vista solo dura mientras la página está abierta.
   }
@@ -707,13 +779,16 @@ function select_view(view_key) {
     tab.setAttribute("aria-selected", String(is_active));
     // Solo la pestaña activa entra en el orden de Tab; con las flechas se pasa a la otra.
     tab.tabIndex = is_active ? 0 : -1;
-    document.getElementById(tab.getAttribute("aria-controls")).hidden = !is_active;
+    document.getElementById(tab.getAttribute("aria-controls")).hidden =
+      !is_active;
   });
   save_view();
 }
 
 function handle_tab_keydown(event) {
-  const current_index = dom.tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true");
+  const current_index = dom.tabs.findIndex((tab) =>
+    tab.getAttribute("aria-selected") === "true"
+  );
   const last_index = dom.tabs.length - 1;
   const next_index = {
     ArrowRight: current_index === last_index ? 0 : current_index + 1,
@@ -741,11 +816,19 @@ function refresh_today() {
 }
 
 function setup_events() {
-  dom.tabs.forEach((tab) => tab.addEventListener("click", () => select_view(tab.dataset.view)));
+  dom.tabs.forEach((tab) =>
+    tab.addEventListener("click", () => select_view(tab.dataset.view))
+  );
   dom.tab_list.addEventListener("keydown", handle_tab_keydown);
 
-  dom.month_prev.addEventListener("click", () => select_day(shift_month(selected_day, -1), false));
-  dom.month_next.addEventListener("click", () => select_day(shift_month(selected_day, 1), false));
+  dom.month_prev.addEventListener(
+    "click",
+    () => select_day(shift_month(selected_day, -1), false),
+  );
+  dom.month_next.addEventListener(
+    "click",
+    () => select_day(shift_month(selected_day, 1), false),
+  );
   dom.month_today.addEventListener("click", () => select_day(today, false));
   dom.grid_body.addEventListener("click", handle_grid_click);
   dom.grid_body.addEventListener("keydown", handle_grid_keydown);

@@ -15,8 +15,29 @@ const NOON = 12;
 const WEEK_STARTS_ON = 1;
 
 // Índice 0 = domingo, como en Date.getDay()
-const DAY_NAMES = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
-const MONTH_NAMES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const DAY_NAMES = [
+  "domingo",
+  "lunes",
+  "martes",
+  "miércoles",
+  "jueves",
+  "viernes",
+  "sábado",
+];
+const MONTH_NAMES = [
+  "enero",
+  "febrero",
+  "marzo",
+  "abril",
+  "mayo",
+  "junio",
+  "julio",
+  "agosto",
+  "septiembre",
+  "octubre",
+  "noviembre",
+  "diciembre",
+];
 
 // Festivos de Colombia (Ley 51 de 1983). Cada línea es [mes, día, nombre]. Si cambia la ley, se cambia aquí.
 const FIXED_HOLIDAYS = [
@@ -71,7 +92,9 @@ export function parse_iso(text) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(text));
   if (!match) return null;
   const [year, month, day] = match.slice(1).map(Number);
-  if (month < 1 || month > 12 || day < 1 || day > days_in_month(year, month)) return null;
+  if (month < 1 || month > 12 || day < 1 || day > days_in_month(year, month)) {
+    return null;
+  }
   return { year, month, day };
 }
 
@@ -116,7 +139,11 @@ export function shift_month(iso, months) {
   const target_index = year * 12 + (month - 1) + months;
   const target_year = Math.floor(target_index / 12);
   const target_month = (target_index % 12) + 1;
-  return format_iso(target_year, target_month, Math.min(day, days_in_month(target_year, target_month)));
+  return format_iso(
+    target_year,
+    target_month,
+    Math.min(day, days_in_month(target_year, target_month)),
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -137,7 +164,9 @@ export function build_month_grid(year, month) {
 // Letras de los encabezados y nombres completos de los días, empezando por el primer día de la semana
 export function get_weekday_headers() {
   return Array.from({ length: DAYS_PER_WEEK }, (_, index) => {
-    const name = capitalize(DAY_NAMES[(WEEK_STARTS_ON + index) % DAYS_PER_WEEK]);
+    const name = capitalize(
+      DAY_NAMES[(WEEK_STARTS_ON + index) % DAYS_PER_WEEK],
+    );
     return { letter: name[0], name };
   });
 }
@@ -167,7 +196,8 @@ function easter_sunday(year) {
 
 // Si la fecha no cae en lunes, pasa al lunes siguiente
 function next_monday(iso) {
-  const days_until_monday = (1 - day_of_week(iso) + DAYS_PER_WEEK) % DAYS_PER_WEEK;
+  const days_until_monday = (1 - day_of_week(iso) + DAYS_PER_WEEK) %
+    DAYS_PER_WEEK;
   return add_days(iso, days_until_monday);
 }
 
@@ -182,10 +212,16 @@ function get_holidays(year) {
   const add = (iso, name) => {
     holidays[iso] = holidays[iso] ? `${holidays[iso]} y ${name}` : name;
   };
-  FIXED_HOLIDAYS.forEach(([month, day, name]) => add(format_iso(year, month, day), name));
-  MOVED_TO_MONDAY_HOLIDAYS.forEach(([month, day, name]) => add(next_monday(format_iso(year, month, day)), name));
+  FIXED_HOLIDAYS.forEach(([month, day, name]) =>
+    add(format_iso(year, month, day), name)
+  );
+  MOVED_TO_MONDAY_HOLIDAYS.forEach(([month, day, name]) =>
+    add(next_monday(format_iso(year, month, day)), name)
+  );
   const easter = easter_sunday(year);
-  EASTER_HOLIDAYS.forEach(([offset, name]) => add(add_days(easter, offset), name));
+  EASTER_HOLIDAYS.forEach(([offset, name]) =>
+    add(add_days(easter, offset), name)
+  );
 
   holidays_cache.set(year, holidays);
   return holidays;
@@ -199,9 +235,15 @@ export function get_holiday_name(iso) {
 // Festivos entre dos fechas (ambas incluidas), en orden: [{ iso, name }]
 export function get_holidays_between(from_iso, to_iso) {
   const years = [];
-  for (let year = parse_iso(from_iso).year; year <= parse_iso(to_iso).year; year += 1) years.push(year);
+  for (
+    let year = parse_iso(from_iso).year;
+    year <= parse_iso(to_iso).year;
+    year += 1
+  ) years.push(year);
   return years
-    .flatMap((year) => Object.entries(get_holidays(year)).map(([iso, name]) => ({ iso, name })))
+    .flatMap((year) =>
+      Object.entries(get_holidays(year)).map(([iso, name]) => ({ iso, name }))
+    )
     .filter(({ iso }) => iso >= from_iso && iso <= to_iso)
     .sort((first, second) => (first.iso < second.iso ? -1 : 1));
 }
@@ -217,13 +259,17 @@ function capitalize(text) {
 // "Lunes 12 de octubre de 2026"
 export function format_long_date(iso) {
   const { year, month, day } = parse_iso(iso);
-  return `${capitalize(DAY_NAMES[day_of_week(iso)])} ${day} de ${MONTH_NAMES[month - 1]} de ${year}`;
+  return `${capitalize(DAY_NAMES[day_of_week(iso)])} ${day} de ${
+    MONTH_NAMES[month - 1]
+  } de ${year}`;
 }
 
 // "Lunes 12 de octubre", sin el año
 function format_short_date(iso) {
   const { month, day } = parse_iso(iso);
-  return `${capitalize(DAY_NAMES[day_of_week(iso)])} ${day} de ${MONTH_NAMES[month - 1]}`;
+  return `${capitalize(DAY_NAMES[day_of_week(iso)])} ${day} de ${
+    MONTH_NAMES[month - 1]
+  }`;
 }
 
 // "Octubre de 2026"
@@ -257,5 +303,7 @@ function format_time(text) {
 // "8:00 a. m. – 9:30 a. m.", "3:30 p. m." (solo inicio) o "Todo el día"
 export function format_time_range(start, end) {
   if (!start) return "Todo el día";
-  return end ? `${format_time(start)} – ${format_time(end)}` : format_time(start);
+  return end
+    ? `${format_time(start)} – ${format_time(end)}`
+    : format_time(start);
 }
