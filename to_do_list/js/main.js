@@ -84,10 +84,10 @@ function now_iso() {
 
 // Un texto único para cada tarea. No es un secreto: solo tiene que no repetirse.
 function make_id() {
-  if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
   const bytes = new Uint8Array(12);
   try {
-    window.crypto.getRandomValues(bytes);
+    globalThis.crypto.getRandomValues(bytes);
   } catch {
     bytes.forEach((_, index) => (bytes[index] = Math.floor(Math.random() * 256)));
   }
@@ -118,7 +118,7 @@ function make_element(tag, class_name, text) {
 }
 
 function prefers_reduced_motion() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 function find_task(id) {
