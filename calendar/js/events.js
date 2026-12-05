@@ -41,7 +41,9 @@ export function create_id() {
     return crypto.randomUUID();
   } catch {
     // crypto.randomUUID solo existe en páginas seguras (https o localhost)
-    return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+    return `${Date.now().toString(36)}${
+      Math.random().toString(36).slice(2, 10)
+    }`;
   }
 }
 
@@ -58,7 +60,9 @@ export function validate_event_fields({ title, date, all_day, start, end }) {
   if (!is_valid_date(date)) errors.date = "Elige una fecha.";
   if (!all_day) {
     if (!parse_time(start)) errors.times = "Escribe la hora de inicio.";
-    else if (end && (!parse_time(end) || end <= start)) errors.times = "La hora de fin debe ser posterior a la de inicio.";
+    else if (end && (!parse_time(end) || end <= start)) {
+      errors.times = "La hora de fin debe ser posterior a la de inicio.";
+    }
   }
   return errors;
 }
@@ -68,13 +72,18 @@ export function validate_event_fields({ title, date, all_day, start, end }) {
 // campos opcionales con valores raros se arreglan en vez de perder el evento.
 export function sanitize_event(raw) {
   if (!raw || typeof raw !== "object") return null;
-  const title = typeof raw.title === "string" ? raw.title.trim().slice(0, MAX_TITLE_LENGTH) : "";
+  const title = typeof raw.title === "string"
+    ? raw.title.trim().slice(0, MAX_TITLE_LENGTH)
+    : "";
   if (!title || !is_valid_date(raw.date)) return null;
 
   const has_start = raw.all_day === false && parse_time(raw.start);
   const start = has_start ? raw.start : "";
-  const end = has_start && parse_time(raw.end) && raw.end > start ? raw.end : "";
-  const has_valid_id = typeof raw.id === "string" && raw.id.length > 0 && raw.id.length <= MAX_ID_LENGTH;
+  const end = has_start && parse_time(raw.end) && raw.end > start
+    ? raw.end
+    : "";
+  const has_valid_id = typeof raw.id === "string" && raw.id.length > 0 &&
+    raw.id.length <= MAX_ID_LENGTH;
   return {
     id: has_valid_id ? raw.id : create_id(),
     title,
@@ -84,7 +93,9 @@ export function sanitize_event(raw) {
     end,
     color: COLORS.includes(raw.color) ? raw.color : DEFAULT_COLOR,
     repeat: REPEATS.includes(raw.repeat) ? raw.repeat : "none",
-    notes: typeof raw.notes === "string" ? raw.notes.trim().slice(0, MAX_NOTES_LENGTH) : "",
+    notes: typeof raw.notes === "string"
+      ? raw.notes.trim().slice(0, MAX_NOTES_LENGTH)
+      : "",
   };
 }
 
@@ -134,7 +145,9 @@ export function group_by_day(events, from_iso, to_iso) {
 export function load_events() {
   try {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    const events = Array.isArray(stored) ? stored.map(sanitize_event).filter(Boolean).slice(0, MAX_EVENTS) : [];
+    const events = Array.isArray(stored)
+      ? stored.map(sanitize_event).filter(Boolean).slice(0, MAX_EVENTS)
+      : [];
     return { events, can_save: true };
   } catch (error) {
     // Un JSON dañado se puede reemplazar al guardar; un almacenamiento bloqueado, no.
@@ -163,7 +176,11 @@ const NOT_A_BACKUP_MESSAGE = "Este archivo no es un respaldo del calendario.";
 
 // El texto del archivo que se descarga: { "app": "calendar", "version": 1, "events": [...] }
 export function build_backup(events) {
-  return JSON.stringify({ app: BACKUP_APP, version: BACKUP_VERSION, events }, null, 2);
+  return JSON.stringify(
+    { app: BACKUP_APP, version: BACKUP_VERSION, events },
+    null,
+    2,
+  );
 }
 
 // Lee el texto de un archivo de respaldo. Devuelve { error } si no sirve, o { events, discarded }: los eventos válidos
@@ -175,8 +192,16 @@ export function parse_backup(text) {
   } catch {
     return { error: NOT_A_BACKUP_MESSAGE };
   }
-  if (!data || typeof data !== "object" || data.app !== BACKUP_APP || !Array.isArray(data.events)) return { error: NOT_A_BACKUP_MESSAGE };
-  if (data.version !== BACKUP_VERSION) return { error: "Este respaldo es de otra versión del calendario y no se puede importar." };
+  if (
+    !data || typeof data !== "object" || data.app !== BACKUP_APP ||
+    !Array.isArray(data.events)
+  ) return { error: NOT_A_BACKUP_MESSAGE };
+  if (data.version !== BACKUP_VERSION) {
+    return {
+      error:
+        "Este respaldo es de otra versión del calendario y no se puede importar.",
+    };
+  }
 
   const valid = data.events.map(sanitize_event).filter(Boolean);
   const unique = [...new Map(valid.map((event) => [event.id, event])).values()];
