@@ -46,8 +46,9 @@ Leer `GUIA_PROYECTOS.md`, `../CLAUDE.md`, este archivo y `docs/02-decisiones-tec
 
 Ejecución local: desde esta carpeta, `python ../dev_server.py` y abrir http://localhost:8080 (ver CLAUDE.md 2.8).
 
-Pruebas: sin registro en el PLAN.md original de cómo ejecutarlas. El proyecto no tiene carpeta `tests/`; el `PLAN.md` cita unas 190 comprobaciones automáticas, pero no dice dónde están ni con qué se ejecutan.
+Pruebas (no necesitan conexión): desde esta carpeta, `python tests/run_tests.py`. Termina con código 0 (todo en verde), 1 (alguna falla o no se ejecutó ninguna) o 2 (no pudo ejecutarse). Formateador y análisis (CLAUDE.md 2.17): Deno 2.9.8, solo como herramienta de desarrollo, en `C:/Users/ServidorTh3Andr3s/dev_tools/deno-2.9.8/deno.exe`: `deno fmt --no-config --check js tests` y `deno lint --no-config js tests`. Detalle en la sección 9 de `docs/03-arquitectura.md`.
 
 ## 7. Notas técnicas que no son obvias
 
 - La carpeta se creó como `Code_Formatter` y se renombró a `code_formatter` en la fase 1 (D-01).
+- Desfase de D-16, anotado al cerrar la fase 5 del encargo 2 (2026-12-06): D-16 dice que los comentarios de `js/formatters.js` citan «PLAN», pero ya citaban `03-arquitectura.md` («arquitectura 4.1» a «4.5») y desde esa fase están en inglés («architecture 4.1» a «4.5»). D-16 no se reescribe: es un registro de lo que se decidió el 2026-12-04.
