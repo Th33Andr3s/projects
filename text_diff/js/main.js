@@ -1,5 +1,6 @@
-// Comparador de textos: entradas, opciones, estado en vivo, tabla de diferencias en dos vistas, navegación entre
-// cambios, copiar, descargar y la memoria de los últimos valores. La comparación vive en diff_tools.js.
+// Text comparator: inputs, options, live status, table of differences in two
+// views, navigation between changes, copy, download and the memory of the last
+// values. The comparison lives in diff_tools.js.
 import { flash_scene, start_scene } from "./animations.js";
 import { build_unified_diff, compare_texts, fold_rows } from "./diff_tools.js";
 
@@ -7,18 +8,22 @@ const STORAGE_KEY = "text_diff_last";
 const DEBOUNCE_MILLISECONDS = 200;
 const MAX_INPUT_BYTES = 1024 * 1024;
 const MAX_INPUT_LINES = 20000;
-// Una tabla con decenas de miles de renglones tarda en dibujarse y frena el celular: más allá de este tope se avisa, y
-// Copiar y Descargar entregan el resultado completo
+// A table with tens of thousands of rows takes long to draw and slows the phone
+// down: beyond this limit a notice is shown, and Copy and Download deliver the
+// complete result
 const MAX_DRAWN_ITEMS = 5000;
-// Solo se recuerdan los textos si son cortos: no tienen por qué quedarse guardados en el equipo
+// The texts are remembered only if they are short: there is no reason for them
+// to stay saved on the device
 const MAX_SAVED_TEXT_BYTES = 200 * 1024;
 const BYTES_PER_KILOBYTE = 1024;
 const COPIED_MILLISECONDS = 2000;
 const ANNOUNCE_DELAY_MILLISECONDS = 50;
 const DOWNLOAD_FILE_NAME = "diferencias.diff";
-// Se espera un momento antes de soltar el archivo temporal, para que el navegador alcance a descargarlo
+// The temporary file is released after a moment, so the browser has time to
+// download it
 const REVOKE_URL_DELAY_MILLISECONDS = 1000;
-// En pantallas más angostas que esto, la primera vez se abre la vista Unificada, que se lee mejor
+// On screens narrower than this, the Unified view is opened the first time,
+// which reads better
 const NARROW_SCREEN_WIDTH = 700;
 const VIEWS = ["unified", "split"];
 const MINUS_SIGN = "−";
@@ -69,22 +74,25 @@ const dom = {
 
 let current_view = "unified";
 let debounce_timer = 0;
-// La última comparación, o null si no hay nada que comparar
+// The last comparison, or null if there is nothing to compare
 let result = null;
-// Los pliegues de "Solo cambios" que la persona abrió (por la posición de su primer renglón)
+// The folds of "Solo cambios" that the person opened (by the position of their
+// first row)
 let expanded_folds = new Set();
-// Los renglones de la tabla de cada cambio dibujado (change_rows[0] es el cambio 1) y cuál está marcado (0 = ninguno)
+// The table rows of each drawn change (change_rows[0] is change 1) and which
+// one is marked (0 = none)
 let change_rows = [];
 let current_change = 0;
-// Si el último resultado fue "iguales" o "distintos" (null mientras no haya habido ninguno): el fondo hace su destello
-// cuando pasa de una cosa a la otra
+// Whether the last result was "equal" or "different" (null while there has been
+// none): the background flashes when it goes from one to the other
 let last_equality = null;
 
 // ---------------------------------------------------------------------------
-// Números y tamaños
+// Numbers and sizes
 // ---------------------------------------------------------------------------
 
-// Puntos para los miles, como en Colombia: 1250 → "1.250". Se arma a mano para no depender del idioma del navegador.
+// Dots for the thousands, as in Colombia: 1250 → "1.250". It is built by hand
+// so it does not depend on the language of the browser.
 function format_count(count) {
   return String(count).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 }
@@ -112,10 +120,11 @@ function count_text(count, singular, plural) {
 }
 
 // ---------------------------------------------------------------------------
-// Cuadros de texto
+// Text boxes
 // ---------------------------------------------------------------------------
 
-// El cuadro crece con su contenido; el máximo lo pone el CSS y, pasado ese alto, el contenido se desplaza por dentro.
+// The box grows with its content; the maximum is set by the CSS and, past that
+// height, the content scrolls inside.
 function fit_height(textarea) {
   textarea.style.height = "auto";
   const borders = textarea.offsetHeight - textarea.clientHeight;
@@ -123,7 +132,7 @@ function fit_height(textarea) {
 }
 
 // ---------------------------------------------------------------------------
-// Memoria de los últimos valores
+// Memory of the last values
 // ---------------------------------------------------------------------------
 
 function is_short(text) {
@@ -131,7 +140,8 @@ function is_short(text) {
     byte_length(text) <= MAX_SAVED_TEXT_BYTES;
 }
 
-// Acepta solo valores válidos de lo guardado: si alguien lo editó a mano, se usan los iniciales campo por campo.
+// Accepts only valid values from what was saved: if someone edited it by hand,
+// the initial ones are used field by field.
 function load_state() {
   const state = {
     view: globalThis.innerWidth < NARROW_SCREEN_WIDTH ? "unified" : "split",
@@ -153,12 +163,13 @@ function load_state() {
       }
     });
   } catch {
-    // Sin almacenamiento, o con datos dañados, se usan los valores iniciales.
+    // Without storage, or with damaged data, the initial values are used.
   }
   return state;
 }
 
-// El almacenamiento puede fallar (modo privado, bloqueado): la página funciona igual, solo que sin recordar nada.
+// The storage can fail (private mode, blocked): the page works the same, only
+// without remembering anything.
 function save_state() {
   const state = {
     view: current_view,
@@ -171,16 +182,16 @@ function save_state() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
-    // Sin almacenamiento los valores solo duran mientras la página está abierta.
+    // Without storage the values last only while the page is open.
   }
 }
 
 // ---------------------------------------------------------------------------
-// Avisos para lectores de pantalla, copiar y descargar
+// Notices for screen readers, copy and download
 // ---------------------------------------------------------------------------
 
-// Lo que se avisa a lectores de pantalla, con un momento de pausa para que se vuelva a leer aunque el texto sea igual
-// al anterior
+// What is announced to screen readers, with a short pause so it is read again
+// even if the text is the same as the previous one
 function announce(message) {
   dom.live_status.textContent = "";
   setTimeout(
@@ -192,7 +203,8 @@ function announce(message) {
 const copy_icon = dom.copy_button.querySelector("i");
 let copy_timer = 0;
 
-// Vuelve el botón de copiar a su estado normal; se llama cuando cambia el resultado
+// Puts the copy button back in its normal state; it is called when the result
+// changes
 function reset_copy() {
   clearTimeout(copy_timer);
   dom.copy_label.textContent = "Copiar";
@@ -218,7 +230,8 @@ async function handle_copy() {
     );
     flash_scene();
   } catch {
-    // El navegador no deja copiar (por ejemplo, página sin https): se muestra el diff seleccionado para copiarlo a mano
+    // The browser does not allow copying (for example, a page without https):
+    // the diff is shown selected so it can be copied by hand
     dom.copy_fallback_text.value = diff_text;
     dom.copy_fallback.hidden = false;
     dom.copy_fallback_text.focus();
@@ -248,7 +261,7 @@ function handle_download() {
 }
 
 // ---------------------------------------------------------------------------
-// Estado en vivo
+// Live status
 // ---------------------------------------------------------------------------
 
 function hide_status() {
@@ -285,7 +298,7 @@ function show_status(comparison) {
 }
 
 // ---------------------------------------------------------------------------
-// Tabla de diferencias
+// Table of differences
 // ---------------------------------------------------------------------------
 
 function make_element(tag, class_name, text) {
@@ -307,8 +320,9 @@ function number_cell(number, kind) {
   );
 }
 
-// El signo se ve (− o +) pero no se lee en voz alta; para lectores de pantalla va un texto: "quitada" o "agregada", con el
-// número de cambio en la primera línea de cada uno
+// The sign is seen (− or +) but is not read aloud; for screen readers there is
+// a text: "quitada" or "agregada", with the number of the change on the first
+// line of each one
 function sign_cell(kind, change_number) {
   const cell = make_element("td", `sign cell_${kind}`);
   if (kind === "removed" || kind === "added") {
@@ -325,7 +339,7 @@ function sign_cell(kind, change_number) {
   return cell;
 }
 
-// La línea con sus palabras distintas marcadas en <del> (quitadas) o <ins> (agregadas)
+// The line with its different words marked in <del> (removed) or <ins> (added)
 function text_cell(text, parts, kind) {
   const cell = make_element("td", `text cell_${kind}`);
   if (!parts) {
@@ -354,7 +368,7 @@ function make_row(cells, row) {
   element.append(...cells);
   if (row.change) {
     element.dataset.change = String(row.change);
-    // El primer renglón de cada cambio es adonde llevan Anterior y Siguiente
+    // The first row of each change is where Previous and Next lead
     if (!change_rows[row.change - 1]) change_rows[row.change - 1] = [];
     if (change_rows[row.change - 1].length === 0) element.tabIndex = -1;
     change_rows[row.change - 1].push(element);
@@ -362,7 +376,7 @@ function make_row(cells, row) {
   return element;
 }
 
-// ¿Este renglón es el primero de su cambio? (para el texto que se lee en voz alta)
+// Is this row the first of its change? (for the text read aloud)
 function is_first_of_change(row) {
   return Boolean(row.change) &&
     result.changes[row.change - 1].first_row === row.index;
@@ -400,7 +414,8 @@ function unified_rows(row) {
       ], row),
     ];
   }
-  // Una modificación son dos renglones: la línea de antes y la de después, con sus palabras distintas marcadas
+  // A modification is two rows: the line from before and the line from after,
+  // with their different words marked
   return [
     make_row([
       number_cell(row.a_number, "removed"),
@@ -484,7 +499,7 @@ function make_fold_row(fold) {
     expanded_folds.add(fold.key);
     const revealed = fold.rows.flatMap((item) => rows_for(item));
     row.replaceWith(...revealed);
-    // El botón desaparece: el foco pasa al primer renglón que apareció
+    // The button disappears: the focus goes to the first row that appeared
     revealed[0].tabIndex = -1;
     revealed[0].focus();
     announce(
@@ -507,7 +522,7 @@ function rows_for(item) {
   return current_view === "split" ? split_rows(item) : unified_rows(item);
 }
 
-// Las columnas (con su ancho) y el encabezado que solo leen los lectores de pantalla
+// The columns (with their width) and the heading that only screen readers read
 function make_table_head() {
   const group = make_element("colgroup", "");
   const columns = current_view === "split"
@@ -546,7 +561,8 @@ function update_counter() {
   dom.next_button.disabled = total === 0;
 }
 
-// La tabla solo se puede recorrer con teclado si se desplaza por dentro (Lado a lado en pantallas angostas)
+// The table can be walked with the keyboard only if it scrolls inside (Side by
+// side on narrow screens)
 function update_scroll_access() {
   dom.scroll.tabIndex = dom.scroll.scrollWidth > dom.scroll.clientWidth
     ? 0
@@ -557,13 +573,14 @@ function render_view_tabs() {
   dom.tabs.forEach((tab) => {
     const is_active = tab.dataset.view === current_view;
     tab.setAttribute("aria-selected", String(is_active));
-    // Solo la pestaña activa entra en el orden de Tab; con las flechas se pasa a la otra.
+    // Only the active tab is in the Tab order; the arrow keys move to the other
+    // one.
     tab.tabIndex = is_active ? 0 : -1;
     if (is_active) dom.result_panel.setAttribute("aria-labelledby", tab.id);
   });
 }
 
-// Dibuja la tabla con la comparación que hay, en la vista elegida
+// Draws the table with the current comparison, in the chosen view
 function render_table() {
   change_rows = [];
   current_change = 0;
@@ -603,7 +620,7 @@ function render_table() {
 }
 
 // ---------------------------------------------------------------------------
-// Navegación entre cambios
+// Navigation between changes
 // ---------------------------------------------------------------------------
 
 function select_change(number) {
@@ -614,7 +631,8 @@ function select_change(number) {
   const rows = change_rows[number - 1];
   rows.forEach((row) => row.classList.add("is_current"));
   update_counter();
-  // El foco va al primer renglón del cambio: así el lector de pantalla lo lee ("Cambio 2, quitada…")
+  // The focus goes to the first row of the change: this way the screen reader
+  // reads it ("Cambio 2, quitada…")
   rows[0].scrollIntoView({ block: "center" });
   rows[0].focus({ preventScroll: true });
 }
@@ -627,7 +645,7 @@ function go_to_change(step) {
 }
 
 // ---------------------------------------------------------------------------
-// Resultado
+// Result
 // ---------------------------------------------------------------------------
 
 function clear_result() {
@@ -641,8 +659,9 @@ function clear_result() {
   render_table();
 }
 
-// Un texto demasiado grande no se procesa, para que el celular no se congele. Primero se compara el número de
-// caracteres, que es barato y nunca pasa de los bytes, y solo si cabe se cuentan los bytes de verdad.
+// A text that is too big is not processed, so the phone does not freeze. The
+// number of characters is compared first, which is cheap and never goes over
+// the bytes, and the bytes are really counted only if it fits.
 function size_problem(name, text) {
   if (text.length > MAX_INPUT_BYTES || byte_length(text) > MAX_INPUT_BYTES) {
     return `el texto de ${name} pesa más de ${
@@ -657,7 +676,7 @@ function size_problem(name, text) {
   return null;
 }
 
-// Recalcula la comparación y el estado con lo que hay en pantalla
+// Recalculates the comparison and the status with what is on the screen
 function update() {
   clearTimeout(debounce_timer);
   const before_text = dom.before.value;
@@ -695,7 +714,8 @@ function update() {
   render_table();
 }
 
-// Mientras se escribe, se espera un momento antes de recalcular para no trabajar con cada tecla
+// While typing, there is a short wait before recalculating, so it does not work
+// on every key
 function schedule_update() {
   fit_height(dom.before);
   fit_height(dom.after);
@@ -722,10 +742,11 @@ function handle_swap() {
   announce("Textos intercambiados.");
 }
 
-// Lee un archivo de texto en el navegador (no se sube a ningún lado) y lo pone en su cuadro
+// Reads a text file in the browser (it is not uploaded anywhere) and puts it in
+// its box
 async function open_file(input, textarea, box_name) {
   const file = input.files[0];
-  // Se vacía el campo para poder abrir el mismo archivo otra vez
+  // The field is emptied so the same file can be opened again
   input.value = "";
   if (!file) return;
   if (file.size > MAX_INPUT_BYTES) {
@@ -759,7 +780,7 @@ async function open_file(input, textarea, box_name) {
 }
 
 // ---------------------------------------------------------------------------
-// Vista
+// View
 // ---------------------------------------------------------------------------
 
 function select_view(view) {
@@ -786,7 +807,7 @@ function handle_tab_keydown(event) {
 }
 
 // ---------------------------------------------------------------------------
-// Eventos
+// Events
 // ---------------------------------------------------------------------------
 
 function setup_events() {
@@ -821,7 +842,8 @@ function setup_events() {
   dom.next_button.addEventListener("click", () => go_to_change(1));
   dom.copy_button.addEventListener("click", handle_copy);
   dom.download_button.addEventListener("click", handle_download);
-  // Al cambiar el ancho de la pantalla las líneas se parten distinto, así que el alto se ajusta de nuevo
+  // When the width of the screen changes the lines wrap differently, so the
+  // height is adjusted again
   globalThis.addEventListener("resize", () => {
     fit_height(dom.before);
     fit_height(dom.after);
@@ -840,5 +862,6 @@ setup_events();
 update();
 fit_height(dom.before);
 fit_height(dom.after);
-// El fondo es decorativo: se prepara sin esperar y el comparador ya funciona mientras carga.
+// The background is decorative: it is prepared without waiting and the
+// comparator already works while it loads.
 start_scene(document.getElementById("scene_canvas"));

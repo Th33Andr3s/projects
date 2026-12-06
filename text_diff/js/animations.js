@@ -1,13 +1,17 @@
-// Animación de fondo: signos + y − translúcidos, hechos con planos y dibujados solo con su contorno, que flotan y giran
-// despacio detrás de la tarjeta y hacen un leve destello cuando el resultado pasa de "iguales" a "distintos" (o al
-// revés) y al copiar el diff. Es solo decoración: nunca bloquea ni retrasa nada de lo que hace la persona.
+// Background animation: translucent + and − signs, made of planes and drawn
+// only with their outline, that float and turn slowly behind the card and flash
+// briefly when the result goes from "equal" to "different" (or the other way
+// round) and when the diff is copied. It is only decoration: it never blocks or
+// delays anything the person does.
 //
-// Reglas de CLAUDE.md 2.10: bucle con requestAnimationFrame, tope de 30 cuadros por segundo, pixelRatio máximo
-// de 2, se ajusta al tamaño de la ventana, se pausa con la pestaña oculta y, con movimiento reducido, queda
-// como una imagen quieta.
+// Rules of CLAUDE.md 2.10: loop with requestAnimationFrame, limit of 30 frames
+// per second, pixelRatio at most 2, it adjusts to the size of the window, it
+// pauses when the tab is hidden and, with reduced motion, it stays as a still
+// image.
 //
-// Three.js se carga con import() dentro de start_scene, no con un import estático arriba: si la CDN falla o el
-// navegador no tiene WebGL, el comparador sigue funcionando igual y este archivo no lo rompe.
+// Three.js is loaded with import() inside start_scene, not with a static import
+// at the top: if the CDN fails or the browser has no WebGL, the comparator
+// keeps working the same and this file does not break it.
 
 const MIN_FRAME_MILLISECONDS = 1000 / 30;
 const MAX_DELTA_SECONDS = 0.1;
@@ -19,32 +23,34 @@ const GLYPHS = ["+", "−"];
 
 const CAMERA_FOV = 60;
 const CAMERA_Z = 22;
-// Cuánto más grande que la pantalla es la zona donde viven las piezas, y cuánta profundidad tiene
+// How much bigger than the screen the zone where the pieces live is, and how
+// deep it is
 const FIELD_MARGIN = 1.1;
 const FIELD_DEPTH = 6;
 
-// Una pieza es más alta que ancha; el tamaño de cada una varía
+// A piece is taller than wide; the size of each one varies
 const PIECE_WIDTH = 1.6;
 const PIECE_HEIGHT = 2.4;
 const MIN_PIECE_SCALE = 0.7;
 const MAX_PIECE_SCALE = 1.5;
-// Velocidad de giro de cada pieza, en radianes por segundo
+// Turning speed of each piece, in radians per second
 const MIN_SPIN = 0.05;
 const MAX_SPIN = 0.2;
-// Las piezas flotan: suben y bajan un poco, sin salir de su sitio
+// The pieces float: they go up and down a little, without leaving their place
 const FLOAT_AMPLITUDE = 0.9;
 const MIN_FLOAT_SPEED = 0.2;
 const MAX_FLOAT_SPEED = 0.5;
 
 const PIECE_COLOR = 0x60a5fa;
 const BASE_OPACITY = 0.45;
-// Destello: sube a 1 al cambiar algo y se apaga solo, más rápido cuanto mayor es este número
+// Flash: it goes up to 1 when something changes and fades by itself, faster the
+// bigger this number is
 const FLASH_DECAY_PER_SECOND = 3;
 const FLASH_OPACITY = 0.3;
 const FLASH_GROWTH = 0.25;
 const FLASH_WHITENING = 0.6;
 
-// Tamaño del dibujo de cada símbolo, en píxeles, y de su letra
+// Size of the drawing of each symbol, in pixels, and of its letter
 const GLYPH_TEXTURE_WIDTH = 96;
 const GLYPH_TEXTURE_HEIGHT = 144;
 const GLYPH_FONT_SIZE = 150;
@@ -52,7 +58,8 @@ const GLYPH_FONT_SIZE = 150;
 let scene_state = null;
 let is_started = false;
 
-// Prepara la escena en el lienzo dado. Si algo falla, no pasa nada: la página se ve y funciona sin el fondo.
+// Prepares the scene on the given canvas. If something fails, nothing happens:
+// the page looks and works fine without the background.
 export async function start_scene(canvas) {
   if (is_started || !canvas) return;
   is_started = true;
@@ -64,12 +71,14 @@ export async function start_scene(canvas) {
   }
 }
 
-// Destello breve de las piezas. Sin escena o con movimiento reducido no hace nada.
+// Brief flash of the pieces. Without a scene or with reduced motion it does
+// nothing.
 export function flash_scene() {
   if (scene_state) scene_state.flash();
 }
 
-// Dibuja un símbolo solo con su contorno, con un velo muy tenue por dentro, para que se lea sin tapar nada
+// Draws a symbol with only its outline, with a very faint veil inside, so it
+// can be read without covering anything
 function make_glyph_texture(THREE, glyph) {
   const canvas = document.createElement("canvas");
   canvas.width = GLYPH_TEXTURE_WIDTH;
@@ -100,7 +109,7 @@ function build_scene(THREE, canvas) {
     "(prefers-reduced-motion: reduce)",
   );
 
-  // Los símbolos son formas de colores suaves: no necesitan suavizado de bordes.
+  // The symbols are shapes of soft colors: they do not need edge smoothing.
   const renderer = new THREE.WebGLRenderer({
     canvas,
     alpha: true,
@@ -118,7 +127,8 @@ function build_scene(THREE, canvas) {
     : PIECES_PER_GLYPH_LARGE_SCREEN;
   const geometry = new THREE.PlaneGeometry(PIECE_WIDTH, PIECE_HEIGHT);
 
-  // Cada símbolo es una malla con su textura, y todas sus piezas se dibujan de una vez. Se ven por las dos caras al girar.
+  // Each symbol is a mesh with its texture, and all its pieces are drawn at
+  // once. They are seen from both sides while turning.
   const groups = GLYPHS.map((glyph) => {
     const material = new THREE.MeshBasicMaterial({
       map: make_glyph_texture(THREE, glyph),
@@ -131,7 +141,8 @@ function build_scene(THREE, canvas) {
     });
     const mesh = new THREE.InstancedMesh(geometry, material, pieces_per_glyph);
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    // Las posiciones cambian cada cuadro: el cálculo de visibilidad por caja no sirve, así que se dibuja siempre
+    // The positions change every frame: the visibility calculation per box is
+    // useless, so it is always drawn
     mesh.frustumCulled = false;
     scene.add(mesh);
     const pieces = Array.from({ length: pieces_per_glyph }, () => ({
@@ -215,14 +226,15 @@ function build_scene(THREE, canvas) {
     renderer.render(scene, camera);
   }
 
-  // Con movimiento reducido se dibuja un solo cuadro quieto.
+  // With reduced motion a single still frame is drawn.
   function render_once() {
     render_frame(1.5, 0);
   }
 
   function frame(now) {
     frame_id = requestAnimationFrame(frame);
-    // Se salta el cuadro si todavía no toca: así la animación corre a 30 cuadros por segundo como máximo.
+    // The frame is skipped if it is not time yet: this way the animation runs
+    // at 30 frames per second at most.
     const interval = now - last_render_time;
     if (interval < MIN_FRAME_MILLISECONDS - 2) return;
     last_render_time = now;
@@ -252,13 +264,16 @@ function build_scene(THREE, canvas) {
     half_height = Math.tan((CAMERA_FOV * Math.PI) / 360) * CAMERA_Z *
       FIELD_MARGIN;
     half_width = half_height * camera.aspect;
-    // En pantallas estrechas las piezas se achican en proporción, para que no tapen todo el fondo
+    // On narrow screens the pieces shrink in proportion, so they do not cover
+    // the whole background
     size_factor = Math.min(1, camera.aspect);
-    // Si el bucle no está corriendo (movimiento reducido), se redibuja una vez con el nuevo tamaño.
+    // If the loop is not running (reduced motion), it is drawn once more with
+    // the new size.
     if (!frame_id) render_once();
   }
 
-  // Si el navegador pierde el contexto gráfico (memoria, cambio de tarjeta), se pausa y se retoma al volver.
+  // If the browser loses the graphics context (memory, graphics card change),
+  // it pauses and resumes when it comes back.
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
     stop_loop();
@@ -269,7 +284,7 @@ function build_scene(THREE, canvas) {
   });
 
   globalThis.addEventListener("resize", resize);
-  // Pausa al ocultar la pestaña para no gastar batería.
+  // Pauses when the tab is hidden to avoid wasting battery.
   document.addEventListener(
     "visibilitychange",
     () => (document.hidden ? stop_loop() : start_loop()),

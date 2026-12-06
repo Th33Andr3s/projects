@@ -24,10 +24,11 @@
     </script>
   </head>
   <body>
-    <!-- Enlace para saltar directo al contenido con teclado -->
+    <!-- Link to jump straight to the content with the keyboard -->
     <a class="skip_link" href="#main_content">Ir al contenido</a>
 
-    <!-- Fondo animado: solo decoración, detrás de todo y sin recibir toques -->
+    <!-- Animated background: only decoration, behind everything and not
+         receiving touches -->
     <canvas id="scene_canvas" aria-hidden="true"></canvas>
 
     <main id="main_content" class="page">
@@ -53,7 +54,7 @@
           </button>
         </div>
 
-        <!-- ===== Entradas: antes y después ===== -->
+        <!-- ===== Inputs: before and after ===== -->
         <div class="inputs">
           <section class="pane" aria-labelledby="before_label">
             <div class="pane_header">
@@ -117,7 +118,7 @@
           </section>
         </div>
 
-        <!-- Estado en vivo: iguales, cuántos cambios hay, o un aviso -->
+        <!-- Live status: equal, how many changes there are, or a notice -->
         <div id="diff_status" class="status" role="status">
           <p id="status_same" class="status_same" hidden>
             <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
@@ -133,9 +134,10 @@
           </p>
         </div>
 
-        <!-- ===== Opciones ===== -->
+        <!-- ===== Options ===== -->
         <div class="options_bar">
-          <!-- Vista. El valor de data-view es el nombre de la vista en js/main.js -->
+          <!-- View. The value of data-view is the name of the view in
+               js/main.js -->
           <div class="tabs" role="tablist" aria-label="Vista">
             <button
               id="tab_unified"
@@ -179,7 +181,7 @@
           </div>
         </div>
 
-        <!-- ===== Resultado ===== -->
+        <!-- ===== Result ===== -->
         <section
           id="result_panel"
           class="result"
@@ -221,7 +223,8 @@
           </div>
           <p id="table_notice" class="table_notice" hidden></p>
 
-          <!-- Si el navegador no deja copiar, el diff se muestra aquí, seleccionado -->
+          <!-- If the browser does not allow copying, the diff is shown
+               here, selected -->
           <div id="copy_fallback" class="copy_fallback" hidden>
             <label for="copy_fallback_text">Diff para copiar a mano</label>
             <textarea
@@ -254,7 +257,8 @@
           </div>
         </section>
 
-        <!-- Avisa a lectores de pantalla cuando se copia, se descarga o se cambia de cambio -->
+        <!-- Notifies screen readers when something is copied, downloaded or
+             the change is switched -->
         <p id="live_status" class="visually_hidden" role="status"></p>
 
         <footer class="copyright">

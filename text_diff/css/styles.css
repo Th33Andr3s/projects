@@ -1,10 +1,13 @@
-/* Estilo sobrio: fondo oscuro neutro con un solo acento azul. El verde y el rojo solo marcan lo agregado y lo quitado (y siempre con su signo y su texto); el foco es ámbar para no confundirse con ninguno. */
+/* Sober style: neutral dark background with a single blue accent. Green and red
+   only mark what was added and what was removed (and always with their sign and
+   their text); the focus is amber so it is not confused with either. */
 :root {
   --color_background: #0f1720;
   --color_background_glow: #12305a;
   --color_card: #17212c;
   --color_card_edge: #263443;
-  /* Borde de los controles (campos, listas y botones): más claro que el de la tarjeta para que se distingan bien */
+  /* Border of the controls (fields, lists and buttons): lighter than the card's
+     so they stand out well */
   --color_control_edge: #6a8094;
   --color_field: #0f1720;
   --color_chip: #202d3b;
@@ -16,7 +19,8 @@
   --color_focus: #fbbf24;
   --color_valid: #4ade80;
   --color_error: #fda4af;
-  /* Lo agregado (verde) y lo quitado (rojo): fondo de la línea y, más intenso, de las palabras distintas */
+  /* What was added (green) and what was removed (red): background of the line
+     and, more intense, of the different words */
   --color_added_bg: #123524;
   --color_added_mark: #1f6b3d;
   --color_added_sign: #86efac;
@@ -27,7 +31,7 @@
   --radius: 16px;
   --font_ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font_code: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", monospace;
-  /* Hace que las listas desplegables y las barras de desplazamiento nativas también salgan oscuras */
+  /* Makes the native drop-down lists and scroll bars also come out dark */
   color-scheme: dark;
 }
 
@@ -39,7 +43,7 @@
   padding: 0;
 }
 
-/* El atributo hidden siempre gana, aunque otra regla defina display */
+/* The hidden attribute always wins, even if another rule defines display */
 [hidden] {
   display: none !important;
 }
@@ -71,7 +75,7 @@ body {
   top: 16px;
 }
 
-/* Texto solo para lectores de pantalla */
+/* Text only for screen readers */
 .visually_hidden {
   position: absolute;
   width: 1px;
@@ -81,7 +85,7 @@ body {
   white-space: nowrap;
 }
 
-/* Lienzo 3D de fondo: decorativo, nunca recibe toques */
+/* 3D background canvas: decorative, it never receives touches */
 #scene_canvas {
   position: fixed;
   inset: 0;
@@ -97,7 +101,8 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;
-  /* La columna nunca pasa del ancho de la pantalla: así, un contenido ancho no estira la página en celular */
+  /* The column never goes past the width of the screen: this way, wide content
+     does not stretch the page on a phone */
   grid-template-columns: minmax(0, 1fr);
   place-items: start center;
   padding: 24px 16px;
@@ -140,7 +145,8 @@ body {
   margin-bottom: 6px;
 }
 
-/* Los dos textos: uno sobre otro en celular, con Intercambiar en medio; lado a lado en pantallas anchas */
+/* The two texts: one above the other on a phone, with Swap in the middle; side
+   by side on wide screens */
 .inputs {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -167,7 +173,8 @@ label {
   font-weight: 600;
 }
 
-/* Cuadros de texto: monoespaciados, de 16 px para que iOS no haga zoom, con alto mínimo y máximo */
+/* Text boxes: monospaced, 16 px so iOS does not zoom, with a minimum and a
+   maximum height */
 .code_box {
   display: block;
   width: 100%;
@@ -179,7 +186,8 @@ label {
   line-height: 1.5;
   color: var(--color_text);
   tab-size: 2;
-  /* El alto lo ajusta js/main.js al contenido, hasta el máximo; después el cuadro se desplaza por dentro */
+  /* The height is adjusted by js/main.js to the content, up to the maximum;
+     after that the box scrolls inside */
   resize: none;
   background: var(--color_field);
   border: 1.5px solid var(--color_control_edge);
@@ -191,12 +199,12 @@ label {
   opacity: 1;
 }
 
-/* Un cuadro de solo lectura se ve con el borde de las tarjetas */
+/* A read-only box looks like it has the border of the cards */
 .code_box[readonly] {
   border-color: var(--color_card_edge);
 }
 
-/* Estado en vivo: iguales, cuántos cambios hay, o un aviso */
+/* Live status: equal, how many changes there are, or a notice */
 .status {
   min-height: 24px;
   margin-top: 10px;
@@ -228,7 +236,7 @@ label {
   color: var(--color_error);
 }
 
-/* Opciones */
+/* Options */
 .options_bar {
   display: grid;
   gap: 8px;
@@ -242,7 +250,8 @@ label {
   gap: 0 20px;
 }
 
-/* Casillas: cada opción mide al menos 48 px de alto para tocarla con el dedo */
+/* Checkboxes: each option is at least 48 px high so it can be tapped with a
+   finger */
 .option {
   flex: 0 0 auto;
   display: flex;
@@ -261,7 +270,7 @@ label {
   cursor: pointer;
 }
 
-/* Vista: dos pestañas del mismo ancho, con el icono junto al nombre */
+/* View: two tabs of the same width, with the icon next to the name */
 .tabs {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -295,7 +304,7 @@ label {
   background: var(--color_accent);
 }
 
-/* Botones */
+/* Buttons */
 .button {
   min-height: 48px;
   display: inline-flex;
@@ -348,12 +357,13 @@ label {
   padding: 6px 14px;
 }
 
-/* Resultado */
+/* Result */
 .result {
   margin-top: 12px;
 }
 
-/* Anterior, contador y Siguiente: se quedan arriba de la pantalla mientras se recorre la tabla */
+/* Previous, counter and Next: they stay at the top of the screen while the
+   table is walked */
 .result_toolbar {
   position: sticky;
   top: 0;
@@ -382,9 +392,11 @@ label {
   border-radius: 12px;
 }
 
-/* La tabla de diferencias: las líneas largas se parten; en Lado a lado en celular la tabla se desplaza por dentro */
+/* The table of differences: long lines wrap; in Side by side on a phone the
+   table scrolls inside */
 .diff_scroll {
-  /* Contiene también los textos ocultos para lectores de pantalla, que van en posición absoluta y si no estirarían la página */
+  /* It also contains the texts hidden for screen readers, which are absolutely
+     positioned and would otherwise stretch the page */
   position: relative;
   overflow-x: auto;
   background: var(--color_field);
@@ -413,7 +425,7 @@ label {
   tab-size: 4;
 }
 
-/* Con table-layout fixed, el ancho de las columnas lo dan estos col */
+/* With table-layout fixed, the width of the columns is given by these col */
 .col_num {
   width: 3rem;
 }
@@ -460,13 +472,15 @@ label {
   color: var(--color_added_sign);
 }
 
-/* Lado a lado: lo que solo existe de un lado deja el otro vacío y rayado */
+/* Side by side: what exists on only one side leaves the other empty and
+   striped */
 .cell_empty {
   background: repeating-linear-gradient(135deg, var(--color_empty_cell) 0 6px, var(--color_field) 6px 12px);
 }
 
-/* Las palabras distintas dentro de una línea */
-/* Además del fondo más intenso van subrayadas, para que no dependan solo del color */
+/* The different words inside a line */
+/* Besides the more intense background they are underlined, so they do not
+   depend only on color */
 .diff_table del,
 .diff_table ins {
   color: inherit;
@@ -483,7 +497,7 @@ label {
   background: var(--color_added_mark);
 }
 
-/* El cambio al que llevaron Anterior o Siguiente */
+/* The change that Previous or Next led to */
 .diff_table tr.is_current td {
   border-block: 1px solid var(--color_accent);
 }
@@ -497,7 +511,7 @@ label {
   outline-offset: -3px;
 }
 
-/* Líneas iguales plegadas */
+/* Folded equal lines */
 .diff_table .fold_cell {
   padding: 4px 8px;
   white-space: normal;
@@ -547,7 +561,7 @@ label {
   flex: 1;
 }
 
-/* Foco siempre visible con teclado */
+/* Focus always visible with the keyboard */
 .tab:focus-visible,
 .button:focus-visible,
 .fold_button:focus-visible,
@@ -559,7 +573,7 @@ label {
   outline-offset: 2px;
 }
 
-/* Pantallas anchas: los dos textos lado a lado con Intercambiar en medio */
+/* Wide screens: the two texts side by side with Swap in the middle */
 @media (min-width: 1100px) {
   .card {
     max-width: 1200px;
@@ -574,7 +588,7 @@ label {
     align-items: center;
   }
 
-  /* En vertical, con el icono sobre el texto, para que la columna del medio sea angosta */
+  /* Vertical, with the icon above the text, so the middle column is narrow */
   .swap_column .button {
     flex-direction: column;
     gap: 4px;
@@ -590,7 +604,7 @@ label {
   }
 }
 
-/* Pantallas bajas (portátiles, celulares): menos aire */
+/* Short screens (laptops, phones): less air */
 @media (max-height: 880px) {
   .page {
     padding-block: 12px;
@@ -605,7 +619,7 @@ label {
   }
 }
 
-/* Pantallas muy angostas: menos relleno lateral y números de línea más estrechos */
+/* Very narrow screens: less side padding and narrower line numbers */
 @media (max-width: 380px) {
   .page {
     padding-inline: 8px;
@@ -629,7 +643,7 @@ label {
   }
 }
 
-/* Movimiento reducido: sin transiciones */
+/* Reduced motion: no transitions */
 @media (prefers-reduced-motion: reduce) {
   .tab,
   .button {
@@ -641,7 +655,7 @@ label {
   }
 }
 
-/* Derechos de autor: una línea discreta al pie de la tarjeta */
+/* Copyright: a discreet line at the foot of the card */
 .copyright {
   margin-top: 12px;
   font-size: 0.8rem;

@@ -1,33 +1,42 @@
-// Comparador de textos: funciones puras, sin tocar la pantalla, para poder probarlas con valores conocidos.
+// Text comparator: pure functions, without touching the screen, so they can be
+// tested with known values.
 //
-// Se compara por líneas con el algoritmo de Myers (el de Git) y, dentro de cada par de líneas que cambió, por palabras
-// para resaltar solo lo distinto. El resultado es una lista de renglones (iguales, quitados, agregados y modificados)
-// de la que salen las dos vistas, las estadísticas y el formato diff para copiar o descargar.
+// The comparison is by lines with the Myers algorithm (the one Git uses) and,
+// inside each pair of lines that changed, by words to highlight only what
+// differs. The result is a list of rows (equal, removed, added and modified)
+// from which the two views, the statistics and the diff format to copy or
+// download are built.
 //
-// Regla de oro: lo que se muestra es siempre el texto tal cual. Las opciones de ignorar espacios y mayúsculas solo
-// cambian cómo se decide si dos líneas son iguales.
+// Golden rule: what is shown is always the text as it is. The options to ignore
+// spaces and case only change how it is decided whether two lines are equal.
 
-// Tope de ediciones (líneas quitadas más agregadas) que busca el algoritmo. Su memoria crece con el cuadrado de este
-// número (unos 18 MB con 3.000), y dos textos sin nada en común lo superan enseguida. Al superarlo se parte el problema
-// con las líneas que aparecen una sola vez en cada texto (diff_with_anchors); si ni así hay forma, lo que queda del medio
-// se muestra como un bloque quitado y otro agregado, en vez de congelar el celular.
+// Limit of edits (removed plus added lines) the algorithm looks for. Its memory
+// grows with the square of this number (about 18 MB with 3,000), and two texts
+// with nothing in common exceed it at once. When it is exceeded, the problem is
+// split with the lines that appear only once in each text (diff_with_anchors);
+// if even so there is no way, what is left in the middle is shown as one
+// removed block and one added block, instead of freezing the phone.
 const MAX_LINE_EDITS = 3000;
-// Lo mismo, para comparar las palabras de un par de líneas
+// The same, to compare the words of a pair of lines
 const MAX_WORD_EDITS = 300;
-// Una línea más larga que esto no se compara por palabras, y entre todas las líneas de una comparación solo se
-// comparan por palabras hasta cierto número de trozos: así un archivo con miles de líneas largas modificadas no se traba
+// A line longer than this is not compared by words, and among all the lines of
+// a comparison only up to a certain number of pieces are compared by words:
+// this way a file with thousands of long modified lines does not hang
 const MAX_HIGHLIGHT_CHARS = 2000;
 const MAX_HIGHLIGHT_TOKENS_TOTAL = 400000;
-// Si el parecido entre dos líneas es menor que esto, el resaltado por palabras sería confeti: se dejan enteras
+// If the similarity between two lines is lower than this, the word highlighting
+// would be confetti: they are left whole
 const MIN_SIMILARITY = 0.4;
 const CONTEXT_LINES = 3;
-// Un tramo de líneas iguales de este largo o menos no se pliega, porque no se ahorra nada
+// A run of equal lines of this length or less is not folded, because nothing is
+// saved
 const MAX_UNFOLDED_RUN = 6;
 const TOKEN_PATTERN = /[\p{L}\p{N}_]+|\s+|[^\p{L}\p{N}_\s]/gu;
 const WORD_TOKEN_PATTERN = /^[\p{L}\p{N}_]/u;
 const SPACE_TOKEN_PATTERN = /^\s/u;
 
-// Parte un texto en líneas. Un salto de línea final no crea una línea vacía de más, pero se recuerda.
+// Splits a text into lines. A final line break does not create an extra empty
+// line, but it is remembered.
 function split_lines(text) {
   const normalized = text.replace(/\r\n?/g, "\n");
   if (normalized === "") return { lines: [], ends_with_newline: false };
@@ -37,7 +46,8 @@ function split_lines(text) {
   return { lines, ends_with_newline };
 }
 
-// La clave con la que se comparan dos líneas: la línea tal cual, o sin las diferencias que se pidió ignorar
+// The key used to compare two lines: the line as it is, or without the
+// differences that were asked to be ignored
 function comparison_key(line, ignore_spaces, ignore_case) {
   let key = line;
   if (ignore_spaces) key = key.trim().replace(/[ \t]+/g, " ");
@@ -45,7 +55,8 @@ function comparison_key(line, ignore_spaces, ignore_case) {
   return key;
 }
 
-// Cada clave distinta pasa a ser un número: comparar dos líneas es comparar dos enteros
+// Each distinct key becomes a number: comparing two lines is comparing two
+// integers
 function make_ids(first, second) {
   const ids = new Map();
   const to_id = (key) => {
@@ -59,8 +70,9 @@ function make_ids(first, second) {
   return [first.map(to_id), second.map(to_id)];
 }
 
-// Algoritmo de Myers: el camino más corto que convierte la lista a en la lista b. Devuelve las operaciones en orden
-// ({ type, a, b } con a y b como posiciones en cada lista), o null si hacen falta más de max_edits ediciones.
+// Myers algorithm: the shortest path that turns list a into list b. It returns
+// the operations in order ({ type, a, b } with a and b as positions in each
+// list), or null if more than max_edits edits are needed.
 function myers(a, b, max_edits) {
   const n = a.length;
   const m = b.length;
@@ -68,7 +80,8 @@ function myers(a, b, max_edits) {
   const limit = Math.min(n + m, max_edits);
   const offset = limit + 1;
   const furthest = new Int32Array(2 * limit + 3);
-  // De cada ronda se guarda hasta dónde llegó cada diagonal (solo las de su paridad), para poder desandar el camino
+  // For each round it keeps how far each diagonal got (only those of its
+  // parity), so the path can be walked back
   const trace = [];
   let found = -1;
   for (let d = 0; d <= limit && found < 0; d += 1) {
@@ -130,8 +143,8 @@ function myers(a, b, max_edits) {
   return operations.reverse();
 }
 
-// La subsecuencia creciente más larga de unos pares [a, b] ordenados por a, mirando solo b (búsqueda binaria sobre los
-// finales de cada largo posible)
+// The longest increasing subsequence of some pairs [a, b] sorted by a, looking
+// only at b (binary search over the ends of each possible length)
 function longest_increasing_pairs(pairs) {
   const tails = [];
   const previous = new Array(pairs.length).fill(-1);
@@ -155,10 +168,12 @@ function longest_increasing_pairs(pairs) {
   return chain.reverse();
 }
 
-// Cuando Myers necesita demasiadas ediciones, se buscan líneas que aparecen una sola vez en cada texto: si están en el
-// mismo orden son puntos fijos que parten el problema en tramos pequeños, cada uno resuelto por su cuenta (la idea del
-// diff "patience"). No siempre da el camino más corto, pero evita tratar como un solo bloque dos textos grandes con
-// muchos cambios repartidos. Devuelve null si no hay ningún punto fijo.
+// When Myers needs too many edits, lines that appear only once in each text are
+// looked for: if they are in the same order they are fixed points that split
+// the problem into small runs, each solved on its own (the idea of the
+// "patience" diff). It does not always give the shortest path, but it avoids
+// treating two big texts with many scattered changes as a single block. It
+// returns null if there is no fixed point.
 function diff_with_anchors(a, b, max_edits) {
   const count_a = new Map();
   const count_b = new Map();
@@ -206,7 +221,8 @@ function diff_with_anchors(a, b, max_edits) {
   return { operations, truncated };
 }
 
-// Myers sobre dos listas de números, quitando antes lo igual del principio y del final, que suele ser casi todo
+// Myers over two lists of numbers, first removing what is equal at the start
+// and at the end, which is usually almost everything
 function diff_sequences(a, b, max_edits) {
   let start = 0;
   while (start < a.length && start < b.length && a[start] === b[start]) {
@@ -266,9 +282,10 @@ function diff_sequences(a, b, max_edits) {
   return { operations, truncated };
 }
 
-// Regla de deslizar de Git: un bloque de líneas solo agregadas (o solo quitadas) entre líneas iguales se corre hacia abajo
-// mientras su primera línea sea igual a la que le sigue. Así el cambio cae donde se espera (una llave de cierre al final
-// del bloque nuevo y no al principio).
+// Git's slide rule: a block of only added (or only removed) lines between equal
+// lines is moved down while its first line is equal to the one that follows it.
+// This way the change lands where it is expected (a closing brace at the end of
+// the new block and not at the start).
 function slide_blocks(operations, a_ids, b_ids) {
   let index = 0;
   while (index < operations.length) {
@@ -289,7 +306,8 @@ function slide_blocks(operations, a_ids, b_ids) {
       ) {
         const first = operations[index];
         const equal = operations[end];
-        // La línea igual de después sube al primer puesto del bloque y el bloque se corre una posición
+        // The equal line from after goes up to the first place of the block and
+        // the block moves one position
         operations[index] = type === "added"
           ? { type: "equal", a: equal.a, b: first.b }
           : { type: "equal", a: first.a, b: equal.b };
@@ -315,7 +333,7 @@ function slide_blocks(operations, a_ids, b_ids) {
 }
 
 // ---------------------------------------------------------------------------
-// Diferencias dentro de una línea
+// Differences inside a line
 // ---------------------------------------------------------------------------
 
 function token_weight(token, use_punctuation) {
@@ -324,7 +342,8 @@ function token_weight(token, use_punctuation) {
   return 0;
 }
 
-// Cuánto pesa en total una lista de trozos: las letras y números cuentan; los signos solo si no hay ni una palabra
+// How much a list of pieces weighs in total: letters and numbers count; signs
+// only if there is not a single word
 function total_weight(tokens, use_punctuation) {
   return tokens.reduce(
     (sum, token) => sum + token_weight(token, use_punctuation),
@@ -332,8 +351,9 @@ function total_weight(tokens, use_punctuation) {
   );
 }
 
-// Cota superior del parecido entre dos listas de trozos (sin mirar el orden): sirve para descartar rápido pares que no
-// se parecen antes de correr el algoritmo
+// Upper bound of the similarity between two lists of pieces (without looking at
+// the order): it is used to quickly discard pairs that are not alike before
+// running the algorithm
 function overlap_weight(first, second, use_punctuation) {
   const counts = new Map();
   first.forEach((token) => counts.set(token, (counts.get(token) ?? 0) + 1));
@@ -358,8 +378,9 @@ function merge_parts(parts) {
   return merged;
 }
 
-// Compara por palabras un par de líneas. Devuelve las partes de cada una, con las distintas marcadas, o null si no se
-// parecen lo bastante (o son demasiado largas) para que el resaltado sirva de algo.
+// Compares a pair of lines by words. It returns the parts of each one, with the
+// different ones marked, or null if they are not alike enough (or are too long)
+// for the highlighting to be of any use.
 function highlight_pair(old_line, new_line, options, budget) {
   if (
     old_line.length > MAX_HIGHLIGHT_CHARS ||
@@ -418,7 +439,7 @@ function highlight_pair(old_line, new_line, options, budget) {
 }
 
 // ---------------------------------------------------------------------------
-// Comparación completa
+// Complete comparison
 // ---------------------------------------------------------------------------
 
 function lines_equal_under(first, second, ignore_spaces, ignore_case) {
@@ -429,7 +450,8 @@ function lines_equal_under(first, second, ignore_spaces, ignore_case) {
     );
 }
 
-// Si los textos no tienen cambios, por qué son "iguales": exactos, o solo gracias a una opción
+// If the texts have no changes, why they are "equal": exactly, or only thanks
+// to an option
 function describe_equality(before, after, options) {
   if (lines_equal_under(before.lines, after.lines, false, false)) {
     return before.ends_with_newline === after.ends_with_newline
@@ -448,16 +470,22 @@ function describe_equality(before, after, options) {
   return options.ignore_spaces ? "spaces" : "case";
 }
 
-// Compara dos textos. options: { ignore_spaces, ignore_case }.
-// Devuelve:
-//   rows:     lista de renglones { type: "equal" | "removed" | "added" | "modified", index, a_number, b_number, a_text,
-//             b_text, change, old_parts, new_parts }. Los números de línea cuentan desde 1; las partes (solo en
-//             "modified") son trozos { text, changed } para resaltar lo distinto dentro de la línea, o null si las líneas
-//             se parecen poco.
-//   changes:  cada grupo de renglones seguidos que no son iguales { number, first_row, last_row }
-//   stats:    { changes, added, removed, equal } con líneas (una modificación cuenta como una quitada y una agregada)
-//   equality: null si hay cambios; si no, "exact", "newline", "spaces", "case" o "spaces_and_case"
-//   truncated: true si los textos eran tan distintos que no se alinearon línea por línea
+// Compares two texts. options: { ignore_spaces, ignore_case }.
+// Returns:
+//   rows:     list of rows { type: "equal" | "removed" | "added" |
+//             "modified", index, a_number, b_number, a_text, b_text,
+//             change, old_parts, new_parts }. Line numbers count from
+//             1; the parts (only in "modified") are pieces { text,
+//             changed } to highlight what differs inside the line, or
+//             null if the lines are not much alike.
+//   changes:  each group of consecutive rows that are not equal
+//             { number, first_row, last_row }
+//   stats:    { changes, added, removed, equal } in lines (a
+//             modification counts as one removed and one added)
+//   equality: null if there are changes; otherwise "exact",
+//             "newline", "spaces", "case" or "spaces_and_case"
+//   truncated: true if the texts were so different that they were not
+//             aligned line by line
 export function compare_texts(before_text, after_text, options) {
   const before = split_lines(before_text);
   const after = split_lines(after_text);
@@ -548,11 +576,12 @@ export function compare_texts(before_text, after_text, options) {
 }
 
 // ---------------------------------------------------------------------------
-// Solo cambios
+// Only changes
 // ---------------------------------------------------------------------------
 
-// Pliega los tramos de líneas iguales largos dejando tres de contexto junto a cada cambio. Devuelve los renglones y,
-// donde se plegó algo, { type: "fold", key, count, rows }. Los pliegues cuya clave está en `expanded` se dejan abiertos.
+// Folds the long runs of equal lines, leaving three of context next to each
+// change. It returns the rows and, where something was folded, { type: "fold",
+// key, count, rows }. The folds whose key is in `expanded` are left open.
 export function fold_rows(rows, expanded) {
   const items = [];
   let index = 0;
@@ -568,7 +597,8 @@ export function fold_rows(rows, expanded) {
     if (length <= MAX_UNFOLDED_RUN || expanded.has(index)) {
       rows.slice(index, end).forEach((row) => items.push(row));
     } else {
-      // Solo se deja contexto del lado donde hay un cambio al lado del tramo
+      // Context is left only on the side where there is a change next to the
+      // run
       const head = index > 0 ? CONTEXT_LINES : 0;
       const tail = end < rows.length ? CONTEXT_LINES : 0;
       rows.slice(index, index + head).forEach((row) => items.push(row));
@@ -586,19 +616,21 @@ export function fold_rows(rows, expanded) {
 }
 
 // ---------------------------------------------------------------------------
-// Formato diff unificado
+// Unified diff format
 // ---------------------------------------------------------------------------
 
 const NO_NEWLINE_MARK = "\\ No newline at end of file";
 
-// El diff que entienden Git y los editores. Los textos van como "antes" y "despues", sin tilde, para que ninguna
-// herramienta tenga problemas con el nombre.
+// The diff that Git and editors understand. The texts go as "antes" and
+// "despues", without an accent, so no tool has problems with the name.
 export function build_unified_diff(result) {
   const lines = ["--- antes", "+++ despues"];
   const { before, after } = result;
   let { rows, changes } = result;
-  // Una línea igual que en un texto es la última sin salto de línea y en el otro no lo es, para la pantalla es la
-  // misma línea, pero para el formato diff es un cambio: va como quitada y agregada, con la marca donde falta el salto
+  // A line that is equal in one text is the last one without a line break and
+  // in the other it is not: for the screen it is the same line, but for the
+  // diff format it is a change: it goes as removed and added, with the mark
+  // where the line break is missing
   const lacks_newline = (text, number) =>
     number === text.lines.length && !text.ends_with_newline;
   const mismatched = rows.filter((row) =>
@@ -627,7 +659,7 @@ export function build_unified_diff(result) {
   }
   if (changes.length === 0) return `${lines.join("\n")}\n`;
 
-  // Los cambios que quedan a menos de dos contextos de distancia comparten bloque, como en git diff
+  // Changes that are less than two contexts apart share a block, as in git diff
   const hunks = [];
   changes.forEach((change) => {
     const start = Math.max(0, change.first_row - CONTEXT_LINES);
@@ -637,7 +669,8 @@ export function build_unified_diff(result) {
     else hunks.push({ start, end });
   });
 
-  // Cuántas líneas de cada texto hay antes de cada renglón, para los números de la cabecera de cada bloque
+  // How many lines of each text there are before each row, for the numbers in
+  // the header of each block
   const before_seen = [];
   const after_seen = [];
   let before_count = 0;
@@ -668,7 +701,7 @@ export function build_unified_diff(result) {
         row_index += 1;
         continue;
       }
-      // Un cambio entero: primero todas las líneas quitadas y después todas las agregadas
+      // A whole change: first all the removed lines and then all the added ones
       const group = [];
       while (
         row_index <= hunk.end && rows[row_index].type !== "equal" &&
@@ -692,7 +725,8 @@ export function build_unified_diff(result) {
         after_lines += 1;
       });
     }
-    // Un lado sin líneas en el bloque se numera con la línea anterior, como hace Git
+    // A side with no lines in the block is numbered with the previous line, as
+    // Git does
     const before_start = before_seen[hunk.start] + (before_lines > 0 ? 1 : 0);
     const after_start = after_seen[hunk.start] + (after_lines > 0 ? 1 : 0);
     lines.push(
