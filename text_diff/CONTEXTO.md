@@ -16,10 +16,10 @@ Una página para pegar dos textos (o abrir dos archivos) y ver qué cambió: lí
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 5 del encargo 2: plan presentado al titular |
+| Paso actual | Fase 5 del encargo 2: plan aprobado; Thiago prepara la propuesta técnica |
 | Vuelta | — |
-| «Va» pendiente | Plan de la fase 5 del encargo 2 |
-| Último agente lanzado | Ninguno en esta fase |
+| «Va» pendiente | Propuesta técnica de Thiago para la fase 5 |
+| Último agente lanzado | Thiago |
 | Fecha | 2026-12-06 |
 
 ## 3. Pendiente del titular
