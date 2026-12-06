@@ -1,7 +1,7 @@
 // Formateador de código: entrada, lenguaje, opciones, resultado en vivo, estado (listo, o un aviso con su línea),
 // estadísticas, copiar, descargar y la memoria de los últimos valores. La detección del lenguaje y los formateadores
 // viven en formatters.js.
-import { start_scene, flash_scene } from "./animations.js";
+import { flash_scene, start_scene } from "./animations.js";
 import { detect_language, format_code } from "./formatters.js";
 
 const STORAGE_KEY = "code_formatter_last";
@@ -108,10 +108,28 @@ function fit_height(textarea) {
 function measure_offset_top(textarea, offset) {
   const style = getComputedStyle(textarea);
   const mirror = document.createElement("div");
-  ["fontFamily", "fontSize", "lineHeight", "letterSpacing", "tabSize", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "borderTopWidth", "borderRightWidth", "borderBottomWidth", "borderLeftWidth", "boxSizing"].forEach((property) => {
+  [
+    "fontFamily",
+    "fontSize",
+    "lineHeight",
+    "letterSpacing",
+    "tabSize",
+    "paddingTop",
+    "paddingRight",
+    "paddingBottom",
+    "paddingLeft",
+    "borderTopWidth",
+    "borderRightWidth",
+    "borderBottomWidth",
+    "borderLeftWidth",
+    "boxSizing",
+  ].forEach((property) => {
     mirror.style[property] = style[property];
   });
-  mirror.style.width = `${textarea.clientWidth + parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth)}px`;
+  mirror.style.width = `${
+    textarea.clientWidth + parseFloat(style.borderLeftWidth) +
+    parseFloat(style.borderRightWidth)
+  }px`;
   mirror.style.position = "absolute";
   mirror.style.visibility = "hidden";
   mirror.style.whiteSpace = "pre-wrap";
@@ -148,7 +166,9 @@ function go_to_line(line) {
   const line_height = parseFloat(getComputedStyle(dom.input).lineHeight);
   const box = dom.input.getBoundingClientRect();
   const caret_y = box.top + top - dom.input.scrollTop;
-  if (caret_y < 0 || caret_y + line_height > globalThis.innerHeight) globalThis.scrollBy({ top: caret_y - globalThis.innerHeight / 2 });
+  if (caret_y < 0 || caret_y + line_height > globalThis.innerHeight) {
+    globalThis.scrollBy({ top: caret_y - globalThis.innerHeight / 2 });
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -157,14 +177,33 @@ function go_to_line(line) {
 
 // Acepta solo valores válidos de lo guardado: si alguien lo editó a mano, se usan los iniciales campo por campo.
 function load_state() {
-  const state = { language: DEFAULT_LANGUAGE, mode: DEFAULT_MODE, indent: DEFAULT_INDENT, uppercase_keywords: true, text: "" };
+  const state = {
+    language: DEFAULT_LANGUAGE,
+    mode: DEFAULT_MODE,
+    indent: DEFAULT_INDENT,
+    uppercase_keywords: true,
+    text: "",
+  };
   try {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if ([...dom.language_select.options].some((option) => option.value === stored?.language)) state.language = stored.language;
-    if (dom.tabs.some((tab) => tab.dataset.mode === stored?.mode)) state.mode = stored.mode;
-    if (typeof stored?.indent === "string" && Object.keys(INDENTS).includes(stored.indent)) state.indent = stored.indent;
+    if (
+      [...dom.language_select.options].some((option) =>
+        option.value === stored?.language
+      )
+    ) state.language = stored.language;
+    if (dom.tabs.some((tab) => tab.dataset.mode === stored?.mode)) {
+      state.mode = stored.mode;
+    }
+    if (
+      typeof stored?.indent === "string" &&
+      Object.keys(INDENTS).includes(stored.indent)
+    ) state.indent = stored.indent;
     if (stored?.uppercase_keywords === false) state.uppercase_keywords = false;
-    if (typeof stored?.text === "string" && stored.text.length <= MAX_SAVED_TEXT_BYTES && byte_length(stored.text) <= MAX_SAVED_TEXT_BYTES) state.text = stored.text;
+    if (
+      typeof stored?.text === "string" &&
+      stored.text.length <= MAX_SAVED_TEXT_BYTES &&
+      byte_length(stored.text) <= MAX_SAVED_TEXT_BYTES
+    ) state.text = stored.text;
   } catch {
     // Sin almacenamiento, o con datos dañados, se usan los valores iniciales.
   }
@@ -174,7 +213,8 @@ function load_state() {
 // El almacenamiento puede fallar (modo privado, bloqueado): la página funciona igual, solo que sin recordar nada.
 function save_state() {
   const text = dom.input.value;
-  const is_short = text.length <= MAX_SAVED_TEXT_BYTES && byte_length(text) <= MAX_SAVED_TEXT_BYTES;
+  const is_short = text.length <= MAX_SAVED_TEXT_BYTES &&
+    byte_length(text) <= MAX_SAVED_TEXT_BYTES;
   const state = {
     language: dom.language_select.value,
     mode: chosen_mode,
@@ -197,7 +237,10 @@ function save_state() {
 // al anterior
 function announce(message) {
   dom.live_status.textContent = "";
-  setTimeout(() => (dom.live_status.textContent = message), ANNOUNCE_DELAY_MILLISECONDS);
+  setTimeout(
+    () => (dom.live_status.textContent = message),
+    ANNOUNCE_DELAY_MILLISECONDS,
+  );
 }
 
 const copy_icon = dom.copy_button.querySelector("i");
@@ -221,7 +264,11 @@ function show_copy_state(label_text, icon_class, status) {
 async function handle_copy() {
   try {
     await navigator.clipboard.writeText(result_text);
-    show_copy_state("Copiado", "fa-solid fa-check", "Resultado copiado al portapapeles.");
+    show_copy_state(
+      "Copiado",
+      "fa-solid fa-check",
+      "Resultado copiado al portapapeles.",
+    );
     flash_scene();
   } catch {
     // El navegador no deja copiar (por ejemplo, página sin https): se deja seleccionado para copiarlo a mano. Si el
@@ -232,13 +279,19 @@ async function handle_copy() {
     }
     dom.output.focus();
     dom.output.select();
-    show_copy_state("Copia a mano", "fa-regular fa-copy", "No se pudo copiar solo. Quedó seleccionado: cópialo con Ctrl y C, o mantén pulsado sobre él.");
+    show_copy_state(
+      "Copia a mano",
+      "fa-regular fa-copy",
+      "No se pudo copiar solo. Quedó seleccionado: cópialo con Ctrl y C, o mantén pulsado sobre él.",
+    );
   }
 }
 
 function handle_download() {
   const { name, type } = DOWNLOAD_FILES[result_language];
-  const url = URL.createObjectURL(new Blob([result_text], { type: `${type};charset=utf-8` }));
+  const url = URL.createObjectURL(
+    new Blob([result_text], { type: `${type};charset=utf-8` }),
+  );
   const link = document.createElement("a");
   link.href = url;
   link.download = name;
@@ -255,7 +308,11 @@ function handle_download() {
 
 function count_lines(text) {
   let lines = 1;
-  for (let index = text.indexOf("\n"); index !== -1; index = text.indexOf("\n", index + 1)) lines += 1;
+  for (
+    let index = text.indexOf("\n");
+    index !== -1;
+    index = text.indexOf("\n", index + 1)
+  ) lines += 1;
   return lines;
 }
 
@@ -296,9 +353,18 @@ function show_result(result, language, input_bytes) {
   result_text = result;
   result_language = language;
   const lines = count_lines(result);
-  dom.output.value = lines > MAX_DISPLAYED_LINES ? `Este resultado tiene ${format_count(lines)} líneas, demasiadas para mostrarlas aquí sin frenar la página. Cópialo o descárgalo completo, o prueba el modo Minificado.` : result;
+  dom.output.value = lines > MAX_DISPLAYED_LINES
+    ? `Este resultado tiene ${
+      format_count(lines)
+    } líneas, demasiadas para mostrarlas aquí sin frenar la página. Cópialo o descárgalo completo, o prueba el modo Minificado.`
+    : result;
   fit_height(dom.output);
-  dom.stats.textContent = [LANGUAGE_NAMES[language], `Entrada ${format_size(input_bytes)}`, `Salida ${format_size(byte_length(result))}`, `${format_count(lines)} ${lines === 1 ? "línea" : "líneas"}`].join(" · ");
+  dom.stats.textContent = [
+    LANGUAGE_NAMES[language],
+    `Entrada ${format_size(input_bytes)}`,
+    `Salida ${format_size(byte_length(result))}`,
+    `${format_count(lines)} ${lines === 1 ? "línea" : "líneas"}`,
+  ].join(" · ");
   dom.stats.hidden = false;
   dom.copy_button.disabled = false;
   dom.download_button.disabled = false;
@@ -338,7 +404,9 @@ function render_options(language) {
 // "Detectar (CSS)": la lista dice qué se detectó, aunque se haya elegido otro lenguaje a mano
 function render_detected_label(text) {
   const option = dom.language_select.querySelector('option[value="auto"]');
-  option.textContent = text.trim() === "" ? "Detectar" : `Detectar (${LANGUAGE_NAMES[detect_language(text)]})`;
+  option.textContent = text.trim() === ""
+    ? "Detectar"
+    : `Detectar (${LANGUAGE_NAMES[detect_language(text)]})`;
 }
 
 // Recalcula el resultado y el estado con lo que hay en pantalla
@@ -354,7 +422,12 @@ function update() {
   if (bytes > MAX_INPUT_BYTES) {
     clear_result();
     render_options(null);
-    show_warning(`la entrada pesa más de ${format_size(MAX_INPUT_BYTES)}, que es lo máximo que se procesa. Prueba con una parte.`, null);
+    show_warning(
+      `la entrada pesa más de ${
+        format_size(MAX_INPUT_BYTES)
+      }, que es lo máximo que se procesa. Prueba con una parte.`,
+      null,
+    );
     return;
   }
 
@@ -368,7 +441,11 @@ function update() {
   }
 
   note_language(language);
-  const options = { mode, indent: INDENTS[dom.indent_select.value], uppercase_keywords: dom.uppercase_keywords.checked };
+  const options = {
+    mode,
+    indent: INDENTS[dom.indent_select.value],
+    uppercase_keywords: dom.uppercase_keywords.checked,
+  };
   const { text: result, warning } = format_code(text, language, options);
   show_result(result, language, bytes);
   if (warning) show_warning(warning.message, warning.line);
@@ -406,7 +483,9 @@ function select_mode(mode_key) {
 
 function handle_tab_keydown(event) {
   const enabled_tabs = dom.tabs.filter((tab) => !tab.disabled);
-  const current_index = enabled_tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true");
+  const current_index = enabled_tabs.findIndex((tab) =>
+    tab.getAttribute("aria-selected") === "true"
+  );
   const last_index = enabled_tabs.length - 1;
   const next_index = {
     ArrowRight: current_index === last_index ? 0 : current_index + 1,
@@ -429,7 +508,9 @@ function setup_events() {
   dom.language_select.addEventListener("change", update);
   dom.indent_select.addEventListener("change", update);
   dom.uppercase_keywords.addEventListener("change", update);
-  dom.tabs.forEach((tab) => tab.addEventListener("click", () => select_mode(tab.dataset.mode)));
+  dom.tabs.forEach((tab) =>
+    tab.addEventListener("click", () => select_mode(tab.dataset.mode))
+  );
   dom.tab_list.addEventListener("keydown", handle_tab_keydown);
   dom.go_to_line_button.addEventListener("click", () => {
     if (warning_line !== null) go_to_line(warning_line);

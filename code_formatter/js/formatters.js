@@ -9,7 +9,17 @@
 // { line, message } con la línea del texto de entrada donde está el problema (contada desde 1).
 
 const MAX_INDENT_DEPTH = 40;
-const SQL_FIRST_WORDS = new Set(["SELECT", "INSERT", "UPDATE", "DELETE", "CREATE", "ALTER", "DROP", "WITH", "EXPLAIN"]);
+const SQL_FIRST_WORDS = new Set([
+  "SELECT",
+  "INSERT",
+  "UPDATE",
+  "DELETE",
+  "CREATE",
+  "ALTER",
+  "DROP",
+  "WITH",
+  "EXPLAIN",
+]);
 
 function normalize_newlines(text) {
   return text.replace(/\r\n?/g, "\n");
@@ -27,7 +37,9 @@ function clean_text(text) {
     .map((line) => line.replace(/[ \t]+$/, ""));
   const kept = [];
   lines.forEach((line) => {
-    if (line === "" && (kept.length === 0 || kept[kept.length - 1] === "")) return;
+    if (line === "" && (kept.length === 0 || kept[kept.length - 1] === "")) {
+      return;
+    }
     kept.push(line);
   });
   while (kept.length && kept[kept.length - 1] === "") kept.pop();
@@ -38,7 +50,9 @@ function clean_text(text) {
 // sangría elegida es la tabulación, no se tocan los espacios: no hay forma de saber cuántos hacen una tabulación.
 function format_text(text, { indent }) {
   const cleaned = clean_text(text);
-  const text_result = indent === "\t" ? cleaned : cleaned.replace(/^\t+/gm, (tabs) => indent.repeat(tabs.length));
+  const text_result = indent === "\t"
+    ? cleaned
+    : cleaned.replace(/^\t+/gm, (tabs) => indent.repeat(tabs.length));
   return { text: text_result, warning: null };
 }
 
@@ -50,8 +64,9 @@ function strip_leading_comments(text) {
   let rest = text.trimStart();
   for (;;) {
     if (rest.startsWith("--")) rest = rest.replace(/^--[^\n]*/, "").trimStart();
-    else if (rest.startsWith("/*") && rest.includes("*/")) rest = rest.slice(rest.indexOf("*/") + 2).trimStart();
-    else return rest;
+    else if (rest.startsWith("/*") && rest.includes("*/")) {
+      rest = rest.slice(rest.indexOf("*/") + 2).trimStart();
+    } else return rest;
   }
 }
 
@@ -62,10 +77,15 @@ function looks_like_css_head(head) {
   const trimmed = head.trim();
   if (trimmed === "") return false;
   if (trimmed.startsWith("@")) return true;
-  const outside_brackets = trimmed.replace(/\[[^\]]*\]/g, "").replace(/"[^"]*"|'[^']*'/g, "");
+  const outside_brackets = trimmed.replace(/\[[^\]]*\]/g, "").replace(
+    /"[^"]*"|'[^']*'/g,
+    "",
+  );
   if (outside_brackets.includes("=")) return false;
   const parentheses = [...outside_brackets.matchAll(/\(/g)];
-  return parentheses.every((match) => /:[a-zA-Z-]+$/.test(outside_brackets.slice(0, match.index)));
+  return parentheses.every((match) =>
+    /:[a-zA-Z-]+$/.test(outside_brackets.slice(0, match.index))
+  );
 }
 
 // Devuelve "html", "sql", "css" o "text"
@@ -74,7 +94,9 @@ export function detect_language(text) {
   if (trimmed.startsWith("<") && trimmed.includes(">")) return "html";
 
   const first_word = /^[A-Za-z]+/.exec(strip_leading_comments(trimmed));
-  if (first_word && SQL_FIRST_WORDS.has(first_word[0].toUpperCase())) return "sql";
+  if (first_word && SQL_FIRST_WORDS.has(first_word[0].toUpperCase())) {
+    return "sql";
+  }
 
   // La llave de cierre no se exige: un CSS al que le falta (o que se está escribiendo) debe seguir detectándose como CSS
   // para que el aviso de la llave sin cerrar pueda aparecer
@@ -82,7 +104,9 @@ export function detect_language(text) {
   if (open_index !== -1) {
     const head = strip_leading_comments(trimmed.slice(0, open_index));
     const body = trimmed.slice(open_index + 1);
-    if (looks_like_css_head(head) && /:[^;{}]*(;|\}|$)/.test(body)) return "css";
+    if (looks_like_css_head(head) && /:[^;{}]*(;|\}|$)/.test(body)) {
+      return "css";
+    }
   }
   return "text";
 }
@@ -143,13 +167,20 @@ function scan_css(source) {
   }
 
   function count_lines(chunk) {
-    for (let index = chunk.indexOf("\n"); index !== -1; index = chunk.indexOf("\n", index + 1)) line += 1;
+    for (
+      let index = chunk.indexOf("\n");
+      index !== -1;
+      index = chunk.indexOf("\n", index + 1)
+    ) line += 1;
   }
 
   function finish_statement() {
     const segments = take_statement();
     if (segments.length === 0) return;
-    items.push({ kind: open_lines.length === 0 ? "statement" : "declaration", segments });
+    items.push({
+      kind: open_lines.length === 0 ? "statement" : "declaration",
+      segments,
+    });
   }
 
   while (position < length) {
@@ -164,10 +195,18 @@ function scan_css(source) {
       position += 1;
     } else if (character === "/" && text[position + 1] === "*") {
       const end = text.indexOf("*/", position + 2);
-      const comment = end === -1 ? text.slice(position) : text.slice(position, end + 2);
-      if (end === -1) warnings.push({ line, message: `hay un comentario sin cerrar desde la línea ${line}` });
-      if (current.length === 0 && text_buffer === "") items.push({ kind: "comment", value: comment });
-      else add_raw(comment);
+      const comment = end === -1
+        ? text.slice(position)
+        : text.slice(position, end + 2);
+      if (end === -1) {
+        warnings.push({
+          line,
+          message: `hay un comentario sin cerrar desde la línea ${line}`,
+        });
+      }
+      if (current.length === 0 && text_buffer === "") {
+        items.push({ kind: "comment", value: comment });
+      } else add_raw(comment);
       count_lines(comment);
       position += comment.length;
     } else if (character === '"' || character === "'") {
@@ -184,7 +223,12 @@ function scan_css(source) {
       }
       end = Math.min(end, length);
       const string = text.slice(position, end);
-      if (!is_closed) warnings.push({ line, message: `hay una cadena sin cerrar en la línea ${line}` });
+      if (!is_closed) {
+        warnings.push({
+          line,
+          message: `hay una cadena sin cerrar en la línea ${line}`,
+        });
+      }
       add_raw(string);
       count_lines(string);
       position = end;
@@ -199,8 +243,12 @@ function scan_css(source) {
       position += 1;
     } else if (character === "}") {
       finish_statement();
-      if (open_lines.length === 0) warnings.push({ line, message: `sobra una llave de cierre en la línea ${line}` });
-      else {
+      if (open_lines.length === 0) {
+        warnings.push({
+          line,
+          message: `sobra una llave de cierre en la línea ${line}`,
+        });
+      } else {
         open_lines.pop();
         items.push({ kind: "close" });
       }
@@ -208,7 +256,11 @@ function scan_css(source) {
     } else if (character === ";") {
       finish_statement();
       position += 1;
-    } else if ((character === "u" || character === "U") && /^url\(/i.test(text.slice(position, position + 4)) && !/[\w-]$/.test(text_buffer)) {
+    } else if (
+      (character === "u" || character === "U") &&
+      /^url\(/i.test(text.slice(position, position + 4)) &&
+      !/[\w-]$/.test(text_buffer)
+    ) {
       // url( sin comillas: su contenido puede llevar ; y : (los datos incrustados), así que se copia entero hasta el )
       let inner = position + 4;
       while (inner < length && /\s/.test(text[inner])) inner += 1;
@@ -232,7 +284,10 @@ function scan_css(source) {
   finish_statement();
   if (open_lines.length) {
     // La llave que falta es casi siempre la de la primera regla que se quedó abierta: lo demás quedó dentro de ella
-    warnings.push({ line: open_lines[0], message: `hay una llave sin cerrar desde la línea ${open_lines[0]}` });
+    warnings.push({
+      line: open_lines[0],
+      message: `hay una llave sin cerrar desde la línea ${open_lines[0]}`,
+    });
     open_lines.forEach(() => items.push({ kind: "close" }));
   }
   return { items, warnings };
@@ -251,14 +306,21 @@ function split_top_level_commas(segments) {
     for (let index = 0; index < segment.value.length; index += 1) {
       const character = segment.value[index];
       if (character === "(" || character === "[") depth += 1;
-      else if (character === ")" || character === "]") depth = Math.max(0, depth - 1);
-      else if (character === "," && depth === 0) {
-        parts[parts.length - 1].push({ raw: false, value: segment.value.slice(start, index) });
+      else if (character === ")" || character === "]") {
+        depth = Math.max(0, depth - 1);
+      } else if (character === "," && depth === 0) {
+        parts[parts.length - 1].push({
+          raw: false,
+          value: segment.value.slice(start, index),
+        });
         parts.push([]);
         start = index + 1;
       }
     }
-    parts[parts.length - 1].push({ raw: false, value: segment.value.slice(start) });
+    parts[parts.length - 1].push({
+      raw: false,
+      value: segment.value.slice(start),
+    });
   });
   return parts;
 }
@@ -267,7 +329,11 @@ function split_top_level_commas(segments) {
 // Devuelve null si no los tiene.
 function split_declaration(segments) {
   let depth = 0;
-  for (let segment_index = 0; segment_index < segments.length; segment_index += 1) {
+  for (
+    let segment_index = 0;
+    segment_index < segments.length;
+    segment_index += 1
+  ) {
     const segment = segments[segment_index];
     if (segment.raw) continue;
     for (let index = 0; index < segment.value.length; index += 1) {
@@ -275,8 +341,14 @@ function split_declaration(segments) {
       if (character === "(") depth += 1;
       else if (character === ")") depth = Math.max(0, depth - 1);
       else if (character === ":" && depth === 0) {
-        const property = [...segments.slice(0, segment_index), { raw: false, value: segment.value.slice(0, index) }];
-        const value = [{ raw: false, value: segment.value.slice(index + 1) }, ...segments.slice(segment_index + 1)];
+        const property = [...segments.slice(0, segment_index), {
+          raw: false,
+          value: segment.value.slice(0, index),
+        }];
+        const value = [
+          { raw: false, value: segment.value.slice(index + 1) },
+          ...segments.slice(segment_index + 1),
+        ];
         return { property, value };
       }
     }
@@ -288,7 +360,9 @@ function format_declaration(segments) {
   const parts = split_declaration(segments);
   if (!parts) return render(segments);
   const value = render(parts.value);
-  return value ? `${render(parts.property)}: ${value}` : `${render(parts.property)}:`;
+  return value
+    ? `${render(parts.property)}: ${value}`
+    : `${render(parts.property)}:`;
 }
 
 function is_at_rule(segments) {
@@ -306,9 +380,13 @@ function write_formatted_css(items, indent) {
 
   items.forEach((item) => {
     if (item.kind === "open") {
-      if (last === "close" || last === "statement" || last === "declaration") lines.push("");
+      if (last === "close" || last === "statement" || last === "declaration") {
+        lines.push("");
+      }
       // Los selectores separados por coma van uno por línea; el encabezado de una arroba (@media…) va en una sola
-      const parts = is_at_rule(item.segments) ? [item.segments] : split_top_level_commas(item.segments);
+      const parts = is_at_rule(item.segments)
+        ? [item.segments]
+        : split_top_level_commas(item.segments);
       const rendered = parts.map(render);
       rendered.forEach((part, index) => {
         const is_last = index === rendered.length - 1;
@@ -339,7 +417,13 @@ function write_formatted_css(items, indent) {
 
 // Quita los espacios de alrededor de las comas y dentro de los paréntesis, solo en el texto y no en lo intocable
 function tighten(segments) {
-  return segments.map((segment) => (segment.raw ? segment : { raw: false, value: segment.value.replace(/\s*,\s*/g, ",").replace(/\(\s+/g, "(").replace(/\s+\)/g, ")") }));
+  return segments.map((
+    segment,
+  ) => (segment.raw ? segment : {
+    raw: false,
+    value: segment.value.replace(/\s*,\s*/g, ",").replace(/\(\s+/g, "(")
+      .replace(/\s+\)/g, ")"),
+  }));
 }
 
 function write_minified_css(items) {
@@ -347,15 +431,27 @@ function write_minified_css(items) {
   const pieces = [];
   items.forEach((item) => {
     if (item.kind === "open") {
-      pieces.push(`${split_top_level_commas(tighten(item.segments)).map(render).join(",")}{`);
+      pieces.push(
+        `${
+          split_top_level_commas(tighten(item.segments)).map(render).join(",")
+        }{`,
+      );
     } else if (item.kind === "close") {
       // El último ; de un bloque sobra
       const last = pieces.length - 1;
-      if (last >= 0 && pieces[last].endsWith(";")) pieces[last] = pieces[last].slice(0, -1);
+      if (last >= 0 && pieces[last].endsWith(";")) {
+        pieces[last] = pieces[last].slice(0, -1);
+      }
       pieces.push("}");
     } else if (item.kind === "declaration") {
       const parts = split_declaration(tighten(item.segments));
-      pieces.push(`${parts ? `${render(parts.property)}:${render(parts.value)}` : render(item.segments)};`);
+      pieces.push(
+        `${
+          parts
+            ? `${render(parts.property)}:${render(parts.value)}`
+            : render(item.segments)
+        };`,
+      );
     } else if (item.kind === "statement") {
       pieces.push(`${render(tighten(item.segments))};`);
     } else if (item.value.startsWith("/*!")) {
@@ -369,8 +465,18 @@ function write_minified_css(items) {
 function format_css(text, { mode, indent }) {
   const { items, warnings } = scan_css(text);
   // Si hay varios avisos se muestra el de la línea más temprana: es donde empezó el problema
-  const warning = warnings.length ? warnings.reduce((first, other) => (other.line < first.line ? other : first)) : null;
-  return { text: mode === "minify" ? write_minified_css(items) : write_formatted_css(items, indent), warning };
+  const warning = warnings.length
+    ? warnings.reduce((
+      first,
+      other,
+    ) => (other.line < first.line ? other : first))
+    : null;
+  return {
+    text: mode === "minify"
+      ? write_minified_css(items)
+      : write_formatted_css(items, indent),
+    warning,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -379,23 +485,167 @@ function format_css(text, { mode, indent }) {
 
 // Etiquetas que ocupan su propia línea
 const HTML_BLOCK = new Set([
-  "html", "head", "body", "div", "section", "article", "header", "footer", "main", "nav", "aside", "ul", "ol", "li", "dl", "dt", "dd",
-  "table", "thead", "tbody", "tfoot", "tr", "td", "th", "caption", "form", "fieldset", "p", "h1", "h2", "h3", "h4", "h5", "h6",
-  "blockquote", "figure", "figcaption", "details", "summary", "dialog", "template", "select", "option", "label", "button", "canvas", "svg", "address", "hr",
-  "pre", "textarea", "noscript", "meta", "link", "title", "script", "style", "base",
+  "html",
+  "head",
+  "body",
+  "div",
+  "section",
+  "article",
+  "header",
+  "footer",
+  "main",
+  "nav",
+  "aside",
+  "ul",
+  "ol",
+  "li",
+  "dl",
+  "dt",
+  "dd",
+  "table",
+  "thead",
+  "tbody",
+  "tfoot",
+  "tr",
+  "td",
+  "th",
+  "caption",
+  "form",
+  "fieldset",
+  "p",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "blockquote",
+  "figure",
+  "figcaption",
+  "details",
+  "summary",
+  "dialog",
+  "template",
+  "select",
+  "option",
+  "label",
+  "button",
+  "canvas",
+  "svg",
+  "address",
+  "hr",
+  "pre",
+  "textarea",
+  "noscript",
+  "meta",
+  "link",
+  "title",
+  "script",
+  "style",
+  "base",
 ]);
 // Etiquetas que se quedan en la línea con su texto
-const HTML_INLINE = new Set(["a", "span", "strong", "em", "b", "i", "u", "small", "code", "kbd", "abbr", "img", "br", "wbr", "sup", "sub", "mark", "time", "q", "cite", "s", "input"]);
+const HTML_INLINE = new Set([
+  "a",
+  "span",
+  "strong",
+  "em",
+  "b",
+  "i",
+  "u",
+  "small",
+  "code",
+  "kbd",
+  "abbr",
+  "img",
+  "br",
+  "wbr",
+  "sup",
+  "sub",
+  "mark",
+  "time",
+  "q",
+  "cite",
+  "s",
+  "input",
+]);
 // Etiquetas vacías: no tienen contenido ni etiqueta de cierre
-const HTML_VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
+const HTML_VOID = new Set([
+  "area",
+  "base",
+  "br",
+  "col",
+  "embed",
+  "hr",
+  "img",
+  "input",
+  "link",
+  "meta",
+  "param",
+  "source",
+  "track",
+  "wbr",
+]);
 // Etiquetas cuyo contenido se copia tal cual hasta su cierre, sin tocar una sola letra
 const HTML_RAW = new Set(["pre", "textarea", "script", "style"]);
 // Etiquetas a las que el HTML permite no ponerles el cierre: no se avisa si faltan
-const HTML_OPTIONAL_END = new Set(["p", "li", "dt", "dd", "tr", "td", "th", "thead", "tbody", "tfoot", "option", "optgroup", "colgroup", "caption", "head", "body", "html"]);
+const HTML_OPTIONAL_END = new Set([
+  "p",
+  "li",
+  "dt",
+  "dd",
+  "tr",
+  "td",
+  "th",
+  "thead",
+  "tbody",
+  "tfoot",
+  "option",
+  "optgroup",
+  "colgroup",
+  "caption",
+  "head",
+  "body",
+  "html",
+]);
 // Lo que cierra el navegador por su cuenta al abrir una etiqueta: la clave es la que se abre, el valor, las que cierra
-const HTML_AUTO_CLOSE = { li: ["li"], dt: ["dt", "dd"], dd: ["dt", "dd"], tr: ["tr", "td", "th"], td: ["td", "th"], th: ["td", "th"], option: ["option"] };
+const HTML_AUTO_CLOSE = {
+  li: ["li"],
+  dt: ["dt", "dd"],
+  dd: ["dt", "dd"],
+  tr: ["tr", "td", "th"],
+  td: ["td", "th"],
+  th: ["td", "th"],
+  option: ["option"],
+};
 // Las etiquetas que cierran un <p> abierto al abrirse
-const HTML_CLOSES_PARAGRAPH = new Set(["address", "article", "aside", "blockquote", "div", "dl", "fieldset", "footer", "form", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr", "main", "nav", "ol", "p", "pre", "section", "table", "ul"]);
+const HTML_CLOSES_PARAGRAPH = new Set([
+  "address",
+  "article",
+  "aside",
+  "blockquote",
+  "div",
+  "dl",
+  "fieldset",
+  "footer",
+  "form",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "header",
+  "hr",
+  "main",
+  "nav",
+  "ol",
+  "p",
+  "pre",
+  "section",
+  "table",
+  "ul",
+]);
 
 // Recorre el HTML y arma el árbol: elementos con sus hijos, texto, comentarios, declaraciones y los avisos
 function parse_html(source) {
@@ -410,12 +660,17 @@ function parse_html(source) {
   const top = () => stack[stack.length - 1];
 
   function count_lines(chunk) {
-    for (let index = chunk.indexOf("\n"); index !== -1; index = chunk.indexOf("\n", index + 1)) line += 1;
+    for (
+      let index = chunk.indexOf("\n");
+      index !== -1;
+      index = chunk.indexOf("\n", index + 1)
+    ) line += 1;
   }
 
   // ¿La etiqueta es lo primero que hay en su línea? Decide si una etiqueta desconocida es de bloque
   function starts_line(offset) {
-    return text.slice(text.lastIndexOf("\n", offset - 1) + 1, offset).trim() === "";
+    return text.slice(text.lastIndexOf("\n", offset - 1) + 1, offset).trim() ===
+      "";
   }
 
   function push_text(value) {
@@ -445,7 +700,11 @@ function parse_html(source) {
       }
     }
     if (match === -1) {
-      warnings.push({ line, message: `sobra una etiqueta de cierre \`</${name}>\` en la línea ${line}` });
+      warnings.push({
+        line,
+        message:
+          `sobra una etiqueta de cierre \`</${name}>\` en la línea ${line}`,
+      });
       top().children.push({ type: "stray", value: raw });
       return;
     }
@@ -462,7 +721,16 @@ function parse_html(source) {
     const closed_by = HTML_AUTO_CLOSE[name];
     while (closed_by && closed_by.includes(top().name)) stack.pop();
 
-    const element = { type: "element", name, open_raw: raw, close_raw: null, children: [], is_void: HTML_VOID.has(name) || /\/\s*>$/.test(raw), starts_line: starts_line(tag_start), line: opening_line };
+    const element = {
+      type: "element",
+      name,
+      open_raw: raw,
+      close_raw: null,
+      children: [],
+      is_void: HTML_VOID.has(name) || /\/\s*>$/.test(raw),
+      starts_line: starts_line(tag_start),
+      line: opening_line,
+    };
     top().children.push(element);
     if (!element.is_void) stack.push(element);
     return element;
@@ -481,33 +749,51 @@ function parse_html(source) {
 
     if (rest === "<!--") {
       const end = text.indexOf("-->", tag_start + 4);
-      const comment = end === -1 ? text.slice(tag_start) : text.slice(tag_start, end + 3);
-      if (end === -1) warnings.push({ line, message: `hay un comentario sin cerrar desde la línea ${line}` });
+      const comment = end === -1
+        ? text.slice(tag_start)
+        : text.slice(tag_start, end + 3);
+      if (end === -1) {
+        warnings.push({
+          line,
+          message: `hay un comentario sin cerrar desde la línea ${line}`,
+        });
+      }
       top().children.push({ type: "comment", value: comment });
       count_lines(comment);
       position = tag_start + comment.length;
     } else if (rest.startsWith("<!") || rest.startsWith("<?")) {
       const end = text.indexOf(">", tag_start);
-      const declaration = end === -1 ? text.slice(tag_start) : text.slice(tag_start, end + 1);
+      const declaration = end === -1
+        ? text.slice(tag_start)
+        : text.slice(tag_start, end + 1);
       top().children.push({ type: "doctype", value: declaration });
       count_lines(declaration);
       position = tag_start + declaration.length;
     } else if (/^<\/[A-Za-z]/.test(rest)) {
       const end = text.indexOf(">", tag_start);
       if (end === -1) {
-        warnings.push({ line, message: `hay una etiqueta sin cerrar en la línea ${line}` });
+        warnings.push({
+          line,
+          message: `hay una etiqueta sin cerrar en la línea ${line}`,
+        });
         push_text(text.slice(tag_start));
         position = length;
       } else {
         const raw = text.slice(tag_start, end + 1);
-        close_matching(/^<\/([A-Za-z][^\s>/]*)/.exec(raw)[1].toLowerCase(), raw);
+        close_matching(
+          /^<\/([A-Za-z][^\s>/]*)/.exec(raw)[1].toLowerCase(),
+          raw,
+        );
         count_lines(raw);
         position = end + 1;
       }
     } else if (/^<[A-Za-z]/.test(rest)) {
       const end = find_tag_end(tag_start + 1);
       if (end === -1) {
-        warnings.push({ line, message: `hay una etiqueta sin cerrar en la línea ${line}` });
+        warnings.push({
+          line,
+          message: `hay una etiqueta sin cerrar en la línea ${line}`,
+        });
         push_text(text.slice(tag_start));
         position = length;
       } else {
@@ -526,9 +812,18 @@ function parse_html(source) {
           if (found) {
             const close_end = text.indexOf(">", found.index);
             raw_end = close_end === -1 ? length : close_end + 1;
-          } else warnings.push({ line, message: `falta cerrar \`<${name}>\` abierto en la línea ${element.line}` });
+          } else {warnings.push({
+              line,
+              message:
+                `falta cerrar \`<${name}>\` abierto en la línea ${element.line}`,
+            });}
           const whole = text.slice(tag_start, raw_end);
-          top().children.push({ type: "raw_element", name, value: whole, starts_line: element.starts_line });
+          top().children.push({
+            type: "raw_element",
+            name,
+            value: whole,
+            starts_line: element.starts_line,
+          });
           count_lines(whole);
           position = raw_end;
         } else count_lines(raw);
@@ -541,8 +836,16 @@ function parse_html(source) {
   }
 
   // Lo que quedó abierto: se avisa de la primera etiqueta (la de más afuera) a la que el HTML no permite faltarle el cierre
-  const unclosed = stack.slice(1).find((element) => !HTML_OPTIONAL_END.has(element.name));
-  if (unclosed) warnings.push({ line: unclosed.line, message: `falta cerrar \`<${unclosed.name}>\` abierto en la línea ${unclosed.line}` });
+  const unclosed = stack.slice(1).find((element) =>
+    !HTML_OPTIONAL_END.has(element.name)
+  );
+  if (unclosed) {
+    warnings.push({
+      line: unclosed.line,
+      message:
+        `falta cerrar \`<${unclosed.name}>\` abierto en la línea ${unclosed.line}`,
+    });
+  }
   return { nodes: root.children, warnings };
 }
 
@@ -566,7 +869,10 @@ function is_block_level(node) {
   if (node.type === "text") return false;
   if (node.type !== "element") return true;
   if (!block_level_cache.has(node)) {
-    block_level_cache.set(node, is_block_element(node) || node.children.some(is_block_level));
+    block_level_cache.set(
+      node,
+      is_block_element(node) || node.children.some(is_block_level),
+    );
   }
   return block_level_cache.get(node);
 }
@@ -603,7 +909,9 @@ function html_run_lines(nodes) {
   end_line();
   const kept = [];
   lines.forEach((line) => {
-    if (line === "" && (kept.length === 0 || kept[kept.length - 1] === "")) return;
+    if (line === "" && (kept.length === 0 || kept[kept.length - 1] === "")) {
+      return;
+    }
     kept.push(line);
   });
   while (kept.length && kept[kept.length - 1] === "") kept.pop();
@@ -660,7 +968,9 @@ function write_formatted_html(nodes, indent) {
       if (run.length === 0) return;
       if (run.every(is_whitespace_text)) {
         // Una línea en blanco entre bloques se conserva, una sola
-        if (run.map((node) => node.value).join("").split("\n").length > 2) pending_blank = true;
+        if (run.map((node) => node.value).join("").split("\n").length > 2) {
+          pending_blank = true;
+        }
       } else {
         html_run_lines(run).forEach((line) => push(depth, line));
       }
@@ -701,14 +1011,24 @@ function write_minified_html(nodes) {
           let value = node.value.replace(/\s+/g, " ");
           const previous = list[index - 1];
           const next = list[index + 1];
-          if ((index === 0 && container_is_block) || (previous && is_block_level(previous))) value = value.replace(/^ /, "");
-          if ((index === list.length - 1 && container_is_block) || (next && is_block_level(next))) value = value.replace(/ $/, "");
+          if (
+            (index === 0 && container_is_block) ||
+            (previous && is_block_level(previous))
+          ) value = value.replace(/^ /, "");
+          if (
+            (index === list.length - 1 && container_is_block) ||
+            (next && is_block_level(next))
+          ) value = value.replace(/ $/, "");
           return value;
         }
-        if (node.type === "comment") return is_kept_comment(node.value) ? node.value : "";
+        if (node.type === "comment") {
+          return is_kept_comment(node.value) ? node.value : "";
+        }
         if (node.type === "element") {
           if (node.is_void) return node.open_raw;
-          return node.open_raw + render_list(node.children, is_block_level(node)) + (node.close_raw ?? "");
+          return node.open_raw +
+            render_list(node.children, is_block_level(node)) +
+            (node.close_raw ?? "");
         }
         return node.value;
       })
@@ -719,8 +1039,18 @@ function write_minified_html(nodes) {
 
 function format_html(text, { mode, indent }) {
   const { nodes, warnings } = parse_html(text);
-  const warning = warnings.length ? warnings.reduce((first, other) => (other.line < first.line ? other : first)) : null;
-  return { text: mode === "minify" ? write_minified_html(nodes) : write_formatted_html(nodes, indent), warning };
+  const warning = warnings.length
+    ? warnings.reduce((
+      first,
+      other,
+    ) => (other.line < first.line ? other : first))
+    : null;
+  return {
+    text: mode === "minify"
+      ? write_minified_html(nodes)
+      : write_formatted_html(nodes, indent),
+    warning,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -729,27 +1059,186 @@ function format_html(text, { mode, indent }) {
 
 // Palabras clave que pasan a mayúscula si la casilla está marcada. Los nombres de tablas y columnas nunca se tocan.
 const SQL_KEYWORDS = new Set([
-  "SELECT", "FROM", "WHERE", "GROUP", "BY", "HAVING", "ORDER", "LIMIT", "OFFSET", "INSERT", "INTO", "VALUES", "UPDATE", "SET", "DELETE", "CREATE", "TABLE",
-  "ALTER", "DROP", "WITH", "UNION", "ALL", "AS", "ON", "IN", "NOT", "NULL", "IS", "LIKE", "BETWEEN", "EXISTS", "DISTINCT", "CASE", "WHEN", "THEN", "ELSE",
-  "END", "ASC", "DESC", "INDEX", "VIEW", "PRIMARY", "KEY", "DEFAULT", "TRUE", "FALSE", "AND", "OR", "JOIN", "LEFT", "RIGHT", "INNER", "OUTER", "FULL",
-  "CROSS", "NATURAL", "USING", "INTERSECT", "EXCEPT", "UNIQUE", "FOREIGN", "REFERENCES", "IF", "CONSTRAINT", "ADD", "COLUMN", "RETURNING", "FOR",
+  "SELECT",
+  "FROM",
+  "WHERE",
+  "GROUP",
+  "BY",
+  "HAVING",
+  "ORDER",
+  "LIMIT",
+  "OFFSET",
+  "INSERT",
+  "INTO",
+  "VALUES",
+  "UPDATE",
+  "SET",
+  "DELETE",
+  "CREATE",
+  "TABLE",
+  "ALTER",
+  "DROP",
+  "WITH",
+  "UNION",
+  "ALL",
+  "AS",
+  "ON",
+  "IN",
+  "NOT",
+  "NULL",
+  "IS",
+  "LIKE",
+  "BETWEEN",
+  "EXISTS",
+  "DISTINCT",
+  "CASE",
+  "WHEN",
+  "THEN",
+  "ELSE",
+  "END",
+  "ASC",
+  "DESC",
+  "INDEX",
+  "VIEW",
+  "PRIMARY",
+  "KEY",
+  "DEFAULT",
+  "TRUE",
+  "FALSE",
+  "AND",
+  "OR",
+  "JOIN",
+  "LEFT",
+  "RIGHT",
+  "INNER",
+  "OUTER",
+  "FULL",
+  "CROSS",
+  "NATURAL",
+  "USING",
+  "INTERSECT",
+  "EXCEPT",
+  "UNIQUE",
+  "FOREIGN",
+  "REFERENCES",
+  "IF",
+  "CONSTRAINT",
+  "ADD",
+  "COLUMN",
+  "RETURNING",
+  "FOR",
 ]);
 // Estas también son nombres de funciones: solo son palabra clave si van seguidas de un paréntesis, para no tocar una columna que se llame `count`
 const SQL_FUNCTIONS = new Set(["COUNT", "SUM", "AVG", "MIN", "MAX"]);
 // Después de estas palabras un paréntesis lleva espacio (`IN (1, 2)`); después de un nombre no (`COUNT(*)`)
 const SQL_SPACE_BEFORE_PAREN = new Set([
-  "IN", "NOT", "AND", "OR", "ON", "AS", "VALUES", "WHERE", "HAVING", "WHEN", "THEN", "ELSE", "EXISTS", "SELECT", "FROM", "JOIN", "UNION", "ALL", "ANY", "SOME", "BY",
-  "USING", "SET", "KEY", "INTO", "TABLE", "DISTINCT", "CASE", "BETWEEN", "LIKE", "IS", "UPDATE", "WITH",
+  "IN",
+  "NOT",
+  "AND",
+  "OR",
+  "ON",
+  "AS",
+  "VALUES",
+  "WHERE",
+  "HAVING",
+  "WHEN",
+  "THEN",
+  "ELSE",
+  "EXISTS",
+  "SELECT",
+  "FROM",
+  "JOIN",
+  "UNION",
+  "ALL",
+  "ANY",
+  "SOME",
+  "BY",
+  "USING",
+  "SET",
+  "KEY",
+  "INTO",
+  "TABLE",
+  "DISTINCT",
+  "CASE",
+  "BETWEEN",
+  "LIKE",
+  "IS",
+  "UPDATE",
+  "WITH",
 ]);
 // Si una de estas palabras va antes de un + o un -, ese signo es de un número (`WHERE x = -1`) y no una resta
-const SQL_BEFORE_UNARY = new Set(["SELECT", "WHERE", "AND", "OR", "WHEN", "THEN", "ELSE", "ON", "BY", "IN", "NOT", "SET", "BETWEEN", "LIKE", "IS", "VALUES", "LIMIT", "OFFSET", "HAVING", "DISTINCT", "RETURN"]);
-const SQL_OPERATORS = ["->>", "<>", "<=", ">=", "!=", "||", "::", "==", "->", "<<", ">>", "&&"];
+const SQL_BEFORE_UNARY = new Set([
+  "SELECT",
+  "WHERE",
+  "AND",
+  "OR",
+  "WHEN",
+  "THEN",
+  "ELSE",
+  "ON",
+  "BY",
+  "IN",
+  "NOT",
+  "SET",
+  "BETWEEN",
+  "LIKE",
+  "IS",
+  "VALUES",
+  "LIMIT",
+  "OFFSET",
+  "HAVING",
+  "DISTINCT",
+  "RETURN",
+]);
+const SQL_OPERATORS = [
+  "->>",
+  "<>",
+  "<=",
+  ">=",
+  "!=",
+  "||",
+  "::",
+  "==",
+  "->",
+  "<<",
+  ">>",
+  "&&",
+];
 // Palabras con las que empieza una línea nueva (la sentencia se parte por ellas), de la más larga a la más corta
 const SQL_CLAUSE_PHRASES = [
-  ["GROUP", "BY"], ["ORDER", "BY"], ["INSERT", "INTO"], ["DELETE", "FROM"], ["CREATE", "TABLE"], ["ALTER", "TABLE"], ["DROP", "TABLE"], ["UNION", "ALL"],
-  ["SELECT"], ["FROM"], ["WHERE"], ["HAVING"], ["LIMIT"], ["OFFSET"], ["VALUES"], ["UPDATE"], ["SET"], ["WITH"], ["UNION"], ["INTERSECT"], ["EXCEPT"], ["RETURNING"], ["ON"],
+  ["GROUP", "BY"],
+  ["ORDER", "BY"],
+  ["INSERT", "INTO"],
+  ["DELETE", "FROM"],
+  ["CREATE", "TABLE"],
+  ["ALTER", "TABLE"],
+  ["DROP", "TABLE"],
+  ["UNION", "ALL"],
+  ["SELECT"],
+  ["FROM"],
+  ["WHERE"],
+  ["HAVING"],
+  ["LIMIT"],
+  ["OFFSET"],
+  ["VALUES"],
+  ["UPDATE"],
+  ["SET"],
+  ["WITH"],
+  ["UNION"],
+  ["INTERSECT"],
+  ["EXCEPT"],
+  ["RETURNING"],
+  ["ON"],
 ];
-const SQL_JOIN_MODIFIERS = new Set(["NATURAL", "LEFT", "RIGHT", "FULL", "INNER", "OUTER", "CROSS"]);
+const SQL_JOIN_MODIFIERS = new Set([
+  "NATURAL",
+  "LEFT",
+  "RIGHT",
+  "FULL",
+  "INNER",
+  "OUTER",
+  "CROSS",
+]);
 const SQL_WORD = /[\p{L}\p{N}_$@#?]+/uy;
 const SQL_NUMBER = /\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?[\p{L}\p{N}_$]*/uy;
 const SQL_PARAMETER = /:[\p{L}\p{N}_]+/uy;
@@ -765,13 +1254,23 @@ function tokenize_sql(text) {
   let newline_before = false;
 
   function push(type, value, start_line) {
-    tokens.push({ type, value, line: start_line, space_before, newline_before });
+    tokens.push({
+      type,
+      value,
+      line: start_line,
+      space_before,
+      newline_before,
+    });
     space_before = false;
     newline_before = false;
   }
 
   function count_newlines(value) {
-    for (let index = value.indexOf("\n"); index !== -1; index = value.indexOf("\n", index + 1)) line += 1;
+    for (
+      let index = value.indexOf("\n");
+      index !== -1;
+      index = value.indexOf("\n", index + 1)
+    ) line += 1;
   }
 
   // Cadena o identificador entre comillas; la comilla doble repetida es una comilla dentro del texto
@@ -812,19 +1311,37 @@ function tokenize_sql(text) {
     if (character === "-" && next === "-") {
       let end = text.indexOf("\n", position);
       if (end === -1) end = length;
-      push("line_comment", text.slice(position, end).replace(/[ \t]+$/, ""), start_line);
+      push(
+        "line_comment",
+        text.slice(position, end).replace(/[ \t]+$/, ""),
+        start_line,
+      );
       position = end;
     } else if (character === "/" && next === "*") {
       const end = text.indexOf("*/", position + 2);
-      const value = end === -1 ? text.slice(position) : text.slice(position, end + 2);
-      if (end === -1) warnings.push({ line, message: `hay un comentario sin cerrar desde la línea ${line}` });
+      const value = end === -1
+        ? text.slice(position)
+        : text.slice(position, end + 2);
+      if (end === -1) {
+        warnings.push({
+          line,
+          message: `hay un comentario sin cerrar desde la línea ${line}`,
+        });
+      }
       push("block_comment", value, start_line);
       count_newlines(value);
       position += value.length;
     } else if (character === "'" || character === '"' || character === "`") {
       const end = scan_quoted(character);
-      const value = end === -1 ? text.slice(position) : text.slice(position, end);
-      if (end === -1) warnings.push({ line, message: `hay una cadena sin cerrar desde la línea ${line}` });
+      const value = end === -1
+        ? text.slice(position)
+        : text.slice(position, end);
+      if (end === -1) {
+        warnings.push({
+          line,
+          message: `hay una cadena sin cerrar desde la línea ${line}`,
+        });
+      }
       push(character === "'" ? "string" : "ident", value, start_line);
       count_newlines(value);
       position += value.length;
@@ -844,7 +1361,10 @@ function tokenize_sql(text) {
       const value = match(SQL_NUMBER, position);
       push("word", value, start_line);
       position += value.length;
-    } else if (character === ":" && next !== ":" && text[position - 1] !== ":" && match(SQL_PARAMETER, position)) {
+    } else if (
+      character === ":" && next !== ":" && text[position - 1] !== ":" &&
+      match(SQL_PARAMETER, position)
+    ) {
       const value = match(SQL_PARAMETER, position);
       push("word", value, start_line);
       position += value.length;
@@ -856,7 +1376,9 @@ function tokenize_sql(text) {
       push("dot", ".", start_line);
       position += 1;
     } else {
-      const operator = SQL_OPERATORS.find((candidate) => text.startsWith(candidate, position)) ?? character;
+      const operator = SQL_OPERATORS.find((candidate) =>
+        text.startsWith(candidate, position)
+      ) ?? character;
       push("op", operator, start_line);
       position += operator.length;
     }
@@ -872,7 +1394,13 @@ function parse_sql(source) {
   tokens.forEach((token) => {
     const top = stack[stack.length - 1];
     if (token.type === "open") {
-      const group = { type: "group", children: [], closed: false, line: token.line, space_before: token.space_before };
+      const group = {
+        type: "group",
+        children: [],
+        closed: false,
+        line: token.line,
+        space_before: token.space_before,
+      };
       top.children.push(group);
       stack.push(group);
     } else if (token.type === "close") {
@@ -880,12 +1408,20 @@ function parse_sql(source) {
         top.closed = true;
         stack.pop();
       } else {
-        warnings.push({ line: token.line, message: `sobra un paréntesis de cierre en la línea ${token.line}` });
+        warnings.push({
+          line: token.line,
+          message: `sobra un paréntesis de cierre en la línea ${token.line}`,
+        });
         top.children.push({ ...token, type: "stray" });
       }
     } else top.children.push(token);
   });
-  stack.slice(1).forEach((group) => warnings.push({ line: group.line, message: `hay un paréntesis sin cerrar desde la línea ${group.line}` }));
+  stack.slice(1).forEach((group) =>
+    warnings.push({
+      line: group.line,
+      message: `hay un paréntesis sin cerrar desde la línea ${group.line}`,
+    })
+  );
   return { nodes: root.children, warnings };
 }
 
@@ -896,7 +1432,8 @@ function is_sql_comment(node) {
 function is_sql_subquery(node) {
   if (node.type !== "group") return false;
   const first = node.children.find((child) => !is_sql_comment(child));
-  return Boolean(first) && first.type === "word" && ["SELECT", "WITH"].includes(first.value.toUpperCase());
+  return Boolean(first) && first.type === "word" &&
+    ["SELECT", "WITH"].includes(first.value.toUpperCase());
 }
 
 // La palabra tal como sale: en mayúscula si es palabra clave y la casilla está marcada. Un nombre con punto (`t.key`) no se toca.
@@ -905,7 +1442,9 @@ function sql_word_text(node, before, after, context) {
   const upper = node.value.toUpperCase();
   const is_function = SQL_FUNCTIONS.has(upper);
   if (!is_function && !SQL_KEYWORDS.has(upper)) return node.value;
-  if ((before && before.type === "dot") || (after && after.type === "dot")) return node.value;
+  if ((before && before.type === "dot") || (after && after.type === "dot")) {
+    return node.value;
+  }
   if (is_function) return after && after.type === "group" ? upper : node.value;
   return upper;
 }
@@ -913,13 +1452,21 @@ function sql_word_text(node, before, after, context) {
 function sql_needs_space(previous, kind, value, space_before) {
   if (!previous) return false;
   if (kind === "comma" || kind === "close") return false;
-  if (previous.kind === "open" || previous.kind === "dot" || previous.unary) return false;
+  if (previous.kind === "open" || previous.kind === "dot" || previous.unary) {
+    return false;
+  }
   if (previous.kind === "op" && previous.value === "::") return false;
-  if (kind === "dot") return !["word", "ident", "close"].includes(previous.kind);
+  if (kind === "dot") {
+    return !["word", "ident", "close"].includes(previous.kind);
+  }
   if (kind === "op" && value === "::") return false;
   if (kind === "open") {
-    if (previous.kind === "word") return SQL_SPACE_BEFORE_PAREN.has(previous.value) || space_before;
-    if (previous.kind === "ident" || previous.kind === "string") return space_before;
+    if (previous.kind === "word") {
+      return SQL_SPACE_BEFORE_PAREN.has(previous.value) || space_before;
+    }
+    if (previous.kind === "ident" || previous.kind === "string") {
+      return space_before;
+    }
     return true;
   }
   return true;
@@ -946,7 +1493,10 @@ function sql_shift(lines, amount) {
 // El texto va delante de la primera línea ("FROM " + "t")
 function sql_prefix(lines, prefix) {
   const first = lines[0];
-  return [{ ...first, text: first.text === "" ? prefix.trimEnd() : prefix + first.text }, ...lines.slice(1)];
+  return [{
+    ...first,
+    text: first.text === "" ? prefix.trimEnd() : prefix + first.text,
+  }, ...lines.slice(1)];
 }
 
 // Lo que va entre dos comas, o después de una palabra clave, escrito en una línea; solo se parte en más líneas si hay un
@@ -967,7 +1517,9 @@ function sql_render_expression(nodes, context) {
   function write(text, kind, value, space_before) {
     if (break_pending) new_line(last_line().ind);
     const line = last_line();
-    if (line.text !== "" && sql_needs_space(previous, kind, value, space_before)) line.text += " ";
+    if (
+      line.text !== "" && sql_needs_space(previous, kind, value, space_before)
+    ) line.text += " ";
     line.text += text;
     line.comment_end = false;
     previous = { kind, value, unary: false };
@@ -980,11 +1532,19 @@ function sql_render_expression(nodes, context) {
       case "word": {
         const upper = node.value.toUpperCase();
         if (!context.flat && case_indents.length > 0) {
-          if (upper === "WHEN" || upper === "ELSE") new_line(case_indents[case_indents.length - 1] + 1);
-          else if (upper === "END") new_line(case_indents.pop());
+          if (upper === "WHEN" || upper === "ELSE") {
+            new_line(case_indents[case_indents.length - 1] + 1);
+          } else if (upper === "END") new_line(case_indents.pop());
         }
-        write(sql_word_text(node, before, after, context), "word", upper, node.space_before);
-        if (!context.flat && upper === "CASE") case_indents.push(last_line().ind);
+        write(
+          sql_word_text(node, before, after, context),
+          "word",
+          upper,
+          node.space_before,
+        );
+        if (!context.flat && upper === "CASE") {
+          case_indents.push(last_line().ind);
+        }
         break;
       }
       case "string":
@@ -1005,7 +1565,9 @@ function sql_render_expression(nodes, context) {
         break;
       case "op": {
         const is_sign = node.value === "-" || node.value === "+";
-        const is_unary = is_sign && (!previous || ["op", "comma", "open"].includes(previous.kind) || (previous.kind === "word" && SQL_BEFORE_UNARY.has(previous.value)));
+        const is_unary = is_sign &&
+          (!previous || ["op", "comma", "open"].includes(previous.kind) ||
+            (previous.kind === "word" && SQL_BEFORE_UNARY.has(previous.value)));
         write(node.value, "op", node.value, node.space_before);
         previous.unary = is_unary;
         break;
@@ -1013,7 +1575,9 @@ function sql_render_expression(nodes, context) {
       case "line_comment":
       case "block_comment": {
         if (context.flat) break;
-        if (!break_pending && last_line().text !== "" && node.newline_before) new_line(last_line().ind);
+        if (!break_pending && last_line().text !== "" && node.newline_before) {
+          new_line(last_line().ind);
+        }
         write(node.value, "comment", "", true);
         if (node.type === "line_comment") {
           last_line().comment_end = true;
@@ -1025,7 +1589,12 @@ function sql_render_expression(nodes, context) {
         write("(", "open", "(", node.space_before);
         const base = last_line().ind;
         if (is_sql_subquery(node) && !context.flat) {
-          lines.push(...sql_shift(sql_render_statements(node.children, context), base + 1));
+          lines.push(
+            ...sql_shift(
+              sql_render_statements(node.children, context),
+              base + 1,
+            ),
+          );
           if (node.closed) {
             new_line(base);
             write(")", "close", ")", false);
@@ -1058,7 +1627,10 @@ function sql_split_items(nodes) {
     const node = nodes[index];
     if (node.type === "comma") {
       items.push({ nodes: [], trailing: [] });
-      while (nodes[index + 1] && is_sql_comment(nodes[index + 1]) && !nodes[index + 1].newline_before) {
+      while (
+        nodes[index + 1] && is_sql_comment(nodes[index + 1]) &&
+        !nodes[index + 1].newline_before
+      ) {
         items[items.length - 2].trailing.push(nodes[index + 1]);
         index += 1;
       }
@@ -1086,11 +1658,21 @@ function sql_is_empty_item(item) {
 // SELECT, SET y VALUES: un elemento va en la misma línea; varios, cada uno en la suya con sangría
 function sql_render_item_clause(keyword, body, context) {
   const items = sql_split_items(body);
-  if (items.length === 1) return sql_prefix(sql_render_expression(items[0].nodes, context), `${keyword} `);
+  if (items.length === 1) {
+    return sql_prefix(
+      sql_render_expression(items[0].nodes, context),
+      `${keyword} `,
+    );
+  }
   const lines = [{ ind: 0, text: keyword, comment_end: false }];
   items.forEach((item, index) => {
     if (sql_is_empty_item(item) && index === items.length - 1) return;
-    lines.push(...sql_shift(sql_render_item(item, index === items.length - 1, context), 1));
+    lines.push(
+      ...sql_shift(
+        sql_render_item(item, index === items.length - 1, context),
+        1,
+      ),
+    );
   });
   return lines;
 }
@@ -1106,14 +1688,20 @@ function sql_render_condition_clause(keyword, body, context) {
       // El AND de `BETWEEN a AND b` es parte de la condición
       in_between = false;
       parts[parts.length - 1].nodes.push(node);
-    } else if (word === "AND" || word === "OR") parts.push({ operator: context.uppercase ? word : node.value, nodes: [] });
-    else parts[parts.length - 1].nodes.push(node);
+    } else if (word === "AND" || word === "OR") {
+      parts.push({
+        operator: context.uppercase ? word : node.value,
+        nodes: [],
+      });
+    } else parts[parts.length - 1].nodes.push(node);
   });
   const lines = [];
   parts.forEach((part, index) => {
     const part_lines = sql_render_expression(part.nodes, context);
     if (index === 0) lines.push(...sql_prefix(part_lines, `${keyword} `));
-    else lines.push(...sql_shift(sql_prefix(part_lines, `${part.operator} `), 1));
+    else {lines.push(
+        ...sql_shift(sql_prefix(part_lines, `${part.operator} `), 1),
+      );}
   });
   return lines;
 }
@@ -1124,22 +1712,40 @@ function sql_render_with_clause(keyword, body, context) {
   const lines = [];
   items.forEach((item, index) => {
     if (sql_is_empty_item(item) && index === items.length - 1) return;
-    const item_lines = sql_render_item(item, index === items.length - 1, context);
-    lines.push(...(index === 0 ? sql_prefix(item_lines, `${keyword} `) : item_lines));
+    const item_lines = sql_render_item(
+      item,
+      index === items.length - 1,
+      context,
+    );
+    lines.push(
+      ...(index === 0 ? sql_prefix(item_lines, `${keyword} `) : item_lines),
+    );
   });
   return lines.length ? lines : [{ ind: 0, text: keyword, comment_end: false }];
 }
 
 // CREATE TABLE: cada columna en su línea dentro de los paréntesis
 function sql_render_create_table_clause(keyword, body, context) {
-  const group_index = body.findIndex((node) => node.type === "group" && node.closed && !is_sql_subquery(node));
-  if (group_index === -1) return sql_prefix(sql_render_expression(body, context), `${keyword} `);
-  const lines = sql_prefix(sql_render_expression(body.slice(0, group_index), context), `${keyword} `);
+  const group_index = body.findIndex((node) =>
+    node.type === "group" && node.closed && !is_sql_subquery(node)
+  );
+  if (group_index === -1) {
+    return sql_prefix(sql_render_expression(body, context), `${keyword} `);
+  }
+  const lines = sql_prefix(
+    sql_render_expression(body.slice(0, group_index), context),
+    `${keyword} `,
+  );
   sql_append(lines, " (");
   const items = sql_split_items(body[group_index].children);
   items.forEach((item, index) => {
     if (sql_is_empty_item(item) && index === items.length - 1) return;
-    lines.push(...sql_shift(sql_render_item(item, index === items.length - 1, context), 1));
+    lines.push(
+      ...sql_shift(
+        sql_render_item(item, index === items.length - 1, context),
+        1,
+      ),
+    );
   });
   lines.push({ ind: 0, text: ")", comment_end: false });
   const tail = body.slice(group_index + 1);
@@ -1157,16 +1763,26 @@ function sql_render_create_table_clause(keyword, body, context) {
 function sql_clause_at(nodes, index) {
   const node = nodes[index];
   if (node.type !== "word") return null;
-  const upper_at = (position) => (nodes[position] && nodes[position].type === "word" ? nodes[position].value.toUpperCase() : "");
+  const upper_at = (
+    position,
+  ) => (nodes[position] && nodes[position].type === "word"
+    ? nodes[position].value.toUpperCase()
+    : "");
   let end = index;
   while (SQL_JOIN_MODIFIERS.has(upper_at(end))) end += 1;
   if (upper_at(end) === "JOIN") return { length: end - index + 1, key: "JOIN" };
-  const phrase = SQL_CLAUSE_PHRASES.find((words) => words.every((word, offset) => upper_at(index + offset) === word));
+  const phrase = SQL_CLAUSE_PHRASES.find((words) =>
+    words.every((word, offset) => upper_at(index + offset) === word)
+  );
   if (!phrase) return null;
   const key = phrase.join(" ");
   // `FOR UPDATE`, `ON DUPLICATE KEY UPDATE` y `ON CONFLICT` no abren línea
-  if (key === "UPDATE" && ["FOR", "KEY"].includes(upper_at(index - 1))) return null;
-  if (key === "ON" && ["DUPLICATE", "CONFLICT"].includes(upper_at(index + 1))) return null;
+  if (key === "UPDATE" && ["FOR", "KEY"].includes(upper_at(index - 1))) {
+    return null;
+  }
+  if (key === "ON" && ["DUPLICATE", "CONFLICT"].includes(upper_at(index + 1))) {
+    return null;
+  }
   return { length: phrase.length, key };
 }
 
@@ -1177,7 +1793,13 @@ function sql_split_clauses(nodes) {
     const found = sql_clause_at(nodes, index);
     if (found) {
       if (current.key !== null || current.body.length) clauses.push(current);
-      current = { key: found.key, words: nodes.slice(index, index + found.length).map((word) => word.value), body: [] };
+      current = {
+        key: found.key,
+        words: nodes.slice(index, index + found.length).map((word) =>
+          word.value
+        ),
+        body: [],
+      };
       index += found.length - 1;
     } else current.body.push(nodes[index]);
   }
@@ -1187,12 +1809,19 @@ function sql_split_clauses(nodes) {
 
 function sql_render_clause(clause, context) {
   if (clause.key === null) return sql_render_expression(clause.body, context);
-  const words = clause.words.map((word) => (context.uppercase ? word.toUpperCase() : word));
+  const words = clause.words.map((
+    word,
+  ) => (context.uppercase ? word.toUpperCase() : word));
   let body = clause.body;
   // `SELECT DISTINCT a, b`: el DISTINCT se queda en la línea de SELECT
   if (clause.key === "SELECT") {
-    while (body.length && body[0].type === "word" && ["DISTINCT", "ALL"].includes(body[0].value.toUpperCase())) {
-      words.push(context.uppercase ? body[0].value.toUpperCase() : body[0].value);
+    while (
+      body.length && body[0].type === "word" &&
+      ["DISTINCT", "ALL"].includes(body[0].value.toUpperCase())
+    ) {
+      words.push(
+        context.uppercase ? body[0].value.toUpperCase() : body[0].value,
+      );
       body = body.slice(1);
     }
   }
@@ -1220,7 +1849,9 @@ function sql_render_statement(nodes, context) {
   sql_split_clauses(nodes).forEach((clause) => {
     const clause_lines = sql_render_clause(clause, context);
     // El ON de un JOIN va con sangría
-    lines.push(...(clause.key === "ON" ? sql_shift(clause_lines, 1) : clause_lines));
+    lines.push(
+      ...(clause.key === "ON" ? sql_shift(clause_lines, 1) : clause_lines),
+    );
   });
   return lines;
 }
@@ -1280,11 +1911,23 @@ function write_minified_sql(nodes, context) {
 
 function format_sql(text, { mode, indent, uppercase_keywords }) {
   const { nodes, warnings } = parse_sql(text);
-  const warning = warnings.length ? warnings.reduce((first, other) => (other.line < first.line ? other : first)) : null;
+  const warning = warnings.length
+    ? warnings.reduce((
+      first,
+      other,
+    ) => (other.line < first.line ? other : first))
+    : null;
   const context = { uppercase: Boolean(uppercase_keywords), flat: false };
-  if (mode === "minify") return { text: write_minified_sql(nodes, context), warning };
+  if (mode === "minify") {
+    return { text: write_minified_sql(nodes, context), warning };
+  }
   const lines = sql_render_statements(nodes, context);
-  const result = lines.map((line) => (line.text === "" ? "" : indent.repeat(Math.min(line.ind, MAX_INDENT_DEPTH)) + line.text)).join("\n");
+  const result = lines.map((
+    line,
+  ) => (line.text === ""
+    ? ""
+    : indent.repeat(Math.min(line.ind, MAX_INDENT_DEPTH)) + line.text)
+  ).join("\n");
   return { text: result, warning };
 }
 
@@ -1300,12 +1943,24 @@ function with_nesting_guard(formatter) {
       return formatter(text, options);
     } catch (error) {
       if (!(error instanceof RangeError)) throw error;
-      return { text: normalize_newlines(text), warning: { line: null, message: "el código tiene demasiados niveles anidados para formatearlo, así que se deja como estaba" } };
+      return {
+        text: normalize_newlines(text),
+        warning: {
+          line: null,
+          message:
+            "el código tiene demasiados niveles anidados para formatearlo, así que se deja como estaba",
+        },
+      };
     }
   };
 }
 
-const FORMATTERS = { css: format_css, html: with_nesting_guard(format_html), sql: with_nesting_guard(format_sql), text: format_text };
+const FORMATTERS = {
+  css: format_css,
+  html: with_nesting_guard(format_html),
+  sql: with_nesting_guard(format_sql),
+  text: format_text,
+};
 
 // options: { mode: "format" | "minify", indent: "  " | "    " | "\t", uppercase_keywords: boolean (solo SQL) }
 export function format_code(text, language, options) {
