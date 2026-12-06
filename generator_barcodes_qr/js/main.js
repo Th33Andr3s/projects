@@ -569,7 +569,7 @@ async function handle_copy() {
 // Imprime con una de las dos disposiciones de la hoja de estilos: solo el código ("single") o la hoja de varios ("sheet")
 function print_page(mode) {
   document.body.dataset.print = mode;
-  window.print();
+  globalThis.print();
 }
 
 function print_sheet(kind) {
@@ -730,7 +730,7 @@ function setup_events() {
   dom.download_png_button.addEventListener("click", handle_download_png);
   dom.copy_button.addEventListener("click", handle_copy);
   dom.print_button.addEventListener("click", () => print_page("single"));
-  window.addEventListener("afterprint", () => {
+  globalThis.addEventListener("afterprint", () => {
     delete document.body.dataset.print;
   });
 
