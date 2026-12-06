@@ -1,6 +1,6 @@
 // Comparador de textos: entradas, opciones, estado en vivo, tabla de diferencias en dos vistas, navegación entre
 // cambios, copiar, descargar y la memoria de los últimos valores. La comparación vive en diff_tools.js.
-import { start_scene, flash_scene } from "./animations.js";
+import { flash_scene, start_scene } from "./animations.js";
 import { build_unified_diff, compare_texts, fold_rows } from "./diff_tools.js";
 
 const STORAGE_KEY = "text_diff_last";
@@ -127,7 +127,8 @@ function fit_height(textarea) {
 // ---------------------------------------------------------------------------
 
 function is_short(text) {
-  return text.length <= MAX_SAVED_TEXT_BYTES && byte_length(text) <= MAX_SAVED_TEXT_BYTES;
+  return text.length <= MAX_SAVED_TEXT_BYTES &&
+    byte_length(text) <= MAX_SAVED_TEXT_BYTES;
 }
 
 // Acepta solo valores válidos de lo guardado: si alguien lo editó a mano, se usan los iniciales campo por campo.
@@ -147,7 +148,9 @@ function load_state() {
       if (stored?.[key] === true) state[key] = true;
     });
     ["before", "after"].forEach((key) => {
-      if (typeof stored?.[key] === "string" && is_short(stored[key])) state[key] = stored[key];
+      if (typeof stored?.[key] === "string" && is_short(stored[key])) {
+        state[key] = stored[key];
+      }
     });
   } catch {
     // Sin almacenamiento, o con datos dañados, se usan los valores iniciales.
@@ -180,7 +183,10 @@ function save_state() {
 // al anterior
 function announce(message) {
   dom.live_status.textContent = "";
-  setTimeout(() => (dom.live_status.textContent = message), ANNOUNCE_DELAY_MILLISECONDS);
+  setTimeout(
+    () => (dom.live_status.textContent = message),
+    ANNOUNCE_DELAY_MILLISECONDS,
+  );
 }
 
 const copy_icon = dom.copy_button.querySelector("i");
@@ -205,7 +211,11 @@ async function handle_copy() {
   const diff_text = build_unified_diff(result);
   try {
     await navigator.clipboard.writeText(diff_text);
-    show_copy_state("Copiado", "fa-solid fa-check", "Diff copiado al portapapeles.");
+    show_copy_state(
+      "Copiado",
+      "fa-solid fa-check",
+      "Diff copiado al portapapeles.",
+    );
     flash_scene();
   } catch {
     // El navegador no deja copiar (por ejemplo, página sin https): se muestra el diff seleccionado para copiarlo a mano
@@ -213,12 +223,20 @@ async function handle_copy() {
     dom.copy_fallback.hidden = false;
     dom.copy_fallback_text.focus();
     dom.copy_fallback_text.select();
-    show_copy_state("Copia a mano", "fa-regular fa-copy", "No se pudo copiar solo. El diff quedó seleccionado en un cuadro: cópialo con Ctrl y C, o mantén pulsado sobre él.");
+    show_copy_state(
+      "Copia a mano",
+      "fa-regular fa-copy",
+      "No se pudo copiar solo. El diff quedó seleccionado en un cuadro: cópialo con Ctrl y C, o mantén pulsado sobre él.",
+    );
   }
 }
 
 function handle_download() {
-  const url = URL.createObjectURL(new Blob([build_unified_diff(result)], { type: "text/plain;charset=utf-8" }));
+  const url = URL.createObjectURL(
+    new Blob([build_unified_diff(result)], {
+      type: "text/plain;charset=utf-8",
+    }),
+  );
   const link = document.createElement("a");
   link.href = url;
   link.download = DOWNLOAD_FILE_NAME;
@@ -259,7 +277,11 @@ function show_status(comparison) {
     `${format_count(equal)} ${equal === 1 ? "igual" : "iguales"}`,
   ].join(" · ");
   dom.status_changes.hidden = false;
-  if (comparison.truncated) show_warning("los textos son tan distintos que no se alinearon línea por línea; se muestran como un bloque quitado y otro agregado.");
+  if (comparison.truncated) {
+    show_warning(
+      "los textos son tan distintos que no se alinearon línea por línea; se muestran como un bloque quitado y otro agregado.",
+    );
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -278,7 +300,11 @@ function line_text(text) {
 }
 
 function number_cell(number, kind) {
-  return make_element("td", `num cell_${kind}`, number === undefined ? "" : String(number));
+  return make_element(
+    "td",
+    `num cell_${kind}`,
+    number === undefined ? "" : String(number),
+  );
 }
 
 // El signo se ve (− o +) pero no se lee en voz alta; para lectores de pantalla va un texto: "quitada" o "agregada", con el
@@ -286,9 +312,14 @@ function number_cell(number, kind) {
 function sign_cell(kind, change_number) {
   const cell = make_element("td", `sign cell_${kind}`);
   if (kind === "removed" || kind === "added") {
-    const visible = make_element("span", "", kind === "removed" ? MINUS_SIGN : "+");
+    const visible = make_element(
+      "span",
+      "",
+      kind === "removed" ? MINUS_SIGN : "+",
+    );
     visible.setAttribute("aria-hidden", "true");
-    const spoken = (change_number ? `Cambio ${change_number}, ` : "") + (kind === "removed" ? "quitada" : "agregada");
+    const spoken = (change_number ? `Cambio ${change_number}, ` : "") +
+      (kind === "removed" ? "quitada" : "agregada");
     cell.append(visible, make_element("span", "visually_hidden", spoken));
   }
   return cell;
@@ -302,12 +333,20 @@ function text_cell(text, parts, kind) {
     return cell;
   }
   const tag = kind === "removed" ? "del" : "ins";
-  parts.forEach((part) => cell.append(part.changed ? make_element(tag, "", part.text) : document.createTextNode(part.text)));
+  parts.forEach((part) =>
+    cell.append(
+      part.changed
+        ? make_element(tag, "", part.text)
+        : document.createTextNode(part.text),
+    )
+  );
   return cell;
 }
 
 function empty_cells() {
-  return ["num", "sign", "text"].map((name) => make_element("td", `${name} cell_empty`));
+  return ["num", "sign", "text"].map((name) =>
+    make_element("td", `${name} cell_empty`)
+  );
 }
 
 function make_row(cells, row) {
@@ -325,28 +364,93 @@ function make_row(cells, row) {
 
 // ¿Este renglón es el primero de su cambio? (para el texto que se lee en voz alta)
 function is_first_of_change(row) {
-  return Boolean(row.change) && result.changes[row.change - 1].first_row === row.index;
+  return Boolean(row.change) &&
+    result.changes[row.change - 1].first_row === row.index;
 }
 
 function unified_rows(row) {
   const first = is_first_of_change(row) ? row.change : 0;
-  if (row.type === "equal") return [make_row([number_cell(row.a_number, "equal"), number_cell(row.b_number, "equal"), sign_cell("equal"), text_cell(row.b_text, null, "equal")], row)];
-  if (row.type === "removed") return [make_row([number_cell(row.a_number, "removed"), number_cell(undefined, "removed"), sign_cell("removed", first), text_cell(row.a_text, null, "removed")], row)];
-  if (row.type === "added") return [make_row([number_cell(undefined, "added"), number_cell(row.b_number, "added"), sign_cell("added", first), text_cell(row.b_text, null, "added")], row)];
+  if (row.type === "equal") {
+    return [
+      make_row([
+        number_cell(row.a_number, "equal"),
+        number_cell(row.b_number, "equal"),
+        sign_cell("equal"),
+        text_cell(row.b_text, null, "equal"),
+      ], row),
+    ];
+  }
+  if (row.type === "removed") {
+    return [
+      make_row([
+        number_cell(row.a_number, "removed"),
+        number_cell(undefined, "removed"),
+        sign_cell("removed", first),
+        text_cell(row.a_text, null, "removed"),
+      ], row),
+    ];
+  }
+  if (row.type === "added") {
+    return [
+      make_row([
+        number_cell(undefined, "added"),
+        number_cell(row.b_number, "added"),
+        sign_cell("added", first),
+        text_cell(row.b_text, null, "added"),
+      ], row),
+    ];
+  }
   // Una modificación son dos renglones: la línea de antes y la de después, con sus palabras distintas marcadas
   return [
-    make_row([number_cell(row.a_number, "removed"), number_cell(undefined, "removed"), sign_cell("removed", first), text_cell(row.a_text, row.old_parts, "removed")], row),
-    make_row([number_cell(undefined, "added"), number_cell(row.b_number, "added"), sign_cell("added"), text_cell(row.b_text, row.new_parts, "added")], row),
+    make_row([
+      number_cell(row.a_number, "removed"),
+      number_cell(undefined, "removed"),
+      sign_cell("removed", first),
+      text_cell(row.a_text, row.old_parts, "removed"),
+    ], row),
+    make_row([
+      number_cell(undefined, "added"),
+      number_cell(row.b_number, "added"),
+      sign_cell("added"),
+      text_cell(row.b_text, row.new_parts, "added"),
+    ], row),
   ];
 }
 
 function split_rows(row) {
   const first = is_first_of_change(row) ? row.change : 0;
   if (row.type === "equal") {
-    return [make_row([number_cell(row.a_number, "equal"), sign_cell("equal"), text_cell(row.a_text, null, "equal"), number_cell(row.b_number, "equal"), sign_cell("equal"), text_cell(row.b_text, null, "equal")], row)];
+    return [
+      make_row([
+        number_cell(row.a_number, "equal"),
+        sign_cell("equal"),
+        text_cell(row.a_text, null, "equal"),
+        number_cell(row.b_number, "equal"),
+        sign_cell("equal"),
+        text_cell(row.b_text, null, "equal"),
+      ], row),
+    ];
   }
-  if (row.type === "removed") return [make_row([number_cell(row.a_number, "removed"), sign_cell("removed", first), text_cell(row.a_text, null, "removed"), ...empty_cells()], row)];
-  if (row.type === "added") return [make_row([...empty_cells(), number_cell(row.b_number, "added"), sign_cell("added", first), text_cell(row.b_text, null, "added")], row)];
+  if (row.type === "removed") {
+    return [
+      make_row([
+        number_cell(row.a_number, "removed"),
+        sign_cell("removed", first),
+        text_cell(row.a_text, null, "removed"),
+        ...empty_cells(),
+      ], row),
+    ];
+  }
+  if (row.type === "added") {
+    return [
+      make_row([
+        ...empty_cells(),
+        number_cell(row.b_number, "added"),
+        sign_cell("added", first),
+        text_cell(row.b_text, null, "added"),
+      ], row),
+    ];
+  }
   return [
     make_row(
       [
@@ -370,7 +474,11 @@ function make_fold_row(fold) {
   const row = make_element("tr", "row_fold");
   const cell = make_element("td", "fold_cell");
   cell.colSpan = table_columns();
-  const button = make_element("button", "fold_button", `${count_text(fold.count, "línea igual", "líneas iguales")} · Mostrar`);
+  const button = make_element(
+    "button",
+    "fold_button",
+    `${count_text(fold.count, "línea igual", "líneas iguales")} · Mostrar`,
+  );
   button.type = "button";
   button.addEventListener("click", () => {
     expanded_folds.add(fold.key);
@@ -379,7 +487,15 @@ function make_fold_row(fold) {
     // El botón desaparece: el foco pasa al primer renglón que apareció
     revealed[0].tabIndex = -1;
     revealed[0].focus();
-    announce(`${count_text(fold.count, "línea igual mostrada", "líneas iguales mostradas")}.`);
+    announce(
+      `${
+        count_text(
+          fold.count,
+          "línea igual mostrada",
+          "líneas iguales mostradas",
+        )
+      }.`,
+    );
   });
   cell.append(button);
   row.append(cell);
@@ -394,11 +510,22 @@ function rows_for(item) {
 // Las columnas (con su ancho) y el encabezado que solo leen los lectores de pantalla
 function make_table_head() {
   const group = make_element("colgroup", "");
-  const columns = current_view === "split" ? ["num", "sign", "text", "num", "sign", "text"] : ["num", "num", "sign", "text"];
+  const columns = current_view === "split"
+    ? ["num", "sign", "text", "num", "sign", "text"]
+    : ["num", "num", "sign", "text"];
   columns.forEach((name) => group.append(make_element("col", `col_${name}`)));
   const head = make_element("thead", "");
   const row = make_element("tr", "");
-  const names = current_view === "split" ? ["Línea antes", "Cambio", "Texto antes", "Línea después", "Cambio", "Texto después"] : ["Línea antes", "Línea después", "Cambio", "Texto"];
+  const names = current_view === "split"
+    ? [
+      "Línea antes",
+      "Cambio",
+      "Texto antes",
+      "Línea después",
+      "Cambio",
+      "Texto después",
+    ]
+    : ["Línea antes", "Línea después", "Cambio", "Texto"];
   names.forEach((name) => {
     const cell = make_element("th", "");
     cell.append(make_element("span", "visually_hidden", name));
@@ -410,14 +537,20 @@ function make_table_head() {
 
 function update_counter() {
   const total = change_rows.length;
-  dom.change_counter.textContent = current_change > 0 ? `Cambio ${current_change} de ${format_count(total)}` : total > 0 ? count_text(total, "cambio", "cambios") : "Sin cambios";
+  dom.change_counter.textContent = current_change > 0
+    ? `Cambio ${current_change} de ${format_count(total)}`
+    : total > 0
+    ? count_text(total, "cambio", "cambios")
+    : "Sin cambios";
   dom.previous_button.disabled = total === 0;
   dom.next_button.disabled = total === 0;
 }
 
 // La tabla solo se puede recorrer con teclado si se desplaza por dentro (Lado a lado en pantallas angostas)
 function update_scroll_access() {
-  dom.scroll.tabIndex = dom.scroll.scrollWidth > dom.scroll.clientWidth ? 0 : -1;
+  dom.scroll.tabIndex = dom.scroll.scrollWidth > dom.scroll.clientWidth
+    ? 0
+    : -1;
 }
 
 function render_view_tabs() {
@@ -444,17 +577,25 @@ function render_table() {
     return;
   }
 
-  const items = dom.only_changes.checked ? fold_rows(result.rows, expanded_folds) : result.rows;
+  const items = dom.only_changes.checked
+    ? fold_rows(result.rows, expanded_folds)
+    : result.rows;
   const drawn = items.slice(0, MAX_DRAWN_ITEMS);
   const body = make_element("tbody", "");
   drawn.forEach((item) => body.append(...rows_for(item)));
-  dom.table.className = current_view === "split" ? "diff_table is_split" : "diff_table";
+  dom.table.className = current_view === "split"
+    ? "diff_table is_split"
+    : "diff_table";
   dom.table.replaceChildren(...make_table_head(), body);
   dom.scroll.hidden = false;
   dom.placeholder.hidden = true;
 
   if (items.length > drawn.length) {
-    dom.table_notice.textContent = `Se muestran los primeros ${format_count(drawn.length)} renglones de ${format_count(items.length)}. Marca «Solo cambios», o copia o descarga el diff completo. Anterior y Siguiente recorren lo que se ve.`;
+    dom.table_notice.textContent = `Se muestran los primeros ${
+      format_count(drawn.length)
+    } renglones de ${
+      format_count(items.length)
+    }. Marca «Solo cambios», o copia o descarga el diff completo. Anterior y Siguiente recorren lo que se ve.`;
     dom.table_notice.hidden = false;
   } else dom.table_notice.hidden = true;
   update_counter();
@@ -466,7 +607,9 @@ function render_table() {
 // ---------------------------------------------------------------------------
 
 function select_change(number) {
-  (change_rows[current_change - 1] ?? []).forEach((row) => row.classList.remove("is_current"));
+  (change_rows[current_change - 1] ?? []).forEach((row) =>
+    row.classList.remove("is_current")
+  );
   current_change = number;
   const rows = change_rows[number - 1];
   rows.forEach((row) => row.classList.add("is_current"));
@@ -502,10 +645,14 @@ function clear_result() {
 // caracteres, que es barato y nunca pasa de los bytes, y solo si cabe se cuentan los bytes de verdad.
 function size_problem(name, text) {
   if (text.length > MAX_INPUT_BYTES || byte_length(text) > MAX_INPUT_BYTES) {
-    return `el texto de ${name} pesa más de ${format_size(MAX_INPUT_BYTES)}, que es lo máximo que se procesa. Prueba con una parte.`;
+    return `el texto de ${name} pesa más de ${
+      format_size(MAX_INPUT_BYTES)
+    }, que es lo máximo que se procesa. Prueba con una parte.`;
   }
   if (text.split(/\r\n?|\n/).length > MAX_INPUT_LINES) {
-    return `el texto de ${name} tiene más de ${format_count(MAX_INPUT_LINES)} líneas, que es lo máximo que se procesa. Prueba con una parte.`;
+    return `el texto de ${name} tiene más de ${
+      format_count(MAX_INPUT_LINES)
+    } líneas, que es lo máximo que se procesa. Prueba con una parte.`;
   }
   return null;
 }
@@ -518,7 +665,8 @@ function update() {
   dom.clear_button.disabled = before_text === "" && after_text === "";
   save_state();
 
-  const problem = size_problem("Antes", before_text) ?? size_problem("Después", after_text);
+  const problem = size_problem("Antes", before_text) ??
+    size_problem("Después", after_text);
   if (problem) {
     clear_result();
     hide_status();
@@ -531,7 +679,10 @@ function update() {
     return;
   }
 
-  result = compare_texts(before_text, after_text, { ignore_spaces: dom.ignore_spaces.checked, ignore_case: dom.ignore_case.checked });
+  result = compare_texts(before_text, after_text, {
+    ignore_spaces: dom.ignore_spaces.checked,
+    ignore_case: dom.ignore_case.checked,
+  });
   expanded_folds = new Set();
   const equality = result.changes.length === 0 ? "same" : "different";
   if (last_equality !== null && last_equality !== equality) flash_scene();
@@ -579,7 +730,11 @@ async function open_file(input, textarea, box_name) {
   if (!file) return;
   if (file.size > MAX_INPUT_BYTES) {
     hide_status();
-    show_warning(`el archivo ${file.name} pesa más de ${format_size(MAX_INPUT_BYTES)}, que es lo máximo que se procesa.`);
+    show_warning(
+      `el archivo ${file.name} pesa más de ${
+        format_size(MAX_INPUT_BYTES)
+      }, que es lo máximo que se procesa.`,
+    );
     return;
   }
   let text;
@@ -592,7 +747,9 @@ async function open_file(input, textarea, box_name) {
   }
   if (text.includes("\u0000")) {
     hide_status();
-    show_warning(`el archivo ${file.name} no parece de texto, así que no se abrió.`);
+    show_warning(
+      `el archivo ${file.name} no parece de texto, así que no se abrió.`,
+    );
     return;
   }
   textarea.value = text;
@@ -612,7 +769,9 @@ function select_view(view) {
 }
 
 function handle_tab_keydown(event) {
-  const current_index = dom.tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true");
+  const current_index = dom.tabs.findIndex((tab) =>
+    tab.getAttribute("aria-selected") === "true"
+  );
   const last_index = dom.tabs.length - 1;
   const next_index = {
     ArrowRight: current_index === last_index ? 0 : current_index + 1,
@@ -639,14 +798,25 @@ function setup_events() {
     save_state();
     render_table();
   });
-  dom.tabs.forEach((tab) => tab.addEventListener("click", () => select_view(tab.dataset.view)));
+  dom.tabs.forEach((tab) =>
+    tab.addEventListener("click", () => select_view(tab.dataset.view))
+  );
   dom.tab_list.addEventListener("keydown", handle_tab_keydown);
   dom.clear_button.addEventListener("click", handle_clear);
   dom.swap_button.addEventListener("click", handle_swap);
-  dom.before_file_button.addEventListener("click", () => dom.before_file.click());
+  dom.before_file_button.addEventListener(
+    "click",
+    () => dom.before_file.click(),
+  );
   dom.after_file_button.addEventListener("click", () => dom.after_file.click());
-  dom.before_file.addEventListener("change", () => open_file(dom.before_file, dom.before, "Antes"));
-  dom.after_file.addEventListener("change", () => open_file(dom.after_file, dom.after, "Después"));
+  dom.before_file.addEventListener(
+    "change",
+    () => open_file(dom.before_file, dom.before, "Antes"),
+  );
+  dom.after_file.addEventListener(
+    "change",
+    () => open_file(dom.after_file, dom.after, "Después"),
+  );
   dom.previous_button.addEventListener("click", () => go_to_change(-1));
   dom.next_button.addEventListener("click", () => go_to_change(1));
   dom.copy_button.addEventListener("click", handle_copy);

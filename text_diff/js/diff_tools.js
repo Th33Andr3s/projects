@@ -75,7 +75,10 @@ function myers(a, b, max_edits) {
     const snapshot = new Int32Array(d + 1);
     for (let k = -d; k <= d; k += 2) {
       let x;
-      if (k === -d || (k !== d && furthest[offset + k - 1] < furthest[offset + k + 1])) x = furthest[offset + k + 1];
+      if (
+        k === -d ||
+        (k !== d && furthest[offset + k - 1] < furthest[offset + k + 1])
+      ) x = furthest[offset + k + 1];
       else x = furthest[offset + k - 1] + 1;
       let y = x - k;
       while (x < n && y < m && a[x] === b[y]) {
@@ -100,7 +103,9 @@ function myers(a, b, max_edits) {
   for (let d = found; d > 0; d -= 1) {
     const previous = trace[d - 1];
     const read = (diagonal) => previous[(diagonal + d - 1) >> 1];
-    const previous_k = k === -d || (k !== d && read(k - 1) < read(k + 1)) ? k + 1 : k - 1;
+    const previous_k = k === -d || (k !== d && read(k - 1) < read(k + 1))
+      ? k + 1
+      : k - 1;
     const previous_x = read(previous_k);
     const previous_y = previous_x - previous_k;
     while (x > previous_x && y > previous_y) {
@@ -142,7 +147,11 @@ function longest_increasing_pairs(pairs) {
     tails[low] = index;
   });
   const chain = [];
-  for (let index = tails.length ? tails[tails.length - 1] : -1; index !== -1; index = previous[index]) chain.push(pairs[index]);
+  for (
+    let index = tails.length ? tails[tails.length - 1] : -1;
+    index !== -1;
+    index = previous[index]
+  ) chain.push(pairs[index]);
   return chain.reverse();
 }
 
@@ -161,7 +170,9 @@ function diff_with_anchors(a, b, max_edits) {
   });
   const pairs = [];
   a.forEach((id, index) => {
-    if (count_a.get(id) === 1 && count_b.get(id) === 1) pairs.push([index, position_b.get(id)]);
+    if (count_a.get(id) === 1 && count_b.get(id) === 1) {
+      pairs.push([index, position_b.get(id)]);
+    }
   });
   const chain = longest_increasing_pairs(pairs);
   if (chain.length === 0) return null;
@@ -169,9 +180,19 @@ function diff_with_anchors(a, b, max_edits) {
   const operations = [];
   let truncated = false;
   const solve_segment = (a_start, a_end, b_start, b_end) => {
-    const segment = diff_sequences(a.slice(a_start, a_end), b.slice(b_start, b_end), max_edits);
+    const segment = diff_sequences(
+      a.slice(a_start, a_end),
+      b.slice(b_start, b_end),
+      max_edits,
+    );
     truncated = truncated || segment.truncated;
-    segment.operations.forEach((operation) => operations.push({ type: operation.type, a: operation.a + a_start, b: operation.b + b_start }));
+    segment.operations.forEach((operation) =>
+      operations.push({
+        type: operation.type,
+        a: operation.a + a_start,
+        b: operation.b + b_start,
+      })
+    );
   };
   let a_position = 0;
   let b_position = 0;
@@ -188,7 +209,9 @@ function diff_with_anchors(a, b, max_edits) {
 // Myers sobre dos listas de números, quitando antes lo igual del principio y del final, que suele ser casi todo
 function diff_sequences(a, b, max_edits) {
   let start = 0;
-  while (start < a.length && start < b.length && a[start] === b[start]) start += 1;
+  while (start < a.length && start < b.length && a[start] === b[start]) {
+    start += 1;
+  }
   let a_end = a.length;
   let b_end = b.length;
   while (a_end > start && b_end > start && a[a_end - 1] === b[b_end - 1]) {
@@ -197,24 +220,47 @@ function diff_sequences(a, b, max_edits) {
   }
 
   const operations = [];
-  for (let index = 0; index < start; index += 1) operations.push({ type: "equal", a: index, b: index });
+  for (let index = 0; index < start; index += 1) {
+    operations.push({ type: "equal", a: index, b: index });
+  }
   const a_middle = a.slice(start, a_end);
   const b_middle = b.slice(start, b_end);
   let truncated = false;
   const middle = myers(a_middle, b_middle, max_edits);
-  if (middle) middle.forEach((operation) => operations.push({ type: operation.type, a: operation.a + start, b: operation.b + start }));
-  else {
+  if (middle) {
+    middle.forEach((operation) =>
+      operations.push({
+        type: operation.type,
+        a: operation.a + start,
+        b: operation.b + start,
+      })
+    );
+  } else {
     const anchored = diff_with_anchors(a_middle, b_middle, max_edits);
     if (anchored) {
       truncated = anchored.truncated;
-      anchored.operations.forEach((operation) => operations.push({ type: operation.type, a: operation.a + start, b: operation.b + start }));
+      anchored.operations.forEach((operation) =>
+        operations.push({
+          type: operation.type,
+          a: operation.a + start,
+          b: operation.b + start,
+        })
+      );
     } else {
       truncated = true;
-      for (let index = start; index < a_end; index += 1) operations.push({ type: "removed", a: index, b: start });
-      for (let index = start; index < b_end; index += 1) operations.push({ type: "added", a: a_end, b: index });
+      for (let index = start; index < a_end; index += 1) {
+        operations.push({ type: "removed", a: index, b: start });
+      }
+      for (let index = start; index < b_end; index += 1) {
+        operations.push({ type: "added", a: a_end, b: index });
+      }
     }
   }
-  for (let a_index = a_end, b_index = b_end; a_index < a.length; a_index += 1, b_index += 1) {
+  for (
+    let a_index = a_end, b_index = b_end;
+    a_index < a.length;
+    a_index += 1, b_index += 1
+  ) {
     operations.push({ type: "equal", a: a_index, b: b_index });
   }
   return { operations, truncated };
@@ -237,13 +283,28 @@ function slide_blocks(operations, a_ids, b_ids) {
     if (is_pure && (type === "added" || type === "removed")) {
       const ids = type === "added" ? b_ids : a_ids;
       const field = type === "added" ? "b" : "a";
-      while (end < operations.length && operations[end].type === "equal" && ids[operations[index][field]] === ids[operations[end][field]]) {
+      while (
+        end < operations.length && operations[end].type === "equal" &&
+        ids[operations[index][field]] === ids[operations[end][field]]
+      ) {
         const first = operations[index];
         const equal = operations[end];
         // La línea igual de después sube al primer puesto del bloque y el bloque se corre una posición
-        operations[index] = type === "added" ? { type: "equal", a: equal.a, b: first.b } : { type: "equal", a: first.a, b: equal.b };
+        operations[index] = type === "added"
+          ? { type: "equal", a: equal.a, b: first.b }
+          : { type: "equal", a: first.a, b: equal.b };
         for (let position = index + 1; position <= end; position += 1) {
-          operations[position] = type === "added" ? { type, a: operations[position].a, b: first.b + (position - index) } : { type, a: first.a + (position - index), b: operations[position].b };
+          operations[position] = type === "added"
+            ? {
+              type,
+              a: operations[position].a,
+              b: first.b + (position - index),
+            }
+            : {
+              type,
+              a: first.a + (position - index),
+              b: operations[position].b,
+            };
         }
         index += 1;
         end += 1;
@@ -265,7 +326,10 @@ function token_weight(token, use_punctuation) {
 
 // Cuánto pesa en total una lista de trozos: las letras y números cuentan; los signos solo si no hay ni una palabra
 function total_weight(tokens, use_punctuation) {
-  return tokens.reduce((sum, token) => sum + token_weight(token, use_punctuation), 0);
+  return tokens.reduce(
+    (sum, token) => sum + token_weight(token, use_punctuation),
+    0,
+  );
 }
 
 // Cota superior del parecido entre dos listas de trozos (sin mirar el orden): sirve para descartar rápido pares que no
@@ -297,10 +361,16 @@ function merge_parts(parts) {
 // Compara por palabras un par de líneas. Devuelve las partes de cada una, con las distintas marcadas, o null si no se
 // parecen lo bastante (o son demasiado largas) para que el resaltado sirva de algo.
 function highlight_pair(old_line, new_line, options, budget) {
-  if (old_line.length > MAX_HIGHLIGHT_CHARS || new_line.length > MAX_HIGHLIGHT_CHARS) return null;
+  if (
+    old_line.length > MAX_HIGHLIGHT_CHARS ||
+    new_line.length > MAX_HIGHLIGHT_CHARS
+  ) return null;
   const old_tokens = old_line.match(TOKEN_PATTERN) ?? [];
   const new_tokens = new_line.match(TOKEN_PATTERN) ?? [];
-  if (budget.tokens + old_tokens.length + new_tokens.length > MAX_HIGHLIGHT_TOKENS_TOTAL) return null;
+  if (
+    budget.tokens + old_tokens.length + new_tokens.length >
+      MAX_HIGHLIGHT_TOKENS_TOTAL
+  ) return null;
   budget.tokens += old_tokens.length + new_tokens.length;
 
   const key_of = (token) => {
@@ -309,13 +379,24 @@ function highlight_pair(old_line, new_line, options, budget) {
   };
   const old_keys = old_tokens.map(key_of);
   const new_keys = new_tokens.map(key_of);
-  const use_punctuation = total_weight(old_tokens, false) + total_weight(new_tokens, false) === 0;
-  const longest = Math.max(total_weight(old_tokens, use_punctuation), total_weight(new_tokens, use_punctuation));
+  const use_punctuation =
+    total_weight(old_tokens, false) + total_weight(new_tokens, false) === 0;
+  const longest = Math.max(
+    total_weight(old_tokens, use_punctuation),
+    total_weight(new_tokens, use_punctuation),
+  );
   if (longest === 0) return null;
-  if (overlap_weight(old_keys, new_keys, use_punctuation) / longest < MIN_SIMILARITY) return null;
+  if (
+    overlap_weight(old_keys, new_keys, use_punctuation) / longest <
+      MIN_SIMILARITY
+  ) return null;
 
   const [old_ids, new_ids] = make_ids(old_keys, new_keys);
-  const { operations, truncated } = diff_sequences(old_ids, new_ids, MAX_WORD_EDITS);
+  const { operations, truncated } = diff_sequences(
+    old_ids,
+    new_ids,
+    MAX_WORD_EDITS,
+  );
   if (truncated) return null;
   const old_parts = [];
   const new_parts = [];
@@ -325,11 +406,15 @@ function highlight_pair(old_line, new_line, options, budget) {
       matched += token_weight(old_tokens[operation.a], use_punctuation);
       old_parts.push({ text: old_tokens[operation.a], changed: false });
       new_parts.push({ text: new_tokens[operation.b], changed: false });
-    } else if (operation.type === "removed") old_parts.push({ text: old_tokens[operation.a], changed: true });
-    else new_parts.push({ text: new_tokens[operation.b], changed: true });
+    } else if (operation.type === "removed") {
+      old_parts.push({ text: old_tokens[operation.a], changed: true });
+    } else new_parts.push({ text: new_tokens[operation.b], changed: true });
   });
   if (matched / longest < MIN_SIMILARITY) return null;
-  return { old_parts: merge_parts(old_parts), new_parts: merge_parts(new_parts) };
+  return {
+    old_parts: merge_parts(old_parts),
+    new_parts: merge_parts(new_parts),
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -337,15 +422,27 @@ function highlight_pair(old_line, new_line, options, budget) {
 // ---------------------------------------------------------------------------
 
 function lines_equal_under(first, second, ignore_spaces, ignore_case) {
-  return first.length === second.length && first.every((line, index) => comparison_key(line, ignore_spaces, ignore_case) === comparison_key(second[index], ignore_spaces, ignore_case));
+  return first.length === second.length &&
+    first.every((line, index) =>
+      comparison_key(line, ignore_spaces, ignore_case) ===
+        comparison_key(second[index], ignore_spaces, ignore_case)
+    );
 }
 
 // Si los textos no tienen cambios, por qué son "iguales": exactos, o solo gracias a una opción
 function describe_equality(before, after, options) {
-  if (lines_equal_under(before.lines, after.lines, false, false)) return before.ends_with_newline === after.ends_with_newline ? "exact" : "newline";
+  if (lines_equal_under(before.lines, after.lines, false, false)) {
+    return before.ends_with_newline === after.ends_with_newline
+      ? "exact"
+      : "newline";
+  }
   if (options.ignore_spaces && options.ignore_case) {
-    if (lines_equal_under(before.lines, after.lines, true, false)) return "spaces";
-    if (lines_equal_under(before.lines, after.lines, false, true)) return "case";
+    if (lines_equal_under(before.lines, after.lines, true, false)) {
+      return "spaces";
+    }
+    if (lines_equal_under(before.lines, after.lines, false, true)) {
+      return "case";
+    }
     return "spaces_and_case";
   }
   return options.ignore_spaces ? "spaces" : "case";
@@ -364,9 +461,19 @@ function describe_equality(before, after, options) {
 export function compare_texts(before_text, after_text, options) {
   const before = split_lines(before_text);
   const after = split_lines(after_text);
-  const keys = (lines) => lines.map((line) => comparison_key(line, options.ignore_spaces, options.ignore_case));
-  const [before_ids, after_ids] = make_ids(keys(before.lines), keys(after.lines));
-  const { operations, truncated } = diff_sequences(before_ids, after_ids, MAX_LINE_EDITS);
+  const keys = (lines) =>
+    lines.map((line) =>
+      comparison_key(line, options.ignore_spaces, options.ignore_case)
+    );
+  const [before_ids, after_ids] = make_ids(
+    keys(before.lines),
+    keys(after.lines),
+  );
+  const { operations, truncated } = diff_sequences(
+    before_ids,
+    after_ids,
+    MAX_LINE_EDITS,
+  );
   slide_blocks(operations, before_ids, after_ids);
 
   const rows = [];
@@ -377,36 +484,66 @@ export function compare_texts(before_text, after_text, options) {
   while (position < operations.length) {
     const operation = operations[position];
     if (operation.type === "equal") {
-      rows.push({ type: "equal", index: rows.length, a_number: operation.a + 1, b_number: operation.b + 1, a_text: before.lines[operation.a], b_text: after.lines[operation.b] });
+      rows.push({
+        type: "equal",
+        index: rows.length,
+        a_number: operation.a + 1,
+        b_number: operation.b + 1,
+        a_text: before.lines[operation.a],
+        b_text: after.lines[operation.b],
+      });
       stats.equal += 1;
       position += 1;
       continue;
     }
     const removed = [];
     const added = [];
-    while (position < operations.length && operations[position].type !== "equal") {
-      (operations[position].type === "removed" ? removed : added).push(operations[position]);
+    while (
+      position < operations.length && operations[position].type !== "equal"
+    ) {
+      (operations[position].type === "removed" ? removed : added).push(
+        operations[position],
+      );
       position += 1;
     }
     const number = changes.length + 1;
     const first_row = rows.length;
     const pairs = Math.min(removed.length, added.length);
-    const push = (row) => rows.push({ ...row, index: rows.length, change: number });
+    const push = (row) =>
+      rows.push({ ...row, index: rows.length, change: number });
     for (let pair = 0; pair < pairs; pair += 1) {
       const old_line = before.lines[removed[pair].a];
       const new_line = after.lines[added[pair].b];
       const parts = highlight_pair(old_line, new_line, options, budget);
-      push({ type: "modified", a_number: removed[pair].a + 1, b_number: added[pair].b + 1, a_text: old_line, b_text: new_line, old_parts: parts ? parts.old_parts : null, new_parts: parts ? parts.new_parts : null });
+      push({
+        type: "modified",
+        a_number: removed[pair].a + 1,
+        b_number: added[pair].b + 1,
+        a_text: old_line,
+        b_text: new_line,
+        old_parts: parts ? parts.old_parts : null,
+        new_parts: parts ? parts.new_parts : null,
+      });
     }
-    removed.slice(pairs).forEach((item) => push({ type: "removed", a_number: item.a + 1, a_text: before.lines[item.a] }));
-    added.slice(pairs).forEach((item) => push({ type: "added", b_number: item.b + 1, b_text: after.lines[item.b] }));
+    removed.slice(pairs).forEach((item) =>
+      push({
+        type: "removed",
+        a_number: item.a + 1,
+        a_text: before.lines[item.a],
+      })
+    );
+    added.slice(pairs).forEach((item) =>
+      push({ type: "added", b_number: item.b + 1, b_text: after.lines[item.b] })
+    );
     changes.push({ number, first_row, last_row: rows.length - 1 });
     stats.changes += 1;
     stats.removed += removed.length;
     stats.added += added.length;
   }
 
-  const equality = changes.length === 0 ? describe_equality(before, after, options) : null;
+  const equality = changes.length === 0
+    ? describe_equality(before, after, options)
+    : null;
   return { rows, changes, stats, equality, truncated, before, after };
 }
 
@@ -435,7 +572,12 @@ export function fold_rows(rows, expanded) {
       const head = index > 0 ? CONTEXT_LINES : 0;
       const tail = end < rows.length ? CONTEXT_LINES : 0;
       rows.slice(index, index + head).forEach((row) => items.push(row));
-      items.push({ type: "fold", key: index, count: length - head - tail, rows: rows.slice(index + head, end - tail) });
+      items.push({
+        type: "fold",
+        key: index,
+        count: length - head - tail,
+        rows: rows.slice(index + head, end - tail),
+      });
       rows.slice(end - tail, end).forEach((row) => items.push(row));
     }
     index = end;
@@ -457,11 +599,31 @@ export function build_unified_diff(result) {
   let { rows, changes } = result;
   // Una línea igual que en un texto es la última sin salto de línea y en el otro no lo es, para la pantalla es la
   // misma línea, pero para el formato diff es un cambio: va como quitada y agregada, con la marca donde falta el salto
-  const lacks_newline = (text, number) => number === text.lines.length && !text.ends_with_newline;
-  const mismatched = rows.filter((row) => row.type === "equal" && lacks_newline(before, row.a_number) !== lacks_newline(after, row.b_number));
+  const lacks_newline = (text, number) =>
+    number === text.lines.length && !text.ends_with_newline;
+  const mismatched = rows.filter((row) =>
+    row.type === "equal" &&
+    lacks_newline(before, row.a_number) !== lacks_newline(after, row.b_number)
+  );
   if (mismatched.length > 0) {
-    rows = rows.map((row) => (mismatched.includes(row) ? { ...row, type: "modified", change: changes.length + 1 + mismatched.indexOf(row) } : row));
-    changes = [...changes, ...mismatched.map((row, offset) => ({ number: changes.length + 1 + offset, first_row: row.index, last_row: row.index }))].sort((first, second) => first.first_row - second.first_row);
+    rows = rows.map((
+      row,
+    ) => (mismatched.includes(row)
+      ? {
+        ...row,
+        type: "modified",
+        change: changes.length + 1 + mismatched.indexOf(row),
+      }
+      : row)
+    );
+    changes = [
+      ...changes,
+      ...mismatched.map((row, offset) => ({
+        number: changes.length + 1 + offset,
+        first_row: row.index,
+        last_row: row.index,
+      })),
+    ].sort((first, second) => first.first_row - second.first_row);
   }
   if (changes.length === 0) return `${lines.join("\n")}\n`;
 
@@ -497,7 +659,10 @@ export function build_unified_diff(result) {
       const row = rows[row_index];
       if (row.type === "equal") {
         body.push(` ${row.a_text}`);
-        if (!before.ends_with_newline && !after.ends_with_newline && is_last_of(before, row.a_number) && is_last_of(after, row.b_number)) body.push(NO_NEWLINE_MARK);
+        if (
+          !before.ends_with_newline && !after.ends_with_newline &&
+          is_last_of(before, row.a_number) && is_last_of(after, row.b_number)
+        ) body.push(NO_NEWLINE_MARK);
         before_lines += 1;
         after_lines += 1;
         row_index += 1;
@@ -505,25 +670,35 @@ export function build_unified_diff(result) {
       }
       // Un cambio entero: primero todas las líneas quitadas y después todas las agregadas
       const group = [];
-      while (row_index <= hunk.end && rows[row_index].type !== "equal" && rows[row_index].change === row.change) {
+      while (
+        row_index <= hunk.end && rows[row_index].type !== "equal" &&
+        rows[row_index].change === row.change
+      ) {
         group.push(rows[row_index]);
         row_index += 1;
       }
       group.filter((item) => item.type !== "added").forEach((item) => {
         body.push(`-${item.a_text}`);
-        if (!before.ends_with_newline && is_last_of(before, item.a_number)) body.push(NO_NEWLINE_MARK);
+        if (!before.ends_with_newline && is_last_of(before, item.a_number)) {
+          body.push(NO_NEWLINE_MARK);
+        }
         before_lines += 1;
       });
       group.filter((item) => item.type !== "removed").forEach((item) => {
         body.push(`+${item.b_text}`);
-        if (!after.ends_with_newline && is_last_of(after, item.b_number)) body.push(NO_NEWLINE_MARK);
+        if (!after.ends_with_newline && is_last_of(after, item.b_number)) {
+          body.push(NO_NEWLINE_MARK);
+        }
         after_lines += 1;
       });
     }
     // Un lado sin líneas en el bloque se numera con la línea anterior, como hace Git
     const before_start = before_seen[hunk.start] + (before_lines > 0 ? 1 : 0);
     const after_start = after_seen[hunk.start] + (after_lines > 0 ? 1 : 0);
-    lines.push(`@@ -${before_start},${before_lines} +${after_start},${after_lines} @@`, ...body);
+    lines.push(
+      `@@ -${before_start},${before_lines} +${after_start},${after_lines} @@`,
+      ...body,
+    );
   });
   return `${lines.join("\n")}\n`;
 }
