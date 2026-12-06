@@ -16,9 +16,9 @@ Una página para pegar dos textos (o abrir dos archivos) y ver qué cambió: lí
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 5 del encargo 2: propuesta técnica de Thiago entregada y presentada al titular |
+| Paso actual | Fase 5 del encargo 2: propuesta aprobada; Thiago prepara el texto exacto de la arquitectura |
 | Vuelta | — |
-| «Va» pendiente | Propuesta técnica de Thiago para la fase 5 |
+| «Va» pendiente | Texto exacto de la sección de calidad de la arquitectura |
 | Último agente lanzado | Thiago |
 | Fecha | 2026-12-06 |
 
