@@ -1,6 +1,7 @@
-// Generador de códigos QR y de barras: pestañas, campos, código en vivo, descargas, copiar, imprimir y "Varios a la vez".
-// Nada sale del navegador. Lo único que se recuerda en el equipo son las opciones y el último texto corto; la clave
-// del Wi-Fi, los datos de un contacto y el número de WhatsApp no se guardan nunca.
+// QR and barcode generator: tabs, fields, live code, downloads, copy, print and
+// "Varios a la vez". Nothing leaves the browser. The only things remembered on
+// the device are the options and the last short text; the Wi-Fi password, the
+// data of a contact and the WhatsApp number are never saved.
 
 import { flash_scene, start_scene } from "./animations.js";
 import {
@@ -26,18 +27,19 @@ import {
 } from "./code_renderer.js";
 
 const STORAGE_KEY = "generator_barcodes_qr_last";
-// Un texto más largo que esto (2 KB) no se guarda en el equipo
+// A text longer than this (2 KB) is not saved on the device
 const MAX_SAVED_TEXT_LENGTH = 2048;
-// Espera tras dejar de escribir antes de dibujar, para no calcular en cada tecla
+// Wait after stopping typing before drawing, so it does not calculate on every
+// key
 const TYPING_DELAY_MILLISECONDS = 150;
 const BATCH_DELAY_MILLISECONDS = 300;
-// Los lectores de pantalla oyen el aviso cuando se deja de escribir, no con cada letra
+// Screen readers hear the notice when typing stops, not with every letter
 const ANNOUNCE_DELAY_MILLISECONDS = 900;
 const COPIED_MILLISECONDS = 2000;
-// El destello del fondo no se repite más seguido que esto mientras se escribe
+// The flash of the background does not repeat more often than this while typing
 const MIN_FLASH_INTERVAL_MILLISECONDS = 800;
 const MAX_BATCH_LINES = 200;
-// Cuántos códigos del lote se dibujan por cuadro, para que la página no se congele
+// How many codes of the batch are drawn per frame, so the page does not freeze
 const BATCH_CHUNK_SIZE = 20;
 const MAX_FILE_NAME_PART = 30;
 const MAX_LABEL_TEXT = 80;
@@ -49,7 +51,8 @@ const EXAMPLE_BARCODE = { type: "ean13", text: "770200400350" };
 const TAB_NAMES = ["qr", "barcode"];
 const QR_TYPES = ["text", "wifi", "contact", "whatsapp"];
 
-// Campos de cada tipo de QR que cuentan para saber si la persona ya empezó a llenarlo
+// Fields of each QR type that count to know whether the person already started
+// filling it in
 const TYPE_INPUT_IDS = {
   wifi: ["wifi_ssid", "wifi_password"],
   contact: [
@@ -151,7 +154,8 @@ dom.action_buttons = [
 const state = {
   tab: "qr",
   qr_type: "text",
-  // Último código válido en pantalla: { kind, drawing, label, detail, file_base, target, notes }
+  // Last valid code on screen: { kind, drawing, label, detail, file_base,
+  // target, notes }
   current: null,
 };
 
@@ -160,15 +164,16 @@ let save_timer = 0;
 let announce_timer = 0;
 let copied_timer = 0;
 let last_flash_time = 0;
-// Texto del último QR que se intentó codificar, para sugerir una corrección menor si no cabe
+// Text of the last QR that was tried to encode, to suggest a smaller correction
+// if it does not fit
 let last_qr_text = "";
 const batch_runs = { qr: { timer: 0, run: 0 }, barcode: { timer: 0, run: 0 } };
 
 // ---------------------------------------------------------------------------
-// Utilidades
+// Utilities
 // ---------------------------------------------------------------------------
 
-// Número con punto de miles, como se escribe en Colombia
+// Number with a dot for the thousands, as written in Colombia
 function format_count(count) {
   return String(count).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 }
@@ -177,7 +182,7 @@ function truncate(text, maximum) {
   return text.length > maximum ? `${text.slice(0, maximum - 1)}…` : text;
 }
 
-// Parte del nombre de un archivo: solo letras, números y guion bajo
+// Part of the name of a file: only letters, numbers and underscore
 function file_name_part(text) {
   const slug = text
     .normalize("NFD")
@@ -194,7 +199,8 @@ function announce(message) {
   dom.live_status.textContent = message;
 }
 
-// Avisa a lectores de pantalla pasado un momento sin cambios, para no hablar con cada letra escrita
+// Notifies screen readers after a moment without changes, so it does not speak
+// with every letter typed
 function announce_later(message) {
   clearTimeout(announce_timer);
   announce_timer = setTimeout(
@@ -231,7 +237,7 @@ function is_text_like(element) {
 }
 
 // ---------------------------------------------------------------------------
-// Memoria en el equipo (sin claves ni datos de otras personas)
+// Memory on the device (without passwords or data of other people)
 // ---------------------------------------------------------------------------
 
 function select_has_value(select, value) {
@@ -258,7 +264,7 @@ function save_state() {
     barcode_height: dom.barcode_height.value,
     barcode_size: dom.barcode_size.value,
   };
-  // Solo el texto libre y el contenido de barras, y solo si son cortos
+  // Only the free text and the barcode content, and only if they are short
   if (dom.qr_text.value.length <= MAX_SAVED_TEXT_LENGTH) {
     data.qr_text = dom.qr_text.value;
   }
@@ -268,7 +274,8 @@ function save_state() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch {
-    // Almacenamiento bloqueado o lleno: la página funciona igual, solo que sin recordar
+    // Storage blocked or full: the page works the same, only without
+    // remembering
   }
 }
 
@@ -277,7 +284,8 @@ function schedule_save() {
   save_timer = setTimeout(save_state, 400);
 }
 
-// Cada campo malo se descarta por separado: un dato dañado no impide recuperar los demás
+// Each bad field is discarded on its own: a damaged value does not prevent
+// recovering the others
 function restore_state(stored) {
   const restore_select = (select, value) => {
     if (typeof value === "string" && select_has_value(select, value)) {
@@ -305,7 +313,7 @@ function restore_state(stored) {
 }
 
 // ---------------------------------------------------------------------------
-// Contenido y código
+// Content and code
 // ---------------------------------------------------------------------------
 
 function any_type_field_filled() {
@@ -314,8 +322,9 @@ function any_type_field_filled() {
   );
 }
 
-// El texto que se va a codificar según el tipo de contenido, con su descripción y el nombre base del archivo.
-// Lanza QrError: "empty" si falta lo obligatorio, "invalid_input" si algo no sirve.
+// The text to encode according to the type of content, with its description and
+// the base name of the file. It throws QrError: "empty" if something required
+// is missing, "invalid_input" if something is not valid.
 function read_qr_content() {
   if (state.qr_type === "wifi") {
     const ssid = dom.wifi_ssid.value.trim();
@@ -431,14 +440,15 @@ function make_barcode_result() {
     file_base: `barcode_${type_id}_${file_name_part(model.value)}`,
     target: Number(dom.barcode_size.value),
     notes: model.notes,
-    // Si se calculó el dígito de control, se muestra el valor completo debajo del campo
+    // If the check digit was calculated, the complete value is shown below the
+    // field
     value_hint: model.value !== text ? model.value : "",
     announcement: `Código listo: ${model.type_label} ${model.value}`,
   };
 }
 
 // ---------------------------------------------------------------------------
-// Resultado en pantalla
+// Result on screen
 // ---------------------------------------------------------------------------
 
 function show_empty() {
@@ -452,7 +462,8 @@ function show_empty() {
   set_actions_enabled(false);
 }
 
-// Lo escrito ya no sirve: el último código válido se queda atenuado y sin botones, para que nadie descargue uno viejo
+// What was written is no longer valid: the last valid code stays dimmed and
+// without buttons, so nobody downloads an old one
 function mark_stale() {
   if (!state.current) return;
   dom.result_box.classList.add("is_stale");
@@ -502,7 +513,8 @@ function warn_too_long(error) {
 function handle_error(error) {
   const is_known = error instanceof QrError || error instanceof BarcodeError;
   if (is_known && error.code === "empty") {
-    // Con un tipo de varios campos, si ya empezó a llenarlo se le dice qué falta; si no, no se le avisa de nada
+    // With a type of several fields, if the person already started filling it
+    // in, they are told what is missing; if not, they are told nothing
     if (
       state.tab === "qr" && state.qr_type !== "text" && any_type_field_filled()
     ) {
@@ -525,7 +537,7 @@ function handle_error(error) {
   if (state.tab === "barcode") dom.barcode_value.hidden = true;
 }
 
-// Calcula y dibuja el código de la pestaña activa con lo que haya en los campos
+// Calculates and draws the code of the active tab with what is in the fields
 function refresh() {
   hide_warning();
   if (state.tab === "barcode") dom.barcode_value.hidden = true;
@@ -541,7 +553,7 @@ function schedule_refresh() {
   typing_timer = setTimeout(refresh, TYPING_DELAY_MILLISECONDS);
 }
 
-// Un código de ejemplo, atenuado, mientras no hay nada escrito
+// An example code, dimmed, while nothing is written
 function render_placeholder() {
   const drawing = state.tab === "qr"
     ? build_qr_drawing(encode_qr(EXAMPLE_QR_TEXT, "M").matrix)
@@ -556,7 +568,7 @@ function render_placeholder() {
 }
 
 // ---------------------------------------------------------------------------
-// Pestañas, tipos y campos
+// Tabs, types and fields
 // ---------------------------------------------------------------------------
 
 function select_tab(tab_name) {
@@ -599,7 +611,8 @@ function set_qr_type(type) {
   });
 }
 
-// Las flechas ya cambian de ficha en un grupo de radios; Inicio y Fin se agregan para que sea igual que las pestañas
+// The arrow keys already change the option in a group of radios; Home and End
+// are added so it is the same as the tabs
 function handle_type_keydown(event) {
   if (event.key !== "Home" && event.key !== "End") return;
   event.preventDefault();
@@ -612,7 +625,7 @@ function handle_type_keydown(event) {
   schedule_save();
 }
 
-// Cada tipo de barras tiene su pista, su teclado y su ejemplo
+// Each barcode type has its hint, its keyboard and its example
 function apply_barcode_type() {
   const type = BARCODE_TYPES.find((item) => item.id === dom.barcode_type.value);
   dom.barcode_hint.textContent = type.hint;
@@ -634,7 +647,7 @@ function toggle_password_visibility() {
 }
 
 // ---------------------------------------------------------------------------
-// Descargar, copiar e imprimir
+// Download, copy and print
 // ---------------------------------------------------------------------------
 
 function download_blob(blob, file_name) {
@@ -651,7 +664,8 @@ function download_blob(blob, file_name) {
 function handle_download_svg() {
   const current = state.current;
   if (!current) return;
-  // El archivo lleva tamaño propio (módulos enteros, como el PNG) para que se abra con un tamaño razonable
+  // The file carries its own size (whole modules, like the PNG) so it opens at
+  // a reasonable size
   const svg = drawing_to_svg(current.drawing, {
     label: current.label,
     scale: pixels_per_module(current.drawing, current.target),
@@ -698,7 +712,8 @@ async function handle_copy() {
     if (!navigator.clipboard || typeof ClipboardItem === "undefined") {
       throw new Error("sin portapapeles");
     }
-    // Se entrega la promesa del PNG y no el Blob ya listo: Safari exige que el permiso se pida dentro del toque
+    // The promise of the PNG is given and not the Blob already made: Safari
+    // requires the permission to be asked inside the tap
     await navigator.clipboard.write([
       new ClipboardItem({
         "image/png": drawing_to_png_blob(current.drawing, current.target),
@@ -714,20 +729,21 @@ async function handle_copy() {
   }
 }
 
-// Imprime con una de las dos disposiciones de la hoja de estilos: solo el código ("single") o la hoja de varios ("sheet")
+// Prints with one of the two layouts of the style sheet: only the code
+// ("single") or the sheet of several ("sheet")
 function print_page(mode) {
   document.body.dataset.print = mode;
   globalThis.print();
 }
 
 function print_sheet(kind) {
-  // Un <details> cerrado no se imprime: se abre antes
+  // A closed <details> is not printed: it is opened first
   dom.batches[kind].open = true;
   print_page("sheet");
 }
 
 // ---------------------------------------------------------------------------
-// Varios a la vez
+// Varios a la vez (several at once)
 // ---------------------------------------------------------------------------
 
 function read_batch_lines(kind) {
@@ -754,7 +770,8 @@ function make_paragraph(text, class_name = "") {
   return paragraph;
 }
 
-// Un motivo corto para la etiqueta; el aviso largo de "no cabe" no entra en una etiqueta chica
+// A short reason for the label; the long "does not fit" notice does not fit in
+// a small label
 function short_reason(error) {
   if (error instanceof QrError && error.code === "too_long") {
     return `No cabe con corrección ${error.details.level}.`;
@@ -764,7 +781,7 @@ function short_reason(error) {
     : "No se pudo generar.";
 }
 
-// Dibuja la etiqueta de una línea; si no sirve, una ficha con el motivo
+// Draws the label of a line; if it is not valid, a card with the reason
 function make_batch_item(kind, line) {
   try {
     let drawing;
@@ -811,7 +828,8 @@ function describe_batch_count(total, error_count, ignored) {
   return text;
 }
 
-// Dibuja el lote en tandas, un cuadro entre una y otra, y cancela la tanda anterior si el texto cambió
+// Draws the batch in runs, one frame between each, and cancels the previous run
+// if the text changed
 function render_batch(kind) {
   const run = ++batch_runs[kind].run;
   const { lines, ignored } = read_batch_lines(kind);
@@ -862,7 +880,7 @@ function schedule_batch(kind) {
 }
 
 // ---------------------------------------------------------------------------
-// Eventos
+// Events
 // ---------------------------------------------------------------------------
 
 function handle_input(event) {
@@ -871,7 +889,7 @@ function handle_input(event) {
   schedule_save();
 }
 
-// Selectores, casillas y fichas: cambian al instante, sin esperar
+// Selectors, checkboxes and chips: they change at once, without waiting
 function handle_change(event) {
   const target = event.target;
   if (target.name === "qr_type") set_qr_type(target.value);
@@ -880,7 +898,7 @@ function handle_change(event) {
   clearTimeout(typing_timer);
   refresh();
   schedule_save();
-  // Estas opciones también cambian cómo se dibuja cada etiqueta del lote
+  // These options also change how each label of the batch is drawn
   if (target === dom.qr_level) schedule_batch("qr");
   if (
     [dom.barcode_type, dom.barcode_height, dom.barcode_show_text].includes(
@@ -908,7 +926,7 @@ function setup_events() {
 
   dom.controls.addEventListener("input", handle_input);
   dom.controls.addEventListener("change", handle_change);
-  // Escape en el campo de la clave la vuelve a ocultar
+  // Escape in the password field hides it again
   dom.wifi_password.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && dom.wifi_password.type === "text") {
       toggle_password_visibility();

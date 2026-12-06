@@ -18,10 +18,11 @@
   </script>
 </head>
 <body>
-  <!-- Enlace para saltar directo al contenido con teclado -->
+  <!-- Link to jump straight to the content with the keyboard -->
   <a class="skip_link" href="#main_content">Ir al contenido</a>
 
-  <!-- Fondo animado: solo decoración, detrás de todo y sin recibir toques -->
+  <!-- Animated background: only decoration, behind everything and not
+       receiving touches -->
   <canvas id="scene_canvas" aria-hidden="true"></canvas>
 
   <main id="main_content" class="page">
@@ -33,7 +34,8 @@
         <p class="page_subtitle">Crea el código, descárgalo o imprímelo. Nada sale de tu navegador.</p>
       </header>
 
-      <!-- Qué crear. El valor de data-tab es el nombre de la pestaña en js/main.js -->
+      <!-- What to create. The value of data-tab is the name of the tab in
+           js/main.js -->
       <div class="tabs" role="tablist" aria-label="Qué crear">
         <button id="tab_qr" class="tab" type="button" role="tab" aria-selected="true" aria-controls="panel_qr" data-tab="qr">
           <i class="fa-solid fa-qrcode" aria-hidden="true"></i> QR
@@ -44,7 +46,7 @@
       </div>
 
       <div class="workspace">
-        <!-- ===== Campos y opciones ===== -->
+        <!-- ===== Fields and options ===== -->
         <div class="controls">
           <!-- ===== QR ===== -->
           <section id="panel_qr" class="panel" role="tabpanel" aria-labelledby="tab_qr">
@@ -70,14 +72,14 @@
               </div>
             </fieldset>
 
-            <!-- Texto o enlace -->
+            <!-- Text or link -->
             <div id="fields_text" class="type_fields">
               <label for="qr_text">Texto o enlace</label>
               <textarea id="qr_text" class="text_box" rows="4" spellcheck="false" autocomplete="off" placeholder="Escribe un texto o pega un enlace"></textarea>
               <p id="qr_counter" class="field_hint">0 caracteres</p>
             </div>
 
-            <!-- Wi-Fi: la clave nunca se guarda en el equipo -->
+            <!-- Wi-Fi: the password is never saved on the device -->
             <div id="fields_wifi" class="type_fields" hidden>
               <div class="field">
                 <label for="wifi_ssid">Nombre de la red</label>
@@ -106,7 +108,8 @@
               </label>
             </div>
 
-            <!-- Contacto: los datos de otras personas nunca se guardan en el equipo -->
+            <!-- Contact: the data of other people is never saved on the
+                 device -->
             <div id="fields_contact" class="type_fields" hidden>
               <div class="fields">
                 <div class="field">
@@ -142,7 +145,7 @@
               </div>
             </div>
 
-            <!-- WhatsApp: el número nunca se guarda en el equipo -->
+            <!-- WhatsApp: the number is never saved on the device -->
             <div id="fields_whatsapp" class="type_fields" hidden>
               <div class="fields fields_phone">
                 <div class="field">
@@ -183,7 +186,7 @@
             <p class="field_hint">Una corrección más alta lee mejor un código sucio o dañado, pero lo hace más grande.</p>
           </section>
 
-          <!-- ===== Código de barras ===== -->
+          <!-- ===== Barcode ===== -->
           <section id="panel_barcode" class="panel" role="tabpanel" aria-labelledby="tab_barcode" hidden>
             <div class="field">
               <label for="barcode_type">Tipo de código</label>
@@ -227,7 +230,8 @@
             </div>
           </section>
 
-          <!-- Avisos de lo que falta o sobra; no borran el último código válido -->
+          <!-- Notices of what is missing or extra; they do not erase the
+               last valid code -->
           <div id="form_warning" class="form_warning" role="alert" hidden>
             <p>
               <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
@@ -237,10 +241,11 @@
           </div>
         </div>
 
-        <!-- ===== Resultado ===== -->
+        <!-- ===== Result ===== -->
         <section class="result" aria-labelledby="result_title">
           <h2 id="result_title" class="result_title">Tu código</h2>
-          <!-- El código siempre va sobre blanco: así se puede escanear aunque la página sea oscura -->
+          <!-- The code always goes on white: this way it can be scanned
+               even if the page is dark -->
           <div id="result_box" class="result_box">
             <div id="code_placeholder" class="code_placeholder">
               <div id="placeholder_drawing" class="code_holder" aria-hidden="true"></div>
@@ -282,7 +287,7 @@
         <ul id="batch_grid_qr" class="batch_grid"></ul>
       </details>
 
-      <!-- ===== Varios a la vez: código de barras ===== -->
+      <!-- ===== Varios a la vez: barcode ===== -->
       <details id="batch_barcode" class="batch" hidden>
         <summary>Varios a la vez</summary>
         <div class="batch_form">
@@ -296,7 +301,8 @@
         <ul id="batch_grid_barcode" class="batch_grid"></ul>
       </details>
 
-      <!-- Avisa a lectores de pantalla cuando el código está listo, se copia o se descarga -->
+      <!-- Notifies screen readers when the code is ready, copied or
+           downloaded -->
       <p id="live_status" class="visually_hidden" role="status"></p>
 
       <footer class="copyright">

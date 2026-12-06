@@ -1,10 +1,13 @@
-/* Estilo sobrio: fondo oscuro neutro con un solo acento índigo; el color de atención solo marca los avisos; el foco es ámbar para no confundirse con el acento. El código va siempre sobre blanco. */
+/* Sober style: neutral dark background with a single indigo accent; the
+   attention color only marks notices; the focus is amber so it is not confused
+   with the accent. The code always goes on white. */
 :root {
   --color_background: #0e1024;
   --color_background_glow: #2b2f73;
   --color_card: #171a36;
   --color_card_edge: #2d3262;
-  /* Borde de los controles (campos, listas y botones): más claro que el de la tarjeta para que se distingan bien */
+  /* Border of the controls (fields, lists and buttons): lighter than the card's
+     so they stand out well */
   --color_control_edge: #7c85bd;
   --color_field: #0e1024;
   --color_chip: #222650;
@@ -15,12 +18,12 @@
   --color_on_accent: #0a0c2b;
   --color_focus: #fbbf24;
   --color_error: #fda4af;
-  /* Texto sobre el recuadro blanco del código */
+  /* Text on the white box of the code */
   --color_on_paper: #3a3f73;
   --radius: 16px;
   --font_ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font_code: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", monospace;
-  /* Hace que las listas desplegables y las barras de desplazamiento nativas también salgan oscuras */
+  /* Makes the native drop-down lists and scroll bars also come out dark */
   color-scheme: dark;
 }
 
@@ -32,7 +35,7 @@
   padding: 0;
 }
 
-/* El atributo hidden siempre gana, aunque otra regla defina display */
+/* The hidden attribute always wins, even if another rule defines display */
 [hidden] {
   display: none !important;
 }
@@ -64,7 +67,7 @@ body {
   top: 16px;
 }
 
-/* Texto solo para lectores de pantalla */
+/* Text only for screen readers */
 .visually_hidden {
   position: absolute;
   width: 1px;
@@ -74,7 +77,7 @@ body {
   white-space: nowrap;
 }
 
-/* Lienzo 3D de fondo: decorativo, nunca recibe toques */
+/* 3D background canvas: decorative, it never receives touches */
 #scene_canvas {
   position: fixed;
   inset: 0;
@@ -90,7 +93,8 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;
-  /* La columna nunca pasa del ancho de la pantalla: así, un contenido ancho no estira la página en celular */
+  /* The column never goes past the width of the screen: this way, wide content
+     does not stretch the page on a phone */
   grid-template-columns: minmax(0, 1fr);
   place-items: start center;
   padding: 24px 16px;
@@ -140,7 +144,7 @@ legend {
   overflow-wrap: anywhere;
 }
 
-/* Pestañas: dos del mismo ancho, con el icono junto al nombre */
+/* Tabs: two of the same width, with the icon next to the name */
 .tabs {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -177,8 +181,9 @@ legend {
   background: var(--color_accent);
 }
 
-/* Zona de trabajo. En celular: el código arriba (se queda a la vista mientras se escribe), luego los botones y
-   los campos. En pantallas anchas: campos a la izquierda y código a la derecha. */
+/* Work area. On a phone: the code on top (it stays in view while typing), then
+   the buttons and the fields. On wide screens: fields on the left and code on
+   the right. */
 .workspace {
   display: flex;
   flex-direction: column;
@@ -231,7 +236,7 @@ legend {
   }
 }
 
-/* Campos y opciones */
+/* Fields and options */
 .panel {
   display: grid;
   gap: 14px;
@@ -248,7 +253,8 @@ legend {
   gap: 6px;
 }
 
-/* Las fichas son botones de radio: el círculo se oculta, pero sigue recibiendo el foco y las flechas */
+/* The chips are radio buttons: the circle is hidden, but it still receives the
+   focus and the arrow keys */
 .type_option {
   position: relative;
   margin: 0;
@@ -301,7 +307,7 @@ legend {
   gap: 12px;
 }
 
-/* Indicativo angosto y número ancho */
+/* Narrow country code and wide number */
 .fields_phone {
   grid-template-columns: 110px minmax(0, 1fr);
 }
@@ -321,7 +327,7 @@ select,
   min-height: 48px;
   padding: 10px 14px;
   font: inherit;
-  /* 16px evita que iOS haga zoom al enfocar el campo */
+  /* 16px prevents iOS from zooming when the field is focused */
   font-size: 1rem;
   color: var(--color_text);
   background: var(--color_field);
@@ -382,7 +388,8 @@ input::placeholder {
   color: var(--color_text_muted);
 }
 
-/* Casillas: cada opción mide al menos 48 px de alto para tocarla con el dedo */
+/* Checkboxes: each option is at least 48 px high so it can be tapped with a
+   finger */
 .option {
   display: flex;
   align-items: center;
@@ -401,7 +408,7 @@ input::placeholder {
   cursor: pointer;
 }
 
-/* Botones */
+/* Buttons */
 .button {
   min-height: 48px;
   display: inline-flex;
@@ -468,7 +475,7 @@ input::placeholder {
   gap: 8px;
 }
 
-/* Resultado: el código siempre sobre blanco, con su zona de silencio dentro del dibujo */
+/* Result: the code always on white, with its quiet zone inside the drawing */
 .result_title {
   margin-bottom: 6px;
   font-size: 0.95rem;
@@ -495,7 +502,7 @@ input::placeholder {
   height: auto;
 }
 
-/* El QR es cuadrado: se limita para que no ocupe toda la pantalla */
+/* The QR is square: it is limited so it does not take the whole screen */
 .code_holder[data-kind="qr"] svg {
   max-width: 320px;
   margin-inline: auto;
@@ -519,7 +526,8 @@ input::placeholder {
   max-width: none;
 }
 
-/* Si lo escrito ya no sirve, el último código válido queda atenuado y sin botones */
+/* If what was written is no longer valid, the last valid code stays dimmed and
+   without buttons */
 .result_box.is_stale .code_holder {
   opacity: 0.3;
 }
@@ -545,7 +553,7 @@ input::placeholder {
   gap: 8px;
 }
 
-/* Varios a la vez */
+/* Varios a la vez (several at once) */
 .batch {
   margin-top: 16px;
   border-top: 1px solid var(--color_card_edge);
@@ -617,7 +625,7 @@ input::placeholder {
   color: var(--color_error);
 }
 
-/* Foco siempre visible con teclado */
+/* Focus always visible with the keyboard */
 .tab:focus-visible,
 .button:focus-visible,
 .icon_button:focus-visible,
@@ -635,7 +643,8 @@ select:focus-visible,
   outline-offset: 2px;
 }
 
-/* En celular el título del resultado sobra: el código ya es lo primero que se ve */
+/* On a phone the title of the result is superfluous: the code is already the
+   first thing seen */
 @media (max-width: 759px) {
   .result_title {
     position: absolute;
@@ -655,7 +664,7 @@ select:focus-visible,
   }
 }
 
-/* Pantallas bajas (portátiles, celulares): menos aire */
+/* Short screens (laptops, phones): less air */
 @media (max-height: 880px) {
   .page {
     padding-block: 12px;
@@ -670,7 +679,7 @@ select:focus-visible,
   }
 }
 
-/* Pantallas muy angostas: menos relleno lateral */
+/* Very narrow screens: less side padding */
 @media (max-width: 380px) {
   .page {
     padding-inline: 8px;
@@ -693,7 +702,7 @@ select:focus-visible,
   }
 }
 
-/* Movimiento reducido: sin transiciones */
+/* Reduced motion: no transitions */
 @media (prefers-reduced-motion: reduce) {
   .tab,
   .button,
@@ -707,7 +716,7 @@ select:focus-visible,
   }
 }
 
-/* Derechos de autor: una línea discreta al pie de la tarjeta */
+/* Copyright: a discreet line at the foot of the card */
 .copyright {
   margin-top: 12px;
   font-size: 0.8rem;
@@ -716,8 +725,9 @@ select:focus-visible,
   color: var(--color_text_muted);
 }
 
-/* Impresión. Por defecto sale solo el código; main.js marca body[data-print="sheet"] para imprimir la hoja de
-   "Varios a la vez" y body[data-print="single"] para el código de arriba. */
+/* Printing. By default only the code comes out; main.js sets
+   body[data-print="sheet"] to print the sheet of "Varios a la vez" and
+   body[data-print="single"] for the code on top. */
 @page {
   margin: 1cm;
 }
@@ -783,7 +793,8 @@ select:focus-visible,
     color: #000;
   }
 
-  /* Hoja de "Varios a la vez": solo la rejilla, una etiqueta con borde fino por código */
+  /* Sheet of "Varios a la vez": only the grid, one label with a thin border per
+     code */
   body[data-print="sheet"] .workspace {
     display: none !important;
   }

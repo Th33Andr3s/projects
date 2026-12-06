@@ -1,33 +1,38 @@
-// Dibujo de los códigos: de una matriz QR o de un modelo de barras a un "dibujo" neutro (rectángulos y textos en
-// módulos) y de ahí a SVG (para ver y descargar) o a PNG (con un <canvas>).
+// Drawing of the codes: from a QR matrix or a barcode model to a neutral
+// "drawing" (rectangles and texts in modules) and from there to SVG (to see and
+// download) or to PNG (with a <canvas>).
 //
-// Todo se mide en módulos, la unidad más pequeña del código, y el SVG usa esas mismas medidas como `viewBox`:
-// así el código se ve nítido a cualquier tamaño. Los códigos salen siempre en negro sobre blanco, que es lo que
-// cualquier lector lee a la primera.
+// Everything is measured in modules, the smallest unit of the code, and the SVG
+// uses those same measures as its `viewBox`: this way the code looks sharp at
+// any size. The codes always come out black on white, which is what any reader
+// reads at first try.
 //
-// Un dibujo es { kind, width, height, rects: [{ x, y, width, height }], texts: [{ x, y, text, size }] }.
+// A drawing is { kind, width, height, rects: [{ x, y, width, height }], texts:
+// [{ x, y, text, size }] }.
 
 const QR_QUIET_ZONE = 4;
-// Alto de las barras en módulos según la opción elegida
+// Height of the bars in modules according to the chosen option
 const BARCODE_HEIGHTS = { short: 30, normal: 50, tall: 80 };
 const DEFAULT_BARCODE_HEIGHT = BARCODE_HEIGHTS.normal;
-// Aire arriba y abajo de las barras (el lado lo pone la zona de silencio del código)
+// Air above and below the bars (the side is set by the quiet zone of the code)
 const VERTICAL_PADDING = 4;
 const TEXT_SIZE = 10;
-// En EAN y UPC las guardas bajan hasta el texto, y los dígitos van en esa franja
+// In EAN and UPC the guards go down to the text, and the digits go in that
+// strip
 const GUARD_EXTENSION = 9;
 const EAN_TEXT_BASELINE = 8.5;
-// En los demás tipos el texto va debajo de las barras, con un espacio
+// In the other types the text goes below the bars, with a gap
 const LINE_TEXT_BASELINE = 12;
 const LINE_TEXT_ZONE = 14;
 const SVG_FONT_FAMILY = "ui-monospace,Consolas,'Courier New',monospace";
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 
 // ---------------------------------------------------------------------------
-// De matriz o barras a dibujo
+// From matrix or bars to drawing
 // ---------------------------------------------------------------------------
 
-// QR: un rectángulo por cada tramo seguido de módulos negros de una fila, con 4 módulos de zona de silencio
+// QR: one rectangle for each run of dark modules in a row, with 4 modules of
+// quiet zone
 export function build_qr_drawing(matrix) {
   const size = matrix.length;
   const rects = [];
@@ -51,13 +56,15 @@ export function build_qr_drawing(matrix) {
   return { kind: "qr", width: total, height: total, rects, texts: [] };
 }
 
-// Código de barras: `height` es "short", "normal" o "tall"; `show_text` pone el texto legible debajo
+// Barcode: `height` is "short", "normal" or "tall"; `show_text` puts the
+// readable text below
 export function build_barcode_drawing(
   model,
   { height = "normal", show_text = true } = {},
 ) {
   const bar_height = BARCODE_HEIGHTS[height] ?? DEFAULT_BARCODE_HEIGHT;
-  // Solo EAN y UPC tienen barras que bajan hasta el texto, y su texto va dígito por dígito
+  // Only EAN and UPC have bars that go down to the text, and their text goes
+  // digit by digit
   const is_digit_layout = model.bars.some((bar) => bar.extended);
   const frame = model.frame || 0;
   const text_zone = !show_text
@@ -79,7 +86,7 @@ export function build_barcode_drawing(
     height: bar_height + (bar.extended && show_text ? GUARD_EXTENSION : 0),
   }));
 
-  // Marco portador del ITF-14: cuatro barras alrededor de todo
+  // ITF-14 carrier frame: four bars around everything
   if (frame) {
     rects.push(
       { x: 0, y: 0, width, height: frame },
@@ -119,8 +126,9 @@ function escape_xml(text) {
     .replace(/"/g, "&quot;");
 }
 
-// Texto SVG del dibujo. `label` es la descripción para lectores de pantalla (no debe repetir una clave);
-// `scale` fija el tamaño en píxeles por módulo (para el archivo descargado); sin él, el SVG se adapta al contenedor.
+// SVG text of the drawing. `label` is the description for screen readers (it
+// must not repeat a key); `scale` sets the size in pixels per module (for the
+// downloaded file); without it, the SVG adapts to the container.
 export function drawing_to_svg(drawing, { label = "", scale = 0 } = {}) {
   const path = drawing.rects.map((rect) =>
     `M${rect.x} ${rect.y}h${rect.width}v${rect.height}h${-rect.width}z`
@@ -149,7 +157,8 @@ export function drawing_to_svg(drawing, { label = "", scale = 0 } = {}) {
   );
 }
 
-// Convierte el texto SVG en un elemento listo para insertar en la página, sin usar innerHTML
+// Turns the SVG text into an element ready to insert in the page, without using
+// innerHTML
 export function svg_to_element(svg_text) {
   const parsed = new DOMParser().parseFromString(svg_text, "image/svg+xml");
   if (parsed.querySelector("parsererror")) {
@@ -158,7 +167,8 @@ export function svg_to_element(svg_text) {
   return document.importNode(parsed.documentElement, true);
 }
 
-// Píxeles por módulo para que el dibujo quepa en el ancho pedido, siempre un número entero y al menos 1
+// Pixels per module so the drawing fits in the requested width, always a whole
+// number and at least 1
 export function pixels_per_module(drawing, target_pixels) {
   return Math.max(1, Math.floor(target_pixels / drawing.width));
 }
@@ -167,14 +177,15 @@ export function pixels_per_module(drawing, target_pixels) {
 // PNG
 // ---------------------------------------------------------------------------
 
-// Dibuja el código en un lienzo del ancho pedido. El módulo mide siempre un número entero de píxeles, para que
-// no haya bordes grises que confundan al lector; lo que sobra se reparte como margen blanco alrededor.
+// Draws the code on a canvas of the requested width. The module is always a
+// whole number of pixels, so there are no gray edges that confuse the reader;
+// what is left over is spread as white margin around.
 export function draw_on_canvas(drawing, canvas, target_pixels) {
   const module_pixels = pixels_per_module(drawing, target_pixels);
   const drawn_width = module_pixels * drawing.width;
   const drawn_height = module_pixels * drawing.height;
   canvas.width = Math.max(target_pixels, drawn_width);
-  // El QR es cuadrado y queda centrado; el de barras mide lo justo de alto
+  // The QR is square and stays centered; the barcode is only as tall as needed
   canvas.height = drawing.kind === "qr" ? canvas.width : drawn_height;
   const offset_x = Math.floor((canvas.width - drawn_width) / 2);
   const offset_y = Math.floor((canvas.height - drawn_height) / 2);
@@ -203,7 +214,8 @@ export function draw_on_canvas(drawing, canvas, target_pixels) {
   });
 }
 
-// PNG como Blob. Devuelve una promesa: el portapapeles de Safari exige recibir la promesa y no el Blob ya listo.
+// PNG as a Blob. It returns a promise: the clipboard of Safari requires
+// receiving the promise and not the Blob already made.
 export function drawing_to_png_blob(drawing, target_pixels) {
   return new Promise((resolve, reject) => {
     const canvas = document.createElement("canvas");

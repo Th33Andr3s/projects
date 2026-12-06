@@ -1,13 +1,16 @@
-// Animación de fondo: cubos pequeños que flotan y giran despacio detrás de la tarjeta, se ordenan por un momento
-// en una cuadrícula parecida a un código QR y vuelven a dispersarse. Hacen un leve destello cada vez que se genera
-// un código. Es solo decoración: nunca bloquea ni retrasa nada de lo que hace la persona.
+// Background animation: small cubes that float and turn slowly behind the card,
+// line up for a moment in a grid like a QR code and scatter again. They flash
+// briefly every time a code is generated. It is only decoration: it never
+// blocks or delays anything the person does.
 //
-// Reglas de CLAUDE.md 2.10: bucle con requestAnimationFrame, tope de 30 cuadros por segundo, pixelRatio máximo
-// de 2, se ajusta al tamaño de la ventana, se pausa con la pestaña oculta y, con movimiento reducido, queda
-// como una imagen quieta.
+// Rules of CLAUDE.md 2.10: loop with requestAnimationFrame, limit of 30 frames
+// per second, pixelRatio at most 2, it adjusts to the size of the window, it
+// pauses when the tab is hidden and, with reduced motion, it stays as a still
+// image.
 //
-// Three.js se carga con import() dentro de start_scene, no con un import estático arriba: si la CDN falla o el
-// navegador no tiene WebGL, el generador sigue funcionando igual y este archivo no lo rompe.
+// Three.js is loaded with import() inside start_scene, not with a static import
+// at the top: if the CDN fails or the browser has no WebGL, the generator keeps
+// working the same and this file does not break it.
 
 const MIN_FRAME_MILLISECONDS = 1000 / 30;
 const MAX_DELTA_SECONDS = 0.1;
@@ -16,41 +19,45 @@ const SMALL_SCREEN_WIDTH = 700;
 
 const CAMERA_FOV = 60;
 const CAMERA_Z = 22;
-// Cuánto más grande que la pantalla es la zona donde se dispersan los cubos, y cuánta profundidad tiene
+// How much bigger than the screen the zone where the cubes scatter is, and how
+// deep it is
 const FIELD_MARGIN = 1.1;
 const FIELD_DEPTH = 6;
 
-// La cuadrícula parecida a un QR: tres marcos en las esquinas y módulos sueltos con un reparto fijo
+// The grid like a QR: three frames in the corners and loose modules with a
+// fixed distribution
 const GRID_SIZE = 15;
 const FINDER_SIZE = 5;
 const DATA_DENSITY_SMALL_SCREEN = 0.3;
 const DATA_DENSITY_LARGE_SCREEN = 0.45;
 const GRID_SEED = 20260;
 
-// Un ciclo completo: dispersos, se ordenan, se quedan ordenados un rato y se dispersan otra vez
+// A complete cycle: scattered, they line up, stay lined up for a while and
+// scatter again
 const CYCLE_SECONDS = 24;
 const ASSEMBLE_START = 0.22;
 const ASSEMBLED_START = 0.42;
 const ASSEMBLED_END = 0.62;
 const DISPERSED_AT = 0.82;
-// Cada cubo se retrasa un poco distinto, para que no lleguen todos a la vez
+// Each cube is delayed a little differently, so they do not all arrive at once
 const STAGGER_AMOUNT = 0.45;
 
 const MIN_SCALE = 0.45;
 const MAX_SCALE = 1.1;
-// Velocidad de giro de cada cubo, en radianes por segundo
+// Turning speed of each cube, in radians per second
 const MIN_SPIN = 0.1;
 const MAX_SPIN = 0.4;
-// Los cubos flotan: suben y bajan un poco, sin salir de su sitio
+// The cubes float: they go up and down a little, without leaving their place
 const FLOAT_AMPLITUDE = 0.8;
 const MIN_FLOAT_SPEED = 0.2;
 const MAX_FLOAT_SPEED = 0.5;
-// Cuánto del tamaño de una celda ocupa el cubo ya ordenado
+// How much of the size of a cell the cube takes once lined up
 const CELL_FILL = 0.82;
 
 const CUBE_COLOR = 0x818cf8;
 const BASE_OPACITY = 0.42;
-// Destello: sube a 1 al generar un código y se apaga solo, más rápido cuanto mayor es este número
+// Flash: it goes up to 1 when a code is generated and fades by itself, faster
+// the bigger this number is
 const FLASH_DECAY_PER_SECOND = 3;
 const FLASH_OPACITY = 0.3;
 const FLASH_GROWTH = 0.25;
@@ -59,7 +66,8 @@ const FLASH_WHITENING = 0.6;
 let scene_state = null;
 let is_started = false;
 
-// Prepara la escena en el lienzo dado. Si algo falla, no pasa nada: la página se ve y funciona sin el fondo.
+// Prepares the scene on the given canvas. If something fails, nothing happens:
+// the page looks and works fine without the background.
 export async function start_scene(canvas) {
   if (is_started || !canvas) return;
   is_started = true;
@@ -71,17 +79,20 @@ export async function start_scene(canvas) {
   }
 }
 
-// Destello breve de los cubos. Sin escena o con movimiento reducido no hace nada.
+// Brief flash of the cubes. Without a scene or with reduced motion it does
+// nothing.
 export function flash_scene() {
   if (scene_state) scene_state.flash();
 }
 
-// Math.random solo da la variedad de adorno de los cubos: nada de lo que se genera depende de él
+// Math.random only gives the decorative variety of the cubes: nothing that is
+// generated depends on it
 function random_between(minimum, maximum) {
   return minimum + Math.random() * (maximum - minimum);
 }
 
-// Generador pseudoaleatorio con semilla: la cuadrícula sale igual cada vez que se abre la página
+// Seeded pseudo-random generator: the grid comes out the same every time the
+// page is opened
 function make_seeded_random(seed) {
   let state = seed;
   return () => {
@@ -92,7 +103,8 @@ function make_seeded_random(seed) {
   };
 }
 
-// Las celdas oscuras de la cuadrícula: coordenadas (columna, fila) con el centro de la cuadrícula en (0, 0)
+// The dark cells of the grid: coordinates (column, row) with the center of the
+// grid at (0, 0)
 function make_grid_cells(density) {
   const random = make_seeded_random(GRID_SEED);
   const cells = [];
@@ -114,7 +126,7 @@ function make_grid_cells(density) {
         row < y + FINDER_SIZE
       );
       if (corner) {
-        // Marco de 5x5 con un punto en el centro
+        // 5x5 frame with a dot in the center
         const local_x = column - corner[0];
         const local_y = row - corner[1];
         const on_ring = local_x === 0 || local_y === 0 ||
@@ -136,7 +148,7 @@ function smoothstep(value) {
   return clamped * clamped * (3 - 2 * clamped);
 }
 
-// Qué tan ordenado está el conjunto en este instante: 0 = disperso, 1 = formando la cuadrícula
+// How lined up the set is at this instant: 0 = scattered, 1 = forming the grid
 function assembled_amount(time) {
   const phase = (time % CYCLE_SECONDS) / CYCLE_SECONDS;
   if (phase < ASSEMBLE_START) return 0;
@@ -155,7 +167,7 @@ function build_scene(THREE, canvas) {
     "(prefers-reduced-motion: reduce)",
   );
 
-  // Los cubos son formas de colores suaves: no necesitan suavizado de bordes.
+  // The cubes are shapes of soft colors: they do not need edge smoothing.
   const renderer = new THREE.WebGLRenderer({
     canvas,
     alpha: true,
@@ -180,7 +192,7 @@ function build_scene(THREE, canvas) {
     depthWrite: false,
     blending: THREE.AdditiveBlending,
   });
-  // Un solo InstancedMesh: todos los cubos se dibujan de una vez
+  // A single InstancedMesh: all the cubes are drawn at once
   const mesh = new THREE.InstancedMesh(
     new THREE.BoxGeometry(1, 1, 1),
     material,
@@ -213,7 +225,7 @@ function build_scene(THREE, canvas) {
   let half_width = 1;
   let half_height = 1;
   let size_factor = 1;
-  // Dónde se arma la cuadrícula y qué tan grande es cada celda
+  // Where the grid is built and how big each cell is
   let grid_center_x = 0;
   let grid_center_y = 0;
   let cell_size = 1;
@@ -227,7 +239,7 @@ function build_scene(THREE, canvas) {
     const amount = assembled_amount(time);
 
     cubes.forEach((cube, index) => {
-      // Cada cubo llega a la cuadrícula en su propio momento
+      // Each cube reaches the grid at its own moment
       const arrival = smoothstep(
         amount * (1 + STAGGER_AMOUNT) - cube.stagger * STAGGER_AMOUNT,
       );
@@ -244,7 +256,7 @@ function build_scene(THREE, canvas) {
         scattered_y + (target_y - scattered_y) * arrival,
         scattered_z * (1 - arrival),
       );
-      // Girando mientras está suelto y quieto al ordenarse
+      // Turning while loose and still when lined up
       const spin_left = 1 - arrival;
       dummy.rotation.set(
         (cube.start_x + cube.spin_x * time * float_factor) * spin_left,
@@ -278,14 +290,16 @@ function build_scene(THREE, canvas) {
     renderer.render(scene, camera);
   }
 
-  // Con movimiento reducido se dibuja un solo cuadro quieto, con los cubos dispersos.
+  // With reduced motion a single still frame is drawn, with the cubes
+  // scattered.
   function render_once() {
     render_frame(1.5, 0);
   }
 
   function frame(now) {
     frame_id = requestAnimationFrame(frame);
-    // Se salta el cuadro si todavía no toca: así la animación corre a 30 cuadros por segundo como máximo.
+    // The frame is skipped if it is not time yet: this way the animation runs
+    // at 30 frames per second at most.
     const interval = now - last_render_time;
     if (interval < MIN_FRAME_MILLISECONDS - 2) return;
     last_render_time = now;
@@ -315,15 +329,17 @@ function build_scene(THREE, canvas) {
     half_height = Math.tan((CAMERA_FOV * Math.PI) / 360) * CAMERA_Z *
       FIELD_MARGIN;
     half_width = half_height * camera.aspect;
-    // En pantallas estrechas los cubos sueltos se achican en proporción, para que no tapen todo el fondo
+    // On narrow screens the loose cubes shrink in proportion, so they do not
+    // cover the whole background
     size_factor = Math.min(1, camera.aspect);
     if (camera.aspect > 1.1) {
-      // Pantalla ancha: la cuadrícula se arma a un lado, donde no la tapa la tarjeta
+      // Wide screen: the grid is built on one side, where the card does not
+      // cover it
       grid_center_x = half_width * 0.66;
       grid_center_y = half_height * 0.1;
       cell_size = (half_height * 1.1) / GRID_SIZE;
     } else {
-      // Pantalla angosta: se arma arriba
+      // Narrow screen: it is built at the top
       grid_center_x = 0;
       grid_center_y = half_height * 0.5;
       cell_size = Math.min(
@@ -331,11 +347,13 @@ function build_scene(THREE, canvas) {
         (half_height * 0.7) / GRID_SIZE,
       );
     }
-    // Si el bucle no está corriendo (movimiento reducido), se redibuja una vez con el nuevo tamaño.
+    // If the loop is not running (reduced motion), it is drawn once more with
+    // the new size.
     if (!frame_id) render_once();
   }
 
-  // Si el navegador pierde el contexto gráfico (memoria, cambio de tarjeta), se pausa y se retoma al volver.
+  // If the browser loses the graphics context (memory, graphics card change),
+  // it pauses and resumes when it comes back.
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
     stop_loop();
@@ -346,7 +364,7 @@ function build_scene(THREE, canvas) {
   });
 
   globalThis.addEventListener("resize", resize);
-  // Pausa al ocultar la pestaña para no gastar batería.
+  // Pauses when the tab is hidden to avoid wasting battery.
   document.addEventListener(
     "visibilitychange",
     () => (document.hidden ? stop_loop() : start_loop()),

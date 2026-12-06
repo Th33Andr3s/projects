@@ -1,24 +1,28 @@
-// Codificador de códigos QR (modelo 2, ISO/IEC 18004), escrito a mano: CLAUDE.md 2.2 no permite librerías extra.
-// Son funciones puras que no tocan la pantalla, para poder probarlas con valores conocidos.
+// QR code encoder (model 2, ISO/IEC 18004), written by hand: CLAUDE.md 2.2 does
+// not allow extra libraries. These are pure functions that do not touch the
+// screen, so they can be tested with known values.
 //
-// Recorrido: texto -> modo (numérico, alfanumérico o bytes) -> versión más chica que alcance -> palabras de datos
-// -> bloques con corrección Reed-Solomon -> matriz con patrones fijos -> mejor de las 8 máscaras -> matriz final.
-// La salida es una matriz de booleanos: true = módulo negro.
+// Path: text -> mode (numeric, alphanumeric or bytes) -> smallest version that
+// fits -> data codewords -> blocks with Reed-Solomon correction -> matrix with
+// fixed patterns -> best of the 8 masks -> final matrix. The output is a matrix
+// of booleans: true = dark module.
 //
-// Al final del archivo están los constructores de contenido (Wi-Fi, contacto y WhatsApp): arman el texto que
-// luego se codifica igual que cualquier otro.
+// At the end of the file are the content builders (Wi-Fi, contact and
+// WhatsApp): they build the text that is then encoded like any other.
 
 export const ERROR_LEVELS = ["L", "M", "Q", "H"];
 
 const MIN_VERSION = 1;
 const MAX_VERSION = 40;
 
-// Índice de cada nivel en las tablas de abajo
+// Index of each level in the tables below
 const LEVEL_INDEX = { L: 0, M: 1, Q: 2, H: 3 };
-// Los dos bits del nivel dentro de la información de formato (no siguen el orden L, M, Q, H)
+// The two bits of the level inside the format information (they do not follow
+// the order L, M, Q, H)
 const FORMAT_LEVEL_BITS = { L: 1, M: 0, Q: 3, H: 2 };
 
-// Palabras de corrección por bloque, por nivel y versión (el índice 0 de cada fila no se usa)
+// Error-correction codewords per block, by level and version (index 0 of
+// each row is not used)
 // deno-fmt-ignore
 const ECC_CODEWORDS_PER_BLOCK = [
   [-1, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24, 26, 30, 22, 24, 28, 30, 28, 28, 28, 28, 30, 30, 26, 28, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
@@ -27,7 +31,7 @@ const ECC_CODEWORDS_PER_BLOCK = [
   [-1, 17, 28, 22, 16, 22, 28, 26, 26, 24, 28, 24, 28, 22, 24, 24, 30, 28, 28, 26, 28, 30, 24, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30],
 ];
 
-// Cantidad de bloques de corrección, por nivel y versión
+// Number of error-correction blocks, by level and version
 // deno-fmt-ignore
 const BLOCK_COUNTS = [
   [-1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 6, 6, 6, 6, 7, 8, 8, 9, 9, 10, 12, 12, 12, 13, 14, 15, 16, 17, 18, 19, 19, 20, 21, 22, 24, 25],
@@ -36,7 +40,8 @@ const BLOCK_COUNTS = [
   [-1, 1, 1, 2, 4, 4, 4, 5, 6, 8, 8, 11, 11, 16, 16, 18, 16, 19, 21, 25, 25, 25, 34, 30, 32, 35, 37, 40, 42, 45, 48, 51, 54, 57, 60, 63, 66, 70, 74, 77, 81],
 ];
 
-// Los 45 caracteres del modo alfanumérico: el valor de cada uno es su posición
+// The 45 characters of the alphanumeric mode: the value of each one is its
+// position
 const ALPHANUMERIC_CHARACTERS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:";
 
 const MODE_NUMERIC = "numeric";
@@ -48,23 +53,26 @@ const MODE_INDICATORS = {
   [MODE_BYTE]: 0b0100,
 };
 
-// Palabras de relleno que se alternan hasta llenar los datos
+// Padding codewords that alternate until the data is filled
 const PAD_BYTES = [0xec, 0x11];
 
-// Penalizaciones de las cuatro reglas de la máscara
+// Penalties of the four mask rules
 const PENALTY_RUN = 3;
 const PENALTY_BLOCK = 3;
 const PENALTY_FINDER_LIKE = 40;
 const PENALTY_BALANCE = 10;
 const MIN_RUN_LENGTH = 5;
-// Patrón parecido al de búsqueda (1:1:3:1:1) con cuatro módulos claros a un lado, en los dos sentidos
+// Pattern like the finder one (1:1:3:1:1) with four light modules on one side,
+// in both directions
 const FINDER_LIKE_PATTERNS = [
   [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0],
   [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1],
 ];
 
-// Error propio del codificador: `code` dice qué pasó para que la pantalla elija el aviso.
-//   empty: no hay nada que codificar · too_long: no cabe · invalid_input: un campo no sirve
+// Own error of the encoder: `code` says what happened so the screen can
+// choose the notice.
+// empty: there is nothing to encode · too_long: it does not fit ·
+// invalid_input: a field is not valid
 export class QrError extends Error {
   constructor(code, message, details = {}) {
     super(message);
@@ -75,14 +83,15 @@ export class QrError extends Error {
 }
 
 // ---------------------------------------------------------------------------
-// Modo, versión y capacidad
+// Mode, version and capacity
 // ---------------------------------------------------------------------------
 
 export function utf8_bytes(text) {
   return Array.from(new TextEncoder().encode(text));
 }
 
-// El modo más compacto en el que cabe todo el texto. Sin ECI: los lectores actuales asumen UTF-8.
+// The most compact mode in which all the text fits. No ECI: current readers
+// assume UTF-8.
 export function detect_mode(text) {
   if (/^[0-9]+$/.test(text)) return MODE_NUMERIC;
   if (
@@ -92,11 +101,12 @@ export function detect_mode(text) {
 }
 
 function count_characters(text, mode) {
-  // En modo bytes el contador cuenta bytes UTF-8; en los otros dos, caracteres (todos ASCII)
+  // In bytes mode the counter counts UTF-8 bytes; in the other two, characters
+  // (all ASCII)
   return mode === MODE_BYTE ? utf8_bytes(text).length : text.length;
 }
 
-// Cuántos bits ocupa el contador de caracteres: crece con la versión
+// How many bits the character counter takes: it grows with the version
 function count_bit_length(mode, version) {
   const sizes = {
     [MODE_NUMERIC]: [10, 12, 14],
@@ -117,7 +127,7 @@ function payload_bit_length(mode, count) {
   return count * 8;
 }
 
-// Módulos que quedan para datos y corrección una vez descontados los patrones fijos
+// Modules left for data and correction once the fixed patterns are discounted
 function raw_data_modules(version) {
   let modules = (16 * version + 128) * version + 64;
   if (version >= 2) {
@@ -134,7 +144,8 @@ export function data_codeword_count(version, level) {
     ECC_CODEWORDS_PER_BLOCK[index][version] * BLOCK_COUNTS[index][version];
 }
 
-// La versión más chica en la que caben `count` caracteres en ese modo y nivel; 0 si no cabe en ninguna
+// The smallest version in which `count` characters fit in that mode and level;
+// 0 if it fits in none
 export function find_version(mode, count, level) {
   for (let version = MIN_VERSION; version <= MAX_VERSION; version++) {
     const needed_bits = 4 + count_bit_length(mode, version) +
@@ -144,7 +155,7 @@ export function find_version(mode, count, level) {
   return 0;
 }
 
-// Cuántos caracteres caben como máximo en esa versión, modo y nivel
+// How many characters fit at most in that version, mode and level
 export function max_characters(version, level, mode) {
   const available_bits = data_codeword_count(version, level) * 8 - 4 -
     count_bit_length(mode, version);
@@ -160,7 +171,8 @@ export function max_characters(version, level, mode) {
   return Math.floor(available_bits / 8);
 }
 
-// El nivel más alto, por debajo del pedido, en el que sí cabe el texto; null si en ninguno
+// The highest level, below the requested one, in which the text does fit; null
+// if in none
 export function fitting_level(text, level) {
   const mode = detect_mode(text);
   const count = count_characters(text, mode);
@@ -173,7 +185,7 @@ export function fitting_level(text, level) {
 }
 
 // ---------------------------------------------------------------------------
-// Palabras de datos
+// Data codewords
 // ---------------------------------------------------------------------------
 
 function append_bits(bits, value, length) {
@@ -214,7 +226,7 @@ export function build_data_codewords(text, mode, version, level) {
   }
 
   const capacity_bits = data_codeword_count(version, level) * 8;
-  // Terminador de hasta 4 ceros, luego ceros hasta completar el byte
+  // Terminator of up to 4 zeros, then zeros until the byte is complete
   append_bits(bits, 0, Math.min(4, capacity_bits - bits.length));
   while (bits.length % 8 !== 0) bits.push(0);
 
@@ -222,7 +234,7 @@ export function build_data_codewords(text, mode, version, level) {
   for (let index = 0; index < bits.length; index += 8) {
     codewords.push(parseInt(bits.slice(index, index + 8).join(""), 2));
   }
-  // Relleno alternado hasta llenar todas las palabras de datos
+  // Alternating padding until all the data codewords are filled
   for (let pad = 0; codewords.length < capacity_bits / 8; pad++) {
     codewords.push(PAD_BYTES[pad % 2]);
   }
@@ -230,10 +242,10 @@ export function build_data_codewords(text, mode, version, level) {
 }
 
 // ---------------------------------------------------------------------------
-// Corrección de errores Reed-Solomon en GF(256)
+// Reed-Solomon error correction in GF(256)
 // ---------------------------------------------------------------------------
 
-// Multiplicación en GF(256) con el polinomio reductor 0x11D, bit a bit
+// Multiplication in GF(256) with the reducing polynomial 0x11D, bit by bit
 export function gf_multiply(left, right) {
   let product = 0;
   for (let bit = 7; bit >= 0; bit--) {
@@ -245,7 +257,8 @@ export function gf_multiply(left, right) {
 
 const generator_cache = new Map();
 
-// Polinomio generador del grado dado, de mayor a menor potencia y empezando por 1: producto de (x - 2^i)
+// Generator polynomial of the given degree, from highest to lowest power and
+// starting with 1: product of (x - 2^i)
 export function reed_solomon_generator(degree) {
   if (generator_cache.has(degree)) return generator_cache.get(degree);
   let generator = [1];
@@ -263,7 +276,8 @@ export function reed_solomon_generator(degree) {
   return generator;
 }
 
-// Las palabras de corrección de un bloque: el resto de dividir los datos por el generador
+// The correction codewords of a block: the remainder of dividing the data by
+// the generator
 export function reed_solomon_remainder(data, degree) {
   const generator = reed_solomon_generator(degree);
   const remainder = new Array(degree).fill(0);
@@ -277,7 +291,8 @@ export function reed_solomon_remainder(data, degree) {
   return remainder;
 }
 
-// Parte los datos en bloques, calcula la corrección de cada uno e intercala todo como manda el estándar
+// Splits the data into blocks, computes the correction of each one and
+// interleaves everything as the standard says
 export function add_error_correction(data, version, level) {
   const index = LEVEL_INDEX[level];
   const block_count = BLOCK_COUNTS[index][version];
@@ -289,7 +304,7 @@ export function add_error_correction(data, version, level) {
   const blocks = [];
   let offset = 0;
   for (let block = 0; block < block_count; block++) {
-    // Los primeros bloques son cortos; los últimos llevan una palabra de datos más
+    // The first blocks are short; the last ones carry one more data codeword
     const data_length = short_block_length - ecc_length +
       (block < short_block_count ? 0 : 1);
     const block_data = data.slice(offset, offset + data_length);
@@ -314,7 +329,7 @@ export function add_error_correction(data, version, level) {
 }
 
 // ---------------------------------------------------------------------------
-// Matriz
+// Matrix
 // ---------------------------------------------------------------------------
 
 function make_grid(size, value) {
@@ -325,7 +340,8 @@ function get_bit(value, index) {
   return ((value >>> index) & 1) !== 0;
 }
 
-// Posiciones de los patrones de alineación (el mismo valor sirve de fila y de columna)
+// Positions of the alignment patterns (the same value serves as row and as
+// column)
 export function get_alignment_positions(version) {
   if (version === 1) return [];
   const count = Math.floor(version / 7) + 2;
@@ -341,7 +357,8 @@ export function get_alignment_positions(version) {
   return positions;
 }
 
-// Los 15 bits de formato: nivel y máscara, con su código BCH, y enmascarados con 0x5412
+// The 15 format bits: level and mask, with their BCH code, and masked with
+// 0x5412
 export function format_bits_for(level, mask) {
   const data = (FORMAT_LEVEL_BITS[level] << 3) | mask;
   let remainder = data;
@@ -351,7 +368,7 @@ export function format_bits_for(level, mask) {
   return ((data << 10) | remainder) ^ 0x5412;
 }
 
-// Los 18 bits de versión (solo versiones 7 o más), con su código BCH
+// The 18 version bits (only versions 7 or more), with their BCH code
 export function version_bits_for(version) {
   let remainder = version;
   for (let step = 0; step < 12; step++) {
@@ -372,7 +389,7 @@ function draw_finder_pattern(grid, center_x, center_y) {
       const y = center_y + delta_y;
       if (x < 0 || y < 0 || x >= grid.size || y >= grid.size) continue;
       const distance = Math.max(Math.abs(delta_x), Math.abs(delta_y));
-      // Anillos: negro (centro 3x3), claro, negro, y separador claro alrededor
+      // Rings: dark (3x3 center), light, dark, and a light separator around
       set_function_module(grid, x, y, distance !== 2 && distance !== 4);
     }
   }
@@ -394,7 +411,7 @@ function draw_alignment_pattern(grid, center_x, center_y) {
 function draw_format_bits(grid, level, mask) {
   const bits = format_bits_for(level, mask);
   const size = grid.size;
-  // Primera copia, alrededor del patrón de búsqueda de arriba a la izquierda
+  // First copy, around the finder pattern at the top left
   for (let index = 0; index <= 5; index++) {
     set_function_module(grid, 8, index, get_bit(bits, index));
   }
@@ -404,14 +421,14 @@ function draw_format_bits(grid, level, mask) {
   for (let index = 9; index < 15; index++) {
     set_function_module(grid, 14 - index, 8, get_bit(bits, index));
   }
-  // Segunda copia, repartida entre los otros dos patrones de búsqueda
+  // Second copy, split between the other two finder patterns
   for (let index = 0; index < 8; index++) {
     set_function_module(grid, size - 1 - index, 8, get_bit(bits, index));
   }
   for (let index = 8; index < 15; index++) {
     set_function_module(grid, 8, size - 15 + index, get_bit(bits, index));
   }
-  // El módulo oscuro fijo
+  // The fixed dark module
   set_function_module(grid, 8, size - 8, true);
 }
 
@@ -427,7 +444,8 @@ function draw_version_bits(grid, version) {
   }
 }
 
-// Todo lo que no son datos: búsqueda, sincronía, alineación, formato (con una máscara cualquiera) y versión
+// Everything that is not data: finder, timing, alignment, format (with any
+// mask) and version
 function build_function_grid(version) {
   const size = version * 4 + 17;
   const grid = {
@@ -448,25 +466,27 @@ function build_function_grid(version) {
   const last = positions.length - 1;
   positions.forEach((x, column) => {
     positions.forEach((y, row) => {
-      // Los tres que caerían encima de un patrón de búsqueda no se dibujan
+      // The three that would fall on top of a finder pattern are not drawn
       const overlaps_finder = (column === 0 && row === 0) ||
         (column === 0 && row === last) || (column === last && row === 0);
       if (!overlaps_finder) draw_alignment_pattern(grid, x, y);
     });
   });
 
-  // Reserva el lugar del formato (la máscara real se escribe después) y escribe la versión
+  // Reserves the place of the format (the real mask is written later) and
+  // writes the version
   draw_format_bits(grid, "L", 0);
   draw_version_bits(grid, version);
   return grid;
 }
 
-// Coloca los bits en zigzag, de dos en dos columnas de derecha a izquierda, saltando lo que ya está ocupado
+// Places the bits in a zigzag, two columns at a time from right to left,
+// skipping what is already taken
 function place_codewords(grid, codewords) {
   const size = grid.size;
   let bit_index = 0;
   for (let right = size - 1; right >= 1; right -= 2) {
-    // La columna 6 es la línea de sincronía vertical: se salta
+    // Column 6 is the vertical timing line: it is skipped
     if (right === 6) right = 5;
     for (let step = 0; step < size; step++) {
       for (let offset = 0; offset < 2; offset++) {
@@ -534,7 +554,7 @@ function line_finder_like_count(line) {
   return count;
 }
 
-// Puntaje de una matriz según las cuatro reglas del estándar: menos es mejor
+// Score of a matrix according to the four rules of the standard: less is better
 export function penalty_score(modules) {
   const size = modules.length;
   let penalty = 0;
@@ -548,7 +568,7 @@ export function penalty_score(modules) {
     penalty += line_finder_like_count(line) * PENALTY_FINDER_LIKE;
   });
 
-  // Bloques de 2x2 del mismo color
+  // 2x2 blocks of the same color
   for (let y = 0; y < size - 1; y++) {
     for (let x = 0; x < size - 1; x++) {
       const color = modules[y][x];
@@ -559,7 +579,7 @@ export function penalty_score(modules) {
     }
   }
 
-  // Proporción de negros: cada 5 % que se aleja del 50 % suma 10
+  // Proportion of dark modules: every 5 % away from 50 % adds 10
   const dark_count = modules.reduce(
     (total, row) => total + row.filter(Boolean).length,
     0,
@@ -575,11 +595,12 @@ export function penalty_score(modules) {
 }
 
 // ---------------------------------------------------------------------------
-// Entrada principal
+// Main entry
 // ---------------------------------------------------------------------------
 
-// Codifica un texto. Devuelve { matrix, size, version, level, mode, mask, bytes, characters }.
-// Lanza QrError: "empty" si no hay texto, "too_long" si no cabe con ese nivel de corrección.
+// Encodes a text. It returns { matrix, size, version, level, mode, mask, bytes,
+// characters }. It throws QrError: "empty" if there is no text, "too_long" if
+// it does not fit with that correction level.
 export function encode_qr(text, level = "M") {
   if (!ERROR_LEVELS.includes(level)) {
     throw new QrError("invalid_input", "Nivel de corrección desconocido.");
@@ -607,7 +628,8 @@ export function encode_qr(text, level = "M") {
   const base = build_function_grid(version);
   place_codewords(base, codewords);
 
-  // Se prueban las 8 máscaras y se queda la de menor penalización (la de menor número si empatan)
+  // The 8 masks are tried and the one with the lowest penalty is kept (the
+  // lowest number if they tie)
   let best = null;
   for (let mask = 0; mask < 8; mask++) {
     const candidate = {
@@ -636,22 +658,24 @@ export function encode_qr(text, level = "M") {
 }
 
 // ---------------------------------------------------------------------------
-// Constructores de contenido: cada uno arma el texto que se codifica.
-// Lanzan QrError("empty") si falta lo obligatorio y QrError("invalid_input") si algo no sirve.
+// Content builders: each one builds the text that is encoded.
+// They throw QrError("empty") if something required is missing and
+// QrError("invalid_input") if something is not valid.
 // ---------------------------------------------------------------------------
 
 const WIFI_SECURITIES = { WPA: "WPA", WEP: "WEP", nopass: "nopass" };
 const WHATSAPP_MIN_DIGITS = 7;
 const WHATSAPP_MAX_DIGITS = 15;
 
-// Escapa lo que el formato Wi-Fi usa como separador: \ ; , : y las comillas
+// Escapes what the Wi-Fi format uses as a separator: \ ; , : and the quotes
 function escape_wifi_value(value) {
   const escaped = value.replace(/[\\;,:"]/g, (character) => `\\${character}`);
-  // Un valor que solo tiene dígitos hexadecimales se podría tomar por hexadecimal: entre comillas se lee tal cual
+  // A value that has only hexadecimal digits could be taken as hexadecimal:
+  // between quotes it is read as it is
   return /^[0-9a-fA-F]+$/.test(value) ? `"${escaped}"` : escaped;
 }
 
-// Red Wi-Fi: WIFI:T:WPA;S:nombre;P:clave;H:true;;
+// Wi-Fi network: WIFI:T:WPA;S:nombre;P:clave;H:true;;
 export function build_wifi_text({ ssid, password, security, hidden }) {
   const network_name = (ssid || "").trim();
   if (!network_name) throw new QrError("empty", "Escribe el nombre de la red.");
@@ -672,7 +696,8 @@ export function build_wifi_text({ ssid, password, security, hidden }) {
   return `${text};`;
 }
 
-// En una vCard se escapan la barra, la coma, el punto y coma y los saltos de línea
+// In a vCard the backslash, the comma, the semicolon and the line breaks are
+// escaped
 function escape_vcard_value(value) {
   return value.replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(
     /,/g,
@@ -680,7 +705,7 @@ function escape_vcard_value(value) {
   ).replace(/;/g, "\\;");
 }
 
-// Contacto en formato vCard 3.0, que leen todos los teléfonos
+// Contact in vCard 3.0 format, which all phones read
 export function build_contact_text(
   { first_name, last_name, phone, email, company, job_title, website },
 ) {
@@ -719,16 +744,17 @@ export function build_contact_text(
   }
   if (phone_text) lines.push(`TEL;TYPE=CELL:${phone_text}`);
   if (email_text) lines.push(`EMAIL:${email_text}`);
-  // Una dirección web no se escapa: es un URI, no un texto
+  // A web address is not escaped: it is a URI, not a text
   if ((website || "").trim()) lines.push(`URL:${website.trim()}`);
   lines.push("END:VCARD");
   return lines.join("\r\n");
 }
 
-// Chat de WhatsApp: https://wa.me/<indicativo><número>?text=<mensaje>
+// WhatsApp chat: https://wa.me/<indicativo><número>?text=<mensaje>
 export function build_whatsapp_text({ country_code, number, message }) {
   const country_digits = (country_code || "").replace(/\D/g, "");
-  // Los ceros al inicio del número local no van: el indicativo ya identifica el país
+  // Leading zeros of the local number are left out: the country code already
+  // identifies the country
   const number_digits = (number || "").replace(/\D/g, "").replace(/^0+/, "");
   if (!number_digits) {
     throw new QrError("empty", "Escribe el número de WhatsApp.");

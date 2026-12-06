@@ -1,21 +1,29 @@
-// Codificadores de códigos de barras: Code 128, EAN-13, EAN-8, UPC-A, Code 39 e ITF-14, escritos a mano
-// (CLAUDE.md 2.2 no permite librerías extra). Son funciones puras que no tocan la pantalla.
+// Barcode encoders: Code 128, EAN-13, EAN-8, UPC-A, Code 39 and ITF-14,
+// written by hand (CLAUDE.md 2.2 does not allow extra libraries). They are
+// pure functions that do not touch the screen.
 //
-// Cada codificador devuelve un modelo con las barras en "módulos" (el ancho de la barra más fina), la zona de
-// silencio que pide el estándar y el texto legible con su posición. Dibujarlo es trabajo de code_renderer.js.
+// Each encoder returns a model with the bars in "modules" (the width of the
+// thinnest bar), the quiet zone the standard asks for and the readable text
+// with its position. Drawing it is the job of code_renderer.js.
 //
-// Modelo devuelto por encode_barcode:
-//   type, type_label   qué tipo es
-//   value              lo que de verdad se codificó (con el dígito de control ya puesto)
-//   notes              avisos que no impiden dibujar (por ejemplo: "se pasó a mayúsculas")
-//   quiet_left/right   zona de silencio en módulos
-//   width              ancho del símbolo en módulos, sin zona de silencio
-//   bars               [{ x, width, extended }]; extended = barra que baja hasta el texto (guardas de EAN y UPC)
-//   labels             [{ text, center }] con el centro en módulos desde el inicio del símbolo
-//   frame              grosor en módulos del marco portador (solo ITF-14), 0 en los demás
+// Model returned by encode_barcode:
+// type, type_label   which type it is
+// value              what was really encoded (with the check digit
+//                    already added)
+// notes              notices that do not prevent drawing (for example:
+//                    "se pasó a mayúsculas")
+// quiet_left/right   quiet zone in modules
+// width              width of the symbol in modules, without quiet zone
+// bars               [{ x, width, extended }]; extended = a bar that goes
+//                    down to the text (guards of EAN and UPC)
+// labels             [{ text, center }] with the center in modules from the
+//                    start of the symbol
+// frame              thickness in modules of the carrier frame (ITF-14
+//                    only), 0 in the others
 
 export class BarcodeError extends Error {
-  // code: "empty" si no hay nada escrito, "invalid_input" si lo escrito no sirve
+  // code: "empty" if nothing is written, "invalid_input" if what is written is
+  // not valid
   constructor(code, message) {
     super(message);
     this.name = "BarcodeError";
@@ -25,7 +33,7 @@ export class BarcodeError extends Error {
 
 const MAX_TEXT_LENGTH = 80;
 
-// Lo que la pantalla necesita saber de cada tipo
+// What the screen needs to know about each type
 export const BARCODE_TYPES = [
   {
     id: "code128",
@@ -82,10 +90,11 @@ export const BARCODE_TYPES = [
 ];
 
 // ---------------------------------------------------------------------------
-// Utilidades comunes
+// Common utilities
 // ---------------------------------------------------------------------------
 
-// Dígito de control de GS1: el dígito de más a la derecha pesa 3, el siguiente 1, y así alternando
+// GS1 check digit: the rightmost digit weighs 3, the next one 1, and so on
+// alternating
 export function calculate_check_digit(digits) {
   let sum = 0;
   for (let index = 0; index < digits.length; index++) {
@@ -95,7 +104,8 @@ export function calculate_check_digit(digits) {
   return (10 - (sum % 10)) % 10;
 }
 
-// Convierte una lista de anchos que alternan barra, espacio, barra... (empezando en barra) en barras con posición
+// Turns a list of widths that alternate bar, space, bar... (starting with a
+// bar) into bars with a position
 function widths_to_bars(widths) {
   const bars = [];
   let position = 0;
@@ -106,7 +116,8 @@ function widths_to_bars(widths) {
   return { bars, width: position };
 }
 
-// Convierte una cadena de 0 y 1 (un carácter por módulo) en barras; `extended_ranges` marca las que bajan hasta el texto
+// Turns a string of 0 and 1 (one character per module) into bars;
+// `extended_ranges` marks the ones that go down to the text
 function modules_to_bars(modules, extended_ranges) {
   const bars = [];
   let start = -1;
@@ -124,7 +135,8 @@ function modules_to_bars(modules, extended_ranges) {
   return bars;
 }
 
-// Valida y normaliza un texto de solo dígitos. Con `length - 1` dígitos calcula el de control; con `length` lo comprueba.
+// Validates and normalizes a text of only digits. With `length - 1` digits it
+// computes the check digit; with `length` it verifies it.
 function complete_digits(text, length, name) {
   const digits = text.replace(/\s/g, "");
   if (!digits) {
@@ -160,10 +172,11 @@ function complete_digits(text, length, name) {
 }
 
 // ---------------------------------------------------------------------------
-// EAN-13, EAN-8 y UPC-A
+// EAN-13, EAN-8 and UPC-A
 // ---------------------------------------------------------------------------
 
-// Dígitos en el lado izquierdo (juego L) y su paridad; el derecho (R) es el complemento y el juego G es R al revés
+// Digits on the left side (set L) and their parity; the right one (R) is the
+// complement and the set G is R reversed
 const EAN_L_PATTERNS = [
   "0001101",
   "0011001",
@@ -182,7 +195,8 @@ const EAN_R_PATTERNS = EAN_L_PATTERNS.map((pattern) =>
 const EAN_G_PATTERNS = EAN_R_PATTERNS.map((pattern) =>
   [...pattern].reverse().join("")
 );
-// El primer dígito del EAN-13 no se dibuja: decide qué juego (L o G) usa cada uno de los seis de la izquierda
+// The first digit of the EAN-13 is not drawn: it decides which set (L or G)
+// each of the six on the left uses
 const EAN13_PARITY = [
   "LLLLLL",
   "LLGLGG",
@@ -243,12 +257,13 @@ function encode_ean13(text) {
 
 function encode_upca(text) {
   const digits = complete_digits(text, 12, "UPC-A");
-  // Un UPC-A es un EAN-13 con un 0 delante: los seis de la izquierda van todos en el juego L
+  // A UPC-A is an EAN-13 with a 0 in front: the six on the left all go in set L
   const left = side_modules(digits.slice(0, 6), "LLLLLL");
   const right = side_modules(digits.slice(6), "RRRRRR");
   const modules = EAN_START_GUARD + left + EAN_MIDDLE_GUARD + right +
     EAN_END_GUARD;
-  // El primer y el último dígito van fuera de las guardas y sus barras también bajan hasta el texto
+  // The first and the last digit go outside the guards and their bars also go
+  // down to the text
   const labels = [{ text: digits[0], center: -5 }];
   for (let index = 0; index < 5; index++) {
     labels.push({
@@ -300,7 +315,8 @@ function encode_ean8(text) {
 // Code 128
 // ---------------------------------------------------------------------------
 
-// Ancho de las 6 barras y espacios de cada valor 0..105 y la parada (106, de 7 elementos)
+// Widths of the 6 bars and spaces of each value 0..105 and the stop (106,
+// of 7 elements)
 // deno-fmt-ignore
 const CODE128_PATTERNS = [
   "212222", "222122", "222221", "121223", "121322", "131222", "122213", "122312", "132212", "221213",
@@ -327,21 +343,24 @@ function is_digit_pair(text, index) {
     /[0-9]/.test(text[index + 1]);
 }
 
-// Elige entre el juego B (un carácter por símbolo) y el C (dos dígitos por símbolo) lo que dé menos símbolos.
-// Programación dinámica: costo mínimo de llegar a cada posición estando en cada juego. El juego A no se usa:
-// solo sirve para caracteres de control, que no se admiten, y todo lo imprimible cabe en B y C.
+// Chooses between set B (one character per symbol) and set C (two digits per
+// symbol) whichever gives fewer symbols. Dynamic programming: minimum cost of
+// reaching each position while in each set. Set A is not used: it only serves
+// for control characters, which are not accepted, and everything printable fits
+// in B and C.
 export function code128_values(text) {
   const length = text.length;
   const INFINITY = Number.MAX_SAFE_INTEGER;
-  // cost[i][set]: símbolos usados para dejar escritos los primeros i caracteres terminando en ese juego (0 = B, 1 = C)
+  // cost[i][set]: symbols used to leave the first i characters written ending
+  // in that set (0 = B, 1 = C)
   const cost = Array.from({ length: length + 1 }, () => [INFINITY, INFINITY]);
   const previous = Array.from({ length: length + 1 }, () => [null, null]);
 
-  cost[0][0] = 1; // símbolo de inicio B
-  if (is_digit_pair(text, 0)) cost[0][1] = 1; // símbolo de inicio C
+  cost[0][0] = 1; // start symbol B
+  if (is_digit_pair(text, 0)) cost[0][1] = 1; // start symbol C
 
   for (let index = 0; index <= length; index++) {
-    // Cambiar de juego en esta posición cuesta un símbolo
+    // Switching sets at this position costs one symbol
     if (cost[index][0] + 1 < cost[index][1]) {
       cost[index][1] = cost[index][0] + 1;
       previous[index][1] = { index, set: 0, kind: "switch" };
@@ -361,7 +380,8 @@ export function code128_values(text) {
     }
   }
 
-  // Se retrocede desde el final, prefiriendo terminar en B si empatan, y se arma la lista de valores
+  // It walks back from the end, preferring to end in B if they tie, and builds
+  // the list of values
   let set = cost[length][0] <= cost[length][1] ? 0 : 1;
   let index = length;
   const steps = [];
@@ -386,7 +406,7 @@ export function code128_values(text) {
   return values;
 }
 
-// Dígito de control: (inicio + suma de posición * valor) módulo 103
+// Check digit: (start + sum of position * value) modulo 103
 export function code128_checksum(values) {
   let sum = values[0];
   for (let index = 1; index < values.length; index++) {
@@ -435,7 +455,8 @@ function encode_code128(text) {
 // Code 39
 // ---------------------------------------------------------------------------
 
-// Nueve elementos por carácter, de barra y espacio alternados: n = fino, w = ancho (tres de cada nueve son anchos)
+// Nine elements per character, alternating bar and space: n = narrow, w = wide
+// (three of each nine are wide)
 const CODE39_PATTERNS = {
   "0": "nnnwwnwnn",
   "1": "wnnwnnnnw",
@@ -482,7 +503,7 @@ const CODE39_PATTERNS = {
   "+": "nwnnnwnwn",
   "%": "nnnwnwnwn",
 };
-// Proporción entre el elemento ancho y el fino (el estándar admite de 2 a 3)
+// Ratio between the wide and the narrow element (the standard allows 2 to 3)
 const CODE39_WIDE = 3;
 const CODE39_GAP = 1;
 
@@ -533,7 +554,7 @@ function encode_code39(text) {
 // ITF-14
 // ---------------------------------------------------------------------------
 
-// Cinco elementos por dígito, dos de ellos anchos
+// Five elements per digit, two of them wide
 const ITF_PATTERNS = [
   "nnwwn",
   "wnnnw",
@@ -551,9 +572,11 @@ const ITF_FRAME = 5;
 
 function encode_itf14(text) {
   const digits = complete_digits(text, 14, "ITF-14");
-  const widths = [1, 1, 1, 1]; // inicio: cuatro módulos finos, barra y espacio alternados
+  // start: four narrow modules, alternating bar and space
+  const widths = [1, 1, 1, 1];
   for (let index = 0; index < 14; index += 2) {
-    // Un par de dígitos va entrelazado: el primero dibuja las barras y el segundo los espacios
+    // A pair of digits is interleaved: the first draws the bars and the second
+    // the spaces
     const bar_pattern = ITF_PATTERNS[Number(digits[index])];
     const space_pattern = ITF_PATTERNS[Number(digits[index + 1])];
     for (let element = 0; element < 5; element++) {
@@ -561,7 +584,8 @@ function encode_itf14(text) {
       widths.push(space_pattern[element] === "w" ? ITF_WIDE : 1);
     }
   }
-  widths.push(ITF_WIDE, 1, 1); // parada: barra ancha, espacio fino, barra fina
+  // stop: wide bar, narrow space, narrow bar
+  widths.push(ITF_WIDE, 1, 1);
   const { bars, width } = widths_to_bars(widths);
   return {
     value: digits,
@@ -575,7 +599,7 @@ function encode_itf14(text) {
 }
 
 // ---------------------------------------------------------------------------
-// Entrada principal
+// Main entry
 // ---------------------------------------------------------------------------
 
 const ENCODERS = {
@@ -587,7 +611,8 @@ const ENCODERS = {
   itf14: encode_itf14,
 };
 
-// Codifica un texto con el tipo dado. Lanza BarcodeError si está vacío o no sirve para ese tipo.
+// Encodes a text with the given type. It throws BarcodeError if it is empty or
+// not valid for that type.
 export function encode_barcode(type_id, text) {
   const type = BARCODE_TYPES.find((item) => item.id === type_id);
   if (!type) {
