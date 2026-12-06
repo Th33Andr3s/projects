@@ -1,12 +1,15 @@
-// Formateadores de código: la limpieza común de espacios, la detección del lenguaje y el formateador de CSS. Son
-// funciones puras: reciben texto y opciones y devuelven texto, sin tocar la pantalla, para poder probarlas con valores
-// conocidos (ver docs/03-arquitectura.md, sección 4.6).
+// Code formatters: the common whitespace cleaning, the language detection and
+// the CSS formatter. They are pure functions: they receive text and options and
+// return text, without touching the screen, so they can be tested with known
+// values (see docs/03-arquitectura.md, section 4.6).
 //
-// Regla de oro: un formateador nunca cambia el contenido, solo los espacios. Por eso el CSS se recorre con un
-// tokenizador que trata las cadenas y los comentarios como bloques intocables, en vez de hacerle reemplazos al texto.
+// Golden rule: a formatter never changes the content, only the whitespace. That
+// is why the CSS is walked with a tokenizer that treats strings and comments as
+// untouchable blocks, instead of doing replacements on the text.
 //
-// Cada formateador recibe (texto, { mode, indent }) y devuelve { text, warning }, donde warning es null o
-// { line, message } con la línea del texto de entrada donde está el problema (contada desde 1).
+// Each formatter receives (text, { mode, indent }) and returns { text, warning
+// }, where warning is null or { line, message } with the line of the input text
+// where the problem is (counted from 1).
 
 const MAX_INDENT_DEPTH = 40;
 const SQL_FIRST_WORDS = new Set([
@@ -26,11 +29,12 @@ function normalize_newlines(text) {
 }
 
 // ---------------------------------------------------------------------------
-// Limpieza común (arquitectura 4.1)
+// Common cleaning (architecture 4.1)
 // ---------------------------------------------------------------------------
 
-// Saltos de línea a \n, sin espacios ni tabulaciones al final de cada línea (la sangría del inicio no se toca), nunca
-// más de una línea en blanco seguida y sin líneas en blanco al principio ni al final
+// Line breaks to \n, no spaces or tabs at the end of each line (the indentation
+// at the start is not touched), never more than one blank line in a row and no
+// blank lines at the start or at the end
 function clean_text(text) {
   const lines = normalize_newlines(text)
     .split("\n")
@@ -46,8 +50,9 @@ function clean_text(text) {
   return kept.join("\n");
 }
 
-// Texto cualquiera: la limpieza común y las tabulaciones del inicio de línea pasan a la sangría elegida. Si la
-// sangría elegida es la tabulación, no se tocan los espacios: no hay forma de saber cuántos hacen una tabulación.
+// Any text: the common cleaning, and the tabs at the start of a line become the
+// chosen indentation. If the chosen indentation is the tab, the spaces are not
+// touched: there is no way to know how many make a tab.
 function format_text(text, { indent }) {
   const cleaned = clean_text(text);
   const text_result = indent === "\t"
@@ -57,7 +62,7 @@ function format_text(text, { indent }) {
 }
 
 // ---------------------------------------------------------------------------
-// Detección del lenguaje (arquitectura 4.5)
+// Language detection (architecture 4.5)
 // ---------------------------------------------------------------------------
 
 function strip_leading_comments(text) {
@@ -70,9 +75,10 @@ function strip_leading_comments(text) {
   }
 }
 
-// ¿Lo que hay antes de la primera llave parece el selector de una regla de CSS? Una arroba lo es (@media, @font-face);
-// si no, no puede haber "=" fuera de corchetes ni paréntesis que no sean de una pseudoclase (:not(…)), porque eso es
-// código de programación (x = {…}, function f() {…}).
+// Does what comes before the first brace look like the selector of a CSS rule?
+// An at-sign does (@media, @font-face); if not, there can be no "=" outside
+// brackets nor parentheses that are not from a pseudo-class (:not(…)), because
+// that is programming code (x = {…}, function f() {…}).
 function looks_like_css_head(head) {
   const trimmed = head.trim();
   if (trimmed === "") return false;
@@ -88,7 +94,7 @@ function looks_like_css_head(head) {
   );
 }
 
-// Devuelve "html", "sql", "css" o "text"
+// Returns "html", "sql", "css" or "text"
 export function detect_language(text) {
   const trimmed = text.trim();
   if (trimmed.startsWith("<") && trimmed.includes(">")) return "html";
@@ -98,8 +104,9 @@ export function detect_language(text) {
     return "sql";
   }
 
-  // La llave de cierre no se exige: un CSS al que le falta (o que se está escribiendo) debe seguir detectándose como CSS
-  // para que el aviso de la llave sin cerrar pueda aparecer
+  // The closing brace is not required: a CSS that lacks it (or that is being
+  // written) must still be detected as CSS so the warning about the unclosed
+  // brace can appear
   const open_index = trimmed.indexOf("{");
   if (open_index !== -1) {
     const head = strip_leading_comments(trimmed.slice(0, open_index));
@@ -112,17 +119,20 @@ export function detect_language(text) {
 }
 
 // ---------------------------------------------------------------------------
-// CSS (arquitectura 4.2)
+// CSS (architecture 4.2)
 // ---------------------------------------------------------------------------
 
-// Una sentencia (un selector, una declaración…) se guarda como segmentos: el texto, con los espacios ya reducidos a uno,
-// y las partes intocables ("raw"): cadenas, comentarios y url( sin comillas ). Así lo que va entre comillas jamás se toca.
+// A statement (a selector, a declaration…) is kept as segments: the text, with
+// the spaces already reduced to one, and the untouchable parts ("raw"):
+// strings, comments and url( without quotes ). This way what is between quotes
+// is never touched.
 function render(segments) {
   return segments.map((segment) => segment.value).join("").trim();
 }
 
-// Recorre el CSS y devuelve la lista de elementos (aperturas de bloque, cierres, declaraciones, sentencias de arroba y
-// comentarios sueltos) y los avisos que encontró
+// Walks the CSS and returns the list of elements (block openings, closings,
+// declarations, at-rule statements and loose comments) and the warnings it
+// found
 function scan_css(source) {
   const text = normalize_newlines(source);
   const length = text.length;
@@ -141,7 +151,7 @@ function scan_css(source) {
   }
 
   function add_space() {
-    // Los espacios al principio de una sentencia se descartan
+    // The spaces at the start of a statement are discarded
     if (current.length || text_buffer) space_pending = true;
   }
 
@@ -261,7 +271,8 @@ function scan_css(source) {
       /^url\(/i.test(text.slice(position, position + 4)) &&
       !/[\w-]$/.test(text_buffer)
     ) {
-      // url( sin comillas: su contenido puede llevar ; y : (los datos incrustados), así que se copia entero hasta el )
+      // url( without quotes: its content can carry ; and : (embedded data), so
+      // it is copied whole up to the )
       let inner = position + 4;
       while (inner < length && /\s/.test(text[inner])) inner += 1;
       if (text[inner] === '"' || text[inner] === "'") {
@@ -283,7 +294,8 @@ function scan_css(source) {
 
   finish_statement();
   if (open_lines.length) {
-    // La llave que falta es casi siempre la de la primera regla que se quedó abierta: lo demás quedó dentro de ella
+    // The missing brace is almost always that of the first rule that was left
+    // open: the rest ended up inside it
     warnings.push({
       line: open_lines[0],
       message: `hay una llave sin cerrar desde la línea ${open_lines[0]}`,
@@ -293,7 +305,8 @@ function scan_css(source) {
   return { items, warnings };
 }
 
-// Parte una sentencia en las comas que no están dentro de paréntesis ni corchetes (rgb(0, 0, 0) y [a="x,y"] no se parten)
+// Splits a statement at the commas that are not inside parentheses or brackets
+// (rgb(0, 0, 0) and [a="x,y"] are not split)
 function split_top_level_commas(segments) {
   const parts = [[]];
   let depth = 0;
@@ -325,8 +338,8 @@ function split_top_level_commas(segments) {
   return parts;
 }
 
-// Parte una declaración en propiedad y valor por los primeros dos puntos que no están dentro de paréntesis.
-// Devuelve null si no los tiene.
+// Splits a declaration into property and value at the first colon that is not
+// inside parentheses. It returns null if it has none.
 function split_declaration(segments) {
   let depth = 0;
   for (
@@ -372,10 +385,12 @@ function is_at_rule(segments) {
 function write_formatted_css(items, indent) {
   const lines = [];
   let depth = 0;
-  // Qué se escribió justo antes: decide dónde va una línea en blanco (entre reglas, no entre declaraciones)
+  // What was written just before: it decides where a blank line goes (between
+  // rules, not between declarations)
   let last = "start";
-  // A partir de MAX_INDENT_DEPTH niveles la sangría deja de crecer: ningún CSS real anida tanto, y sin este tope un texto
-  // con miles de llaves seguidas llenaría la memoria de espacios
+  // From MAX_INDENT_DEPTH levels on, the indentation stops growing: no real CSS
+  // nests that deep, and without this limit a text with thousands of braces in
+  // a row would fill the memory with spaces
   const pad = () => indent.repeat(Math.min(depth, MAX_INDENT_DEPTH));
 
   items.forEach((item) => {
@@ -383,7 +398,8 @@ function write_formatted_css(items, indent) {
       if (last === "close" || last === "statement" || last === "declaration") {
         lines.push("");
       }
-      // Los selectores separados por coma van uno por línea; el encabezado de una arroba (@media…) va en una sola
+      // Selectors separated by a comma go one per line; the heading of an
+      // at-rule (@media…) goes on a single line
       const parts = is_at_rule(item.segments)
         ? [item.segments]
         : split_top_level_commas(item.segments);
@@ -415,7 +431,8 @@ function write_formatted_css(items, indent) {
   return clean_text(lines.join("\n"));
 }
 
-// Quita los espacios de alrededor de las comas y dentro de los paréntesis, solo en el texto y no en lo intocable
+// Removes the spaces around the commas and inside the parentheses, only in the
+// text and not in the untouchable parts
 function tighten(segments) {
   return segments.map((
     segment,
@@ -427,7 +444,8 @@ function tighten(segments) {
 }
 
 function write_minified_css(items) {
-  // Se arma en una lista y no en un solo texto: quitar el último ; de un texto enorme lo copiaría entero en cada bloque
+  // It is built in a list and not in a single text: removing the last ; of a
+  // huge text would copy it whole in each block
   const pieces = [];
   items.forEach((item) => {
     if (item.kind === "open") {
@@ -437,7 +455,7 @@ function write_minified_css(items) {
         }{`,
       );
     } else if (item.kind === "close") {
-      // El último ; de un bloque sobra
+      // The last ; of a block is superfluous
       const last = pieces.length - 1;
       if (last >= 0 && pieces[last].endsWith(";")) {
         pieces[last] = pieces[last].slice(0, -1);
@@ -455,7 +473,7 @@ function write_minified_css(items) {
     } else if (item.kind === "statement") {
       pieces.push(`${render(tighten(item.segments))};`);
     } else if (item.value.startsWith("/*!")) {
-      // Los comentarios que empiezan por /*! son avisos de licencia y se conservan
+      // Comments that start with /*! are license notices and are kept
       pieces.push(item.value);
     }
   });
@@ -464,7 +482,8 @@ function write_minified_css(items) {
 
 function format_css(text, { mode, indent }) {
   const { items, warnings } = scan_css(text);
-  // Si hay varios avisos se muestra el de la línea más temprana: es donde empezó el problema
+  // If there are several warnings, the one on the earliest line is shown: that
+  // is where the problem started
   const warning = warnings.length
     ? warnings.reduce((
       first,
@@ -480,10 +499,10 @@ function format_css(text, { mode, indent }) {
 }
 
 // ---------------------------------------------------------------------------
-// HTML (arquitectura 4.3)
+// HTML (architecture 4.3)
 // ---------------------------------------------------------------------------
 
-// Etiquetas que ocupan su propia línea
+// Tags that take their own line
 const HTML_BLOCK = new Set([
   "html",
   "head",
@@ -544,7 +563,7 @@ const HTML_BLOCK = new Set([
   "style",
   "base",
 ]);
-// Etiquetas que se quedan en la línea con su texto
+// Tags that stay on the line with their text
 const HTML_INLINE = new Set([
   "a",
   "span",
@@ -569,7 +588,7 @@ const HTML_INLINE = new Set([
   "s",
   "input",
 ]);
-// Etiquetas vacías: no tienen contenido ni etiqueta de cierre
+// Void tags: they have no content and no closing tag
 const HTML_VOID = new Set([
   "area",
   "base",
@@ -586,9 +605,11 @@ const HTML_VOID = new Set([
   "track",
   "wbr",
 ]);
-// Etiquetas cuyo contenido se copia tal cual hasta su cierre, sin tocar una sola letra
+// Tags whose content is copied as it is up to their closing, without touching a
+// single letter
 const HTML_RAW = new Set(["pre", "textarea", "script", "style"]);
-// Etiquetas a las que el HTML permite no ponerles el cierre: no se avisa si faltan
+// Tags for which HTML allows leaving out the closing: no warning if it is
+// missing
 const HTML_OPTIONAL_END = new Set([
   "p",
   "li",
@@ -608,7 +629,8 @@ const HTML_OPTIONAL_END = new Set([
   "body",
   "html",
 ]);
-// Lo que cierra el navegador por su cuenta al abrir una etiqueta: la clave es la que se abre, el valor, las que cierra
+// What the browser closes by itself when a tag is opened: the key is the one
+// that is opened, the value, the ones it closes
 const HTML_AUTO_CLOSE = {
   li: ["li"],
   dt: ["dt", "dd"],
@@ -618,7 +640,7 @@ const HTML_AUTO_CLOSE = {
   th: ["td", "th"],
   option: ["option"],
 };
-// Las etiquetas que cierran un <p> abierto al abrirse
+// The tags that close an open <p> when they are opened
 const HTML_CLOSES_PARAGRAPH = new Set([
   "address",
   "article",
@@ -647,7 +669,8 @@ const HTML_CLOSES_PARAGRAPH = new Set([
   "ul",
 ]);
 
-// Recorre el HTML y arma el árbol: elementos con sus hijos, texto, comentarios, declaraciones y los avisos
+// Walks the HTML and builds the tree: elements with their children, text,
+// comments, declarations and the warnings
 function parse_html(source) {
   const text = normalize_newlines(source);
   const length = text.length;
@@ -667,7 +690,8 @@ function parse_html(source) {
     ) line += 1;
   }
 
-  // ¿La etiqueta es lo primero que hay en su línea? Decide si una etiqueta desconocida es de bloque
+  // Is the tag the first thing on its line? It decides whether an unknown tag
+  // is a block one
   function starts_line(offset) {
     return text.slice(text.lastIndexOf("\n", offset - 1) + 1, offset).trim() ===
       "";
@@ -708,7 +732,8 @@ function parse_html(source) {
       top().children.push({ type: "stray", value: raw });
       return;
     }
-    // Un cierre que no coincide con la última abierta cierra las intermedias, como hace el navegador
+    // A closing that does not match the last opened one closes the ones in
+    // between, as the browser does
     stack[match].close_raw = raw;
     stack.length = match;
   }
@@ -802,7 +827,8 @@ function parse_html(source) {
         const element = open_element(name, raw, tag_start);
         position = end + 1;
         if (HTML_RAW.has(name) && !element.is_void) {
-          // Todo hasta el cierre se copia sin tocar: el elemento entero pasa a ser un bloque de texto intocable
+          // Everything up to the closing is copied untouched: the whole element
+          // becomes an untouchable block of text
           stack.pop();
           top().children.pop();
           const close = new RegExp(`</${name}[\\s>]`, "gi");
@@ -829,13 +855,14 @@ function parse_html(source) {
         } else count_lines(raw);
       }
     } else {
-      // Un < suelto (a < b) es texto
+      // A loose < (a < b) is text
       push_text("<");
       position = tag_start + 1;
     }
   }
 
-  // Lo que quedó abierto: se avisa de la primera etiqueta (la de más afuera) a la que el HTML no permite faltarle el cierre
+  // What was left open: the warning is about the first tag (the outermost one)
+  // for which HTML does not allow a missing closing
   const unclosed = stack.slice(1).find((element) =>
     !HTML_OPTIONAL_END.has(element.name)
   );
@@ -853,8 +880,9 @@ function is_whitespace_text(node) {
   return node.type === "text" && node.value.trim() === "";
 }
 
-// ¿Esta etiqueta va en su propia línea? Las conocidas, según su lista; las desconocidas (componentes, SVG interno) van
-// en su línea si ya estaban solas en la suya en el original, y junto a su texto si no
+// Does this tag go on its own line? The known ones, according to their list;
+// the unknown ones (components, inner SVG) go on their own line if they were
+// already alone on theirs in the original, and next to their text if not
 function is_block_element(node) {
   if (HTML_BLOCK.has(node.name)) return true;
   if (HTML_INLINE.has(node.name)) return false;
@@ -863,8 +891,9 @@ function is_block_element(node) {
 
 const block_level_cache = new WeakMap();
 
-// ¿El nodo rompe el hilo de una línea? Los comentarios, las declaraciones y los textos intocables sí; un elemento, si es
-// de bloque o si lleva algo de bloque adentro
+// Does the node break the thread of a line? Comments, declarations and
+// untouchable texts do; an element does if it is a block one or if it carries
+// something block-level inside
 function is_block_level(node) {
   if (node.type === "text") return false;
   if (node.type !== "element") return true;
@@ -877,8 +906,9 @@ function is_block_level(node) {
   return block_level_cache.get(node);
 }
 
-// Las líneas de una tanda de nodos de línea (texto y etiquetas de línea). El texto conserva sus saltos de línea
-// (cada línea recortada de los espacios de los bordes); lo demás se queda donde estaba.
+// The lines of a batch of inline nodes (text and inline tags). The text keeps
+// its line breaks (each line trimmed of the spaces at its edges); the rest
+// stays where it was.
 function html_run_lines(nodes) {
   const lines = [];
   let current = "";
@@ -929,7 +959,8 @@ function write_formatted_html(nodes, indent) {
     out.push(text === "" ? "" : pad(depth) + text);
   }
 
-  // Un texto intocable (comentario, pre, script…): solo se sangra su primera línea
+  // An untouchable text (comment, pre, script…): only its first line is
+  // indented
   function push_verbatim(depth, value) {
     const [first, ...rest] = value.split("\n");
     push(depth, first);
@@ -967,7 +998,7 @@ function write_formatted_html(nodes, indent) {
     function flush_run() {
       if (run.length === 0) return;
       if (run.every(is_whitespace_text)) {
-        // Una línea en blanco entre bloques se conserva, una sola
+        // A blank line between blocks is kept, a single one
         if (run.map((node) => node.value).join("").split("\n").length > 2) {
           pending_blank = true;
         }
@@ -996,14 +1027,16 @@ function write_formatted_html(nodes, indent) {
   return out.join("\n");
 }
 
-// Los comentarios condicionales (<!--[if IE]>) tienen efecto, así que no se quitan al minificar
+// Conditional comments (<!--[if IE]>) have an effect, so they are not removed
+// when minifying
 function is_kept_comment(value) {
   return value.startsWith("<!--[if") || value.startsWith("<!--<!");
 }
 
 function write_minified_html(nodes) {
-  // Entre etiquetas de bloque los espacios y los saltos de línea no se ven y se quitan; entre las de línea, donde sí
-  // separan palabras, se reducen a un espacio
+  // Between block tags the spaces and line breaks are not seen and are removed;
+  // between inline ones, where they do separate words, they are reduced to a
+  // single space
   function render_list(list, container_is_block) {
     return list
       .map((node, index) => {
@@ -1054,10 +1087,11 @@ function format_html(text, { mode, indent }) {
 }
 
 // ---------------------------------------------------------------------------
-// SQL (arquitectura 4.4)
+// SQL (architecture 4.4)
 // ---------------------------------------------------------------------------
 
-// Palabras clave que pasan a mayúscula si la casilla está marcada. Los nombres de tablas y columnas nunca se tocan.
+// Keywords that become uppercase if the checkbox is checked. The names of
+// tables and columns are never touched.
 const SQL_KEYWORDS = new Set([
   "SELECT",
   "FROM",
@@ -1128,9 +1162,11 @@ const SQL_KEYWORDS = new Set([
   "RETURNING",
   "FOR",
 ]);
-// Estas también son nombres de funciones: solo son palabra clave si van seguidas de un paréntesis, para no tocar una columna que se llame `count`
+// These are also names of functions: they are keywords only if followed by a
+// parenthesis, so a column called `count` is not touched
 const SQL_FUNCTIONS = new Set(["COUNT", "SUM", "AVG", "MIN", "MAX"]);
-// Después de estas palabras un paréntesis lleva espacio (`IN (1, 2)`); después de un nombre no (`COUNT(*)`)
+// After these words a parenthesis takes a space (`IN (1, 2)`); after a name it
+// does not (`COUNT(*)`)
 const SQL_SPACE_BEFORE_PAREN = new Set([
   "IN",
   "NOT",
@@ -1166,7 +1202,8 @@ const SQL_SPACE_BEFORE_PAREN = new Set([
   "UPDATE",
   "WITH",
 ]);
-// Si una de estas palabras va antes de un + o un -, ese signo es de un número (`WHERE x = -1`) y no una resta
+// If one of these words comes before a + or a -, that sign belongs to a number
+// (`WHERE x = -1`) and is not a subtraction
 const SQL_BEFORE_UNARY = new Set([
   "SELECT",
   "WHERE",
@@ -1204,7 +1241,8 @@ const SQL_OPERATORS = [
   ">>",
   "&&",
 ];
-// Palabras con las que empieza una línea nueva (la sentencia se parte por ellas), de la más larga a la más corta
+// Words that start a new line (the statement is split at them), from the
+// longest to the shortest
 const SQL_CLAUSE_PHRASES = [
   ["GROUP", "BY"],
   ["ORDER", "BY"],
@@ -1243,7 +1281,8 @@ const SQL_WORD = /[\p{L}\p{N}_$@#?]+/uy;
 const SQL_NUMBER = /\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?[\p{L}\p{N}_$]*/uy;
 const SQL_PARAMETER = /:[\p{L}\p{N}_]+/uy;
 
-// Parte el SQL en piezas: palabras, cadenas, identificadores entre comillas, comentarios, signos y paréntesis
+// Splits the SQL into pieces: words, strings, quoted identifiers, comments,
+// signs and parentheses
 function tokenize_sql(text) {
   const tokens = [];
   const warnings = [];
@@ -1273,7 +1312,8 @@ function tokenize_sql(text) {
     ) line += 1;
   }
 
-  // Cadena o identificador entre comillas; la comilla doble repetida es una comilla dentro del texto
+  // A quoted string or identifier; a repeated double quote is a quote inside
+  // the text
   function scan_quoted(quote) {
     let index = position + 1;
     while (index < length) {
@@ -1386,7 +1426,7 @@ function tokenize_sql(text) {
   return { tokens, warnings };
 }
 
-// Arma el árbol: cada paréntesis es un grupo con sus hijos adentro
+// Builds the tree: each parenthesis is a group with its children inside
 function parse_sql(source) {
   const { tokens, warnings } = tokenize_sql(normalize_newlines(source));
   const root = { children: [] };
@@ -1436,7 +1476,8 @@ function is_sql_subquery(node) {
     ["SELECT", "WITH"].includes(first.value.toUpperCase());
 }
 
-// La palabra tal como sale: en mayúscula si es palabra clave y la casilla está marcada. Un nombre con punto (`t.key`) no se toca.
+// The word as it comes out: uppercase if it is a keyword and the checkbox is
+// checked. A name with a dot (`t.key`) is not touched.
 function sql_word_text(node, before, after, context) {
   if (!context.uppercase) return node.value;
   const upper = node.value.toUpperCase();
@@ -1476,7 +1517,8 @@ function sql_new_line(ind) {
   return { ind, text: "", comment_end: false };
 }
 
-// Pega texto al final de las líneas; si la última termina en un comentario de línea, va en una línea nueva para no quedar comentado
+// Appends text at the end of the lines; if the last one ends in a line comment,
+// it goes on a new line so it does not end up commented out
 function sql_append(lines, text) {
   const last = lines[lines.length - 1];
   if (last.comment_end) lines.push({ ind: last.ind, text, comment_end: false });
@@ -1490,7 +1532,7 @@ function sql_shift(lines, amount) {
   return lines.map((line) => ({ ...line, ind: line.ind + amount }));
 }
 
-// El texto va delante de la primera línea ("FROM " + "t")
+// The text goes in front of the first line ("FROM " + "t")
 function sql_prefix(lines, prefix) {
   const first = lines[0];
   return [{
@@ -1499,8 +1541,10 @@ function sql_prefix(lines, prefix) {
   }, ...lines.slice(1)];
 }
 
-// Lo que va entre dos comas, o después de una palabra clave, escrito en una línea; solo se parte en más líneas si hay un
-// CASE, una subconsulta o un comentario de línea. Devuelve líneas { ind, text }, con la sangría relativa a la primera.
+// What goes between two commas, or after a keyword, written on one line; it is
+// split into more lines only if there is a CASE, a subquery or a line comment.
+// It returns lines { ind, text }, with the indentation relative to the first
+// one.
 function sql_render_expression(nodes, context) {
   const lines = [sql_new_line(0)];
   const case_indents = [];
@@ -1619,8 +1663,8 @@ function sql_render_expression(nodes, context) {
   return lines;
 }
 
-// Parte una lista en sus elementos por las comas de primer nivel. Un comentario que sigue a la coma en la misma línea
-// pertenece al elemento de antes.
+// Splits a list into its elements at the top-level commas. A comment that
+// follows the comma on the same line belongs to the element before.
 function sql_split_items(nodes) {
   const items = [{ nodes: [], trailing: [] }];
   for (let index = 0; index < nodes.length; index += 1) {
@@ -1639,7 +1683,7 @@ function sql_split_items(nodes) {
   return items;
 }
 
-// Las líneas de un elemento con su coma y sus comentarios de al lado
+// The lines of an element with its comma and its comments beside it
 function sql_render_item(item, is_last, context) {
   const lines = sql_render_expression(item.nodes, context);
   if (!is_last) sql_append(lines, ",");
@@ -1655,7 +1699,8 @@ function sql_is_empty_item(item) {
   return item.nodes.length === 0 && item.trailing.length === 0;
 }
 
-// SELECT, SET y VALUES: un elemento va en la misma línea; varios, cada uno en la suya con sangría
+// SELECT, SET and VALUES: one element goes on the same line; several, each on
+// its own line with indentation
 function sql_render_item_clause(keyword, body, context) {
   const items = sql_split_items(body);
   if (items.length === 1) {
@@ -1677,7 +1722,8 @@ function sql_render_item_clause(keyword, body, context) {
   return lines;
 }
 
-// WHERE, HAVING y ON: la primera condición va en la línea de la palabra clave; cada AND y OR, en una línea nueva con sangría
+// WHERE, HAVING and ON: the first condition goes on the line of the keyword;
+// each AND and OR, on a new line with indentation
 function sql_render_condition_clause(keyword, body, context) {
   const parts = [{ operator: null, nodes: [] }];
   let in_between = false;
@@ -1685,7 +1731,7 @@ function sql_render_condition_clause(keyword, body, context) {
     const word = node.type === "word" ? node.value.toUpperCase() : "";
     if (word === "BETWEEN") in_between = true;
     if (word === "AND" && in_between) {
-      // El AND de `BETWEEN a AND b` es parte de la condición
+      // The AND of `BETWEEN a AND b` is part of the condition
       in_between = false;
       parts[parts.length - 1].nodes.push(node);
     } else if (word === "AND" || word === "OR") {
@@ -1706,7 +1752,7 @@ function sql_render_condition_clause(keyword, body, context) {
   return lines;
 }
 
-// WITH: cada tabla temporal (`nombre AS (…)`) empieza línea
+// WITH: each temporary table (`name AS (…)`) starts a line
 function sql_render_with_clause(keyword, body, context) {
   const items = sql_split_items(body);
   const lines = [];
@@ -1724,7 +1770,7 @@ function sql_render_with_clause(keyword, body, context) {
   return lines.length ? lines : [{ ind: 0, text: keyword, comment_end: false }];
 }
 
-// CREATE TABLE: cada columna en su línea dentro de los paréntesis
+// CREATE TABLE: each column on its own line inside the parentheses
 function sql_render_create_table_clause(keyword, body, context) {
   const group_index = body.findIndex((node) =>
     node.type === "group" && node.closed && !is_sql_subquery(node)
@@ -1759,7 +1805,8 @@ function sql_render_create_table_clause(keyword, body, context) {
   return lines;
 }
 
-// ¿Empieza aquí una palabra clave que abre línea? Devuelve cuántos nodos ocupa y cuál es, o null
+// Does a keyword that opens a line start here? It returns how many nodes it
+// takes and which one it is, or null
 function sql_clause_at(nodes, index) {
   const node = nodes[index];
   if (node.type !== "word") return null;
@@ -1776,7 +1823,8 @@ function sql_clause_at(nodes, index) {
   );
   if (!phrase) return null;
   const key = phrase.join(" ");
-  // `FOR UPDATE`, `ON DUPLICATE KEY UPDATE` y `ON CONFLICT` no abren línea
+  // `FOR UPDATE`, `ON DUPLICATE KEY UPDATE` and `ON CONFLICT` do not open a
+  // line
   if (key === "UPDATE" && ["FOR", "KEY"].includes(upper_at(index - 1))) {
     return null;
   }
@@ -1813,7 +1861,7 @@ function sql_render_clause(clause, context) {
     word,
   ) => (context.uppercase ? word.toUpperCase() : word));
   let body = clause.body;
-  // `SELECT DISTINCT a, b`: el DISTINCT se queda en la línea de SELECT
+  // `SELECT DISTINCT a, b`: the DISTINCT stays on the SELECT line
   if (clause.key === "SELECT") {
     while (
       body.length && body[0].type === "word" &&
@@ -1848,7 +1896,7 @@ function sql_render_statement(nodes, context) {
   const lines = [];
   sql_split_clauses(nodes).forEach((clause) => {
     const clause_lines = sql_render_clause(clause, context);
-    // El ON de un JOIN va con sangría
+    // The ON of a JOIN is indented
     lines.push(
       ...(clause.key === "ON" ? sql_shift(clause_lines, 1) : clause_lines),
     );
@@ -1856,7 +1904,7 @@ function sql_render_statement(nodes, context) {
   return lines;
 }
 
-// Varias sentencias separadas por `;`, con una línea en blanco entre ellas
+// Several statements separated by `;`, with a blank line between them
 function sql_render_statements(nodes, context) {
   const lines = [];
   let statement = [];
@@ -1883,7 +1931,8 @@ function sql_render_statements(nodes, context) {
   return lines;
 }
 
-// Minificado: una sentencia por línea y un solo espacio entre palabras; los comentarios se quitan
+// Minified: one statement per line and a single space between words; comments
+// are removed
 function write_minified_sql(nodes, context) {
   const flat_context = { ...context, flat: true };
   const statements = [];
@@ -1932,11 +1981,12 @@ function format_sql(text, { mode, indent, uppercase_keywords }) {
 }
 
 // ---------------------------------------------------------------------------
-// Entrada principal
+// Main entry
 // ---------------------------------------------------------------------------
 
-// Un código con miles de niveles anidados agota la pila de llamadas del navegador. En vez de fallar, se devuelve sin
-// cambios y con un aviso (sin línea, porque el problema es de todo el texto).
+// Code with thousands of nested levels exhausts the call stack of the browser.
+// Instead of failing, it is returned unchanged and with a warning (without a
+// line, because the problem is in the whole text).
 function with_nesting_guard(formatter) {
   return (text, options) => {
     try {
@@ -1962,7 +2012,8 @@ const FORMATTERS = {
   text: format_text,
 };
 
-// options: { mode: "format" | "minify", indent: "  " | "    " | "\t", uppercase_keywords: boolean (solo SQL) }
+// options: { mode: "format" | "minify", indent: " " | " " | "\t",
+// uppercase_keywords: boolean (SQL only) }
 export function format_code(text, language, options) {
   return FORMATTERS[language](text, options);
 }

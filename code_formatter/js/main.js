@@ -1,6 +1,6 @@
-// Formateador de código: entrada, lenguaje, opciones, resultado en vivo, estado (listo, o un aviso con su línea),
-// estadísticas, copiar, descargar y la memoria de los últimos valores. La detección del lenguaje y los formateadores
-// viven en formatters.js.
+// Code formatter: input, language, options, live result, status (ready, or a
+// warning with its line), statistics, copy, download and the memory of the last
+// values. The language detection and the formatters live in formatters.js.
 import { flash_scene, start_scene } from "./animations.js";
 import { detect_language, format_code } from "./formatters.js";
 
@@ -10,19 +10,22 @@ const DEFAULT_MODE = "format";
 const DEFAULT_INDENT = "2";
 const DEBOUNCE_MILLISECONDS = 150;
 const MAX_INPUT_BYTES = 2 * 1024 * 1024;
-// Solo se recuerda el texto de entrada si es corto: el código grande no tiene por qué quedarse guardado en el equipo
+// The input text is remembered only if it is short: big code has no reason to
+// stay saved on the device
 const MAX_SAVED_TEXT_BYTES = 200 * 1024;
 const COPIED_MILLISECONDS = 2000;
 const ANNOUNCE_DELAY_MILLISECONDS = 50;
-// Se espera un momento antes de soltar el archivo temporal, para que el navegador alcance a descargarlo
+// The temporary file is released after a moment, so the browser has time to
+// download it
 const REVOKE_URL_DELAY_MILLISECONDS = 1000;
-// Un cuadro de texto con cientos de miles de líneas tarda varios segundos en dibujarse (unos 3 segundos con 130.000
-// líneas), así que un resultado más largo que esto no se muestra, solo se avisa
+// A text box with hundreds of thousands of lines takes several seconds to draw
+// (about 3 seconds with 130,000 lines), so a result longer than this is not
+// shown, only a notice is
 const MAX_DISPLAYED_LINES = 20000;
 const BYTES_PER_KILOBYTE = 1024;
 const INDENTS = { 2: "  ", 4: "    ", tab: "\t" };
 const LANGUAGE_NAMES = { css: "CSS", html: "HTML", sql: "SQL", text: "Texto" };
-// El archivo que se descarga lleva la extensión del lenguaje
+// The downloaded file carries the extension of the language
 const DOWNLOAD_FILES = {
   css: { name: "resultado.css", type: "text/css" },
   html: { name: "resultado.html", type: "text/html" },
@@ -53,23 +56,27 @@ const dom = {
   live_status: document.getElementById("live_status"),
 };
 
-// Qué modo eligió la persona (el que se ve puede ser otro: con Texto solo existe Formateado)
+// Which mode the person chose (the one shown can be another: with Text only
+// Formatted exists)
 let chosen_mode = DEFAULT_MODE;
-// La línea de la entrada a la que lleva el aviso que se muestra (null si no hay aviso o no hay línea a la que ir)
+// The line of the input the shown warning leads to (null if there is no warning
+// or no line to go to)
 let warning_line = null;
 let debounce_timer = 0;
-// El resultado completo y su lenguaje, que es lo que se copia y se descarga. El cuadro puede mostrar un aviso en su
-// lugar si es enorme.
+// The complete result and its language, which is what is copied and downloaded.
+// The box can show a notice in its place if it is huge.
 let result_text = "";
 let result_language = "text";
-// El último lenguaje con el que se formateó (null mientras no haya habido ninguno): el fondo hace su destello cuando cambia
+// The last language used to format (null while there has been none): the
+// background flashes when it changes
 let last_language = null;
 
 // ---------------------------------------------------------------------------
-// Números y tamaños
+// Numbers and sizes
 // ---------------------------------------------------------------------------
 
-// Puntos para los miles, como en Colombia: 1250 → "1.250". Se arma a mano para no depender del idioma del navegador.
+// Dots for the thousands, as in Colombia: 1250 → "1.250". It is built by hand
+// so it does not depend on the language of the browser.
 function format_count(count) {
   return String(count).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 }
@@ -92,19 +99,21 @@ function byte_length(text) {
 }
 
 // ---------------------------------------------------------------------------
-// Cuadros de texto
+// Text boxes
 // ---------------------------------------------------------------------------
 
-// El cuadro crece con su contenido; el máximo lo pone el CSS y, pasado ese alto, el contenido se desplaza por dentro.
+// The box grows with its content; the maximum is set by the CSS and, past that
+// height, the content scrolls inside.
 function fit_height(textarea) {
   textarea.style.height = "auto";
   const borders = textarea.offsetHeight - textarea.clientHeight;
   textarea.style.height = `${textarea.scrollHeight + borders}px`;
 }
 
-// Alto, en píxeles desde el borde de arriba del contenido, al que queda una posición del texto. Se mide dibujando el
-// mismo texto, con la misma letra y el mismo ancho, en un bloque fuera de pantalla, porque las líneas largas se parten y
-// por eso contar líneas no basta.
+// Height, in pixels from the top edge of the content, at which a position of
+// the text ends up. It is measured by drawing the same text, with the same font
+// and the same width, in an off-screen block, because long lines wrap and so
+// counting lines is not enough.
 function measure_offset_top(textarea, offset) {
   const style = getComputedStyle(textarea);
   const mirror = document.createElement("div");
@@ -144,7 +153,7 @@ function measure_offset_top(textarea, offset) {
   return top;
 }
 
-// Posición del texto donde empieza una línea (contada desde 1)
+// Position of the text where a line starts (counted from 1)
 function line_start_offset(text, line) {
   let offset = 0;
   for (let current = 1; current < line; current += 1) {
@@ -155,14 +164,16 @@ function line_start_offset(text, line) {
   return offset;
 }
 
-// Pone el cursor al inicio de una línea del texto de entrada y la deja a la vista
+// Puts the cursor at the start of a line of the input text and brings it into
+// view
 function go_to_line(line) {
   const offset = line_start_offset(dom.input.value, line);
   dom.input.focus();
   dom.input.setSelectionRange(offset, offset);
   const top = measure_offset_top(dom.input, offset);
   dom.input.scrollTop = Math.max(0, top - dom.input.clientHeight / 2);
-  // Si el cuadro es más alto que lo que se ve de la página, también se desplaza la página hasta el cursor
+  // If the box is taller than what is seen of the page, the page is also
+  // scrolled to the cursor
   const line_height = parseFloat(getComputedStyle(dom.input).lineHeight);
   const box = dom.input.getBoundingClientRect();
   const caret_y = box.top + top - dom.input.scrollTop;
@@ -172,10 +183,11 @@ function go_to_line(line) {
 }
 
 // ---------------------------------------------------------------------------
-// Memoria de los últimos valores
+// Memory of the last values
 // ---------------------------------------------------------------------------
 
-// Acepta solo valores válidos de lo guardado: si alguien lo editó a mano, se usan los iniciales campo por campo.
+// Accepts only valid values from what was saved: if someone edited it by hand,
+// the initial ones are used field by field.
 function load_state() {
   const state = {
     language: DEFAULT_LANGUAGE,
@@ -205,12 +217,13 @@ function load_state() {
       byte_length(stored.text) <= MAX_SAVED_TEXT_BYTES
     ) state.text = stored.text;
   } catch {
-    // Sin almacenamiento, o con datos dañados, se usan los valores iniciales.
+    // Without storage, or with damaged data, the initial values are used.
   }
   return state;
 }
 
-// El almacenamiento puede fallar (modo privado, bloqueado): la página funciona igual, solo que sin recordar nada.
+// The storage can fail (private mode, blocked): the page works the same, only
+// without remembering anything.
 function save_state() {
   const text = dom.input.value;
   const is_short = text.length <= MAX_SAVED_TEXT_BYTES &&
@@ -225,16 +238,16 @@ function save_state() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
-    // Sin almacenamiento los valores solo duran mientras la página está abierta.
+    // Without storage the values last only while the page is open.
   }
 }
 
 // ---------------------------------------------------------------------------
-// Avisos para lectores de pantalla, copiar y descargar
+// Notices for screen readers, copy and download
 // ---------------------------------------------------------------------------
 
-// Lo que se avisa a lectores de pantalla, con un momento de pausa para que se vuelva a leer aunque el texto sea igual
-// al anterior
+// What is announced to screen readers, with a short pause so it is read again
+// even if the text is the same as the previous one
 function announce(message) {
   dom.live_status.textContent = "";
   setTimeout(
@@ -246,7 +259,8 @@ function announce(message) {
 const copy_icon = dom.copy_button.querySelector("i");
 let copy_timer = 0;
 
-// Vuelve el botón de copiar a su estado normal; se llama cuando cambia el resultado
+// Puts the copy button back in its normal state; it is called when the result
+// changes
 function reset_copy() {
   clearTimeout(copy_timer);
   dom.copy_label.textContent = "Copiar";
@@ -271,8 +285,10 @@ async function handle_copy() {
     );
     flash_scene();
   } catch {
-    // El navegador no deja copiar (por ejemplo, página sin https): se deja seleccionado para copiarlo a mano. Si el
-    // cuadro mostraba un aviso en vez de un resultado enorme, ahora se muestra completo para poder seleccionarlo.
+    // The browser does not allow copying (for example, a page without https):
+    // it is left selected so it can be copied by hand. If the box was showing a
+    // notice instead of a huge result, it now shows the complete one so it can
+    // be selected.
     if (dom.output.value !== result_text) {
       dom.output.value = result_text;
       fit_height(dom.output);
@@ -303,7 +319,7 @@ function handle_download() {
 }
 
 // ---------------------------------------------------------------------------
-// Estado y resultado
+// Status and result
 // ---------------------------------------------------------------------------
 
 function count_lines(text) {
@@ -322,7 +338,8 @@ function hide_status() {
   warning_line = null;
 }
 
-// line es la línea de la entrada a la que lleva el botón, o null si el aviso no tiene una línea a la que ir
+// line is the line of the input the button leads to, or null if the warning has
+// no line to go to
 function show_warning(message, line) {
   hide_status();
   dom.status_warning_text.textContent = `Aviso: ${message}`;
@@ -337,7 +354,8 @@ function show_ready(language) {
   dom.status_ready.hidden = false;
 }
 
-// Sin resultado (entrada vacía o demasiado grande): el cuadro, las estadísticas y los botones quedan vacíos o desactivados
+// No result (empty or too big input): the box, the statistics and the buttons
+// are left empty or disabled
 function clear_result() {
   result_text = "";
   dom.output.value = "";
@@ -371,27 +389,30 @@ function show_result(result, language, input_bytes) {
   reset_copy();
 }
 
-// El fondo destella cuando cambia el lenguaje con el que se formatea
+// The background flashes when the language used to format changes
 function note_language(language) {
   if (last_language !== null && last_language !== language) flash_scene();
   last_language = language;
 }
 
-// El lenguaje con el que se formatea. Con la entrada vacía y "Detectar" todavía no hay lenguaje (null).
+// The language used to format. With an empty input and "Detectar" there is no
+// language yet (null).
 function resolve_language(text) {
   const chosen = dom.language_select.value;
   if (chosen === "auto" && text.trim() === "") return null;
   return chosen === "auto" ? detect_language(text) : chosen;
 }
 
-// Qué pestaña se ve activa y qué queda desactivado: con Texto no hay Minificado, y en Minificado no hay sangría.
-// La casilla de mayúsculas solo existe con SQL.
+// Which tab looks active and what is disabled: with Text there is no Minified,
+// and in Minified there is no indentation. The uppercase checkbox only exists
+// with SQL.
 function render_options(language) {
   const mode = language === "text" ? DEFAULT_MODE : chosen_mode;
   dom.tabs.forEach((tab) => {
     const is_active = tab.dataset.mode === mode;
     tab.setAttribute("aria-selected", String(is_active));
-    // Solo la pestaña activa entra en el orden de Tab; con las flechas se pasa a la otra.
+    // Only the active tab is in the Tab order; the arrow keys move to the other
+    // one.
     tab.tabIndex = is_active ? 0 : -1;
     if (is_active) dom.output_panel.setAttribute("aria-labelledby", tab.id);
     if (tab.dataset.mode === "minify") tab.disabled = language === "text";
@@ -401,7 +422,8 @@ function render_options(language) {
   return mode;
 }
 
-// "Detectar (CSS)": la lista dice qué se detectó, aunque se haya elegido otro lenguaje a mano
+// "Detectar (CSS)": the list says what was detected, even if another language
+// was chosen by hand
 function render_detected_label(text) {
   const option = dom.language_select.querySelector('option[value="auto"]');
   option.textContent = text.trim() === ""
@@ -409,15 +431,16 @@ function render_detected_label(text) {
     : `Detectar (${LANGUAGE_NAMES[detect_language(text)]})`;
 }
 
-// Recalcula el resultado y el estado con lo que hay en pantalla
+// Recalculates the result and the status with what is on the screen
 function update() {
   clearTimeout(debounce_timer);
   const text = dom.input.value;
   dom.clear_button.disabled = text === "";
   save_state();
 
-  // Un texto de más de 2 MB no se procesa, para que el celular no se congele. Primero se compara el número de
-  // caracteres, que es barato y nunca pasa de los bytes, y solo si cabe se cuentan los bytes de verdad.
+  // A text of more than 2 MB is not processed, so the phone does not freeze.
+  // The number of characters is compared first, which is cheap and never goes
+  // over the bytes, and the bytes are really counted only if it fits.
   const bytes = text.length > MAX_INPUT_BYTES ? Infinity : byte_length(text);
   if (bytes > MAX_INPUT_BYTES) {
     clear_result();
@@ -452,17 +475,20 @@ function update() {
   else show_ready(language);
 }
 
-// Mientras se escribe, se espera un momento antes de recalcular para no trabajar con cada tecla
+// While typing, there is a short wait before recalculating, so it does not work
+// on every key
 function schedule_update() {
   fit_height(dom.input);
   dom.clear_button.disabled = dom.input.value === "";
-  // El lenguaje elegido a mano se recuerda mientras la entrada no se vacíe; al vaciarla se vuelve a Detectar
+  // The language chosen by hand is remembered while the input is not emptied;
+  // when it is emptied, it goes back to Detectar
   if (dom.input.value === "") dom.language_select.value = DEFAULT_LANGUAGE;
   clearTimeout(debounce_timer);
   debounce_timer = setTimeout(update, DEBOUNCE_MILLISECONDS);
 }
 
-// Vacía la entrada y todo lo que depende de ella, también de lo recordado, y deja el cursor listo para pegar otra cosa
+// Empties the input and everything that depends on it, also what is remembered,
+// and leaves the cursor ready to paste something else
 function handle_clear() {
   dom.input.value = "";
   dom.language_select.value = DEFAULT_LANGUAGE;
@@ -473,7 +499,7 @@ function handle_clear() {
 }
 
 // ---------------------------------------------------------------------------
-// Modo
+// Mode
 // ---------------------------------------------------------------------------
 
 function select_mode(mode_key) {
@@ -500,7 +526,7 @@ function handle_tab_keydown(event) {
 }
 
 // ---------------------------------------------------------------------------
-// Eventos
+// Events
 // ---------------------------------------------------------------------------
 
 function setup_events() {
@@ -518,7 +544,8 @@ function setup_events() {
   dom.clear_button.addEventListener("click", handle_clear);
   dom.copy_button.addEventListener("click", handle_copy);
   dom.download_button.addEventListener("click", handle_download);
-  // Al cambiar el ancho de la pantalla las líneas se parten distinto, así que el alto se ajusta de nuevo
+  // When the width of the screen changes the lines wrap differently, so the
+  // height is adjusted again
   globalThis.addEventListener("resize", () => {
     fit_height(dom.input);
     fit_height(dom.output);
@@ -534,5 +561,6 @@ chosen_mode = saved_state.mode;
 setup_events();
 update();
 fit_height(dom.input);
-// El fondo es decorativo: se prepara sin esperar y el formateador ya funciona mientras carga.
+// The background is decorative: it is prepared without waiting and the
+// formatter already works while it loads.
 start_scene(document.getElementById("scene_canvas"));
