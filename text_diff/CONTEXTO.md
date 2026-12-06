@@ -46,7 +46,7 @@ Leer `GUIA_PROYECTOS.md`, `../CLAUDE.md`, este archivo y `docs/02-decisiones-tec
 
 Ejecución local: desde esta carpeta, `python ../dev_server.py` y abrir http://localhost:8080 (ver CLAUDE.md 2.8).
 
-Pruebas: sin registro en el PLAN.md original de cómo ejecutarlas. El proyecto no tiene carpeta `tests/`; el `PLAN.md` cita 2.781 comprobaciones automáticas y tiempos medidos con Node, pero no dice dónde están las pruebas.
+Pruebas (no necesitan conexión): desde esta carpeta, `python tests/run_tests.py`. Termina con código 0 (todo en verde), 1 (alguna falla o no se ejecutó ninguna) o 2 (no pudo ejecutarse). Formateador y análisis (CLAUDE.md 2.17): Deno 2.9.8, solo como herramienta de desarrollo, en `C:/Users/ServidorTh3Andr3s/dev_tools/deno-2.9.8/deno.exe`: `deno fmt --no-config --check js tests` y `deno lint --no-config js tests`. Detalle en la sección 9 de `docs/03-arquitectura.md`.
 
 ## 7. Notas técnicas que no son obvias
 
