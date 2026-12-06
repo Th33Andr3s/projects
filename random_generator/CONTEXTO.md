@@ -16,16 +16,16 @@ Página para dejar algo al azar de forma justa: números en un rango, elegir de 
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 4 del encargo 2: vuelta 1 en verde (484 pruebas); Antonella prepara los documentos de cierre |
+| Paso actual | Fase 4 del encargo 2: documentos de cierre escritos; informe de cierre presentado al titular |
 | Vuelta | 1 (automática) |
-| «Va» pendiente | Texto exacto de los documentos de cierre de la fase 4 |
+| «Va» pendiente | Cierre de la fase 4 del encargo 2 |
 | Último agente lanzado | Violeta |
-| Fecha | 2026-12-04 |
+| Fecha | 2026-12-06 |
 
 ## 3. Pendiente del titular
 
 - Las pruebas a mano listadas en [01-plan-de-trabajo.md](./docs/01-plan-de-trabajo.md), sección 7: sin registro en el PLAN.md original de si se hicieron.
-- Brechas de la auditoría del repositorio del 2026-12-04 que afectan a este proyecto: pruebas en `tests/` (encargo 2, fase 4), textos en `js/texts.js` y CSP (sin encargo). `CREDITS.md` se agregó el 2026-12-04 (encargo 2, fase 1).
+- Brechas de la auditoría del repositorio del 2026-12-04 que siguen abiertas en este proyecto: textos en `js/texts.js` y CSP (sin encargo). `CREDITS.md` se agregó el 2026-12-04 (encargo 2, fase 1) y las pruebas en `tests/`, en la fase 4.
 
 ## 4. Decisiones abiertas
 
@@ -40,12 +40,15 @@ Ninguna registrada en el PLAN.md original. Ver [02-decisiones-tecnicas.md](./doc
 | [docs/01-plan-de-trabajo.md](./docs/01-plan-de-trabajo.md) | Visión, alcance, «Queda fuera», fases, valores de comprobación, riesgos y cierre |
 | [docs/02-decisiones-tecnicas.md](./docs/02-decisiones-tecnicas.md) | Decisiones tomadas y abiertas |
 | [docs/03-arquitectura.md](./docs/03-arquitectura.md) | Lógica de azar de `random_tools.js` y estructura de archivos |
+| [docs/pruebas/](./docs/pruebas/) | Informes de prueba, uno por fecha |
 
 ## 6. Cómo retomar el trabajo
 
 Desde esta carpeta, `python ../dev_server.py` y abrir http://localhost:8080 (ver CLAUDE.md 2.8).
 
 Antes de cambiar algo, leer las reglas del repositorio ([CLAUDE.md](../CLAUDE.md)), este archivo y el plan.
+
+Pruebas (no necesitan conexión): desde esta carpeta, `python tests/run_tests.py`. Termina con código 0 (todo en verde), 1 (alguna falla o no se ejecutó ninguna) o 2 (no pudo ejecutarse). Formateador y análisis (CLAUDE.md 2.17): Deno 2.9.8, solo como herramienta de desarrollo, en `C:/Users/ServidorTh3Andr3s/dev_tools/deno-2.9.8/deno.exe`: `deno fmt --no-config --check js tests` y `deno lint --no-config js tests`. Detalle en la sección 3 de `docs/03-arquitectura.md`.
 
 ## 7. Notas técnicas que no son obvias
 

@@ -138,6 +138,8 @@ Revisión técnica hecha con la aplicación corriendo, servida desde el portal e
 
 Nota de la migración: la fila «Estructura como en 2.5» describe el estado al cierre, cuando el proyecto tenía `PLAN.md`. Desde el 2026-12-04 su lugar lo ocupan `CONTEXTO.md` y `docs/` (D-13).
 
+Nota (2026-12-04): la fila «comentarios en español» describe el cierre original. Desde la fase 4 del encargo 2 los comentarios van en inglés (CLAUDE.md 1.2).
+
 ### Cuánto hay que desplazarse (píxeles extra de alto de la página)
 
 Medido con la pestaña Números vacía, con un número, con el reparto de 4 personas en 2 equipos y con 2 dados.
@@ -189,3 +191,4 @@ Si estas pruebas a mano se hicieron y con qué resultado: sin registro en el PLA
 | 2026-12-04 | Fase 4 del encargo 2: el titular aprueba la propuesta técnica de Thiago, con las tres decisiones anteriores («Apruebo»). Thiago prepara el texto exacto de la sección de calidad de la arquitectura, que se aprueba antes de escribirse |
 | 2026-12-04 | Fase 4 del encargo 2: el titular aprueba el texto exacto de Thiago para la arquitectura (secciones nuevas de calidad y correcciones de notas viejas, sin la línea de `CREDITS.md` del árbol, que se pregunta aparte), escrito antes de que empiece Damián («Apruebo») |
 | 2026-12-04 | Fase 4 del encargo 2: el titular aprueba añadir `CREDITS.md` al árbol de archivos de `docs/03-arquitectura.md` (punto 7.4 de Thiago), escrito tras la entrega de Damián («Apruebo») |
+| 2026-12-06 | Fase 4 del encargo 2: el titular aprueba el texto exacto de los documentos de cierre (A: pruebas y mapa de documentos en `CONTEXTO.md`; B: nota sobre los comentarios en el plan; C: H-cal-2 en el plan de `calendar`), escrito tal cual («Aprobado») |

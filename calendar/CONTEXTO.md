@@ -16,11 +16,11 @@ Una agenda personal: calendario de mes con eventos por día (título, hora, colo
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 4 del encargo 2: vuelta 1 en verde (484 pruebas); Antonella prepara los documentos de cierre |
+| Paso actual | Fase 4 del encargo 2: documentos de cierre escritos; informe de cierre presentado al titular |
 | Vuelta | 1 (automática) |
-| «Va» pendiente | Texto exacto de los documentos de cierre de la fase 4 |
+| «Va» pendiente | Cierre de la fase 4 del encargo 2 |
 | Último agente lanzado | Violeta |
-| Fecha | 2026-12-04 |
+| Fecha | 2026-12-06 |
 
 ## 3. Pendiente del titular
 
@@ -39,6 +39,7 @@ Ver `docs/02-decisiones-tecnicas.md`. Ninguna registrada en el `PLAN.md` origina
 | `docs/01-plan-de-trabajo.md` | Visión, alcance, fases, cierre con el checklist de CLAUDE.md 2.11, riesgos y registro de cambios |
 | `docs/02-decisiones-tecnicas.md` | Decisiones tomadas y abiertas, y aprobaciones del titular |
 | `docs/03-arquitectura.md` | Reglas de fechas (secciones 4.1 a 4.4: cuadrícula, festivos de Colombia, repeticiones y valores de comprobación), diseño visual y animación, y estructura de archivos |
+| `docs/pruebas/` | Informes de prueba, uno por fecha |
 
 ## 6. Cómo retomar el trabajo
 
@@ -46,7 +47,7 @@ Leer `GUIA_PROYECTOS.md`, `../CLAUDE.md`, este archivo y `docs/02-decisiones-tec
 
 Ejecución local: desde esta carpeta, `python ../dev_server.py` y abrir http://localhost:8080 (ver CLAUDE.md 2.8).
 
-Pruebas: sin registro en el PLAN.md original de cómo ejecutarlas. El proyecto no tiene carpeta `tests/`; el `PLAN.md` dice que la fase 2 corre una prueba automática con los valores de 4.4, pero no dice dónde está.
+Pruebas (no necesitan conexión): desde esta carpeta, `python tests/run_tests.py`. Termina con código 0 (todo en verde), 1 (alguna falla o no se ejecutó ninguna) o 2 (no pudo ejecutarse). Formateador y análisis (CLAUDE.md 2.17): Deno 2.9.8, solo como herramienta de desarrollo, en `C:/Users/ServidorTh3Andr3s/dev_tools/deno-2.9.8/deno.exe`: `deno fmt --no-config --check js tests` y `deno lint --no-config js tests`. Detalle en la sección 9 de `docs/03-arquitectura.md`.
 
 ## 7. Notas técnicas que no son obvias
 
