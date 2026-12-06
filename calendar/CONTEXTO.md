@@ -16,9 +16,9 @@ Una agenda personal: calendario de mes con eventos por día (título, hora, colo
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 4 del encargo 2: documentos de cierre escritos y comprobados, E-006 y E-007 corregidos; informe de cierre presentado al titular |
-| Vuelta | 1 (automática), más la comprobación de documentos |
-| «Va» pendiente | Cierre de la fase 4 del encargo 2 |
+| Paso actual | Ninguna fase en curso: fase 4 del encargo 2 cerrada («Aprobado») |
+| Vuelta | — |
+| «Va» pendiente | Ninguno |
 | Último agente lanzado | Violeta |
 | Fecha | 2026-12-06 |
 
