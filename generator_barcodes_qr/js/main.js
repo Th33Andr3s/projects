@@ -2,10 +2,28 @@
 // Nada sale del navegador. Lo único que se recuerda en el equipo son las opciones y el último texto corto; la clave
 // del Wi-Fi, los datos de un contacto y el número de WhatsApp no se guardan nunca.
 
-import { start_scene, flash_scene } from "./animations.js";
-import { QrError, encode_qr, fitting_level, build_wifi_text, build_contact_text, build_whatsapp_text } from "./qr_encoder.js";
-import { BARCODE_TYPES, BarcodeError, encode_barcode } from "./barcode_encoder.js";
-import { build_qr_drawing, build_barcode_drawing, drawing_to_svg, svg_to_element, drawing_to_png_blob, pixels_per_module } from "./code_renderer.js";
+import { flash_scene, start_scene } from "./animations.js";
+import {
+  build_contact_text,
+  build_whatsapp_text,
+  build_wifi_text,
+  encode_qr,
+  fitting_level,
+  QrError,
+} from "./qr_encoder.js";
+import {
+  BARCODE_TYPES,
+  BarcodeError,
+  encode_barcode,
+} from "./barcode_encoder.js";
+import {
+  build_barcode_drawing,
+  build_qr_drawing,
+  drawing_to_png_blob,
+  drawing_to_svg,
+  pixels_per_module,
+  svg_to_element,
+} from "./code_renderer.js";
 
 const STORAGE_KEY = "generator_barcodes_qr_last";
 // Un texto más largo que esto (2 KB) no se guarda en el equipo
@@ -34,7 +52,15 @@ const QR_TYPES = ["text", "wifi", "contact", "whatsapp"];
 // Campos de cada tipo de QR que cuentan para saber si la persona ya empezó a llenarlo
 const TYPE_INPUT_IDS = {
   wifi: ["wifi_ssid", "wifi_password"],
-  contact: ["contact_first_name", "contact_last_name", "contact_phone", "contact_email", "contact_company", "contact_job_title", "contact_website"],
+  contact: [
+    "contact_first_name",
+    "contact_last_name",
+    "contact_phone",
+    "contact_email",
+    "contact_company",
+    "contact_job_title",
+    "contact_website",
+  ],
   whatsapp: ["whatsapp_number", "whatsapp_message"],
 };
 
@@ -49,7 +75,12 @@ const dom = {
   controls: document.querySelector(".controls"),
   type_picker: by_id("qr_type_picker"),
   type_radios: Array.from(document.querySelectorAll('input[name="qr_type"]')),
-  type_fields: { text: by_id("fields_text"), wifi: by_id("fields_wifi"), contact: by_id("fields_contact"), whatsapp: by_id("fields_whatsapp") },
+  type_fields: {
+    text: by_id("fields_text"),
+    wifi: by_id("fields_wifi"),
+    contact: by_id("fields_contact"),
+    whatsapp: by_id("fields_whatsapp"),
+  },
   qr_text: by_id("qr_text"),
   qr_counter: by_id("qr_counter"),
   qr_level: by_id("qr_level"),
@@ -92,13 +123,30 @@ const dom = {
   copy_label: by_id("copy_label"),
   print_button: by_id("print_button"),
   live_status: by_id("live_status"),
-  batch_input: { qr: by_id("batch_input_qr"), barcode: by_id("batch_input_barcode") },
-  batch_count: { qr: by_id("batch_count_qr"), barcode: by_id("batch_count_barcode") },
-  batch_grid: { qr: by_id("batch_grid_qr"), barcode: by_id("batch_grid_barcode") },
-  print_sheet: { qr: by_id("print_sheet_qr"), barcode: by_id("print_sheet_barcode") },
+  batch_input: {
+    qr: by_id("batch_input_qr"),
+    barcode: by_id("batch_input_barcode"),
+  },
+  batch_count: {
+    qr: by_id("batch_count_qr"),
+    barcode: by_id("batch_count_barcode"),
+  },
+  batch_grid: {
+    qr: by_id("batch_grid_qr"),
+    barcode: by_id("batch_grid_barcode"),
+  },
+  print_sheet: {
+    qr: by_id("print_sheet_qr"),
+    barcode: by_id("print_sheet_barcode"),
+  },
 };
 dom.copy_icon = dom.copy_button.querySelector("i");
-dom.action_buttons = [dom.download_svg_button, dom.download_png_button, dom.copy_button, dom.print_button];
+dom.action_buttons = [
+  dom.download_svg_button,
+  dom.download_png_button,
+  dom.copy_button,
+  dom.print_button,
+];
 
 const state = {
   tab: "qr",
@@ -149,7 +197,10 @@ function announce(message) {
 // Avisa a lectores de pantalla pasado un momento sin cambios, para no hablar con cada letra escrita
 function announce_later(message) {
   clearTimeout(announce_timer);
-  announce_timer = setTimeout(() => announce(message), ANNOUNCE_DELAY_MILLISECONDS);
+  announce_timer = setTimeout(
+    () => announce(message),
+    ANNOUNCE_DELAY_MILLISECONDS,
+  );
 }
 
 function show_warning(message, lower_level = null) {
@@ -174,7 +225,9 @@ function set_actions_enabled(enabled) {
 }
 
 function is_text_like(element) {
-  return element.matches('input:not([type="checkbox"]):not([type="radio"]), textarea');
+  return element.matches(
+    'input:not([type="checkbox"]):not([type="radio"]), textarea',
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -206,8 +259,12 @@ function save_state() {
     barcode_size: dom.barcode_size.value,
   };
   // Solo el texto libre y el contenido de barras, y solo si son cortos
-  if (dom.qr_text.value.length <= MAX_SAVED_TEXT_LENGTH) data.qr_text = dom.qr_text.value;
-  if (dom.barcode_input.value.length <= MAX_SAVED_TEXT_LENGTH) data.barcode_text = dom.barcode_input.value;
+  if (dom.qr_text.value.length <= MAX_SAVED_TEXT_LENGTH) {
+    data.qr_text = dom.qr_text.value;
+  }
+  if (dom.barcode_input.value.length <= MAX_SAVED_TEXT_LENGTH) {
+    data.barcode_text = dom.barcode_input.value;
+  }
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch {
@@ -223,16 +280,26 @@ function schedule_save() {
 // Cada campo malo se descarta por separado: un dato dañado no impide recuperar los demás
 function restore_state(stored) {
   const restore_select = (select, value) => {
-    if (typeof value === "string" && select_has_value(select, value)) select.value = value;
+    if (typeof value === "string" && select_has_value(select, value)) {
+      select.value = value;
+    }
   };
   restore_select(dom.qr_level, stored.qr_level);
   restore_select(dom.qr_size, stored.qr_size);
   restore_select(dom.barcode_type, stored.barcode_type);
   restore_select(dom.barcode_height, stored.barcode_height);
   restore_select(dom.barcode_size, stored.barcode_size);
-  if (typeof stored.barcode_show_text === "boolean") dom.barcode_show_text.checked = stored.barcode_show_text;
-  if (typeof stored.qr_text === "string" && stored.qr_text.length <= MAX_SAVED_TEXT_LENGTH) dom.qr_text.value = stored.qr_text;
-  if (typeof stored.barcode_text === "string" && stored.barcode_text.length <= MAX_SAVED_TEXT_LENGTH) dom.barcode_input.value = stored.barcode_text;
+  if (typeof stored.barcode_show_text === "boolean") {
+    dom.barcode_show_text.checked = stored.barcode_show_text;
+  }
+  if (
+    typeof stored.qr_text === "string" &&
+    stored.qr_text.length <= MAX_SAVED_TEXT_LENGTH
+  ) dom.qr_text.value = stored.qr_text;
+  if (
+    typeof stored.barcode_text === "string" &&
+    stored.barcode_text.length <= MAX_SAVED_TEXT_LENGTH
+  ) dom.barcode_input.value = stored.barcode_text;
   if (QR_TYPES.includes(stored.qr_type)) state.qr_type = stored.qr_type;
   if (TAB_NAMES.includes(stored.tab)) state.tab = stored.tab;
 }
@@ -242,7 +309,9 @@ function restore_state(stored) {
 // ---------------------------------------------------------------------------
 
 function any_type_field_filled() {
-  return (TYPE_INPUT_IDS[state.qr_type] || []).some((id) => by_id(id).value.trim() !== "");
+  return (TYPE_INPUT_IDS[state.qr_type] || []).some((id) =>
+    by_id(id).value.trim() !== ""
+  );
 }
 
 // El texto que se va a codificar según el tipo de contenido, con su descripción y el nombre base del archivo.
@@ -250,8 +319,17 @@ function any_type_field_filled() {
 function read_qr_content() {
   if (state.qr_type === "wifi") {
     const ssid = dom.wifi_ssid.value.trim();
-    const text = build_wifi_text({ ssid, password: dom.wifi_password.value, security: dom.wifi_security.value, hidden: dom.wifi_hidden.checked });
-    return { text, label: `Código QR de la red Wi-Fi ${ssid}`, file_base: `qr_wifi_${file_name_part(ssid)}` };
+    const text = build_wifi_text({
+      ssid,
+      password: dom.wifi_password.value,
+      security: dom.wifi_security.value,
+      hidden: dom.wifi_hidden.checked,
+    });
+    return {
+      text,
+      label: `Código QR de la red Wi-Fi ${ssid}`,
+      file_base: `qr_wifi_${file_name_part(ssid)}`,
+    };
   }
   if (state.qr_type === "contact") {
     const first_name = dom.contact_first_name.value.trim();
@@ -266,21 +344,41 @@ function read_qr_content() {
       website: dom.contact_website.value,
     });
     const full_name = [first_name, last_name].filter(Boolean).join(" ");
-    return { text, label: `Código QR del contacto ${full_name}`, file_base: `qr_contact_${file_name_part(full_name)}` };
+    return {
+      text,
+      label: `Código QR del contacto ${full_name}`,
+      file_base: `qr_contact_${file_name_part(full_name)}`,
+    };
   }
   if (state.qr_type === "whatsapp") {
-    const text = build_whatsapp_text({ country_code: dom.whatsapp_country_code.value, number: dom.whatsapp_number.value, message: dom.whatsapp_message.value });
-    return { text, label: "Código QR de un chat de WhatsApp", file_base: `qr_whatsapp_${file_name_part(dom.whatsapp_number.value)}` };
+    const text = build_whatsapp_text({
+      country_code: dom.whatsapp_country_code.value,
+      number: dom.whatsapp_number.value,
+      message: dom.whatsapp_message.value,
+    });
+    return {
+      text,
+      label: "Código QR de un chat de WhatsApp",
+      file_base: `qr_whatsapp_${file_name_part(dom.whatsapp_number.value)}`,
+    };
   }
   const text = dom.qr_text.value.trim();
   if (!text) throw new QrError("empty", "Escribe un texto o pega un enlace.");
-  return { text, label: `Código QR con el texto: ${truncate(text.replace(/\s+/g, " "), MAX_LABEL_TEXT)}`, file_base: `qr_${file_name_part(text)}` };
+  return {
+    text,
+    label: `Código QR con el texto: ${
+      truncate(text.replace(/\s+/g, " "), MAX_LABEL_TEXT)
+    }`,
+    file_base: `qr_${file_name_part(text)}`,
+  };
 }
 
 function update_counter(text, version = 0, level = "", fits = true) {
   if (state.qr_type !== "text") return;
   const characters = [...text].length;
-  let message = `${format_count(characters)} ${characters === 1 ? "carácter" : "caracteres"}`;
+  let message = `${format_count(characters)} ${
+    characters === 1 ? "carácter" : "caracteres"
+  }`;
   if (!fits) message += " · no cabe con esa corrección";
   else if (version) message += ` · versión ${version}-${level}`;
   dom.qr_counter.textContent = message;
@@ -294,7 +392,9 @@ function make_qr_result() {
   try {
     encoded = encode_qr(content.text, level);
   } catch (error) {
-    if (error instanceof QrError && error.code === "too_long") update_counter(dom.qr_text.value.trim(), 0, level, false);
+    if (error instanceof QrError && error.code === "too_long") {
+      update_counter(dom.qr_text.value.trim(), 0, level, false);
+    }
     throw error;
   }
   update_counter(dom.qr_text.value.trim(), encoded.version, level);
@@ -302,7 +402,9 @@ function make_qr_result() {
     kind: "qr",
     drawing: build_qr_drawing(encoded.matrix),
     label: content.label,
-    detail: `QR · ${format_count(encoded.bytes)} bytes · versión ${encoded.version} · corrección ${level}`,
+    detail: `QR · ${
+      format_count(encoded.bytes)
+    } bytes · versión ${encoded.version} · corrección ${level}`,
     file_base: content.file_base,
     target: Number(dom.qr_size.value),
     notes: [],
@@ -313,9 +415,14 @@ function make_qr_result() {
 function make_barcode_result() {
   const type_id = dom.barcode_type.value;
   const text = dom.barcode_input.value.trim();
-  if (!text) throw new BarcodeError("empty", "Escribe el contenido del código.");
+  if (!text) {
+    throw new BarcodeError("empty", "Escribe el contenido del código.");
+  }
   const model = encode_barcode(type_id, text);
-  const drawing = build_barcode_drawing(model, { height: dom.barcode_height.value, show_text: dom.barcode_show_text.checked });
+  const drawing = build_barcode_drawing(model, {
+    height: dom.barcode_height.value,
+    show_text: dom.barcode_show_text.checked,
+  });
   return {
     kind: "barcode",
     drawing,
@@ -354,7 +461,9 @@ function mark_stale() {
 
 function show_result(result) {
   state.current = result;
-  dom.code_holder.replaceChildren(svg_to_element(drawing_to_svg(result.drawing, { label: result.label })));
+  dom.code_holder.replaceChildren(
+    svg_to_element(drawing_to_svg(result.drawing, { label: result.label })),
+  );
   dom.code_holder.dataset.kind = result.drawing.kind;
   dom.code_holder.hidden = false;
   dom.placeholder.hidden = true;
@@ -382,7 +491,9 @@ function show_result(result) {
 function warn_too_long(error) {
   const { level, mode, count, max_count } = error.details;
   const unit = mode === "byte" ? "bytes" : "caracteres";
-  let message = `No cabe en un QR con corrección ${level}: tiene ${format_count(count)} ${unit} y caben ${format_count(max_count)} como máximo.`;
+  let message = `No cabe en un QR con corrección ${level}: tiene ${
+    format_count(count)
+  } ${unit} y caben ${format_count(max_count)} como máximo.`;
   const lower_level = fitting_level(last_qr_text, level);
   if (!lower_level) message += " Acórtalo para que quepa.";
   show_warning(message, lower_level);
@@ -392,7 +503,9 @@ function handle_error(error) {
   const is_known = error instanceof QrError || error instanceof BarcodeError;
   if (is_known && error.code === "empty") {
     // Con un tipo de varios campos, si ya empezó a llenarlo se le dice qué falta; si no, no se le avisa de nada
-    if (state.tab === "qr" && state.qr_type !== "text" && any_type_field_filled()) {
+    if (
+      state.tab === "qr" && state.qr_type !== "text" && any_type_field_filled()
+    ) {
       mark_stale();
       show_warning(error.message);
     } else {
@@ -402,8 +515,13 @@ function handle_error(error) {
     return;
   }
   mark_stale();
-  if (error instanceof QrError && error.code === "too_long") warn_too_long(error);
-  else show_warning(is_known ? error.message : "No se pudo generar el código. Revisa lo que escribiste.");
+  if (error instanceof QrError && error.code === "too_long") {
+    warn_too_long(error);
+  } else {show_warning(
+      is_known
+        ? error.message
+        : "No se pudo generar el código. Revisa lo que escribiste.",
+    );}
   if (state.tab === "barcode") dom.barcode_value.hidden = true;
 }
 
@@ -425,11 +543,15 @@ function schedule_refresh() {
 
 // Un código de ejemplo, atenuado, mientras no hay nada escrito
 function render_placeholder() {
-  const drawing =
-    state.tab === "qr"
-      ? build_qr_drawing(encode_qr(EXAMPLE_QR_TEXT, "M").matrix)
-      : build_barcode_drawing(encode_barcode(EXAMPLE_BARCODE.type, EXAMPLE_BARCODE.text), { height: "normal", show_text: true });
-  dom.placeholder_drawing.replaceChildren(svg_to_element(drawing_to_svg(drawing)));
+  const drawing = state.tab === "qr"
+    ? build_qr_drawing(encode_qr(EXAMPLE_QR_TEXT, "M").matrix)
+    : build_barcode_drawing(
+      encode_barcode(EXAMPLE_BARCODE.type, EXAMPLE_BARCODE.text),
+      { height: "normal", show_text: true },
+    );
+  dom.placeholder_drawing.replaceChildren(
+    svg_to_element(drawing_to_svg(drawing)),
+  );
   dom.placeholder_drawing.dataset.kind = drawing.kind;
 }
 
@@ -481,7 +603,9 @@ function set_qr_type(type) {
 function handle_type_keydown(event) {
   if (event.key !== "Home" && event.key !== "End") return;
   event.preventDefault();
-  const radio = event.key === "Home" ? dom.type_radios[0] : dom.type_radios[dom.type_radios.length - 1];
+  const radio = event.key === "Home"
+    ? dom.type_radios[0]
+    : dom.type_radios[dom.type_radios.length - 1];
   radio.focus();
   set_qr_type(radio.value);
   refresh();
@@ -500,8 +624,13 @@ function toggle_password_visibility() {
   const is_hidden = dom.wifi_password.type === "password";
   dom.wifi_password.type = is_hidden ? "text" : "password";
   dom.wifi_password_toggle.setAttribute("aria-pressed", String(is_hidden));
-  dom.wifi_password_toggle.setAttribute("aria-label", is_hidden ? "Ocultar la clave" : "Mostrar la clave");
-  dom.wifi_password_toggle.querySelector("i").className = is_hidden ? "fa-regular fa-eye-slash" : "fa-regular fa-eye";
+  dom.wifi_password_toggle.setAttribute(
+    "aria-label",
+    is_hidden ? "Ocultar la clave" : "Mostrar la clave",
+  );
+  dom.wifi_password_toggle.querySelector("i").className = is_hidden
+    ? "fa-regular fa-eye-slash"
+    : "fa-regular fa-eye";
 }
 
 // ---------------------------------------------------------------------------
@@ -523,8 +652,14 @@ function handle_download_svg() {
   const current = state.current;
   if (!current) return;
   // El archivo lleva tamaño propio (módulos enteros, como el PNG) para que se abra con un tamaño razonable
-  const svg = drawing_to_svg(current.drawing, { label: current.label, scale: pixels_per_module(current.drawing, current.target) });
-  download_blob(new Blob([svg], { type: "image/svg+xml" }), `${current.file_base}.svg`);
+  const svg = drawing_to_svg(current.drawing, {
+    label: current.label,
+    scale: pixels_per_module(current.drawing, current.target),
+  });
+  download_blob(
+    new Blob([svg], { type: "image/svg+xml" }),
+    `${current.file_base}.svg`,
+  );
   announce("Se descargó el archivo SVG");
 }
 
@@ -532,7 +667,10 @@ async function handle_download_png() {
   const current = state.current;
   if (!current) return;
   try {
-    download_blob(await drawing_to_png_blob(current.drawing, current.target), `${current.file_base}.png`);
+    download_blob(
+      await drawing_to_png_blob(current.drawing, current.target),
+      `${current.file_base}.png`,
+    );
     announce("Se descargó la imagen PNG");
   } catch {
     show_warning("No se pudo crear la imagen PNG. Prueba con el SVG.");
@@ -557,12 +695,22 @@ async function handle_copy() {
   const current = state.current;
   if (!current) return;
   try {
-    if (!navigator.clipboard || typeof ClipboardItem === "undefined") throw new Error("sin portapapeles");
+    if (!navigator.clipboard || typeof ClipboardItem === "undefined") {
+      throw new Error("sin portapapeles");
+    }
     // Se entrega la promesa del PNG y no el Blob ya listo: Safari exige que el permiso se pida dentro del toque
-    await navigator.clipboard.write([new ClipboardItem({ "image/png": drawing_to_png_blob(current.drawing, current.target) })]);
+    await navigator.clipboard.write([
+      new ClipboardItem({
+        "image/png": drawing_to_png_blob(current.drawing, current.target),
+      }),
+    ]);
     show_copy_state("Copiado", "fa-solid fa-check", "Imagen copiada");
   } catch {
-    show_copy_state("No se pudo", "fa-solid fa-triangle-exclamation", "No se pudo copiar la imagen. Usa Descargar PNG.");
+    show_copy_state(
+      "No se pudo",
+      "fa-solid fa-triangle-exclamation",
+      "No se pudo copiar la imagen. Usa Descargar PNG.",
+    );
   }
 }
 
@@ -583,8 +731,13 @@ function print_sheet(kind) {
 // ---------------------------------------------------------------------------
 
 function read_batch_lines(kind) {
-  const all = dom.batch_input[kind].value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-  return { lines: all.slice(0, MAX_BATCH_LINES), ignored: Math.max(0, all.length - MAX_BATCH_LINES) };
+  const all = dom.batch_input[kind].value.split(/\r?\n/).map((line) =>
+    line.trim()
+  ).filter(Boolean);
+  return {
+    lines: all.slice(0, MAX_BATCH_LINES),
+    ignored: Math.max(0, all.length - MAX_BATCH_LINES),
+  };
 }
 
 function make_batch_element(class_name, children) {
@@ -603,8 +756,12 @@ function make_paragraph(text, class_name = "") {
 
 // Un motivo corto para la etiqueta; el aviso largo de "no cabe" no entra en una etiqueta chica
 function short_reason(error) {
-  if (error instanceof QrError && error.code === "too_long") return `No cabe con corrección ${error.details.level}.`;
-  return error instanceof QrError || error instanceof BarcodeError ? error.message : "No se pudo generar.";
+  if (error instanceof QrError && error.code === "too_long") {
+    return `No cabe con corrección ${error.details.level}.`;
+  }
+  return error instanceof QrError || error instanceof BarcodeError
+    ? error.message
+    : "No se pudo generar.";
 }
 
 // Dibuja la etiqueta de una línea; si no sirve, una ficha con el motivo
@@ -617,21 +774,40 @@ function make_batch_item(kind, line) {
       label = `Código QR: ${truncate(line, MAX_LABEL_TEXT)}`;
     } else {
       const model = encode_barcode(dom.barcode_type.value, line);
-      drawing = build_barcode_drawing(model, { height: dom.barcode_height.value, show_text: dom.barcode_show_text.checked });
+      drawing = build_barcode_drawing(model, {
+        height: dom.barcode_height.value,
+        show_text: dom.barcode_show_text.checked,
+      });
       label = `Código de barras ${model.type_label}: ${model.value}`;
     }
     const figure = svg_to_element(drawing_to_svg(drawing, { label }));
-    return { ok: true, element: make_batch_element("batch_item", [figure, make_paragraph(truncate(line, MAX_CAPTION_TEXT))]) };
+    return {
+      ok: true,
+      element: make_batch_element("batch_item", [
+        figure,
+        make_paragraph(truncate(line, MAX_CAPTION_TEXT)),
+      ]),
+    };
   } catch (error) {
-    const children = [make_paragraph(`«${truncate(line, MAX_CAPTION_TEXT)}»`), make_paragraph(short_reason(error), "batch_error_reason")];
-    return { ok: false, element: make_batch_element("batch_item is_error", children) };
+    const children = [
+      make_paragraph(`«${truncate(line, MAX_CAPTION_TEXT)}»`),
+      make_paragraph(short_reason(error), "batch_error_reason"),
+    ];
+    return {
+      ok: false,
+      element: make_batch_element("batch_item is_error", children),
+    };
   }
 }
 
 function describe_batch_count(total, error_count, ignored) {
   let text = `${format_count(total)} ${total === 1 ? "código" : "códigos"}`;
   if (error_count) text += ` (${format_count(error_count)} con error)`;
-  if (ignored) text += ` · se ignoraron ${format_count(ignored)} líneas de más: el máximo es ${MAX_BATCH_LINES}`;
+  if (ignored) {
+    text += ` · se ignoraron ${
+      format_count(ignored)
+    } líneas de más: el máximo es ${MAX_BATCH_LINES}`;
+  }
   return text;
 }
 
@@ -661,11 +837,17 @@ function render_batch(kind) {
     }
     grid.append(fragment);
     if (index < lines.length) {
-      counter.textContent = `Dibujando… ${format_count(index)} de ${format_count(lines.length)}`;
+      counter.textContent = `Dibujando… ${format_count(index)} de ${
+        format_count(lines.length)
+      }`;
       requestAnimationFrame(draw_next_chunk);
       return;
     }
-    counter.textContent = describe_batch_count(lines.length, lines.length - ok_count, ignored);
+    counter.textContent = describe_batch_count(
+      lines.length,
+      lines.length - ok_count,
+      ignored,
+    );
     dom.print_sheet[kind].disabled = ok_count === 0;
   }
   draw_next_chunk();
@@ -673,7 +855,10 @@ function render_batch(kind) {
 
 function schedule_batch(kind) {
   clearTimeout(batch_runs[kind].timer);
-  batch_runs[kind].timer = setTimeout(() => render_batch(kind), BATCH_DELAY_MILLISECONDS);
+  batch_runs[kind].timer = setTimeout(
+    () => render_batch(kind),
+    BATCH_DELAY_MILLISECONDS,
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -697,7 +882,11 @@ function handle_change(event) {
   schedule_save();
   // Estas opciones también cambian cómo se dibuja cada etiqueta del lote
   if (target === dom.qr_level) schedule_batch("qr");
-  if ([dom.barcode_type, dom.barcode_height, dom.barcode_show_text].includes(target)) schedule_batch("barcode");
+  if (
+    [dom.barcode_type, dom.barcode_height, dom.barcode_show_text].includes(
+      target,
+    )
+  ) schedule_batch("barcode");
 }
 
 function handle_lower_level() {
@@ -721,9 +910,14 @@ function setup_events() {
   dom.controls.addEventListener("change", handle_change);
   // Escape en el campo de la clave la vuelve a ocultar
   dom.wifi_password.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && dom.wifi_password.type === "text") toggle_password_visibility();
+    if (event.key === "Escape" && dom.wifi_password.type === "text") {
+      toggle_password_visibility();
+    }
   });
-  dom.wifi_password_toggle.addEventListener("click", toggle_password_visibility);
+  dom.wifi_password_toggle.addEventListener(
+    "click",
+    toggle_password_visibility,
+  );
   dom.lower_level_button.addEventListener("click", handle_lower_level);
 
   dom.download_svg_button.addEventListener("click", handle_download_svg);

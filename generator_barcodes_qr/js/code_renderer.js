@@ -37,7 +37,12 @@ export function build_qr_drawing(matrix) {
       const is_dark = x < size && row[x];
       if (is_dark && start < 0) start = x;
       if (!is_dark && start >= 0) {
-        rects.push({ x: start + QR_QUIET_ZONE, y: y + QR_QUIET_ZONE, width: x - start, height: 1 });
+        rects.push({
+          x: start + QR_QUIET_ZONE,
+          y: y + QR_QUIET_ZONE,
+          width: x - start,
+          height: 1,
+        });
         start = -1;
       }
     }
@@ -47,17 +52,25 @@ export function build_qr_drawing(matrix) {
 }
 
 // Código de barras: `height` es "short", "normal" o "tall"; `show_text` pone el texto legible debajo
-export function build_barcode_drawing(model, { height = "normal", show_text = true } = {}) {
+export function build_barcode_drawing(
+  model,
+  { height = "normal", show_text = true } = {},
+) {
   const bar_height = BARCODE_HEIGHTS[height] ?? DEFAULT_BARCODE_HEIGHT;
   // Solo EAN y UPC tienen barras que bajan hasta el texto, y su texto va dígito por dígito
   const is_digit_layout = model.bars.some((bar) => bar.extended);
   const frame = model.frame || 0;
-  const text_zone = !show_text ? 0 : is_digit_layout ? GUARD_EXTENSION : LINE_TEXT_ZONE;
+  const text_zone = !show_text
+    ? 0
+    : is_digit_layout
+    ? GUARD_EXTENSION
+    : LINE_TEXT_ZONE;
 
   const origin_x = frame + model.quiet_left;
   const origin_y = frame + VERTICAL_PADDING;
   const width = origin_x + model.width + model.quiet_right + frame;
-  const height_total = origin_y + bar_height + text_zone + VERTICAL_PADDING + frame;
+  const height_total = origin_y + bar_height + text_zone + VERTICAL_PADDING +
+    frame;
 
   const rects = model.bars.map((bar) => ({
     x: origin_x + bar.x,
@@ -72,14 +85,27 @@ export function build_barcode_drawing(model, { height = "normal", show_text = tr
       { x: 0, y: 0, width, height: frame },
       { x: 0, y: height_total - frame, width, height: frame },
       { x: 0, y: frame, width: frame, height: height_total - frame * 2 },
-      { x: width - frame, y: frame, width: frame, height: height_total - frame * 2 },
+      {
+        x: width - frame,
+        y: frame,
+        width: frame,
+        height: height_total - frame * 2,
+      },
     );
   }
 
   const texts = [];
   if (show_text) {
-    const baseline = origin_y + bar_height + (is_digit_layout ? EAN_TEXT_BASELINE : LINE_TEXT_BASELINE);
-    model.labels.forEach((label) => texts.push({ x: origin_x + label.center, y: baseline, text: label.text, size: TEXT_SIZE }));
+    const baseline = origin_y + bar_height +
+      (is_digit_layout ? EAN_TEXT_BASELINE : LINE_TEXT_BASELINE);
+    model.labels.forEach((label) =>
+      texts.push({
+        x: origin_x + label.center,
+        y: baseline,
+        text: label.text,
+        size: TEXT_SIZE,
+      })
+    );
   }
   return { kind: "barcode", width, height: height_total, rects, texts };
 }
@@ -89,23 +115,36 @@ export function build_barcode_drawing(model, { height = "normal", show_text = tr
 // ---------------------------------------------------------------------------
 
 function escape_xml(text) {
-  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
 // Texto SVG del dibujo. `label` es la descripción para lectores de pantalla (no debe repetir una clave);
 // `scale` fija el tamaño en píxeles por módulo (para el archivo descargado); sin él, el SVG se adapta al contenedor.
 export function drawing_to_svg(drawing, { label = "", scale = 0 } = {}) {
-  const path = drawing.rects.map((rect) => `M${rect.x} ${rect.y}h${rect.width}v${rect.height}h${-rect.width}z`).join("");
-  const size_attributes = scale ? ` width="${drawing.width * scale}" height="${drawing.height * scale}"` : "";
-  const accessibility = label ? ` role="img" aria-label="${escape_xml(label)}"` : "";
+  const path = drawing.rects.map((rect) =>
+    `M${rect.x} ${rect.y}h${rect.width}v${rect.height}h${-rect.width}z`
+  ).join("");
+  const size_attributes = scale
+    ? ` width="${drawing.width * scale}" height="${drawing.height * scale}"`
+    : "";
+  const accessibility = label
+    ? ` role="img" aria-label="${escape_xml(label)}"`
+    : "";
   const texts = drawing.texts
-    .map((item) => `<text x="${item.x}" y="${item.y}" font-size="${item.size}" text-anchor="middle">${escape_xml(item.text)}</text>`)
+    .map((item) =>
+      `<text x="${item.x}" y="${item.y}" font-size="${item.size}" text-anchor="middle">${
+        escape_xml(item.text)
+      }</text>`
+    )
     .join("");
   return (
     `<svg xmlns="${SVG_NAMESPACE}" viewBox="0 0 ${drawing.width} ${drawing.height}"${size_attributes}${accessibility} shape-rendering="crispEdges">` +
     `<rect width="${drawing.width}" height="${drawing.height}" fill="#fff"/>` +
     `<path d="${path}" fill="#000"/>` +
-    (texts ? `<g fill="#000" font-family="${SVG_FONT_FAMILY}" shape-rendering="auto">${texts}</g>` : "") +
+    (texts
+      ? `<g fill="#000" font-family="${SVG_FONT_FAMILY}" shape-rendering="auto">${texts}</g>`
+      : "") +
     "</svg>"
   );
 }
@@ -113,7 +152,9 @@ export function drawing_to_svg(drawing, { label = "", scale = 0 } = {}) {
 // Convierte el texto SVG en un elemento listo para insertar en la página, sin usar innerHTML
 export function svg_to_element(svg_text) {
   const parsed = new DOMParser().parseFromString(svg_text, "image/svg+xml");
-  if (parsed.querySelector("parsererror")) throw new Error("No se pudo construir el dibujo.");
+  if (parsed.querySelector("parsererror")) {
+    throw new Error("No se pudo construir el dibujo.");
+  }
   return document.importNode(parsed.documentElement, true);
 }
 
@@ -143,13 +184,22 @@ export function draw_on_canvas(drawing, canvas, target_pixels) {
   context.fillRect(0, 0, canvas.width, canvas.height);
   context.fillStyle = "#000";
   drawing.rects.forEach((rect) => {
-    context.fillRect(offset_x + rect.x * module_pixels, offset_y + rect.y * module_pixels, rect.width * module_pixels, rect.height * module_pixels);
+    context.fillRect(
+      offset_x + rect.x * module_pixels,
+      offset_y + rect.y * module_pixels,
+      rect.width * module_pixels,
+      rect.height * module_pixels,
+    );
   });
   context.textAlign = "center";
   context.textBaseline = "alphabetic";
   drawing.texts.forEach((item) => {
     context.font = `${item.size * module_pixels}px ${SVG_FONT_FAMILY}`;
-    context.fillText(item.text, offset_x + item.x * module_pixels, offset_y + item.y * module_pixels);
+    context.fillText(
+      item.text,
+      offset_x + item.x * module_pixels,
+      offset_y + item.y * module_pixels,
+    );
   });
 }
 
@@ -158,6 +208,13 @@ export function drawing_to_png_blob(drawing, target_pixels) {
   return new Promise((resolve, reject) => {
     const canvas = document.createElement("canvas");
     draw_on_canvas(drawing, canvas, target_pixels);
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("No se pudo crear la imagen."))), "image/png");
+    canvas.toBlob(
+      (
+        blob,
+      ) => (blob
+        ? resolve(blob)
+        : reject(new Error("No se pudo crear la imagen."))),
+      "image/png",
+    );
   });
 }
