@@ -16,7 +16,7 @@ Una página para crear códigos QR (texto o enlace, Wi-Fi, contacto y WhatsApp) 
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 5 del encargo 2: plan aprobado; Thiago prepara la propuesta técnica |
+| Paso actual | Fase 5 del encargo 2: propuesta técnica de Thiago entregada y presentada al titular |
 | Vuelta | — |
 | «Va» pendiente | Propuesta técnica de Thiago para la fase 5 |
 | Último agente lanzado | Thiago |
