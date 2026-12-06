@@ -25,7 +25,7 @@ Página para pegar un JSON y dejarlo legible: lo formatea con sangría o lo mini
 ## 3. Pendiente del titular
 
 - Las pruebas a mano listadas en [01-plan-de-trabajo.md](./docs/01-plan-de-trabajo.md), sección 7 (celular, copiar y descargar, GitHub Pages, movimiento reducido, JSON real y JSON grande en el celular). La fase 5 las dejó para la persona dueña; sin registro en el PLAN.md original de si se hicieron.
-- Brechas de la auditoría del repositorio del 2026-12-04 que afectan a este proyecto: pruebas en `tests/` (encargo 2, fase 5), textos en `js/texts.js` y CSP (sin encargo). `CREDITS.md` se agregó el 2026-12-04 (encargo 2, fase 1).
+- Brechas de la auditoría del repositorio del 2026-12-04 que afectan a este proyecto: textos en `js/texts.js` y CSP (sin encargo). `CREDITS.md` se agregó el 2026-12-04 (encargo 2, fase 1) y las pruebas en `tests/` el 2026-12-06 (encargo 2, fase 5).
 
 ## 4. Decisiones abiertas
 
@@ -46,6 +46,8 @@ Ninguna registrada en el PLAN.md original. Ver [02-decisiones-tecnicas.md](./doc
 Desde esta carpeta, `python ../dev_server.py` y abrir http://localhost:8080 (ver CLAUDE.md 2.8).
 
 Antes de cambiar algo, leer las reglas del repositorio ([CLAUDE.md](../CLAUDE.md)), este archivo y el plan.
+
+Pruebas (no necesitan conexión): desde esta carpeta, `python tests/run_tests.py`. Termina con código 0 (todo en verde), 1 (alguna falla o no se ejecutó ninguna) o 2 (no pudo ejecutarse). Formateador y análisis (CLAUDE.md 2.17): Deno 2.9.8, solo como herramienta de desarrollo, en `C:/Users/ServidorTh3Andr3s/dev_tools/deno-2.9.8/deno.exe`: `deno fmt --no-config --check js tests` y `deno lint --no-config js tests`. Detalle en la sección 3 de `docs/03-arquitectura.md`.
 
 ## 7. Notas técnicas que no son obvias
 

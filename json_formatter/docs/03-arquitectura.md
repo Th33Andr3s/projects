@@ -79,7 +79,7 @@ json_formatter/tests/
 - Ninguna prueba usa el azar ni depende del día o de la hora.
 - Cada valor esperado se calcula aparte, a mano o con otra herramienta, nunca con el propio código, y se anota de dónde sale.
 - El número de pruebas no se escribe aquí: lo da el lanzador (`PASS n/n`) y queda en el informe de [docs/pruebas/](./pruebas/).
-- Esta es la lista aprobada. Si la fase añade archivos de prueba, el árbol se pone al día al cerrarla con la lista real de `tests/`.
+- Esta es la lista real de `tests/` al cerrar la fase 5 del encargo 2 (2026-12-06): coincide con la lista aprobada, la fase no añadió ningún archivo.
 
 ### 3.2 Contrato de la página de pruebas
 
