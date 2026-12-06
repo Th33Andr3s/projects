@@ -32,7 +32,8 @@ function is_digit(character) {
 }
 
 function is_letter(character) {
-  return (character >= "a" && character <= "z") || (character >= "A" && character <= "Z");
+  return (character >= "a" && character <= "z") ||
+    (character >= "A" && character <= "Z");
 }
 
 // Línea y columna (desde 1, contando caracteres y no unidades UTF-16) de una posición del texto. Un salto de línea
@@ -48,7 +49,10 @@ function locate(text, offset) {
       line_start = index + 1;
     }
   }
-  return { line, column: Array.from(text.slice(line_start, offset)).length + 1 };
+  return {
+    line,
+    column: Array.from(text.slice(line_start, offset)).length + 1,
+  };
 }
 
 // Devuelve { tree } si el texto es JSON válido, { error: { message, line, column, offset } } si no, o { empty: true }
@@ -64,7 +68,10 @@ export function parse_json(text) {
   function skip_whitespace() {
     while (position < length) {
       const character = text[position];
-      if (character !== " " && character !== "\t" && character !== "\n" && character !== "\r") return;
+      if (
+        character !== " " && character !== "\t" && character !== "\n" &&
+        character !== "\r"
+      ) return;
       position += 1;
     }
   }
@@ -86,13 +93,22 @@ export function parse_json(text) {
           position += 2;
           continue;
         }
-        const hex = text.slice(position + 2, position + 2 + HEX_DIGITS_IN_UNICODE_ESCAPE);
-        if (next !== "u" || !/^[0-9a-fA-F]{4}$/.test(hex)) fail("Escape no válido");
+        const hex = text.slice(
+          position + 2,
+          position + 2 + HEX_DIGITS_IN_UNICODE_ESCAPE,
+        );
+        if (next !== "u" || !/^[0-9a-fA-F]{4}$/.test(hex)) {
+          fail("Escape no válido");
+        }
         position += 2 + HEX_DIGITS_IN_UNICODE_ESCAPE;
         continue;
       }
       if (text.charCodeAt(position) < FIRST_PRINTABLE_CODE) {
-        if (character === "\n" || character === "\r") fail("Un texto no puede tener saltos de línea; escribe \\n en su lugar");
+        if (character === "\n" || character === "\r") {
+          fail(
+            "Un texto no puede tener saltos de línea; escribe \\n en su lugar",
+          );
+        }
         fail("Carácter no permitido dentro del texto");
       }
       position += 1;
@@ -110,19 +126,25 @@ export function parse_json(text) {
     if (!is_digit(text[position] ?? "")) fail("Número no válido", start);
     if (text[position] === "0") {
       position += 1;
-      if (is_digit(text[position] ?? "")) fail("Los números no pueden empezar por 0", start);
+      if (is_digit(text[position] ?? "")) {
+        fail("Los números no pueden empezar por 0", start);
+      }
     } else {
       skip_digits();
     }
     if (text[position] === ".") {
       position += 1;
-      if (!is_digit(text[position] ?? "")) fail("Faltan dígitos después del punto");
+      if (!is_digit(text[position] ?? "")) {
+        fail("Faltan dígitos después del punto");
+      }
       skip_digits();
     }
     if (text[position] === "e" || text[position] === "E") {
       position += 1;
       if (text[position] === "+" || text[position] === "-") position += 1;
-      if (!is_digit(text[position] ?? "")) fail("Faltan dígitos en el exponente");
+      if (!is_digit(text[position] ?? "")) {
+        fail("Faltan dígitos en el exponente");
+      }
       skip_digits();
     }
     return { type: "literal", text: text.slice(start, position) };
@@ -139,7 +161,11 @@ export function parse_json(text) {
 
   // Un objeto o arreglo a la profundidad dada es el nivel número depth + 1
   function check_depth(depth) {
-    if (depth >= MAX_DEPTH) fail(`El JSON tiene demasiados niveles de anidación (el máximo es ${MAX_DEPTH})`);
+    if (depth >= MAX_DEPTH) {
+      fail(
+        `El JSON tiene demasiados niveles de anidación (el máximo es ${MAX_DEPTH})`,
+      );
+    }
   }
 
   function read_object(depth) {
@@ -157,10 +183,14 @@ export function parse_json(text) {
       const character = text[position];
       if (character === "}") fail("Sobra una coma antes de }");
       if (character === "'") fail("Las comillas deben ser dobles");
-      if (character !== '"') fail("Se esperaba una clave entre comillas dobles");
+      if (character !== '"') {
+        fail("Se esperaba una clave entre comillas dobles");
+      }
       const key = read_string();
       skip_whitespace();
-      if (text[position] !== ":") fail("Faltan los dos puntos después de la clave");
+      if (text[position] !== ":") {
+        fail("Faltan los dos puntos después de la clave");
+      }
       position += 1;
       pairs.push({ key, value: read_value(depth + 1) });
 
@@ -170,7 +200,9 @@ export function parse_json(text) {
       position += next === "," || next === "}" ? 1 : 0;
       if (next === "}") return { type: "object", pairs };
       if (next === ",") continue;
-      if (next === '"' || next === "'") fail("Falta una coma entre las propiedades");
+      if (next === '"' || next === "'") {
+        fail("Falta una coma entre las propiedades");
+      }
       if (next === "]") fail("Se esperaba } pero hay ]");
       fail("Se esperaba una coma o }");
     }
@@ -199,7 +231,10 @@ export function parse_json(text) {
       if (next === ",") continue;
       if (next === "}") fail("Se esperaba ] pero hay }");
       // Si lo que sigue podría ser otro elemento, lo que falta es la coma
-      if (next === '"' || next === "'" || next === "{" || next === "[" || next === "-" || is_digit(next) || is_letter(next)) {
+      if (
+        next === '"' || next === "'" || next === "{" || next === "[" ||
+        next === "-" || is_digit(next) || is_letter(next)
+      ) {
         fail("Falta una coma entre los elementos");
       }
       fail("Se esperaba una coma o ]");
@@ -229,7 +264,13 @@ export function parse_json(text) {
     return { tree };
   } catch (error) {
     if (!(error instanceof JsonSyntaxError)) throw error;
-    return { error: { message: error.message, offset: error.offset, ...locate(text, error.offset) } };
+    return {
+      error: {
+        message: error.message,
+        offset: error.offset,
+        ...locate(text, error.offset),
+      },
+    };
   }
 }
 
@@ -259,12 +300,18 @@ export function write_json(tree, { mode, indent, sort_keys }) {
 
   function write(node, level) {
     if (node.type === "literal") return node.text;
-    const entries = node.type === "array" ? node.items.map((item) => write(item, level + 1)) : sorted(node.pairs).map(({ key, value }) => `${key}${is_minified ? ":" : ": "}${write(value, level + 1)}`);
+    const entries = node.type === "array"
+      ? node.items.map((item) => write(item, level + 1))
+      : sorted(node.pairs).map(({ key, value }) =>
+        `${key}${is_minified ? ":" : ": "}${write(value, level + 1)}`
+      );
     const [open, close] = node.type === "array" ? ["[", "]"] : ["{", "}"];
     if (entries.length === 0) return open + close;
     if (is_minified) return `${open}${entries.join(",")}${close}`;
     const inner = indent.repeat(level + 1);
-    return `${open}\n${entries.map((entry) => inner + entry).join(",\n")}\n${indent.repeat(level)}${close}`;
+    return `${open}\n${entries.map((entry) => inner + entry).join(",\n")}\n${
+      indent.repeat(level)
+    }${close}`;
   }
 
   return write(tree, 0);

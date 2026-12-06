@@ -1,8 +1,15 @@
 // Formateador de JSON: entrada, opciones, resultado en vivo, estado (válido o el error con su línea y columna),
 // estadísticas, copiar, descargar y la memoria de los últimos valores. El análisis, la escritura y las estadísticas
 // viven en json_tools.js.
-import { start_scene, flash_scene } from "./animations.js";
-import { byte_length, compute_stats, format_count, format_size, parse_json, write_json } from "./json_tools.js";
+import { flash_scene, start_scene } from "./animations.js";
+import {
+  byte_length,
+  compute_stats,
+  format_count,
+  format_size,
+  parse_json,
+  write_json,
+} from "./json_tools.js";
 
 const STORAGE_KEY = "json_formatter_last";
 const DEFAULT_MODE = "format";
@@ -68,10 +75,28 @@ function fit_height(textarea) {
 function measure_offset_top(textarea, offset) {
   const style = getComputedStyle(textarea);
   const mirror = document.createElement("div");
-  ["fontFamily", "fontSize", "lineHeight", "letterSpacing", "tabSize", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "borderTopWidth", "borderRightWidth", "borderBottomWidth", "borderLeftWidth", "boxSizing"].forEach((property) => {
+  [
+    "fontFamily",
+    "fontSize",
+    "lineHeight",
+    "letterSpacing",
+    "tabSize",
+    "paddingTop",
+    "paddingRight",
+    "paddingBottom",
+    "paddingLeft",
+    "borderTopWidth",
+    "borderRightWidth",
+    "borderBottomWidth",
+    "borderLeftWidth",
+    "boxSizing",
+  ].forEach((property) => {
     mirror.style[property] = style[property];
   });
-  mirror.style.width = `${textarea.clientWidth + parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth)}px`;
+  mirror.style.width = `${
+    textarea.clientWidth + parseFloat(style.borderLeftWidth) +
+    parseFloat(style.borderRightWidth)
+  }px`;
   mirror.style.position = "absolute";
   mirror.style.visibility = "hidden";
   mirror.style.whiteSpace = "pre-wrap";
@@ -97,7 +122,9 @@ function go_to_offset(offset) {
   const line_height = parseFloat(getComputedStyle(dom.input).lineHeight);
   const box = dom.input.getBoundingClientRect();
   const caret_y = box.top + top - dom.input.scrollTop;
-  if (caret_y < 0 || caret_y + line_height > globalThis.innerHeight) globalThis.scrollBy({ top: caret_y - globalThis.innerHeight / 2 });
+  if (caret_y < 0 || caret_y + line_height > globalThis.innerHeight) {
+    globalThis.scrollBy({ top: caret_y - globalThis.innerHeight / 2 });
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -105,19 +132,35 @@ function go_to_offset(offset) {
 // ---------------------------------------------------------------------------
 
 function get_mode() {
-  const active_tab = dom.tabs.find((tab) => tab.getAttribute("aria-selected") === "true");
+  const active_tab = dom.tabs.find((tab) =>
+    tab.getAttribute("aria-selected") === "true"
+  );
   return active_tab ? active_tab.dataset.mode : DEFAULT_MODE;
 }
 
 // Acepta solo valores válidos de lo guardado: si alguien lo editó a mano, se usan los iniciales campo por campo.
 function load_state() {
-  const state = { mode: DEFAULT_MODE, indent: DEFAULT_INDENT, sort_keys: false, text: "" };
+  const state = {
+    mode: DEFAULT_MODE,
+    indent: DEFAULT_INDENT,
+    sort_keys: false,
+    text: "",
+  };
   try {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (dom.tabs.some((tab) => tab.dataset.mode === stored?.mode)) state.mode = stored.mode;
-    if (typeof stored?.indent === "string" && Object.keys(INDENTS).includes(stored.indent)) state.indent = stored.indent;
+    if (dom.tabs.some((tab) => tab.dataset.mode === stored?.mode)) {
+      state.mode = stored.mode;
+    }
+    if (
+      typeof stored?.indent === "string" &&
+      Object.keys(INDENTS).includes(stored.indent)
+    ) state.indent = stored.indent;
     if (stored?.sort_keys === true) state.sort_keys = true;
-    if (typeof stored?.text === "string" && stored.text.length <= MAX_SAVED_TEXT_BYTES && byte_length(stored.text) <= MAX_SAVED_TEXT_BYTES) state.text = stored.text;
+    if (
+      typeof stored?.text === "string" &&
+      stored.text.length <= MAX_SAVED_TEXT_BYTES &&
+      byte_length(stored.text) <= MAX_SAVED_TEXT_BYTES
+    ) state.text = stored.text;
   } catch {
     // Sin almacenamiento, o con datos dañados, se usan los valores iniciales.
   }
@@ -127,8 +170,14 @@ function load_state() {
 // El almacenamiento puede fallar (modo privado, bloqueado): la página funciona igual, solo que sin recordar nada.
 function save_state() {
   const text = dom.input.value;
-  const is_short = text.length <= MAX_SAVED_TEXT_BYTES && byte_length(text) <= MAX_SAVED_TEXT_BYTES;
-  const state = { mode: get_mode(), indent: dom.indent_select.value, sort_keys: dom.sort_keys.checked, text: is_short ? text : "" };
+  const is_short = text.length <= MAX_SAVED_TEXT_BYTES &&
+    byte_length(text) <= MAX_SAVED_TEXT_BYTES;
+  const state = {
+    mode: get_mode(),
+    indent: dom.indent_select.value,
+    sort_keys: dom.sort_keys.checked,
+    text: is_short ? text : "",
+  };
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
@@ -144,7 +193,10 @@ function save_state() {
 // al anterior
 function announce(message) {
   dom.live_status.textContent = "";
-  setTimeout(() => (dom.live_status.textContent = message), ANNOUNCE_DELAY_MILLISECONDS);
+  setTimeout(
+    () => (dom.live_status.textContent = message),
+    ANNOUNCE_DELAY_MILLISECONDS,
+  );
 }
 
 // Conecta el botón de copiar. get_text devuelve lo que se copia; si el navegador no deja copiar, select_fallback deja
@@ -171,12 +223,20 @@ function setup_copy({ button, label, idle_label, get_text, select_fallback }) {
   button.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(get_text());
-      show("Copiado", "fa-solid fa-check", "Resultado copiado al portapapeles.");
+      show(
+        "Copiado",
+        "fa-solid fa-check",
+        "Resultado copiado al portapapeles.",
+      );
       flash_scene();
     } catch {
       // El navegador no deja copiar (por ejemplo, página sin https): se deja seleccionado para copiarlo a mano.
       select_fallback();
-      show("Copia a mano", "fa-regular fa-copy", "No se pudo copiar solo. Quedó seleccionado: cópialo con Ctrl y C, o mantén pulsado sobre él.");
+      show(
+        "Copia a mano",
+        "fa-regular fa-copy",
+        "No se pudo copiar solo. Quedó seleccionado: cópialo con Ctrl y C, o mantén pulsado sobre él.",
+      );
     }
   });
   return reset;
@@ -246,7 +306,9 @@ function show_valid(stats, bytes) {
   hide_status();
   const parts = ["JSON válido"];
   if (stats.keys > 0) parts.push(count_text(stats.keys, "clave", "claves"));
-  else if (stats.items > 0) parts.push(count_text(stats.items, "elemento", "elementos"));
+  else if (stats.items > 0) {
+    parts.push(count_text(stats.items, "elemento", "elementos"));
+  }
   parts.push(format_size(bytes));
   dom.status_valid_text.textContent = parts.join(" · ");
   dom.status_valid.hidden = false;
@@ -254,7 +316,11 @@ function show_valid(stats, bytes) {
 
 function count_lines(text) {
   let lines = 1;
-  for (let index = text.indexOf("\n"); index !== -1; index = text.indexOf("\n", index + 1)) lines += 1;
+  for (
+    let index = text.indexOf("\n");
+    index !== -1;
+    index = text.indexOf("\n", index + 1)
+  ) lines += 1;
   return lines;
 }
 
@@ -272,7 +338,11 @@ function clear_result() {
 function show_result(result, stats, input_bytes) {
   result_text = result;
   const lines = count_lines(result);
-  dom.output.value = lines > MAX_DISPLAYED_LINES ? `Este resultado tiene ${format_count(lines)} líneas, demasiadas para mostrarlas aquí sin frenar la página. Cópialo o descárgalo completo, o prueba el modo Minificado.` : result;
+  dom.output.value = lines > MAX_DISPLAYED_LINES
+    ? `Este resultado tiene ${
+      format_count(lines)
+    } líneas, demasiadas para mostrarlas aquí sin frenar la página. Cópialo o descárgalo completo, o prueba el modo Minificado.`
+    : result;
   fit_height(dom.output);
   dom.stats.textContent = [
     `Entrada ${format_size(input_bytes)}`,
@@ -307,7 +377,12 @@ function update() {
   if (bytes > MAX_INPUT_BYTES) {
     clear_result();
     note_validity("invalid");
-    show_error(`La entrada pesa más de ${format_size(MAX_INPUT_BYTES)}, que es lo máximo que se procesa. Prueba con una parte.`, null);
+    show_error(
+      `La entrada pesa más de ${
+        format_size(MAX_INPUT_BYTES)
+      }, que es lo máximo que se procesa. Prueba con una parte.`,
+      null,
+    );
     return;
   }
 
@@ -321,13 +396,26 @@ function update() {
     clear_result();
     note_validity("invalid");
     const { line, column, message, offset } = parsed.error;
-    show_error(`Línea ${format_count(line)}, columna ${format_count(column)}: ${lower_first(message)}`, offset);
+    show_error(
+      `Línea ${format_count(line)}, columna ${format_count(column)}: ${
+        lower_first(message)
+      }`,
+      offset,
+    );
     return;
   }
 
   note_validity("valid");
   const stats = compute_stats(parsed.tree);
-  show_result(write_json(parsed.tree, { mode: get_mode(), indent: INDENTS[dom.indent_select.value], sort_keys: dom.sort_keys.checked }), stats, bytes);
+  show_result(
+    write_json(parsed.tree, {
+      mode: get_mode(),
+      indent: INDENTS[dom.indent_select.value],
+      sort_keys: dom.sort_keys.checked,
+    }),
+    stats,
+    bytes,
+  );
   show_valid(stats, bytes);
 }
 
@@ -366,7 +454,9 @@ function select_mode(mode_key) {
 }
 
 function handle_tab_keydown(event) {
-  const current_index = dom.tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true");
+  const current_index = dom.tabs.findIndex((tab) =>
+    tab.getAttribute("aria-selected") === "true"
+  );
   const last_index = dom.tabs.length - 1;
   const next_index = {
     ArrowRight: current_index === last_index ? 0 : current_index + 1,
@@ -388,7 +478,9 @@ function setup_events() {
   dom.input.addEventListener("input", schedule_update);
   dom.indent_select.addEventListener("change", update);
   dom.sort_keys.addEventListener("change", update);
-  dom.tabs.forEach((tab) => tab.addEventListener("click", () => select_mode(tab.dataset.mode)));
+  dom.tabs.forEach((tab) =>
+    tab.addEventListener("click", () => select_mode(tab.dataset.mode))
+  );
   dom.tab_list.addEventListener("keydown", handle_tab_keydown);
   dom.go_to_error_button.addEventListener("click", () => {
     if (error_location !== null) go_to_offset(error_location);
