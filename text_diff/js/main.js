@@ -133,7 +133,7 @@ function is_short(text) {
 // Acepta solo valores válidos de lo guardado: si alguien lo editó a mano, se usan los iniciales campo por campo.
 function load_state() {
   const state = {
-    view: window.innerWidth < NARROW_SCREEN_WIDTH ? "unified" : "split",
+    view: globalThis.innerWidth < NARROW_SCREEN_WIDTH ? "unified" : "split",
     only_changes: false,
     ignore_spaces: false,
     ignore_case: false,
@@ -652,7 +652,7 @@ function setup_events() {
   dom.copy_button.addEventListener("click", handle_copy);
   dom.download_button.addEventListener("click", handle_download);
   // Al cambiar el ancho de la pantalla las líneas se parten distinto, así que el alto se ajusta de nuevo
-  window.addEventListener("resize", () => {
+  globalThis.addEventListener("resize", () => {
     fit_height(dom.before);
     fit_height(dom.after);
     update_scroll_access();
