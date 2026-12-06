@@ -1,6 +1,6 @@
 # CONTEXTO — Formateador de código
 
-Última actualización: 2026-12-04
+Última actualización: 2026-12-06
 
 ## 1. Qué es
 
@@ -16,11 +16,11 @@ Una página para pegar código y dejarlo ordenado: CSS, HTML y SQL formateados o
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Ninguna fase en curso |
+| Paso actual | Fase 5 del encargo 2: plan presentado al titular |
 | Vuelta | — |
-| «va» pendiente | Ninguno |
-| Último agente lanzado | Ninguno en este proyecto. Documentación migrada desde `PLAN.md` el 2026-12-04 (D-16) |
-| Fecha | 2026-12-04 |
+| «Va» pendiente | Plan de la fase 5 del encargo 2 |
+| Último agente lanzado | Ninguno en esta fase |
+| Fecha | 2026-12-06 |
 
 ## 3. Pendiente del titular
 

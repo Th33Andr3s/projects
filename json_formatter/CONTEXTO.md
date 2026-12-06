@@ -1,6 +1,6 @@
 # CONTEXTO — Formateador de JSON (`json_formatter`)
 
-Última actualización: 2026-12-04
+Última actualización: 2026-12-06
 
 ## 1. Qué es
 
@@ -16,11 +16,11 @@ Página para pegar un JSON y dejarlo legible: lo formatea con sangría o lo mini
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Ninguno: no hay fase en curso |
+| Paso actual | Fase 5 del encargo 2: plan presentado al titular |
 | Vuelta | — |
-| «va» pendiente | Ninguno |
-| Último agente lanzado | Antonella (migración de la documentación) |
-| Fecha | 2026-12-04 |
+| «Va» pendiente | Plan de la fase 5 del encargo 2 |
+| Último agente lanzado | Ninguno en esta fase |
+| Fecha | 2026-12-06 |
 
 ## 3. Pendiente del titular
 
