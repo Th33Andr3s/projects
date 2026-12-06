@@ -1,16 +1,22 @@
-// Análisis y escritura de JSON: un analizador propio que conserva el texto original de cada valor, un escritor que solo
-// cambia los espacios, y las estadísticas. Son funciones puras: reciben texto y devuelven texto o números, sin tocar la
-// pantalla, para poder probarlas con valores conocidos (ver docs/01-plan-de-trabajo.md, sección 5).
+// JSON parsing and writing: an own parser that keeps the original text of each
+// value, a writer that only changes the whitespace, and the statistics. They
+// are pure functions: they receive text and return text or numbers, without
+// touching the screen, so they can be tested with known values (see
+// docs/01-plan-de-trabajo.md, section 5).
 //
-// Por qué no se usa JSON.parse: un formateador no debe cambiar nada del contenido, y JSON.parse pierde cifras en los
-// números grandes (12345678901234567890), reordena las claves que parecen números ("2" y "1" pasan a "1" y "2"),
-// normaliza los escapes de los textos y da mensajes de error distintos en cada navegador, sin línea ni columna.
-// Aquí cada número y cada texto se guarda tal como se escribió.
+// Why JSON.parse is not used: a formatter must not change anything in the
+// content, and JSON.parse loses digits in big numbers (12345678901234567890),
+// reorders keys that look like numbers ("2" and "1" become "1" and "2"),
+// normalizes the escapes of strings and gives different error messages in each
+// browser, without line or column. Here every number and every string is kept
+// exactly as it was written.
 //
-// Se acepta JSON estricto (RFC 8259): comillas dobles, sin comas finales, sin comentarios, sin NaN ni Infinity.
+// Strict JSON is accepted (RFC 8259): double quotes, no trailing commas, no
+// comments, no NaN or Infinity.
 
 const BYTE_ORDER_MARK = 0xfeff;
-// Hasta cuántos niveles de objetos o arreglos se aceptan, para no agotar la pila con un texto malicioso
+// How many levels of objects or arrays are accepted, so a malicious text cannot
+// exhaust the stack
 const MAX_DEPTH = 1000;
 const FIRST_PRINTABLE_CODE = 0x20;
 const HEX_DIGITS_IN_UNICODE_ESCAPE = 4;
@@ -19,7 +25,8 @@ const BYTES_PER_KILOBYTE = 1024;
 const BYTE_UNITS = ["B", "KB", "MB", "GB"];
 const LITERAL_WORDS = new Set(["true", "false", "null"]);
 
-// Un error de sintaxis lleva la posición (número de carácter, desde 0) donde se detectó
+// A syntax error carries the position (character number, from 0) where it was
+// detected
 class JsonSyntaxError extends Error {
   constructor(message, offset) {
     super(message);
@@ -36,8 +43,8 @@ function is_letter(character) {
     (character >= "A" && character <= "Z");
 }
 
-// Línea y columna (desde 1, contando caracteres y no unidades UTF-16) de una posición del texto. Un salto de línea
-// puede ser \n, \r\n o \r.
+// Line and column (from 1, counting characters and not UTF-16 units) of a
+// position in the text. A line break can be \n, \r\n or \r.
 function locate(text, offset) {
   let line = 1;
   let line_start = 0;
@@ -55,8 +62,9 @@ function locate(text, offset) {
   };
 }
 
-// Devuelve { tree } si el texto es JSON válido, { error: { message, line, column, offset } } si no, o { empty: true }
-// si no hay nada escrito (vacío o solo espacios, que no es un error).
+// Returns { tree } if the text is valid JSON, { error: { message, line, column,
+// offset } } if not, or { empty: true } if nothing is written (empty or only
+// spaces, which is not an error).
 export function parse_json(text) {
   const length = text.length;
   let position = text.charCodeAt(0) === BYTE_ORDER_MARK ? 1 : 0;
@@ -76,7 +84,7 @@ export function parse_json(text) {
     }
   }
 
-  // Lee un texto entre comillas y devuelve su texto original, comillas incluidas
+  // Reads a quoted string and returns its original text, quotes included
   function read_string() {
     const start = position;
     position += 1;
@@ -150,7 +158,7 @@ export function parse_json(text) {
     return { type: "literal", text: text.slice(start, position) };
   }
 
-  // true, false y null; cualquier otra palabra (undefined, True, NaN…) no es un valor
+  // true, false and null; any other word (undefined, True, NaN…) is not a value
   function read_word() {
     const start = position;
     while (position < length && is_letter(text[position])) position += 1;
@@ -159,7 +167,7 @@ export function parse_json(text) {
     return { type: "literal", text: word };
   }
 
-  // Un objeto o arreglo a la profundidad dada es el nivel número depth + 1
+  // An object or array at the given depth is level number depth + 1
   function check_depth(depth) {
     if (depth >= MAX_DEPTH) {
       fail(
@@ -230,7 +238,7 @@ export function parse_json(text) {
       if (next === "]") return { type: "array", items };
       if (next === ",") continue;
       if (next === "}") fail("Se esperaba ] pero hay }");
-      // Si lo que sigue podría ser otro elemento, lo que falta es la coma
+      // If what follows could be another element, what is missing is the comma
       if (
         next === '"' || next === "'" || next === "{" || next === "[" ||
         next === "-" || is_digit(next) || is_letter(next)
@@ -275,23 +283,25 @@ export function parse_json(text) {
 }
 
 // ---------------------------------------------------------------------------
-// Escritura
+// Writing
 // ---------------------------------------------------------------------------
 
-// El texto de una clave ya sin comillas ni escapes ("é" → "é"), solo para ordenar
+// The text of a key without quotes or escapes ("é" → "é"), only for sorting
 function decode_key(raw_key) {
   return JSON.parse(raw_key);
 }
 
-// Escribe el árbol. mode es "format" (una clave o elemento por línea) o "minify" (todo en una línea); indent es lo que
-// se repite por cada nivel ("  ", "    " o "\t"); sort_keys ordena las claves de todos los objetos (los arreglos
-// nunca se reordenan). Solo cambia los espacios: cada número y cada texto sale como entró.
+// Writes the tree. mode is "format" (one key or element per line) or "minify"
+// (everything on one line); indent is what is repeated for each level (" ", " "
+// or "\t"); sort_keys sorts the keys of all objects (arrays are never
+// reordered). Only the whitespace changes: every number and every string comes
+// out as it came in.
 export function write_json(tree, { mode, indent, sort_keys }) {
   const is_minified = mode === "minify";
 
   function sorted(pairs) {
     if (!sort_keys) return pairs;
-    // sort es estable: las claves repetidas conservan su orden
+    // sort is stable: repeated keys keep their order
     return pairs
       .map((pair) => ({ pair, name: decode_key(pair.key) }))
       .sort((first, second) => first.name.localeCompare(second.name, "es"))
@@ -318,11 +328,11 @@ export function write_json(tree, { mode, indent, sort_keys }) {
 }
 
 // ---------------------------------------------------------------------------
-// Estadísticas y formato de números
+// Statistics and number format
 // ---------------------------------------------------------------------------
 
-// Claves (pares de todos los objetos), elementos (valores de todos los arreglos) y profundidad (un valor suelto es 0;
-// {"a":[1]} es 2)
+// Keys (pairs of all objects), elements (values of all arrays) and depth (a
+// lone value is 0; {"a":[1]} is 2)
 export function compute_stats(tree) {
   const stats = { keys: 0, items: 0, depth: 0 };
   function visit(node, level) {
@@ -340,12 +350,13 @@ export function compute_stats(tree) {
   return stats;
 }
 
-// Tamaño del texto en bytes UTF-8
+// Size of the text in UTF-8 bytes
 export function byte_length(text) {
   return new TextEncoder().encode(text).length;
 }
 
-// Puntos para los miles, como en Colombia: 1250 → "1.250". Se arma a mano para no depender del idioma del navegador.
+// Dots for the thousands, as in Colombia: 1250 → "1.250". It is built by hand
+// so it does not depend on the language of the browser.
 export function format_count(count) {
   return String(count).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 }

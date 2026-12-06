@@ -20,10 +20,11 @@
     </head>
     
     <body>
-        <!-- Enlace para saltar directo al contenido con teclado -->
+        <!-- Link to jump straight to the content with the keyboard -->
         <a class="skip_link" href="#main_content">Ir al contenido</a>
 
-    <!-- Fondo animado: solo decoración, detrás de todo y sin recibir toques -->
+    <!-- Animated background: only decoration, behind everything and not
+         receiving touches -->
     <canvas id="scene_canvas" aria-hidden="true"></canvas>
 
     <main id="main_content" class="page">
@@ -39,7 +40,7 @@
         </header>
 
         <div class="workspace">
-            <!-- ===== Entrada ===== -->
+            <!-- ===== Input ===== -->
             <section class="pane pane_input" aria-labelledby="input_label">
                 <div class="pane_header">
                     <label id="input_label" for="json_input">Entrada</label>
@@ -51,7 +52,8 @@
             <textarea id="json_input" class="code_box" rows="10" spellcheck="false" autocomplete="off" autocapitalize="off"
                 autocorrect="off" placeholder="Pega aquí tu JSON" aria-describedby="json_status"></textarea>
 
-            <!-- Estado en vivo: válido (con un resumen) o el error con su línea y columna -->
+            <!-- Live status: valid (with a summary) or the error with its
+                 line and column -->
             <div id="json_status" class="status" role="status">
                 <p id="status_valid" class="status_valid" hidden>
                     <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
@@ -70,9 +72,10 @@
                 </div>
                 </section>
 
-        <!-- ===== Opciones ===== -->
+        <!-- ===== Options ===== -->
         <div class="options_bar">
-            <!-- Modo. El valor de data-mode es el nombre del modo en js/main.js -->
+            <!-- Mode. The value of data-mode is the name of the mode in
+                 js/main.js -->
             <div class="tabs" role="tablist" aria-label="Modo">
             <button id="tab_format" class="tab" type="button" role="tab" aria-selected="true" aria-controls="output_panel"
                 data-mode="format">
@@ -102,7 +105,7 @@
                 </div>
                 </div>
 
-        <!-- ===== Resultado ===== -->
+        <!-- ===== Result ===== -->
         <section id="output_panel" class="pane pane_output" role="tabpanel" aria-labelledby="tab_format">
             <div class="pane_header">
                 <label for="json_output">Resultado</label>
@@ -125,7 +128,7 @@
             </section>
             </div>
 
-        <!-- Avisa a lectores de pantalla cuando se copia o se descarga algo -->
+        <!-- Notifies screen readers when something is copied or downloaded -->
         <p id="live_status" class="visually_hidden" role="status"></p>
 <footer class="copyright">
     <p>© 2026 Andres Felipe Olaya - Dev Layer</p>

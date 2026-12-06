@@ -1,6 +1,6 @@
-// Formateador de JSON: entrada, opciones, resultado en vivo, estado (válido o el error con su línea y columna),
-// estadísticas, copiar, descargar y la memoria de los últimos valores. El análisis, la escritura y las estadísticas
-// viven en json_tools.js.
+// JSON formatter: input, options, live result, status (valid, or the error with
+// its line and column), statistics, copy, download and the memory of the last
+// values. The parsing, the writing and the statistics live in json_tools.js.
 import { flash_scene, start_scene } from "./animations.js";
 import {
   byte_length,
@@ -16,15 +16,18 @@ const DEFAULT_MODE = "format";
 const DEFAULT_INDENT = "2";
 const DEBOUNCE_MILLISECONDS = 150;
 const MAX_INPUT_BYTES = 2 * 1024 * 1024;
-// Solo se recuerda el texto de entrada si es corto: los datos grandes no tienen por qué quedarse guardados en el equipo
+// The input text is remembered only if it is short: big data has no reason to
+// stay saved on the device
 const MAX_SAVED_TEXT_BYTES = 200 * 1024;
-// Un cuadro de texto con cientos de miles de líneas tarda varios segundos en dibujarse (unos 3 segundos con 130.000
-// líneas), así que un resultado más largo que esto no se muestra, solo se avisa
+// A text box with hundreds of thousands of lines takes several seconds to draw
+// (about 3 seconds with 130,000 lines), so a result longer than this is not
+// shown, only a notice is
 const MAX_DISPLAYED_LINES = 20000;
 const COPIED_MILLISECONDS = 2000;
 const ANNOUNCE_DELAY_MILLISECONDS = 50;
 const DOWNLOAD_FILE_NAME = "resultado.json";
-// Se espera un momento antes de soltar el archivo temporal, para que el navegador alcance a descargarlo
+// The temporary file is released after a moment, so the browser has time to
+// download it
 const REVOKE_URL_DELAY_MILLISECONDS = 1000;
 const INDENTS = { 2: "  ", 4: "    ", tab: "\t" };
 
@@ -49,29 +52,34 @@ const dom = {
   live_status: document.getElementById("live_status"),
 };
 
-// Dónde está el error que se muestra, para que "Ir al error" ponga el cursor ahí (null si no hay o no se puede ir)
+// Where the error that is shown is, so "Ir al error" puts the cursor there
+// (null if there is none or it cannot be reached)
 let error_location = null;
 let debounce_timer = 0;
-// El resultado completo, que es lo que se copia y se descarga. El cuadro puede mostrar un aviso en su lugar si es enorme.
+// The complete result, which is what is copied and downloaded. The box can show
+// a notice in its place if it is huge.
 let result_text = "";
-// Si lo último que se vio fue un JSON válido o uno con error (null mientras no se haya visto ninguno): el fondo hace su
-// destello cuando pasa de una cosa a la otra
+// Whether the last thing seen was a valid JSON or one with an error (null while
+// none has been seen): the background flashes when it goes from one to the
+// other
 let last_validity = null;
 
 // ---------------------------------------------------------------------------
-// Cuadros de texto
+// Text boxes
 // ---------------------------------------------------------------------------
 
-// El cuadro crece con su contenido; el máximo lo pone el CSS y, pasado ese alto, el contenido se desplaza por dentro.
+// The box grows with its content; the maximum is set by the CSS and, past that
+// height, the content scrolls inside.
 function fit_height(textarea) {
   textarea.style.height = "auto";
   const borders = textarea.offsetHeight - textarea.clientHeight;
   textarea.style.height = `${textarea.scrollHeight + borders}px`;
 }
 
-// Alto, en píxeles desde el borde de arriba del contenido, al que queda una posición del texto. Se mide dibujando el
-// mismo texto, con la misma letra y el mismo ancho, en un bloque fuera de pantalla, porque las líneas largas se parten y
-// por eso contar líneas no basta.
+// Height, in pixels from the top edge of the content, at which a position of
+// the text ends up. It is measured by drawing the same text, with the same font
+// and the same width, in an off-screen block, because long lines wrap and so
+// counting lines is not enough.
 function measure_offset_top(textarea, offset) {
   const style = getComputedStyle(textarea);
   const mirror = document.createElement("div");
@@ -111,14 +119,16 @@ function measure_offset_top(textarea, offset) {
   return top;
 }
 
-// Pone el cursor (con el carácter del error seleccionado) en una posición del texto de entrada y la deja a la vista
+// Puts the cursor (with the error character selected) at a position of the
+// input text and brings it into view
 function go_to_offset(offset) {
   const text = dom.input.value;
   dom.input.focus();
   dom.input.setSelectionRange(offset, Math.min(offset + 1, text.length));
   const top = measure_offset_top(dom.input, offset);
   dom.input.scrollTop = Math.max(0, top - dom.input.clientHeight / 2);
-  // Si el cuadro es más alto que lo que se ve de la página, también se desplaza la página hasta el cursor
+  // If the box is taller than what is seen of the page, the page is also
+  // scrolled to the cursor
   const line_height = parseFloat(getComputedStyle(dom.input).lineHeight);
   const box = dom.input.getBoundingClientRect();
   const caret_y = box.top + top - dom.input.scrollTop;
@@ -128,7 +138,7 @@ function go_to_offset(offset) {
 }
 
 // ---------------------------------------------------------------------------
-// Memoria de los últimos valores
+// Memory of the last values
 // ---------------------------------------------------------------------------
 
 function get_mode() {
@@ -138,7 +148,8 @@ function get_mode() {
   return active_tab ? active_tab.dataset.mode : DEFAULT_MODE;
 }
 
-// Acepta solo valores válidos de lo guardado: si alguien lo editó a mano, se usan los iniciales campo por campo.
+// Accepts only valid values from what was saved: if someone edited it by hand,
+// the initial ones are used field by field.
 function load_state() {
   const state = {
     mode: DEFAULT_MODE,
@@ -162,12 +173,13 @@ function load_state() {
       byte_length(stored.text) <= MAX_SAVED_TEXT_BYTES
     ) state.text = stored.text;
   } catch {
-    // Sin almacenamiento, o con datos dañados, se usan los valores iniciales.
+    // Without storage, or with damaged data, the initial values are used.
   }
   return state;
 }
 
-// El almacenamiento puede fallar (modo privado, bloqueado): la página funciona igual, solo que sin recordar nada.
+// The storage can fail (private mode, blocked): the page works the same, only
+// without remembering anything.
 function save_state() {
   const text = dom.input.value;
   const is_short = text.length <= MAX_SAVED_TEXT_BYTES &&
@@ -181,16 +193,16 @@ function save_state() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
-    // Sin almacenamiento los valores solo duran mientras la página está abierta.
+    // Without storage the values last only while the page is open.
   }
 }
 
 // ---------------------------------------------------------------------------
-// Avisos para lectores de pantalla y copiar
+// Notices for screen readers and copy
 // ---------------------------------------------------------------------------
 
-// Lo que se avisa a lectores de pantalla, con un momento de pausa para que se vuelva a leer aunque el texto sea igual
-// al anterior
+// What is announced to screen readers, with a short pause so it is read again
+// even if the text is the same as the previous one
 function announce(message) {
   dom.live_status.textContent = "";
   setTimeout(
@@ -199,9 +211,10 @@ function announce(message) {
   );
 }
 
-// Conecta el botón de copiar. get_text devuelve lo que se copia; si el navegador no deja copiar, select_fallback deja
-// el resultado seleccionado para copiarlo a mano. Devuelve la función que vuelve el botón a su estado normal, para
-// llamarla cuando cambia el resultado.
+// Connects the copy button. get_text returns what is copied; if the browser
+// does not allow copying, select_fallback leaves the result selected so it can
+// be copied by hand. It returns the function that puts the button back in its
+// normal state, to call it when the result changes.
 function setup_copy({ button, label, idle_label, get_text, select_fallback }) {
   const icon = button.querySelector("i");
   let timer = 0;
@@ -230,7 +243,8 @@ function setup_copy({ button, label, idle_label, get_text, select_fallback }) {
       );
       flash_scene();
     } catch {
-      // El navegador no deja copiar (por ejemplo, página sin https): se deja seleccionado para copiarlo a mano.
+      // The browser does not allow copying (for example, a page without https):
+      // it is left selected so it can be copied by hand.
       select_fallback();
       show(
         "Copia a mano",
@@ -248,7 +262,8 @@ const reset_copy = setup_copy({
   idle_label: "Copiar",
   get_text: () => result_text,
   select_fallback: () => {
-    // Si el cuadro mostraba un aviso en vez de un resultado enorme, ahora se muestra completo para poder seleccionarlo
+    // If the box was showing a notice instead of a huge result, it now shows
+    // the complete one so it can be selected
     if (dom.output.value !== result_text) {
       dom.output.value = result_text;
       fit_height(dom.output);
@@ -272,7 +287,7 @@ function handle_download() {
 }
 
 // ---------------------------------------------------------------------------
-// Estado y resultado
+// Status and result
 // ---------------------------------------------------------------------------
 
 function lower_first(text) {
@@ -291,7 +306,8 @@ function hide_status() {
   error_location = null;
 }
 
-// offset es el punto del texto de entrada donde está el error, o null si no hay un punto al que ir (por ejemplo, si el texto es demasiado grande)
+// offset is the point of the input text where the error is, or null if there is
+// no point to go to (for example, if the text is too big)
 function show_error(message, offset) {
   hide_status();
   dom.status_error_text.textContent = message;
@@ -301,7 +317,8 @@ function show_error(message, offset) {
   error_location = offset;
 }
 
-// "JSON válido · 2 claves · 27 B": cuántas claves (o, si no hay objetos, cuántos elementos) y cuánto pesa
+// "JSON válido · 2 claves · 27 B": how many keys (or, if there are no objects,
+// how many elements) and how much it weighs
 function show_valid(stats, bytes) {
   hide_status();
   const parts = ["JSON válido"];
@@ -324,7 +341,8 @@ function count_lines(text) {
   return lines;
 }
 
-// Sin resultado (entrada vacía o con error): el cuadro, las estadísticas y los botones quedan vacíos o desactivados
+// No result (empty input or with an error): the box, the statistics and the
+// buttons are left empty or disabled
 function clear_result() {
   result_text = "";
   dom.output.value = "";
@@ -358,21 +376,23 @@ function show_result(result, stats, input_bytes) {
   reset_copy();
 }
 
-// El fondo destella cuando el texto pasa de ser un JSON válido a uno con error, o al revés
+// The background flashes when the text goes from valid JSON to one with an
+// error, or the other way round
 function note_validity(validity) {
   if (last_validity !== null && last_validity !== validity) flash_scene();
   last_validity = validity;
 }
 
-// Recalcula el resultado y el estado con lo que hay en pantalla
+// Recalculates the result and the status with what is on the screen
 function update() {
   clearTimeout(debounce_timer);
   const text = dom.input.value;
   dom.clear_button.disabled = text === "";
   save_state();
 
-  // Un texto de más de 2 MB no se procesa, para que el celular no se congele. Primero se compara el número de
-  // caracteres, que es barato y nunca pasa de los bytes, y solo si cabe se cuentan los bytes de verdad.
+  // A text of more than 2 MB is not processed, so the phone does not freeze.
+  // The number of characters is compared first, which is cheap and never goes
+  // over the bytes, and the bytes are really counted only if it fits.
   const bytes = text.length > MAX_INPUT_BYTES ? Infinity : byte_length(text);
   if (bytes > MAX_INPUT_BYTES) {
     clear_result();
@@ -419,7 +439,8 @@ function update() {
   show_valid(stats, bytes);
 }
 
-// Mientras se escribe, se espera un momento antes de recalcular para no trabajar con cada tecla
+// While typing, there is a short wait before recalculating, so it does not work
+// on every key
 function schedule_update() {
   fit_height(dom.input);
   dom.clear_button.disabled = dom.input.value === "";
@@ -427,7 +448,8 @@ function schedule_update() {
   debounce_timer = setTimeout(update, DEBOUNCE_MILLISECONDS);
 }
 
-// Vacía la entrada y todo lo que depende de ella, también de lo recordado, y deja el cursor listo para pegar otra cosa
+// Empties the input and everything that depends on it, also what is remembered,
+// and leaves the cursor ready to paste something else
 function handle_clear() {
   dom.input.value = "";
   fit_height(dom.input);
@@ -437,18 +459,19 @@ function handle_clear() {
 }
 
 // ---------------------------------------------------------------------------
-// Modo
+// Mode
 // ---------------------------------------------------------------------------
 
 function select_mode(mode_key) {
   dom.tabs.forEach((tab) => {
     const is_active = tab.dataset.mode === mode_key;
     tab.setAttribute("aria-selected", String(is_active));
-    // Solo la pestaña activa entra en el orden de Tab; con las flechas se pasa a la otra.
+    // Only the active tab is in the Tab order; the arrow keys move to the other
+    // one.
     tab.tabIndex = is_active ? 0 : -1;
     if (is_active) dom.output_panel.setAttribute("aria-labelledby", tab.id);
   });
-  // La sangría solo cuenta en el modo formateado
+  // The indentation only counts in the formatted mode
   dom.indent_select.disabled = mode_key === "minify";
   update();
 }
@@ -471,7 +494,7 @@ function handle_tab_keydown(event) {
 }
 
 // ---------------------------------------------------------------------------
-// Eventos
+// Events
 // ---------------------------------------------------------------------------
 
 function setup_events() {
@@ -487,7 +510,8 @@ function setup_events() {
   });
   dom.clear_button.addEventListener("click", handle_clear);
   dom.download_button.addEventListener("click", handle_download);
-  // Al cambiar el ancho de la pantalla las líneas se parten distinto, así que el alto se ajusta de nuevo
+  // When the width of the screen changes the lines wrap differently, so the
+  // height is adjusted again
   globalThis.addEventListener("resize", () => {
     fit_height(dom.input);
     fit_height(dom.output);
@@ -501,5 +525,6 @@ dom.sort_keys.checked = saved_state.sort_keys;
 setup_events();
 select_mode(saved_state.mode);
 fit_height(dom.input);
-// El fondo es decorativo: se prepara sin esperar y el formateador ya funciona mientras carga.
+// The background is decorative: it is prepared without waiting and the
+// formatter already works while it loads.
 start_scene(document.getElementById("scene_canvas"));

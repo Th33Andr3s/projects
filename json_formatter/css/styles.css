@@ -1,10 +1,13 @@
-/* Estilo sobrio: fondo oscuro neutro con un solo acento violeta. El verde solo marca "JSON válido"; el foco es cian para no confundirse con el acento. */
+/* Sober style: neutral dark background with a single violet accent. Green only
+   marks "valid JSON"; the focus is cyan so it is not confused with the
+   accent. */
 :root {
   --color_background: #0f1720;
   --color_background_glow: #2c1b52;
   --color_card: #17212c;
   --color_card_edge: #263443;
-  /* Borde de los controles (campos, listas y botones): más claro que el de la tarjeta para que se distingan bien */
+  /* Border of the controls (fields, lists and buttons): lighter than the card's
+     so they stand out well */
   --color_control_edge: #6a8094;
   --color_field: #0f1720;
   --color_chip: #202d3b;
@@ -19,7 +22,7 @@
   --radius: 16px;
   --font_ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font_code: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", monospace;
-  /* Hace que las listas desplegables nativas también salgan oscuras */
+  /* Makes the native drop-down lists also come out dark */
   color-scheme: dark;
 }
 
@@ -31,7 +34,7 @@
   padding: 0;
 }
 
-/* El atributo hidden siempre gana, aunque otra regla defina display */
+/* The hidden attribute always wins, even if another rule defines display */
 [hidden] {
   display: none !important;
 }
@@ -63,7 +66,7 @@ body {
   top: 16px;
 }
 
-/* Texto solo para lectores de pantalla */
+/* Text only for screen readers */
 .visually_hidden {
   position: absolute;
   width: 1px;
@@ -73,7 +76,7 @@ body {
   white-space: nowrap;
 }
 
-/* Lienzo 3D de fondo: decorativo, nunca recibe toques */
+/* 3D background canvas: decorative, it never receives touches */
 #scene_canvas {
   position: fixed;
   inset: 0;
@@ -89,7 +92,8 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;
-  /* La columna nunca pasa del ancho de la pantalla: así, un contenido ancho no estira la página en celular */
+  /* The column never goes past the width of the screen: this way, wide content
+     does not stretch the page on a phone */
   grid-template-columns: minmax(0, 1fr);
   place-items: start center;
   padding: 24px 16px;
@@ -126,7 +130,8 @@ body {
   color: var(--color_text_muted);
 }
 
-/* Entrada, opciones y resultado: en una columna en celular; en pantallas anchas, la entrada a la izquierda y las opciones con el resultado a la derecha */
+/* Input, options and result: in one column on a phone; on wide screens, the
+   input on the left and the options with the result on the right */
 .workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -152,7 +157,8 @@ label {
   margin-bottom: 6px;
 }
 
-/* Cuadros de código: monoespaciados, de 16 px para que iOS no haga zoom, con alto mínimo y máximo */
+/* Code boxes: monospaced, 16 px so iOS does not zoom, with a minimum and a
+   maximum height */
 .code_box {
   display: block;
   width: 100%;
@@ -164,7 +170,8 @@ label {
   line-height: 1.5;
   color: var(--color_text);
   tab-size: 2;
-  /* El alto lo ajusta js/main.js al contenido, hasta el máximo; después el cuadro se desplaza por dentro */
+  /* The height is adjusted by js/main.js to the content, up to the maximum;
+     after that the box scrolls inside */
   resize: none;
   background: var(--color_field);
   border: 1.5px solid var(--color_control_edge);
@@ -176,12 +183,13 @@ label {
   opacity: 1;
 }
 
-/* El resultado no se edita: se ve como un cuadro de lectura, con el borde de las tarjetas */
+/* The result is not edited: it looks like a reading box, with the border of the
+   cards */
 .code_box[readonly] {
   border-color: var(--color_card_edge);
 }
 
-/* Estado en vivo: JSON válido, o el error con su línea y columna */
+/* Live status: valid JSON, or the error with its line and column */
 .status {
   min-height: 24px;
   margin-top: 10px;
@@ -208,7 +216,7 @@ label {
   margin-top: 8px;
 }
 
-/* Opciones */
+/* Options */
 .options_bar {
   display: grid;
   gap: 12px;
@@ -230,7 +238,7 @@ select {
   min-height: 48px;
   padding: 10px 14px;
   font: inherit;
-  /* 16px evita que iOS haga zoom al enfocar el campo */
+  /* 16px prevents iOS from zooming when the field is focused */
   font-size: 1rem;
   color: var(--color_text);
   cursor: pointer;
@@ -244,7 +252,8 @@ select:disabled {
   opacity: 0.5;
 }
 
-/* Casillas: cada opción mide al menos 48 px de alto para tocarla con el dedo */
+/* Checkboxes: each option is at least 48 px high so it can be tapped with a
+   finger */
 .option {
   flex: 0 0 auto;
   display: flex;
@@ -263,7 +272,7 @@ select:disabled {
   cursor: pointer;
 }
 
-/* Modo: dos pestañas del mismo ancho, con el icono junto al nombre */
+/* Mode: two tabs of the same width, with the icon next to the name */
 .tabs {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -297,14 +306,14 @@ select:disabled {
   background: var(--color_accent);
 }
 
-/* Estadísticas del resultado */
+/* Statistics of the result */
 .stats {
   margin: 10px 0 12px;
   font-size: 0.85rem;
   color: var(--color_text_muted);
 }
 
-/* Botones */
+/* Buttons */
 .button {
   min-height: 48px;
   display: inline-flex;
@@ -366,7 +375,7 @@ select:disabled {
   flex: 1;
 }
 
-/* Foco siempre visible con teclado */
+/* Focus always visible with the keyboard */
 .tab:focus-visible,
 .button:focus-visible,
 select:focus-visible,
@@ -377,7 +386,8 @@ select:focus-visible,
   outline-offset: 2px;
 }
 
-/* Pantallas anchas: la entrada a la izquierda; las opciones y el resultado a la derecha */
+/* Wide screens: the input on the left; the options and the result on the
+   right */
 @media (min-width: 1100px) {
   .card {
     max-width: 1200px;
@@ -392,8 +402,9 @@ select:focus-visible,
     gap: 16px 24px;
   }
 
-  /* Lado a lado, los cuadros dejan sitio para el encabezado, las opciones, las estadísticas y los botones, así que la
-     página entera cabe en pantalla y el contenido largo se desplaza dentro del cuadro */
+  /* Side by side, the boxes leave room for the heading, the options, the
+     statistics and the buttons, so the whole page fits on the screen and long
+     content scrolls inside the box */
   .code_box {
     max-height: max(200px, calc(100vh - 430px));
     max-height: max(200px, calc(100dvh - 430px));
@@ -412,8 +423,9 @@ select:focus-visible,
   }
 }
 
-/* Pantallas anchas y altas: el relleno de la página y de la tarjeta es mayor (no se aplica la regla de pantallas bajas),
-   así que los cuadros dejan un poco más de sitio */
+/* Wide and tall screens: the padding of the page and of the card is bigger (the
+   rule for short screens does not apply), so the boxes leave a little more
+   room */
 @media (min-width: 1100px) and (min-height: 881px) {
   .code_box {
     max-height: max(200px, calc(100vh - 470px));
@@ -421,7 +433,8 @@ select:focus-visible,
   }
 }
 
-/* Pantallas bajas (portátiles, celulares): menos aire y cuadros más bajos para que todo entre sin desplazarse de más */
+/* Short screens (laptops, phones): less air and lower boxes so everything fits
+   without extra scrolling */
 @media (max-height: 880px) {
   .page {
     padding-block: 12px;
@@ -440,7 +453,7 @@ select:focus-visible,
   }
 }
 
-/* Pantallas muy angostas: menos relleno lateral */
+/* Very narrow screens: less side padding */
 @media (max-width: 380px) {
   .page {
     padding-inline: 8px;
@@ -451,7 +464,7 @@ select:focus-visible,
   }
 }
 
-/* Movimiento reducido: sin transiciones */
+/* Reduced motion: no transitions */
 @media (prefers-reduced-motion: reduce) {
   .tab,
   .button {
@@ -463,7 +476,7 @@ select:focus-visible,
   }
 }
 
-/* Derechos de autor: una línea discreta al pie de la tarjeta */
+/* Copyright: a discreet line at the foot of the card */
 .copyright {
   margin-top: 12px;
   font-size: 0.8rem;
