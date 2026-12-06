@@ -16,10 +16,10 @@ Página para pegar un JSON y dejarlo legible: lo formatea con sangría o lo mini
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 5 del encargo 2: texto exacto de la arquitectura de Thiago entregado y presentado al titular |
+| Paso actual | Fase 5 del encargo 2: texto de la arquitectura aprobado y escrito por Thiago; Damián implementa |
 | Vuelta | — |
-| «Va» pendiente | Texto exacto de la sección de calidad de la arquitectura |
-| Último agente lanzado | Thiago |
+| «Va» pendiente | Ninguno hasta el cierre de la fase |
+| Último agente lanzado | Damián |
 | Fecha | 2026-12-06 |
 
 ## 3. Pendiente del titular
