@@ -1,6 +1,6 @@
 # CONTEXTO — Lista de tareas (`to_do_list`)
 
-Última actualización: 2026-12-04
+Última actualización: 2026-12-06
 
 ## 1. Qué es
 
@@ -16,9 +16,9 @@ Lista de tareas personal de una sola pantalla: título y, si se quiere, fecha l�
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 4 del encargo 2: documentos de cierre escritos; Violeta los comprobó (E-004 corregido, E-006 a E-008 nuevos, bajos) |
+| Paso actual | Fase 4 del encargo 2: documentos de cierre escritos y comprobados, E-006 y E-007 corregidos; informe de cierre presentado al titular |
 | Vuelta | 1 (automática), más la comprobación de documentos |
-| «Va» pendiente | Texto exacto para E-006 y E-007 |
+| «Va» pendiente | Cierre de la fase 4 del encargo 2 |
 | Último agente lanzado | Violeta |
 | Fecha | 2026-12-06 |
 

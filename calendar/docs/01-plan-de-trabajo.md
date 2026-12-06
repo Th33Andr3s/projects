@@ -1,6 +1,6 @@
 # Plan de trabajo — Calendario
 
-Última actualización: 2026-12-04
+Última actualización: 2026-12-06
 Estado: fases 1 a 4 hechas; fase 5 «Hecha (las pruebas en celular, de descarga y en GitHub Pages quedan para la persona dueña)», según el `PLAN.md` original. Documentación migrada el 2026-12-04 (D-14).
 
 Fuente: `PLAN.md` original (commits 16e9251, 2026-10-08, y 227b178, 2026-10-10), con su redacción. Las decisiones están en `02-decisiones-tecnicas.md` y el detalle técnico en `03-arquitectura.md`.
@@ -106,7 +106,7 @@ Revisión técnica hecha con la aplicación corriendo, también servida desde el
 
 Nota de la migración (2026-12-04): la fila «Estructura como en 2.5» es el registro del cierre tal como se escribió; hoy el proyecto tiene `assets/icons/favicon.ico` (ver «Actualización posterior», abajo) y ya no tiene `PLAN.md` sino `CONTEXTO.md` y `docs/` (D-14). El checklist original no tenía fila de favicon y copyright porque se agregaron después.
 
-Nota (2026-12-04): la fila «comentarios en español» describe el cierre original. Desde la fase 4 del encargo 2 los comentarios van en inglés (CLAUDE.md 1.2).
+Nota (2026-12-06): la fila «comentarios en español» describe el cierre original. Desde la fase 4 del encargo 2 los comentarios van en inglés (CLAUDE.md 1.2).
 
 ### Cuánto hay que desplazarse en la vista Mes (píxeles extra de alto de la página)
 
@@ -175,5 +175,6 @@ Se agregó el favicon de la marca (`assets/icons/favicon.ico`, enlazado en el `<
 | 2026-12-04 | Fase 4 del encargo 2: el titular aprueba la propuesta técnica de Thiago, con las tres decisiones anteriores («Apruebo»). Thiago prepara el texto exacto de la sección de calidad de la arquitectura, que se aprueba antes de escribirse |
 | 2026-12-04 | Fase 4 del encargo 2: el titular aprueba el texto exacto de Thiago para la arquitectura (secciones nuevas de calidad y correcciones de notas viejas, sin la línea de `CREDITS.md` del árbol, que se pregunta aparte), escrito antes de que empiece Damián («Apruebo») |
 | 2026-12-04 | Fase 4 del encargo 2: el titular aprueba añadir `CREDITS.md` al árbol de archivos de `docs/03-arquitectura.md` (punto 7.4 de Thiago), escrito tras la entrega de Damián («Apruebo») |
-| 2026-12-04 | Para una fase futura (fuera del encargo 2; se decide al plantearla): H-cal-2 (E-005 de Violeta), el mes se puede mover fuera de 1900 a 2200, y desde el año 99 la cuadrícula muestra un año distinto del título, porque `new Date` trata los años 0 a 99 como 1900 a 1999. Es anterior a la fase 4 del encargo 2 |
+| 2026-12-06 | Para una fase futura (fuera del encargo 2; se decide al plantearla): H-cal-2 (E-005 de Violeta), el mes se puede mover fuera de 1900 a 2200, y desde el año 99 la cuadrícula muestra un año distinto del título, porque `new Date` trata los años 0 a 99 como 1900 a 1999. Es anterior a la fase 4 del encargo 2 |
 | 2026-12-06 | Fase 4 del encargo 2: el titular aprueba el texto exacto de los documentos de cierre (A: pruebas y mapa de documentos en `CONTEXTO.md`; B: nota sobre los comentarios en el plan; C: H-cal-2 en el plan de `calendar`), escrito tal cual («Aprobado») |
+| 2026-12-06 | Fase 4 del encargo 2: el titular aprueba el texto para E-006 (archivos de Violeta en el árbol de `tests/` de la arquitectura) y E-007 (fechas de «Última actualización», de la nota sobre los comentarios y de la fila de H-cal-2), y dejar E-008 como en la fase 3 («Aprobado») |

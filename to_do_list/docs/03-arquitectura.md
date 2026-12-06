@@ -1,6 +1,6 @@
 # Arquitectura — Lista de tareas (`to_do_list`)
 
-Última actualización: 2026-12-04
+Última actualización: 2026-12-06
 
 Viene de las secciones «Cómo funciona por dentro» y «Estructura de archivos del proyecto» del `PLAN.md` original, migrado el 2026-12-04 (D-16). El stack y el modelo de una tarea están en [02-decisiones-tecnicas.md](./02-decisiones-tecnicas.md) (D-01 a D-03).
 
@@ -79,7 +79,8 @@ to_do_list/tests/
 ├── page_driver.js              # Ayudante: abre la página real en un iframe y la maneja por sus id
 ├── task_tools.test.js          # Fechas, grupos, orden, búsqueda, validación y respaldo de js/task_tools.js
 ├── page.test.js                # Lo que hace js/main.js: agregar, grupos, editar, borrar, buscar y respaldo
-└── storage_and_limits.test.js  # Lo guardado en localStorage y los topes, por la página
+├── storage_and_limits.test.js  # Lo guardado en localStorage y los topes, por la página
+└── violeta_extra.test.js       # Semana con cambio de año y 29 de febrero, año en la fecha y claves de fecha válidas
 ```
 
 - El ejecutor es propio y no usa ninguna librería de pruebas (CLAUDE.md 2.2). La página de pruebas no carga ninguna librería, así que `CREDITS.md` no cambia.

@@ -1,6 +1,6 @@
 # Arquitectura — Generador aleatorio (`random_generator`)
 
-Última actualización: 2026-12-04
+Última actualización: 2026-12-06
 
 Viene de las secciones «Cómo se sortea» y «Estructura de archivos del proyecto» del `PLAN.md` original, migrado el 2026-12-04 (D-13). El stack y la fuente de azar están en [02-decisiones-tecnicas.md](./02-decisiones-tecnicas.md) (D-01 y D-03).
 
@@ -78,7 +78,8 @@ random_generator/tests/
 ├── page_driver.js              # Ayudante: abre la página real en un iframe y la maneja por sus id
 ├── random_tools.test.js        # Fuente por rechazo, números, lista, dados, monedas y textos de js/random_tools.js
 ├── page.test.js                # Lo que hace js/main.js: pestañas, avisos, resultado, historial y copiar
-└── storage_and_limits.test.js  # Lo guardado en localStorage y los topes, por la página
+├── storage_and_limits.test.js  # Lo guardado en localStorage y los topes, por la página
+└── violeta_extra.test.js       # La página sortea con crypto.getRandomValues: números, dado y moneda (E-001)
 ```
 
 - El ejecutor es propio y no usa ninguna librería de pruebas (CLAUDE.md 2.2). La página de pruebas no carga ninguna librería, así que `CREDITS.md` no cambia.

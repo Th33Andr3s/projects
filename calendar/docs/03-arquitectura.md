@@ -1,6 +1,6 @@
 # Arquitectura — Calendario
 
-Última actualización: 2026-12-04
+Última actualización: 2026-12-06
 
 Contenido tomado del `PLAN.md` original (secciones 4, 6 y 8), con su redacción. Las secciones conservan su número original: los comentarios de `js/dates.js` y `js/events.js` remiten a la sección 4.4 de este documento. La sección 9 es nueva (fase 4 del encargo 2).
 
@@ -83,7 +83,8 @@ calendar/tests/
 ├── dates.test.js               # Reglas de fechas, festivos y formato de js/dates.js
 ├── events.test.js              # Eventos, repeticiones, guardado y respaldo de js/events.js
 ├── page.test.js                # Lo que hace js/main.js: mes, detalle, diálogo, Próximos y respaldo
-└── storage_and_limits.test.js  # Lo guardado en localStorage y los topes, por la página
+├── storage_and_limits.test.js  # Lo guardado en localStorage y los topes, por la página
+└── violeta_holidays.test.js    # Festivos de 1900, 2018, 2024, 2028, 2029 y 2200, con la Pascua del 1 de abril (E-003)
 ```
 
 - El ejecutor es propio y no usa ninguna librería de pruebas (CLAUDE.md 2.2). La página de pruebas no carga ninguna librería, así que `CREDITS.md` no cambia.

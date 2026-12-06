@@ -1,6 +1,6 @@
 # Arquitectura — Generador de contraseñas (`password_generator`)
 
-Última actualización: 2026-12-04
+Última actualización: 2026-12-06
 
 Este documento tiene solo la sección de calidad, creada en la fase 4 del encargo 2. El resto de la arquitectura (estructura de archivos, generación, entropía y niveles) está pendiente: es la decisión abierta O-01 de [02-decisiones-tecnicas.md](./02-decisiones-tecnicas.md). Hasta entonces, eso está en [01-plan-de-trabajo.md](./01-plan-de-trabajo.md), secciones 3.2 a 3.4, y en la sección 5 de [CONTEXTO.md](../CONTEXTO.md).
 
@@ -17,7 +17,8 @@ password_generator/tests/
 ├── run_tests.py                # Lanzador: ejecuta la página sin abrir un navegador a mano
 ├── page_driver.js              # Ayudante: abre la página real en un iframe y la maneja por sus id
 ├── page.test.js                # Lo que hace js/main.js: generación, fortaleza, opciones y copiar
-└── storage_and_limits.test.js  # Lo guardado en localStorage y los topes, por la página
+├── storage_and_limits.test.js  # Lo guardado en localStorage y los topes, por la página
+└── violeta_extra.test.js       # Redondeo de la entropía (E-002), longitud con decimales, opciones mal guardadas y texto copiado
 ```
 
 - El ejecutor es propio y no usa ninguna librería de pruebas (CLAUDE.md 2.2). La página de pruebas no carga ninguna librería, así que `CREDITS.md` no cambia.
