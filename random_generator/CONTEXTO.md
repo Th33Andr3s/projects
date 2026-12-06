@@ -16,9 +16,9 @@ Página para dejar algo al azar de forma justa: números en un rango, elegir de 
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 4 del encargo 2: documentos de cierre escritos; informe de cierre presentado al titular |
-| Vuelta | 1 (automática) |
-| «Va» pendiente | Cierre de la fase 4 del encargo 2 |
+| Paso actual | Fase 4 del encargo 2: documentos de cierre escritos; Violeta los comprobó (E-004 corregido, E-006 a E-008 nuevos, bajos) |
+| Vuelta | 1 (automática), más la comprobación de documentos |
+| «Va» pendiente | Texto exacto para E-006 y E-007 |
 | Último agente lanzado | Violeta |
 | Fecha | 2026-12-06 |
 
