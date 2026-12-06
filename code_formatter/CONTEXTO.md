@@ -16,7 +16,7 @@ Una página para pegar código y dejarlo ordenado: CSS, HTML y SQL formateados o
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 5 del encargo 2: propuesta aprobada; Thiago prepara el texto exacto de la arquitectura |
+| Paso actual | Fase 5 del encargo 2: texto exacto de la arquitectura de Thiago entregado y presentado al titular |
 | Vuelta | — |
 | «Va» pendiente | Texto exacto de la sección de calidad de la arquitectura |
 | Último agente lanzado | Thiago |

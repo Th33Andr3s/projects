@@ -16,7 +16,7 @@ Página para pegar un JSON y dejarlo legible: lo formatea con sangría o lo mini
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 5 del encargo 2: propuesta aprobada; Thiago prepara el texto exacto de la arquitectura |
+| Paso actual | Fase 5 del encargo 2: texto exacto de la arquitectura de Thiago entregado y presentado al titular |
 | Vuelta | — |
 | «Va» pendiente | Texto exacto de la sección de calidad de la arquitectura |
 | Último agente lanzado | Thiago |
