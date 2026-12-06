@@ -148,7 +148,7 @@ function go_to_line(line) {
   const line_height = parseFloat(getComputedStyle(dom.input).lineHeight);
   const box = dom.input.getBoundingClientRect();
   const caret_y = box.top + top - dom.input.scrollTop;
-  if (caret_y < 0 || caret_y + line_height > window.innerHeight) window.scrollBy({ top: caret_y - window.innerHeight / 2 });
+  if (caret_y < 0 || caret_y + line_height > globalThis.innerHeight) globalThis.scrollBy({ top: caret_y - globalThis.innerHeight / 2 });
 }
 
 // ---------------------------------------------------------------------------
@@ -438,7 +438,7 @@ function setup_events() {
   dom.copy_button.addEventListener("click", handle_copy);
   dom.download_button.addEventListener("click", handle_download);
   // Al cambiar el ancho de la pantalla las líneas se parten distinto, así que el alto se ajusta de nuevo
-  window.addEventListener("resize", () => {
+  globalThis.addEventListener("resize", () => {
     fit_height(dom.input);
     fit_height(dom.output);
   });
