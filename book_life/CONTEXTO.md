@@ -16,9 +16,9 @@ Un libro digital **privado** que cuenta la historia de una pareja, desde el día
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 6 del encargo 2: propuesta técnica de Thiago presentada al titular |
+| Paso actual | Fase 6 del encargo 2: propuesta aprobada («Aprobado»); Thiago prepara el texto de la sección 10 de la arquitectura |
 | Vuelta | — |
-| «Va» pendiente | Propuesta técnica de la fase 6 del encargo 2 |
+| «Va» pendiente | Texto exacto de la sección 10 de `docs/03-arquitectura.md` |
 | Último agente lanzado | Thiago |
 | Fecha | 2026-12-07 |
 
