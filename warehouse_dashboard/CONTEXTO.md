@@ -16,9 +16,9 @@ Un simulador animado en 3D isométrico de un centro de distribución que empieza
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 7 del encargo 2: D-01 y D-02 corregidos (7be7016, ee60a17). Informe de cierre presentado al titular |
+| Paso actual | Ninguna fase en curso: fase 7 del encargo 2 cerrada («Opción 1») |
 | Vuelta | 2 |
-| «Va» pendiente | Cierre de la fase 7 del encargo 2 |
+| «Va» pendiente | Ninguno |
 | Último agente lanzado | Thiago (corrección D-02) |
 | Fecha | 2026-12-07 |
 
