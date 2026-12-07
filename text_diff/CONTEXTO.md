@@ -16,10 +16,10 @@ Una página para pegar dos textos (o abrir dos archivos) y ver qué cambió: lí
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 5 del encargo 2: texto de la arquitectura aprobado y escrito por Thiago; Damián implementa |
+| Paso actual | Fase 5 del encargo 2: Damián entregó la implementación; Violeta prueba |
 | Vuelta | — |
 | «Va» pendiente | Ninguno hasta el cierre de la fase |
-| Último agente lanzado | Damián |
+| Último agente lanzado | Violeta |
 | Fecha | 2026-12-06 |
 
 ## 3. Pendiente del titular
