@@ -74,7 +74,7 @@ function show_screen(screen_id, { keep_book = false } = {}) {
   if (!keep_book) set_home_book_slot(screen_id === HOME_SCREEN ? home_book_button : null);
   const heading = document.querySelector(`#${screen_id} [tabindex="-1"]`);
   if (heading) heading.focus({ preventScroll: true });
-  window.scrollTo(0, 0);
+  globalThis.scrollTo(0, 0);
   const hook = screen_hooks[screen_id];
   return hook ? hook() : undefined;
 }

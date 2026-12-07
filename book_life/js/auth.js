@@ -12,21 +12,21 @@ function create_session_only_storage() {
   return {
     getItem(key) {
       try {
-        return window.sessionStorage.getItem(key);
+        return globalThis.sessionStorage.getItem(key);
       } catch {
         return memory.get(key) ?? null;
       }
     },
     setItem(key, value) {
       try {
-        window.sessionStorage.setItem(key, value);
+        globalThis.sessionStorage.setItem(key, value);
       } catch {
         memory.set(key, value);
       }
     },
     removeItem(key) {
       try {
-        window.sessionStorage.removeItem(key);
+        globalThis.sessionStorage.removeItem(key);
       } catch {
         memory.delete(key);
       }
@@ -37,7 +37,7 @@ function create_session_only_storage() {
 // Antes la sesión se guardaba de forma permanente y sobrevivía al cierre del navegador.
 // Se borra ese rastro para que no quede ninguna sesión vieja en el equipo.
 try {
-  window.localStorage.removeItem(AUTH_STORAGE_KEY);
+  globalThis.localStorage.removeItem(AUTH_STORAGE_KEY);
 } catch {
   // Sin almacenamiento disponible no hay nada que borrar.
 }

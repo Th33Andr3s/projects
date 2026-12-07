@@ -15,7 +15,7 @@ import { get_photo_url, forget_photo_url } from "./images.js";
 import { fetch_cover } from "./cover.js";
 import { create_element, describe_error, format_date_range, order_book } from "./utils.js";
 
-const TWO_PAGE_QUERY = window.matchMedia("(min-width: 900px)");
+const TWO_PAGE_QUERY = globalThis.matchMedia("(min-width: 900px)");
 const SWIPE_MIN_DISTANCE = 48;
 const SWIPE_DIRECTION_RATIO = 1.5;
 const RELAYOUT_DELAY_MILLISECONDS = 200;
@@ -84,7 +84,7 @@ export function init_book() {
     swipe_start = null;
   });
 
-  window.addEventListener("resize", () => schedule_relayout(false));
+  globalThis.addEventListener("resize", () => schedule_relayout(false));
   TWO_PAGE_QUERY.addEventListener("change", () => schedule_relayout(false));
   // Si la tipografía termina de cargar después de medir, hay que volver a repartir el texto.
   if (document.fonts) document.fonts.addEventListener("loadingdone", () => schedule_relayout(true));

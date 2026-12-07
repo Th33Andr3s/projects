@@ -12,8 +12,8 @@
 import { create_home_book } from "./home_book.js";
 import { create_fireworks } from "./fireworks.js";
 
-const reduced_motion_query = window.matchMedia("(prefers-reduced-motion: reduce)");
-const small_screen_query = window.matchMedia("(max-width: 640px)");
+const reduced_motion_query = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
+const small_screen_query = globalThis.matchMedia("(max-width: 640px)");
 
 const MAX_PIXEL_RATIO = 2;
 // El cielo no necesita 60 cuadros por segundo: a 30 se ve igual de suave y gasta la mitad.
@@ -75,8 +75,8 @@ export function set_home_book_slot(slot_element) {
 // Al tocar el libro: gira, abre la tapa para mostrar su primera página, lanza fuegos artificiales y se
 // cierra de nuevo, sin cambiar de tamaño. Devuelve true si se mostró la animación.
 // Con movimiento reducido, sin 3D o con la calidad al mínimo no hace nada y devuelve false.
-export async function peek_book_animation() {
-  if (!scene_state || reduced_motion_query.matches) return false;
+export function peek_book_animation() {
+  if (!scene_state || reduced_motion_query.matches) return Promise.resolve(false);
   return scene_state.peek_book();
 }
 
@@ -800,9 +800,9 @@ function build_scene(THREE, canvas) {
   }
 
   function resize() {
-    width = window.innerWidth;
-    height = window.innerHeight;
-    const pixel_ratio = Math.min(window.devicePixelRatio || 1, max_pixel_ratio);
+    width = globalThis.innerWidth;
+    height = globalThis.innerHeight;
+    const pixel_ratio = Math.min(globalThis.devicePixelRatio || 1, max_pixel_ratio);
     renderer.setPixelRatio(pixel_ratio);
     renderer.setSize(width, height);
     star_material.uniforms.u_pixel_ratio.value = pixel_ratio;
@@ -840,8 +840,8 @@ function build_scene(THREE, canvas) {
     start_loop();
   });
 
-  window.addEventListener("resize", resize);
-  window.addEventListener(
+  globalThis.addEventListener("resize", resize);
+  globalThis.addEventListener(
     "pointermove",
     (event) => {
       pointer_target.x = event.clientX / width - 0.5;
