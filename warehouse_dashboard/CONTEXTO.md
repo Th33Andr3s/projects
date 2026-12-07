@@ -1,6 +1,6 @@
 # CONTEXTO — Simulador 3D de un centro de distribución (`warehouse_dashboard`)
 
-Última actualización: 2026-12-04
+Última actualización: 2026-12-07
 
 ## 1. Qué es
 
