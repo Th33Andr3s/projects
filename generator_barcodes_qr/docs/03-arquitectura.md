@@ -115,7 +115,7 @@ generator_barcodes_qr/tests/
 └── storage_and_limits.test.js  # Lo guardado, la privacidad y los topes, por la página
 ```
 
-- El ejecutor y el lector de QR son propios y no usan ninguna librería (CLAUDE.md 2.2). La página de pruebas no carga ninguna librería. `CREDITS.md` solo añade el tutorial de Thonky como referencia de los valores de prueba (decisión del titular, 2026-12-06).
+- El ejecutor y el lector de QR son propios y no usan ninguna librería (CLAUDE.md 2.2). La página de pruebas no carga ninguna librería. `CREDITS.md` añade las tablas de bloques de corrección de errores de ZXing (Apache 2.0), de las que el lector de pruebas copia solo los números (decisión del titular, 2026-12-06). El tutorial de Thonky se aprobó primero como referencia, pero se quitó al leer su licencia, CC BY-NC 4.0, que C.2 de la guía no permite (decisión del titular, 2026-12-06).
 - `test_runner.js` y `run_tests.py` son copias idénticas byte a byte de las de `financial_calculator` (fase 2 del encargo). El lanzador toma el nombre del proyecto de su carpeta, sin llevarlo escrito.
 - Las pruebas importan `../js/qr_encoder.js`, `../js/barcode_encoder.js` y `../js/code_renderer.js` tal como están. `qr_reader.js` no importa nada de `js/`.
 - `js/main.js` no exporta nada y arranca al cargarse, así que no se puede importar. Se prueba por la página real (9.5), sin exportar ni mover nada.
@@ -227,6 +227,8 @@ El ayudante sustituye estas piezas del navegador dentro del `iframe`, después d
 
 Decisión del titular (2026-12-06, opción B): el QR se comprueba con valores fijos y con un lector propio en `tests/qr_reader.js`, de unas 200 líneas, que lee la matriz de vuelta hasta el texto. No se añade ninguna librería (CLAUDE.md 2.2).
 
+Nota (2026-12-06): el lector escrito tiene 612 líneas.
+
 Qué comprueba el lector, en este orden:
 
 1. Las dos copias de los bits de formato y su código BCH.
@@ -248,7 +250,7 @@ Sus límites:
 - **Comparte el entendimiento del estándar de quien lo escribe.** Lo mitigan el ejemplo público `HELLO WORLD` y la lectura con un celular real, que es del titular.
 - **No detecta una mala elección de máscara:** lee bien con cualquiera de las ocho. La elección la vigilan los valores fijos de penalización de 4.6.
 - **Las versiones fuera de sus tablas no se leen de vuelta.**
-- Son unas 200 líneas más que mantener.
+- Son unas 200 líneas más que mantener. (Nota, 2026-12-06: son 612.)
 - `BarcodeDetector`, el lector del navegador, no existe en Chrome 158 de Windows: por eso el lector es propio.
 
 ### 9.8 Control negativo
@@ -351,3 +353,5 @@ Falta comprobar al implementar (tareas de la fase, en el registro de cambios del
 - La traducción de los comentarios, con las cinco comprobaciones de 9.11.
 - El control negativo de la comparación de paquetes (9.10).
 - Con `globalThis` y `_x`, que el análisis termina sin advertencias y el formato sin diferencias.
+
+Nota (2026-12-06): comprobado en la implementación y en las pruebas de Violeta (`docs/pruebas/2026-12-06-encargo-2-fase-5.md` y `docs/pruebas/2026-12-06-encargo-2-fase-5-vuelta-1.md`). Las pruebas sin conexión se emularon con Chrome sin red externa; la desconexión física de la red queda para el titular.

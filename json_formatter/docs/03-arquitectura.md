@@ -256,3 +256,5 @@ Falta comprobar al implementar (tareas de la fase, en el registro de cambios del
 - La traducción de los comentarios, con las cinco comprobaciones de 3.10.
 - El control negativo de la comparación de paquetes (3.9).
 - Con `globalThis`, que el análisis termina sin advertencias y el formato sin diferencias.
+
+Nota (2026-12-06): comprobado en la implementación y en las pruebas de Violeta (`docs/pruebas/2026-12-06-encargo-2-fase-5.md` y `docs/pruebas/2026-12-06-encargo-2-fase-5-vuelta-1.md`). Las pruebas sin conexión se emularon con Chrome sin red externa; la desconexión física de la red queda para el titular.
