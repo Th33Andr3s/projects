@@ -138,34 +138,96 @@ test("la misma semilla repite la corrida campo por campo, y otra semilla la camb
 // No Math.random
 // ---------------------------------------------------------------------------
 
-// The files the simulation imports, following the imports from simulation.js
-// (the simulation is the part that decides things: the page only draws it).
-async function simulation_sources() {
+// Every file of js/, not only the ones the simulation imports: the plan says
+// that nothing in js/ uses `Math.random`, and the page (audio, camera, scene)
+// is as much a part of that as the simulation. The files come from the folder
+// listing of the local server, and the imports (static and `import()`) are
+// followed as well, so a file that the listing missed is still read.
+const JS_FOLDER_URL = new URL("../js/", import.meta.url);
+
+async function all_js_sources() {
+  const listing = await (await fetch(JS_FOLDER_URL)).text();
+  const listed = [...listing.matchAll(/href="([a-z_]+\.js)"/g)].map((match) =>
+    match[1]
+  );
   const found = new Map();
-  const pending = ["simulation.js"];
+  const pending = [...listed, "main.js", "simulation.js"];
   while (pending.length > 0) {
     const name = pending.pop();
     if (found.has(name)) continue;
-    const response = await fetch(new URL(`../js/${name}`, import.meta.url));
+    const response = await fetch(new URL(name, JS_FOLDER_URL));
     const text = await response.text();
     found.set(name, text);
-    for (const match of text.matchAll(/from "\.\/([a-z_]+\.js)"/g)) {
+    for (
+      const match of text.matchAll(/(?:from|import\()\s*"\.\/([a-z_]+\.js)"/g)
+    ) {
       pending.push(match[1]);
     }
   }
-  return found;
+  return { found, listed };
 }
 
+// The `(?<!:)` keeps the `//` of an address inside a string from being taken
+// for the start of a comment.
 function without_comments(text) {
-  return text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+  return text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(?<!:)\/\/.*$/gm, "");
 }
 
-test("ningún módulo de la simulación usa Math.random", async () => {
-  const sources = await simulation_sources();
-  assert_equal(sources.size > 10, true, "se siguieron los imports");
-  assert_equal(sources.has("rng.js"), true);
-  for (const [name, text] of sources) {
-    assert_equal(without_comments(text).includes("Math.random"), false, name);
+// The three ways of reaching it: `Math.random`, `Math["random"]` and taking
+// `random` out of `Math`.
+const MATH_RANDOM_FORMS = [
+  /\bMath\s*\.\s*random\b/,
+  /\bMath\s*\[\s*["'`]random["'`]\s*\]/,
+  /\{[^}]*\brandom\b[^}]*\}\s*=\s*(?:globalThis\.)?Math\b/,
+];
+
+function uses_math_random(code) {
+  return MATH_RANDOM_FORMS.some((form) => form.test(code));
+}
+
+test("la búsqueda de Math.random reconoce cada forma de escribirlo, y no se confunde con comentarios", () => {
+  assert_equal(uses_math_random(without_comments("x = Math.random();")), true);
+  assert_equal(uses_math_random(without_comments("x = Math . random;")), true);
+  assert_equal(
+    uses_math_random(without_comments('x = Math["random"]();')),
+    true,
+  );
+  assert_equal(
+    uses_math_random(without_comments("const { random } = Math;")),
+    true,
+  );
+  assert_equal(
+    uses_math_random(without_comments("x = globalThis.Math.random();")),
+    true,
+  );
+  // Comments and a different method are not a use.
+  assert_equal(
+    uses_math_random(without_comments("// no Math.random here\nx = 1;")),
+    false,
+  );
+  assert_equal(
+    uses_math_random(without_comments("/* Math.random */ x = Math.floor(2);")),
+    false,
+  );
+  // The `//` of an address is not a comment: what follows it is still code.
+  assert_equal(
+    uses_math_random(
+      without_comments('u = "https://a.b"; x = Math.random();'),
+    ),
+    true,
+  );
+});
+
+test("ningún archivo de js/ usa Math.random", async () => {
+  const { found, listed } = await all_js_sources();
+  assert_equal(listed.length > 10, true, "se leyó la lista de archivos de js/");
+  for (const name of ["main.js", "audio.js", "rng.js", "simulation.js"]) {
+    assert_equal(found.has(name), true, `se leyó ${name}`);
+  }
+  // Every file that was followed by an import is also in the listing.
+  assert_deep_equal([...found.keys()].sort(), [...listed].sort());
+  for (const [name, text] of found) {
+    assert_equal(uses_math_random(without_comments(text)), false, name);
   }
 });
 
