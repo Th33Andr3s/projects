@@ -16,10 +16,10 @@ Una página para pegar dos textos (o abrir dos archivos) y ver qué cambió: lí
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 5 del encargo 2: informe de Violeta guardado; vuelta 1 automática, Damián corrige H-01 a H-03 |
+| Paso actual | Fase 5 del encargo 2: vuelta 1, Damián corrigió H-01 a H-03; Violeta vuelve a probar |
 | Vuelta | 1 |
 | «Va» pendiente | Decisión sobre la cita de Thonky en `CREDITS.md` del generador (H-06) |
-| Último agente lanzado | Damián |
+| Último agente lanzado | Violeta |
 | Fecha | 2026-12-06 |
 
 ## 3. Pendiente del titular
