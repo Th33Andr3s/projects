@@ -16,9 +16,9 @@ Una página para pegar dos textos (o abrir dos archivos) y ver qué cambió: lí
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 5 del encargo 2: vuelta 1 probada por Violeta, H-01 a H-03 corregidos; falta la decisión sobre H-06 y el cierre |
+| Paso actual | Fase 5 del encargo 2: informe de cierre presentado al titular |
 | Vuelta | 1 |
-| «Va» pendiente | Decisión sobre la cita de Thonky en `CREDITS.md` del generador (H-06) |
+| «Va» pendiente | Cierre de la fase 5 del encargo 2 |
 | Último agente lanzado | Violeta |
 | Fecha | 2026-12-06 |
 
