@@ -16,9 +16,9 @@ Un simulador animado en 3D isométrico de un centro de distribución que empieza
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 7 del encargo 2: textos de cierre aprobados y escritos (a629d00 Antonella, cd59eda Thiago). Violeta comprueba que los documentos no se contradicen; después, informe de cierre |
+| Paso actual | Fase 7 del encargo 2: comprobación documental de Violeta hecha, suite en verde y 3 hallazgos bajos de documentos (informe en `docs/pruebas/2026-12-07-encargo-2-fase-7-cierre-documental.md`). El titular decide si se corrigen antes del informe de cierre |
 | Vuelta | 2 |
-| «Va» pendiente | Ninguno hasta el informe de cierre de la fase 7 |
+| «Va» pendiente | Corrección de D-01 y D-02 de la comprobación documental |
 | Último agente lanzado | Violeta (comprobación de documentos del cierre) |
 | Fecha | 2026-12-07 |
 
