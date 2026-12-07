@@ -16,7 +16,7 @@ Página para pegar un JSON y dejarlo legible: lo formatea con sangría o lo mini
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 5 del encargo 2: vuelta 1, Damián corrigió H-01 a H-03; Violeta vuelve a probar |
+| Paso actual | Fase 5 del encargo 2: vuelta 1 probada por Violeta, H-01 a H-03 corregidos; falta la decisión sobre H-06 y el cierre |
 | Vuelta | 1 |
 | «Va» pendiente | Decisión sobre la cita de Thonky en `CREDITS.md` del generador (H-06) |
 | Último agente lanzado | Violeta |
