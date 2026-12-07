@@ -283,6 +283,37 @@ test("al cancelar, cada caja del pedido vuelve al activo, sin apartar, y el pedi
   });
 });
 
+test("al cancelar, la caja vuelve al activo desde cada punto del recorrido", () => {
+  const { sim } = busy_sim(2, { on_minute: check_invariants });
+  const hooks = { on_minute: check_invariants };
+  for (const state of TRAVELLING_STATES) {
+    const find = (current) =>
+      current.orders.orders.find((order) =>
+        order.is_cancellable &&
+        order.lines.some((line) => line.box && line.box.machine.state === state)
+      );
+    assert_equal(
+      run_until(sim, (current) => find(current) !== undefined, 2 * HOUR, hooks),
+      true,
+      `un pedido con una caja en ${state}`,
+    );
+    const order = find(sim);
+    const box = order.lines.find((line) =>
+      line.box && line.box.machine.state === state
+    ).box;
+    assert_equal(sim.cancel_order(order.id, false).ok, true);
+    assert_equal(
+      box.machine.state,
+      "IN_ACTIVE",
+      `la caja que estaba en ${state}`,
+    );
+    assert_equal(box.reserved, false);
+    assert_equal(box.segment.boxes.includes(box), true);
+    check_invariants(sim);
+    check_reservations(sim);
+  }
+});
+
 test("al cancelar un pedido con casilla, la casilla queda libre y vacía", () => {
   const { sim } = busy_sim(2, { on_minute: check_invariants });
   const hooks = { on_minute: check_invariants };

@@ -243,3 +243,54 @@ test("las cajas se conservan cada minuto y el flujo no se detiene del todo, en 4
     assert_equal(sim.counters.orders_created > 0, true);
   }
 });
+
+// The names of the random streams are part of the design: changing one changes
+// every run. The expected seeds come from an independent xmur3 implementation
+// (Python) over the text "<seed>:<name>".
+// deno-fmt-ignore
+const STREAM_SEEDS = {
+  7: {
+    rng_trucks: 1113009468,
+    rng_agenda: 3957858598,
+    rng_destinations: 319413308,
+    rng_order_destinations: 1046410863,
+    rng_routes: 4154967523,
+    rng_coordinator: 2492772015,
+    rng_orders: 1296353926,
+    rng_pack: 1456248419,
+  },
+  20261007: {
+    rng_trucks: 3587201731,
+    rng_agenda: 769726392,
+    rng_destinations: 3937133109,
+    rng_order_destinations: 100028080,
+    rng_routes: 3153344725,
+    rng_coordinator: 795854294,
+    rng_orders: 46418943,
+    rng_pack: 2983386692,
+  },
+};
+
+test("la simulación saca cada flujo de azar de su nombre y de la semilla", () => {
+  for (const [seed, expected] of Object.entries(STREAM_SEEDS)) {
+    const { sim } = make_sim({ seed: Number(seed) });
+    for (const [stream, stream_seed] of Object.entries(expected)) {
+      assert_equal(sim[stream].seed, stream_seed, `${stream}, semilla ${seed}`);
+    }
+  }
+});
+
+test("una cubeta de subida lleva hasta 10 cajas, y llega a llevar 10", () => {
+  const { sim } = make_sim({ seed: 2 });
+  let most_boxes = 0;
+  stock_up(sim, 6, 2 * HOUR, {
+    on_step: (current) => {
+      for (const tote of current.totes) {
+        if (tote.variant === "in") {
+          most_boxes = Math.max(most_boxes, tote.boxes.length);
+        }
+      }
+    },
+  });
+  assert_equal(most_boxes, 10);
+});
