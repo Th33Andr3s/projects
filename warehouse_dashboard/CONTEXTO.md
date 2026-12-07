@@ -18,7 +18,7 @@ Un simulador animado en 3D isométrico de un centro de distribución que empieza
 |---|---|
 | Paso actual | Fase 7 del encargo 2, vuelta 1: Damián corrigió E-001, E-002 y E-003 (97b5855, 120f05f, ab0d1eb); Violeta vuelve a probar |
 | Vuelta | 1 |
-| «Va» pendiente | E-004: código 2 en lugar de 1 para `>` por `>=` en cortes (30.10); flujo largo de 4 h a 3 h (6a) |
+| «Va» pendiente | Flujo largo de 4 h a 3 h (6a); E-004 aprobado (opción 1) |
 | Último agente lanzado | Violeta (vuelta 1) |
 | Fecha | 2026-12-07 |
 
