@@ -16,7 +16,7 @@ Un libro digital **privado** que cuenta la historia de una pareja, desde el día
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 6 del encargo 2: documentos aprobados escritos (72fc821, 4d1497e); arquitectura completa (a0245aa); Violeta da los documentos sin contradicciones; textos de O-2 y O-3 aprobados, Thiago escribe 10.13 |
+| Paso actual | Fase 6 del encargo 2: documentos aprobados escritos (72fc821, 4d1497e); arquitectura completa (a0245aa); Violeta da los documentos sin contradicciones; documentos completos (fa2d075); informe de cierre presentado al titular |
 | Vuelta | 1 |
 | «Va» pendiente | Informe de cierre de la fase |
 | Último agente lanzado | Thiago |
