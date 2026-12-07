@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RUNNING</title>
+    <link rel="icon" href="../assets/icons/favicon.ico" sizes="any">
+    <!-- The only place that names the Supabase library address. The fake
+         client replaces it for this page and, through page_driver.js, for the
+         page under test. -->
+    <script type="importmap">
+    {
+      "imports": {
+        "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm": "./fake_supabase.js"
+      }
+    }
+    </script>
+    <style>
+    body {
+      font-family: system-ui, sans-serif;
+      margin: 16px;
+    }
+    #verdict {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    .results {
+      padding-left: 0;
+      list-style: none;
+      font-family: monospace;
+    }
+    .pass {
+      color: #166534;
+    }
+    .fail {
+      color: #b91c1c;
+      font-weight: 600;
+    }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Pruebas de Libro de vida</h1>
+      <p>El resultado también queda en el título de la pestaña: PASS o FAIL.</p>
+      <p id="verdict">Ejecutando…</p>
+      <div id="results"></div>
+    </main>
+
+    <script type="module">
+    import { begin_file, report_fatal, run_all } from "./test_runner.js";
+
+    const TEST_FILES = [
+      "./fake_supabase.test.js",
+      "./dates.test.js",
+      "./photos.test.js",
+      "./session.test.js",
+      "./write.test.js",
+      "./pages.test.js",
+      "./chapters.test.js",
+      "./reading.test.js",
+      "./storage_and_limits.test.js",
+    ];
+
+    for (const file of TEST_FILES) {
+      begin_file(file);
+      try {
+        await import(file);
+      } catch (error) {
+        report_fatal(new Error(`${file}: ${error.message}`));
+      }
+    }
+    await run_all();
+    </script>
+  </body>
+</html>
