@@ -209,6 +209,13 @@ test("css: una arroba sin bloque lleva punto y coma, y una línea en blanco la s
   );
 });
 
+test("css: una arroba sin bloque que sigue a una llave de cierre lleva una línea en blanco antes", () => {
+  assert_equal(
+    format("css", "a{b:c}@import url(x);d{e:f}").text,
+    "a {\n  b: c;\n}\n\n@import url(x);\n\nd {\n  e: f;\n}",
+  );
+});
+
 test("css: las comas dentro de paréntesis y de corchetes no parten el selector ni el valor", () => {
   assert_equal(
     format("css", "a{color:rgb(0, 0, 0)}b>c,d{x:y}").text,
@@ -633,6 +640,14 @@ test("sql: COUNT solo pasa a mayúscula con paréntesis, y una palabra con punto
   assert_equal(
     format("sql", "select t.key, t.name from t").text,
     "SELECT\n  t.key,\n  t.name\nFROM t",
+  );
+});
+
+test("sql: las cinco funciones (MIN, MAX, SUM, AVG y COUNT) pasan a mayúscula con paréntesis", () => {
+  assert_equal(
+    format("sql", "select min(a), max(b), sum(c), avg(d), count(e) from t")
+      .text,
+    "SELECT\n  MIN(a),\n  MAX(b),\n  SUM(c),\n  AVG(d),\n  COUNT(e)\nFROM t",
   );
 });
 
