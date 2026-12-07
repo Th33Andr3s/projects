@@ -1,6 +1,6 @@
 # Arquitectura — Simulador 3D de un centro de distribución (`warehouse_dashboard`)
 
-Última actualización: 2026-12-04
+Última actualización: 2026-12-07
 
 Contenido migrado desde las secciones 4, 5, 6 y 8 del `PLAN.md` original el 2026-12-04, con su numeración. Describe el diseño del plan inicial; las rondas de ajustes del [plan](./01-plan-de-trabajo.md) (sección 7, secciones originales 13 a 29) cambian partes y dicen expresamente qué reemplazan (por ejemplo, la 13 reemplaza 4.3, 4.5 y 5 donde se contradigan, y la 21 el reparto 70/30). No se reescribió el texto original.
 
@@ -189,3 +189,278 @@ Constantes fijas: 20 SKU, 5 pisos (4 SKU por piso), 12 colores, 70 % / 30 % de r
 - **Movimiento:** velocidad constante en bandas y rieles; montacargas con peso (se reutiliza `motion.js`), ruedas que giran, horquilla que sube y baja y luz giratoria ámbar; camiones que frenan, maniobran en arco y abren la puerta trasera.
 - **Cámara:** transición suave de 300 ms al girar; sin transición con movimiento reducido.
 - Según CLAUDE.md 2.10: `requestAnimationFrame`, `pixelRatio` máximo 2, ajuste al cambiar el tamaño, pausa con la pestaña oculta y toda la lógica de animación en `animations.js`. Favicon y pie de copyright según CLAUDE.md 2.16.
+
+## 30. Calidad: pruebas, formato y análisis
+
+Diseño aprobado por el titular el 2026-12-07 (fase 7 del encargo 2, D-37). El método es el de las fases 2 a 6 del encargo, copiado a este proyecto (CLAUDE.md 2.6): nada se comparte con otros proyectos. Lo propio de este proyecto es que la lógica de la simulación se prueba importando sus módulos, y que en la página la prueba controla el tiempo (30.8).
+
+### 30.1 Estructura de `tests/`
+
+```
+warehouse_dashboard/tests/
+├── index.html                  # Página de resultados
+├── test_runner.js              # Ejecutor propio: test(), comprobaciones y veredicto
+├── run_tests.py                # Lanzador: ejecuta la página sin abrir un navegador a mano
+├── sim_harness.js              # Ayudante: arma una simulación con semilla fija y revisa sus invariantes
+├── page_driver.js              # Ayudante: abre la página real en un iframe y la maneja por sus id
+├── rng.test.js                 # Azar con semilla y flujos derivados
+├── event_queue.test.js         # Cola de eventos
+├── sim_clock.test.js           # Reloj, velocidades y tope de pasos por cuadro
+├── state_machines.test.js      # Tablas de transiciones
+├── belts.test.js               # Bandas: separación, bloqueo y orden
+├── cutoffs.test.js             # Horas de corte y regla de los 60 minutos
+├── catalog.test.js             # Catálogo: topes y precio de venta mayor que el de compra
+├── flow.test.js                # Flujo stock → reserva → activo, conservación de cajas y repetición exacta
+├── walls_and_cancel.test.js    # Pedido completo en el muro, atasco, cancelar y cancelar y reprocesar
+├── dispatch_and_otd.test.js    # Despacho por corte y OTD solo de entregas
+├── economy.test.js             # Economía
+├── orders_queue.test.js        # Tope de la cola de pedidos
+├── yard.test.js                # Muelles cerrados, llegadas detenidas y camiones ya
+├── disruptions.test.js         # Las cuatro disrupciones
+├── page.test.js                # La página carga sin errores, sin 3D y con el e-commerce apagado
+├── storage_and_limits.test.js  # Lo guardado en el equipo y los topes
+├── merchandise.test.js         # Validación de precios en Mercancía
+└── downloads.test.js           # Descargas CSV
+```
+
+- El ejecutor es propio y no usa ninguna librería de pruebas (CLAUDE.md 2.2). La página de pruebas no carga ninguna librería, así que `CREDITS.md` no cambia.
+- `test_runner.js` y `run_tests.py` son copias de los de la fase 2 del encargo, idénticas byte a byte a las de `financial_calculator`.
+- `index.html`, `js/` y `css/` no cambian para poder probarlos, y no se reorganiza código.
+- Comentarios en inglés y nombres en snake_case (CLAUDE.md 1.2 y 1.3). Los nombres de las pruebas y los textos de la página de pruebas van en español, porque se ven en pantalla.
+- Cada valor esperado se calcula aparte, a mano o con otra herramienta, nunca con el propio código, y cada archivo de pruebas anota de dónde sale (30.7).
+- Ninguna prueba depende del día, de la zona horaria ni del azar del navegador.
+- El número de pruebas no se escribe aquí: lo da el lanzador (`PASS n/n`) y queda en el informe de [docs/pruebas/](./pruebas/).
+
+### 30.2 Contrato de la página de pruebas
+
+`tests/index.html` carga `test_runner.js` y los archivos de su lista `TEST_FILES`. Al terminar:
+
+- Muestra arriba el veredicto y, debajo, primero las pruebas que fallan, con su motivo, y luego el resto, agrupadas por archivo. Cada línea dice `PASS` o `FAIL` en texto, además del color.
+- Pone el veredicto en el **título de la página**: `PASS 14/14` si todas pasan, o `FAIL 2/14: nombre de la prueba; nombre de la otra` si alguna falla. Las cifras son un ejemplo del formato.
+- **Cero pruebas ejecutadas es `FAIL`.** También un error sin capturar, una promesa rechazada sin capturar o un archivo de pruebas que no carga.
+- Cada prueba tiene un tope de 30 segundos.
+- Un archivo de pruebas nuevo solo se ejecuta si se añade a `TEST_FILES`. Al añadirlo se comprueba que el total de pruebas sube.
+
+### 30.3 Lanzador
+
+Un solo comando, desde la carpeta del proyecto:
+
+```
+python tests/run_tests.py
+```
+
+Lo que hace `tests/run_tests.py`, solo con la biblioteca estándar de Python:
+
+1. Pide al sistema un puerto libre y arranca `../dev_server.py` en él.
+2. Arranca Chrome sin ventana, con un perfil temporal fuera del repositorio y `--remote-debugging-port=0`, y lee el puerto de depuración en el archivo `DevToolsActivePort` de ese perfil.
+3. Consulta el título de la página de pruebas por el puerto de depuración hasta que empieza por `PASS` o `FAIL`, y lo imprime.
+4. Detiene Chrome y el servidor que él mismo arrancó, borra el perfil temporal y comprueba que terminaron.
+
+| Código de salida | Significado |
+|---|---|
+| 0 | Todas las pruebas pasan |
+| 1 | Alguna falla, o no se ejecutó ninguna |
+| 2 | Tiempo agotado (60 segundos), no se encontró Chrome o un proceso no terminó |
+
+- Los puertos se eligen en cada corrida: no hay puertos fijos.
+- El lanzador solo detiene los procesos que arrancó.
+- Las pruebas no necesitan internet ni lo usan (30.6).
+- El tope de 60 segundos es del lanzador y no se cambia (30.9).
+- Para ver el detalle de un fallo en pantalla: `python ../dev_server.py` y abrir `http://localhost:8080/tests/`.
+
+### 30.4 Pruebas de la lógica por sus módulos
+
+La lógica de la simulación no usa la página ni Three.js (D-09), y sus piezas se exportan: `Rng`, `EventQueue`, `SimClock`, `StateMachine`, `Belt`, las funciones de `cutoffs.js` y de `catalog.js`, `Config`, `YardConfig`, `build_layout` y `Simulation`. La página de pruebas las importa tal cual.
+
+- `tests/sim_harness.js` arma una simulación con una semilla fija, el catálogo de fábrica y una fecha de inicio fija, la avanza paso a paso y revisa los invariantes de 30.7 mientras corre.
+- El catálogo es un arreglo que se llena al cargar `js/catalog.js` con lo guardado en el equipo. Cada prueba lo repone con el de fábrica antes de empezar.
+- Las constantes internas que no se exportan se vigilan por su efecto, no por su valor.
+- Cuando un caso solo se puede armar entrando a una propiedad de la simulación (por ejemplo, llenar la cola de pedidos), la prueba lo dice en un comentario.
+- No se guardan como valor esperado resultados sacados del propio código.
+
+### 30.5 Pruebas por la página real
+
+`js/main.js` no exporta nada y arranca al cargarse. Se prueba por la página, sin exportar ni mover ninguna función.
+
+`tests/page_driver.js` lee `../index.html` y, **solo en memoria**, le añade un `<base>`, para que las rutas `./` sigan apuntando a la carpeta del proyecto, el muro de red de 30.6 con un registro de lo bloqueado, de los errores y de los avisos de consola, y las sustituciones de 30.8. Después lo abre en un `iframe` con `srcdoc`. Las pruebas usan los controles por su `id`, lanzan los mismos eventos que una persona y leen el resultado en pantalla.
+
+- **Dependen de los `id` del HTML.** Si se renombra uno, la prueba falla con un aviso claro.
+- **Comparan textos exactos de pantalla.** Un cambio de texto hecho a propósito obliga a cambiar la prueba.
+- **No dependen del orden:** cada prueba abre la página de nuevo.
+- **`localStorage`:** la página bajo prueba comparte el de la página de pruebas. El ayudante guarda lo que había con el prefijo `warehouse_dashboard_` y lo repone al terminar.
+- Se comprueba también la conexión de los módulos con la página: con la misma semilla, la página muestra lo que da la simulación armada aparte.
+
+### 30.6 Muro de red
+
+El criterio es que ninguna petición salga del servidor local durante las pruebas. Se cumple con dos capas:
+
+1. **Muro en cada corrida.** El documento de prueba lleva una política de seguridad de contenido que solo permite el servidor local. Una prueba exige que lo bloqueado sean solo las direcciones de las librerías de `index.html` (Font Awesome, la tipografía Inter y Three.js) y que algo se haya bloqueado, para saber que el muro está puesto.
+2. **Comprobación independiente al cierre.** Fuera del lanzador y sobre una copia, se ejecuta la página de pruebas con Chrome sin resolución de nombres externos (`--host-resolver-rules`) y con registro de red (`--log-net-log`). Debe salir `PASS`, y en el registro no debe haber ninguna dirección de la página fuera de `127.0.0.1`.
+
+- La política existe solo en el documento que arma el ayudante. `index.html` no la lleva: la del producto sigue fuera del alcance.
+- Con el muro, los iconos, la tipografía y el 3D no cargan. De ellos solo se comprueba que la página carga sin errores y muestra el mensaje de que no hay escena 3D.
+- El registro de red incluye peticiones del propio Chrome. Por eso se filtra por las direcciones de la página.
+
+### 30.7 Qué se prueba y de dónde salen los valores
+
+La lista de reglas parte de los valores de comprobación de 4.10. Los números de 4.10 son del diseño inicial; donde una ronda posterior los cambió, vale el código actual y la ronda que lo cambió.
+
+| Qué | De dónde sale el valor esperado |
+|---|---|
+| Azar con semilla | Una implementación aparte de mulberry32, en Python y fuera del repositorio. Semilla 1: 0,6270739405881613; 0,002735721180215478; 0,5274470399599522 |
+| Flujos derivados | La misma implementación aparte, con la mezcla del nombre; consumir un flujo no cambia otro |
+| Cola de eventos | 10.000 eventos con tiempos de la semilla de pruebas; el orden esperado es el de ordenarlos aparte por tiempo y, a igual tiempo, por inserción |
+| Reloj y velocidades | Cuentas a mano: a 1×, 1 s real da 4 s simulados y 16 pasos de 0,25 s; a 100×, el tope de 80 pasos por cuadro; las 7 velocidades y ninguna otra |
+| Máquinas de estados | Las tablas de 4.2 y de las rondas: cada transición de la tabla pasa y cualquier otra lanza error |
+| Bandas | Propiedades en cada paso: dos elementos nunca quedan a menos de la mitad de sus largos más 0,12 m; con la salida bloqueada se acumulan sin perderse ni pisarse; al desbloquear salen todos en orden |
+| Flujo stock → reserva → activo (D-30) | Propiedad: una caja solo llega al activo pasando por la reserva |
+| Pedido completo en el muro | Propiedad a lo largo de la corrida: la cubeta de un pedido no sale antes de su última caja |
+| Atasco de muros | Con 1 muro de 4 casillas y más pedidos que casillas: la caja espera en la banda, sale la alerta y ninguna caja se pierde ni se duplica |
+| Cancelar y cancelar y reprocesar | Cuentas a mano sobre el escenario: la casilla queda libre, las cajas vuelven al activo y el total no cambia; el reprocesado tiene las mismas líneas y otro número; un pedido completo, empacado o despachado no se cancela |
+| Conservación de cajas | Invariante en cada hora simulada: cajas creadas = cajas vivas + cajas enviadas; pedidos despachados ≤ pedidos creados |
+| Repetición exacta | Dos corridas con la misma semilla y las mismas acciones dan los mismos indicadores, campo por campo; con otra semilla, distintos |
+| Sin `Math.random` | Se lee el código de `js/` siguiendo sus `import` y no aparece; además, un vigilante cuenta cero llamadas durante las pruebas |
+| Horas de corte | Tabla a mano con los cortes de fábrica (03:00, 09:00, 12:00, 18:00 y 20:00), de minutos del día a segundos desde las 06:00 del día 1 |
+| Regla de los 60 minutos | Bordes a mano: un pedido a 3.601 s del corte sale en él; a 3.600 s y a 3.599 s, en el siguiente |
+| OTD solo de entregas | Escenario con entregas contadas a mano: a tiempo entre entregados; sin entregas, sin valor |
+| Economía | Escenario con cajas, unidades y precios elegidos: comprado = inventario + costo de lo vendido, y la venta con el IVA del 19 % |
+| Catálogo | Tabla a mano: 60 y 61 productos, 20 y 21 categorías, 40 y 41 letras, y un precio de venta igual o menor al de compra |
+| Tope de la cola | Bordes: con 4.999 pedidos en espera entra uno más; con 5.000 se rechaza y se cuenta |
+| Primer camión y disrupciones | El primer camión llega a la talanquera a los 40 s simulados; el pico de pedidos dura 120 s simulados |
+
+Por la página se comprueba además:
+
+- **Carga:** sin errores ni avisos de consola con el muro puesto, con WebGL y sin WebGL.
+- **Arranque:** e-commerce apagado, reloj en las 06:00 del día 1 e inventario en cero.
+- **Ajustes:** se guardan en `warehouse_dashboard_settings`, se recuperan al abrir de nuevo, y la página funciona igual si `localStorage` falla al leer o al escribir.
+- **Mercancía:** un precio de venta igual o menor al de compra se avisa y no se puede aplicar.
+- **Descargas CSV:** el texto del archivo, comparado con uno escrito a mano.
+- **Patio:** con todos los muelles cerrados ningún camión acopla, y con las llegadas detenidas ninguno llega.
+
+### 30.8 Sustituciones dentro del `iframe`
+
+El ayudante sustituye estas piezas del navegador dentro del `iframe`. Las cinco primeras, antes de que la página arranque, con un script que pone en el documento. No hace falta tocar `js/`. Cada `iframe` es nuevo: nada pasa de una prueba a otra.
+
+| Qué se sustituye | Para qué |
+|---|---|
+| `requestAnimationFrame` y `performance.now` | La prueba mueve los cuadros a mano: el tiempo simulado avanza lo que la prueba decide y no depende del equipo |
+| `crypto.getRandomValues` | Da una semilla fija, para que la corrida de la página se pueda repetir |
+| `Date` | Fija «hoy», para las fechas de los camiones y de los archivos |
+| `matchMedia` de «movimiento reducido» | Responde «reducido» por defecto; una prueba puede pedir lo contrario |
+| `Math.random` | Cuenta las llamadas: deben ser cero |
+| El enlace de descarga | Se guarda el archivo que la página crea y se cancela el clic: se lee el CSV sin descargar nada |
+| `Storage.prototype.getItem` y `setItem` | Lanzan un error, para comprobar el `try/catch` |
+| `getContext` del lienzo | Responde que no hay WebGL, para probar ese camino |
+
+### 30.9 Reparto de los 60 s
+
+Medido el 2026-12-07 con el lanzador real, en Chrome 158 sin ventana, con los valores de fábrica y una sola corrida: 1 h simulada tarda 0,3 s; 4 h, 0,7 s; 24 h, 3,2 s. Abrir la página en el `iframe` tarda unos 0,25 s, y una hora simulada por la página, a 100×, 0,2 s.
+
+- La meta es que la suite completa termine en 30 s o menos, la mitad del tope.
+- Los escenarios de simulación duran 4 h simuladas como máximo. La prueba de que la bodega no se bloquea usa 3 semillas de 4 h.
+- En la página no hay esperas de tiempo real: la prueba mueve los cuadros.
+- Quedan fuera las corridas de varios días simulados y la cifra de rendimiento de 4.10, que era de Node. Ninguna prueba da veredicto por lo que tarda.
+- Si la suite pasa de 30 s, se acortan primero los escenarios largos. El tope del lanzador no se toca.
+
+### 30.10 Control negativo
+
+Para comprobar que las pruebas vigilan algo, se rompe la lógica a propósito sobre una copia fuera del repositorio (la carpeta del proyecto y `dev_server.py`), un defecto cada vez, y el lanzador debe salir con código 1:
+
+- **Azar:** la constante de mulberry32 movida en 1, y `fork` sin el nombre.
+- **Cola:** quitar el desempate por orden de inserción.
+- **Reloj:** la escala de 4 a 3 y a 5, y el tope de 80 a 79 y a 81.
+- **Bandas:** el hueco de 0,12 a 0,11 y a 0,13, y dejar pasar con la salida bloqueada.
+- **Máquinas de estados:** añadir una transición que no está en la tabla y quitar una que sí.
+- **Cortes:** el margen de 3.600 a 3.599 y a 3.601, `>` por `>=`, y un corte de fábrica movido un minuto.
+- **Muro:** soltar la cubeta con una caja menos.
+- **Cancelar:** no devolver las cajas al activo, y permitir cancelar un pedido completo.
+- **OTD:** contar los despachados en lugar de los entregados.
+- **Economía:** el IVA de 0,19 a 0,18 y a 0,20, y el costo de lo vendido con el precio de venta.
+- **Catálogo:** 60 a 59 y a 61, y aceptar un precio de venta igual al de compra.
+- **Cola de pedidos:** 5.000 a 4.999 y a 5.001.
+- **Primer camión y pico:** 40 a 39 y a 41, y 120 a 119 y a 121.
+- **Página:** el e-commerce encendido al arrancar, la clave sin prefijo y quitar un `try/catch` de `settings.js`.
+- **Azar del navegador:** una llamada a `Math.random` en un módulo de la simulación.
+- **El muro de red:** quitar la política.
+- **El propio lanzador:** con cero archivos de prueba debe salir con código 1.
+
+Cada alteración se confirma con el lanzador real, en su navegador, sola y sin otras cargas en el equipo.
+
+### 30.11 Formato y análisis estático
+
+Las reglas y los comandos están en CLAUDE.md 2.17 (Deno 2.9.8, solo como herramienta de desarrollo, sin archivo de configuración). La ruta donde está instalado va en la sección 6 de [CONTEXTO.md](../CONTEXTO.md). Lo propio de este proyecto:
+
+- Se aplican a `js/` y a `tests/`. El `index.html` y el `css/` del proyecto quedan fuera.
+- El ancho de línea es el de fábrica, 80 caracteres. No se desactiva ninguna regla de análisis y no hay ninguna excepción de formato.
+- `tests/run_tests.py` queda fuera de Deno. Solo se comprueba que compila, con `python -m py_compile tests/run_tests.py`.
+- En el código se escribe `globalThis` en lugar de `window`. Eran 24 líneas en 7 archivos (`audio.js`, `main.js`, `renderer.js`, `settings.js`, `table_tools.js`, `ui.js` y `ui_map.js`), que el análisis marcaba con 36 avisos. En `sim_coordinator.js` y `truck_schedule.js`, `window` es el nombre de una variable local y no se cambia.
+- El análisis marcaba 16 avisos más. 14 de `no-unused-vars`: a los parámetros sin uso se les pone un guion bajo delante y se quita una variable sin uso de `sim_outbound.js`. 1 de `prefer-const`, en `ui_catalog.js`: `let` por `const`. 1 de `no-dupe-keys`, en `state_machines.js`: la clave `READY` estaba dos veces en `STATE_LABELS`; se quita la primera, que no tenía efecto, así que en pantalla se ve lo mismo que antes.
+- Antes de formatear, los 49 archivos de `js/` tenían diferencias de formato. Al formatear, `js/` pasa de 13.599 a 19.238 líneas.
+
+Estas cifras se midieron el 2026-12-07 sobre una copia del proyecto, antes de implementar.
+
+### 30.12 Comprobar que un cambio de formato o de comentarios no cambió el código
+
+Antes y después del cambio se genera, en una carpeta temporal fuera del repositorio, el paquete minificado de la página:
+
+```
+deno bundle --no-config --minify --platform browser --external three -o <carpeta temporal>/antes.min.js js/main.js
+```
+
+Los dos archivos deben ser idénticos byte a byte. El minificado quita los comentarios y el formato, así que solo queda el código.
+
+- Se usa en el commit de formato.
+- En el de traducción de comentarios se comparan los paquetes sin `--minify`, tras quitar los comentarios, y deben ser idénticos (decisión del titular del 2026-12-07 en `book_life`). En `index.html` y `css/` se quitan los comentarios de la copia de antes y de la de después: lo que queda debe ser idéntico.
+- No vale para el commit de `globalThis` y de los avisos del análisis, que sí altera el código: ese se revisa leyendo su diff, que debe tocar solo esos sitios, y con las pruebas.
+- La comprobación tiene su control negativo: al cambiar una constante en la copia, el paquete deja de ser idéntico.
+- `deno bundle` solo se usa para esta comprobación. Nada de lo que genera entra al repositorio ni se publica (CLAUDE.md 2.7).
+
+### 30.13 Traducción de los comentarios al inglés
+
+Los comentarios de `js/`, de `index.html` y de `css/` se traducen al inglés (CLAUDE.md 1.2). Reemplaza la parte de D-04 que decía que los comentarios van en español.
+
+- Solo cambia el texto de los comentarios: ni el código ni los textos en español que ve la persona, que hoy están dentro de los módulos de `js/`.
+- Se conserva el porqué de cada comentario. Los nombres de la interfaz se citan tal cual y las referencias (`CLAUDE.md 2.10`, las secciones de este documento) se conservan.
+- En `js/`, las líneas de comentario se parten a 80 caracteres, porque el formateador no las reparte.
+- Las líneas `//` vacías que separan párrafos se conservan. Hoy suman 25 en 22 archivos de `js/`: 2 en cada uno de `animations.js`, `belts.js` y `layout.js`, y 1 en cada uno de otros 19.
+
+Cómo se verifica:
+
+1. **El código no cambió**, con la comprobación de 30.12.
+2. **No queda español en los comentarios.** Se extraen las líneas de comentario y se buscan tildes, `ñ`, `¿`, `¡` y una lista corta de palabras frecuentes. Es un filtro, no una prueba.
+3. **No se perdió ninguna línea `//` vacía.** Se cuentan por archivo antes y después: deben coincidir.
+4. **La traducción es fiel.** Quien prueba lee el diff del commit, que solo tiene comentarios.
+5. El formato y el análisis de 30.11 siguen sin diferencias ni advertencias.
+
+### 30.14 Orden de los commits de la fase
+
+Un cambio lógico por commit, para que cada uno se pueda revisar y comprobar por separado:
+
+1. Las pruebas de `tests/`, en verde sobre el `js/` sin tocar.
+2. `window` por `globalThis` y los 16 avisos del análisis.
+3. El formato de `js/`.
+4. La traducción de los comentarios.
+5. Los documentos.
+
+Después de cada uno se ejecutan las pruebas. En el 3 y en el 4 se hace además la comprobación de 30.12.
+
+### 30.15 Lo que esta vía no cubre y lo que se comprobó
+
+No cubre:
+
+- **El aspecto y el rendimiento del 3D y del audio.** Con el muro, Three.js no carga. Solo se comprueba que la página carga sin errores.
+- **Las corridas de varios días simulados.** No caben en los 60 s del lanzador.
+- **Las decisiones abiertas A-01 a A-04.** Las pruebas comprueban lo que el código hace hoy.
+- **Otros navegadores y el celular.** Las pruebas solo se ejecutan en Chrome de escritorio.
+- **La cobertura.** No se mide; la suplen la lista de 30.7 y el control negativo de 30.10.
+- **Los valores de constantes internas.** Se vigilan por su efecto.
+
+Comprobado el 2026-12-07, antes de implementar, con un prototipo temporal fuera del repositorio (Chrome 158, Python 3.14.7, Deno 2.9.8):
+
+- Con el ejecutor y el lanzador sin modificar, el lanzador da código 0 con todo en verde, importando `Simulation` y sus módulos sin tocar `js/`.
+- Los tres primeros números de la semilla 1 coinciden con los de la implementación aparte en Python.
+- Dos corridas de 7.200 s simulados con la misma semilla dan los mismos indicadores; con otra semilla, distintos.
+- Los tiempos de 30.9.
+- La página, con el muro, no anota errores ni avisos de consola, bloquea exactamente tres direcciones (Font Awesome, Inter y Three.js) y muestra el mensaje de que no hay escena 3D.
+- Con los cuadros movidos por la prueba, el reloj pasa de «06:00 · Día 1» a «07:00 · Día 1» tras 180 cuadros a 100×, y queda guardada la clave `warehouse_dashboard_settings`.
+- El paquete minificado es idéntico antes y después de formatear una copia.
