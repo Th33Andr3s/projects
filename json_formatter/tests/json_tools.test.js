@@ -168,6 +168,29 @@ test("al ordenar se decodifica la clave: \\u0061 va como a", () => {
   );
 });
 
+test("al ordenar se decodifica la clave: \\u007a va como z, después de b", () => {
+  // Raw, the backslash would sort before the letter b; decoded, it is a z.
+  assert_equal(
+    write('{"\\u007a":1,"b":2,"a":3}', {
+      mode: "minify",
+      indent: "  ",
+      sort_keys: true,
+    }),
+    '{"a":3,"b":2,"\\u007a":1}',
+  );
+});
+
+test("al ordenar tres claves sin escapes: b, z, a pasa a a, b, z", () => {
+  assert_equal(
+    write('{"b":1,"z":2,"a":3}', {
+      mode: "minify",
+      indent: "  ",
+      sort_keys: true,
+    }),
+    '{"a":3,"b":1,"z":2}',
+  );
+});
+
 test("los escapes de los textos salen tal como se escribieron", () => {
   const text = '["\\u00e9","\\n\\t\\"\\\\\\/","\\ud83d\\ude00","é"]';
   assert_equal(write(text, MINIFY), text);
