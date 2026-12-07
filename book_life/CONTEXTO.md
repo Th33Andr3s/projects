@@ -18,8 +18,8 @@ Un libro digital **privado** que cuenta la historia de una pareja, desde el día
 |---|---|
 | Paso actual | Fase 6 del encargo 2, vuelta 1: Violeta da por corregidos E-001 y Reintentar (246/246); quedan decisiones del titular antes de los documentos |
 | Vuelta | 1 |
-| «Va» pendiente | Qué se hace con las 4 pruebas de Violeta sin commit |
-| Último agente lanzado | Violeta |
+| «Va» pendiente | Criterio 7 (paquete minificado tras traducir) y textos de documentos |
+| Último agente lanzado | Damián (commit de las pruebas de Violeta) |
 | Fecha | 2026-12-07 |
 
 ## 3. Pendiente del titular
