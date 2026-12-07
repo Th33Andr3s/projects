@@ -308,7 +308,7 @@ book_life/tests/
 - Todos los datos son inventados: cuentas `ana@example.test` y `beto@example.test`, nombres «Ana» y «Beto» y textos de relleno. En `tests/` no hay ningún dato real del libro, ni la URL ni la clave de `js/config.js`.
 - Cada valor esperado se calcula aparte, a mano o con otra herramienta, nunca con el propio código, y cada archivo de pruebas anota de dónde sale (10.7).
 - Ninguna prueba depende del día ni de la zona horaria en que se ejecuta.
-- El número de pruebas no se escribe aquí: lo da el lanzador (`PASS n/n`) y queda en el informe de [docs/pruebas/](./pruebas/).
+- El número de pruebas no se escribe en esta sección: lo da el lanzador (`PASS n/n`) y queda en el informe de [docs/pruebas/](./pruebas/). La cifra del cierre de la fase 6 del encargo 2 está en 10.14.
 
 ### 10.2 Contrato de la página de pruebas
 
@@ -429,7 +429,7 @@ Por la página se comprueba además:
 
 ### 10.8 Sustituciones dentro del `iframe`
 
-Además del cliente de Supabase, el ayudante sustituye estas piezas del navegador dentro del `iframe`, después de cargar la página. El código las busca por su nombre en el momento de usarlas, así que no hace falta tocar `js/`. Cada `iframe` es nuevo: nada pasa de una prueba a otra.
+Además del cliente de Supabase, el ayudante sustituye estas piezas del navegador dentro del `iframe`, después de cargar la página; `matchMedia` se sustituye antes de que la página arranque, con un script que el ayudante pone en el documento. El código las busca por su nombre en el momento de usarlas, así que no hace falta tocar `js/`. Cada `iframe` es nuevo: nada pasa de una prueba a otra.
 
 | Qué se sustituye | Para qué |
 |---|---|
