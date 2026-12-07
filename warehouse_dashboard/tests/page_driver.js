@@ -26,10 +26,13 @@ export const SETTINGS_KEY = `${STORAGE_PREFIX}settings`;
 
 const FRAME_SIZE = { width: 1000, height: 800 };
 // The local server sometimes refuses one of the 45 files of the page when many
-// connections open at once (the page then does not start), so a start gets a
-// second try.
+// connections open at once (the page then does not start), so a start gets
+// more tries, with a short wait between them.
 const STARTUP_TIMEOUT_MILLISECONDS = 8000;
+const FETCH_ATTEMPTS = 5;
+const FETCH_RETRY_MILLISECONDS = 200;
 const STARTUP_ATTEMPTS = 3;
+const STARTUP_RETRY_MILLISECONDS = 300;
 const WAIT_TIMEOUT_MILLISECONDS = 5000;
 const POLL_MILLISECONDS = 10;
 // How much time one frame lasts for the page. 50 ms at 100x makes 80 steps,
@@ -226,9 +229,29 @@ function put_back_project_storage(kept) {
 // The page
 // ---------------------------------------------------------------------------
 
+// The page does not change during a run, so it is fetched once. The local
+// server sometimes drops a connection when many requests arrive together: the
+// fetch is tried again a few times before giving up.
+let fetched_page_html = null;
+
+async function fetch_page_html() {
+  if (fetched_page_html !== null) return fetched_page_html;
+  let last_error = null;
+  for (let attempt = 1; attempt <= FETCH_ATTEMPTS; attempt += 1) {
+    try {
+      const response = await fetch(PAGE_URL, { cache: "no-store" });
+      fetched_page_html = await response.text();
+      return fetched_page_html;
+    } catch (error) {
+      last_error = error;
+      await sleep(FETCH_RETRY_MILLISECONDS * attempt);
+    }
+  }
+  throw last_error;
+}
+
 async function build_page_document(options) {
-  const response = await fetch(PAGE_URL, { cache: "no-store" });
-  let html = await response.text();
+  let html = await fetch_page_html();
   const original_html = html;
 
   // Only the local server is allowed. Everything else is blocked before the
@@ -337,6 +360,7 @@ export async function open_page(options = {}) {
       started = true;
     } catch (error) {
       last_error = error.message;
+      await sleep(STARTUP_RETRY_MILLISECONDS * attempt);
     }
   }
   if (!started) {
