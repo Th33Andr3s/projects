@@ -16,10 +16,10 @@ Un simulador animado en 3D isométrico de un centro de distribución que empieza
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 7 del encargo 2: sección 30 escrita (b9e650f); Damián implementa |
+| Paso actual | Fase 7 del encargo 2: Damián implementó (fb9570d a 39b050d); Violeta prueba |
 | Vuelta | — |
 | «Va» pendiente | Ninguno hasta el resultado de Damián y Violeta |
-| Último agente lanzado | Damián |
+| Último agente lanzado | Violeta |
 | Fecha | 2026-12-07 |
 
 ## 3. Pendiente del titular
