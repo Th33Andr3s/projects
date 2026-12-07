@@ -16,10 +16,10 @@ Un libro digital **privado** que cuenta la historia de una pareja, desde el día
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 6 del encargo 2: documentos aprobados escritos (72fc821, 4d1497e); arquitectura completa (a0245aa); Violeta da los documentos sin contradicciones; dos observaciones al titular |
+| Paso actual | Fase 6 del encargo 2: documentos aprobados escritos (72fc821, 4d1497e); arquitectura completa (a0245aa); Violeta da los documentos sin contradicciones; textos de O-2 y O-3 aprobados, Thiago escribe 10.13 |
 | Vuelta | 1 |
-| «Va» pendiente | Textos para las observaciones O-2 (10.13) y O-3 (`CONTEXTO.md`) |
-| Último agente lanzado | Violeta |
+| «Va» pendiente | Informe de cierre de la fase |
+| Último agente lanzado | Thiago |
 | Fecha | 2026-12-07 |
 
 ## 3. Pendiente del titular
@@ -34,6 +34,8 @@ Pruebas que solo se pueden hacer a mano (del cierre de la fase 7):
 4. Descargar el libro una vez y guardar el archivo como primera copia de seguridad.
 
 Lo que las pruebas automáticas no cubren ([docs/03-arquitectura.md](./docs/03-arquitectura.md), 10.14): la base de datos real (disparador de `sort_date`, restricciones, RLS, `book_chapter_list()` y políticas del almacenamiento), la librería real de Supabase y que la sesión dure solo mientras la pestaña está abierta (D-03), el aspecto del 3D, de Lottie y del giro de las hojas, la tipografía Lora, otros navegadores, el celular y el lector de pantalla.
+
+Hallazgo para una fase futura (registro de cambios del plan, 2026-12-07): el aviso «Y 1 problemas más.» de `js/pages.js` no concuerda en singular cuando falta un solo error; se corrige junto con el paso de los textos a `js/texts.js`.
 
 ## 4. Decisiones abiertas
 
