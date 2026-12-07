@@ -2,7 +2,7 @@
 
 Última actualización: 2026-12-07
 
-Contenido migrado desde las secciones 4, 5, 6 y 8 del `PLAN.md` original el 2026-12-04, con su numeración. Describe el diseño del plan inicial; las rondas de ajustes del [plan](./01-plan-de-trabajo.md) (sección 7, secciones originales 13 a 29) cambian partes y dicen expresamente qué reemplazan (por ejemplo, la 13 reemplaza 4.3, 4.5 y 5 donde se contradigan, y la 21 el reparto 70/30). No se reescribió el texto original.
+Contenido migrado desde las secciones 4, 5, 6 y 8 del `PLAN.md` original el 2026-12-04, con su numeración. Describe el diseño del plan inicial; las rondas de ajustes del [plan](./01-plan-de-trabajo.md) (sección 7, secciones originales 13 a 29) cambian partes y dicen expresamente qué reemplazan (por ejemplo, la 13 reemplaza 4.3, 4.5 y 5 donde se contradigan, y la 21 el reparto 70/30). No se reescribió el texto original. La sección 30 (calidad) se escribió el 2026-12-07, en la fase 7 del encargo 2, y describe lo que hay hoy.
 
 ---
 
@@ -15,7 +15,9 @@ warehouse_dashboard/
 ├── index.html             # Única página
 ├── README.md              # Título, descripción y ejecución local
 ├── CONTEXTO.md            # Estado y cómo retomar
+├── CREDITS.md             # Librerías y recursos de terceros, con su licencia
 ├── docs/                  # Plan, decisiones y esta arquitectura
+│   └── pruebas/           # Informes de prueba, uno por fecha
 ├── css/
 │   └── styles.css         # Interfaz oscura, paneles, cajones y responsive
 ├── js/
@@ -48,9 +50,50 @@ warehouse_dashboard/
 │   ├── ui_inspector.js    # Panel de inspección: detalle, pedidos con problema, lista con buscador
 │   ├── ui_alerts.js       # Avisos sobre la escena y botones de disrupciones
 │   ├── entity_index.js    # Lista de todo lo inspeccionable y su búsqueda
+│   ├── active_layout.js   # Qué producto va en cada piso del activo y cuánto ocupa
+│   ├── catalog.js         # Categorías y productos: caja, unidades, prioridad y precios
+│   ├── colombia_map.js    # Mapa esquemático de Colombia: contorno, ciudades y rutas
+│   ├── cutoffs.js         # Horas de corte de los despachos y regla de los 60 minutos
+│   ├── gates.js           # Talanqueras de las garitas, estilo peaje
+│   ├── inventory.js       # Inventario del CD: entradas, salidas y existencias
+│   ├── sim_coordinator.js # Coordinador de recibo: pide camiones cuando un producto va a faltar
+│   ├── sim_dock_fleet.js  # Montacargas de muelle a stock
+│   ├── table_tools.js     # Barra de filtros, menú Descargar y escritura de CSV
+│   ├── truck_schedule.js  # Camiones de recibo programados por día y franja
+│   ├── ui_catalog.js      # Sección Mercancía
+│   ├── ui_dispatch.js     # Sección Despachos: cortes, informe de camiones y OTD
+│   ├── ui_economy.js      # Sección Economía
+│   ├── ui_inventory.js    # Sección Inventario
+│   ├── ui_map.js          # Sección Mapa de despachos
+│   ├── ui_yard.js         # Sección Patio de recibo y muelles
+│   ├── yard_config.js     # Configuración del patio y de los muelles
 │   ├── audio.js           # Audio con Web Audio API
 │   ├── settings.js        # Ajustes guardados en localStorage
 │   └── format.js          # Números, horas, duraciones y búsqueda sin tildes
+├── tests/                 # Pruebas en el navegador (sección 30)
+│   ├── index.html                  # Página de resultados
+│   ├── test_runner.js              # Ejecutor propio: test(), comprobaciones y veredicto
+│   ├── run_tests.py                # Lanzador: ejecuta la página sin abrir un navegador a mano
+│   ├── sim_harness.js              # Ayudante: arma una simulación con semilla fija y revisa sus invariantes
+│   ├── page_driver.js              # Ayudante: abre la página real en un iframe y la maneja por sus id
+│   ├── rng.test.js                 # Azar con semilla y flujos derivados
+│   ├── event_queue.test.js         # Cola de eventos
+│   ├── sim_clock.test.js           # Reloj, velocidades y tope de pasos por cuadro
+│   ├── state_machines.test.js      # Tablas de transiciones
+│   ├── belts.test.js               # Bandas: separación, bloqueo y orden
+│   ├── cutoffs.test.js             # Horas de corte y regla de los 60 minutos
+│   ├── catalog.test.js             # Catálogo: topes y precio de venta mayor que el de compra
+│   ├── flow.test.js                # Flujo stock → reserva → activo, conservación, repetición exacta y sin Math.random
+│   ├── walls_and_cancel.test.js    # Pedido completo en el muro, atasco, cancelar y cancelar y reprocesar
+│   ├── dispatch_and_otd.test.js    # Despacho por corte y OTD solo de entregas
+│   ├── economy.test.js             # Economía
+│   ├── orders_queue.test.js        # Tope de la cola de pedidos
+│   ├── yard.test.js                # Muelles cerrados, llegadas detenidas y camiones ya
+│   ├── disruptions.test.js         # Las cuatro disrupciones
+│   ├── page.test.js                # La página carga sin errores, sin 3D y con el e-commerce apagado
+│   ├── storage_and_limits.test.js  # Lo guardado en el equipo y los topes
+│   ├── merchandise.test.js         # Validación de precios en Mercancía
+│   └── downloads.test.js           # Descargas CSV
 └── assets/
     └── icons/
         └── favicon.ico    # Favicon de la marca (CLAUDE.md 2.16)
@@ -58,7 +101,7 @@ warehouse_dashboard/
 
 Se eliminaron en la fase 1 los archivos del panel anterior que ya no aplican (`plan_fallback.js`, `scene.js` y los de ese diseño). Sin `config.js` de Supabase (no usa Supabase), sin `lottie/` ni `img/`. El `config.js` de esta lista es el de la configuración operativa, no el de Supabase de 2.9.
 
-Nota de la migración (2026-12-04): en `js/` hay archivos que este árbol no lista. Las rondas mencionan `active_layout.js`, `catalog.js`, `colombia_map.js`, `gates.js`, `inventory.js`, `sim_coordinator.js`, `table_tools.js`, `truck_schedule.js`, `ui_catalog.js`, `ui_economy.js`, `ui_inventory.js`, `ui_yard.js` y `yard_config.js`; el PLAN.md original no menciona `cutoffs.js`, `sim_dock_fleet.js`, `ui_dispatch.js` ni `ui_map.js`.
+Nota (2026-12-07, fase 7 del encargo 2): el árbol lista todos los archivos reales de `js/` (49) y de `tests/`. Las descripciones de `sim_receiving.js` (reparto 70/30) y de `styles.css` (interfaz oscura) son del diseño inicial: D-30 quitó el reparto y D-34 cambió el tema.
 
 ## 4. Cómo funciona por dentro
 
@@ -152,6 +195,8 @@ La fase 1 y las siguientes corren pruebas de la lógica en Node (scripts fuera d
 - Rendimiento de la lógica: 3.600 s simulados con 1.000 cajas vivas en menos de 1.500 ms (Node).
 
 La escena se comprueba en el navegador: número de instancias esperado, clic en cada tipo de entidad, giros de 90°, y FPS con 1.000 cajas visibles.
+
+Nota (2026-12-07, fase 7 del encargo 2): las pruebas de Node de esta lista no están en el repositorio. Desde esa fase, las pruebas de la lógica están en `tests/` y se ejecutan en el navegador (sección 30). Esta lista quedó como lista de reglas: donde una ronda cambió un valor, vale el código actual (30.7). El reparto 70/30 ya no existe (D-30) y la cifra de rendimiento de Node no se mide (30.9).
 
 ## 5. Configuración (`config.js`)
 
@@ -315,11 +360,11 @@ La lista de reglas parte de los valores de comprobación de 4.10. Los números d
 | Bandas | Propiedades en cada paso: dos elementos nunca quedan a menos de la mitad de sus largos más 0,12 m; con la salida bloqueada se acumulan sin perderse ni pisarse; al desbloquear salen todos en orden |
 | Flujo stock → reserva → activo (D-30) | Propiedad: una caja solo llega al activo pasando por la reserva |
 | Pedido completo en el muro | Propiedad a lo largo de la corrida: la cubeta de un pedido no sale antes de su última caja |
-| Atasco de muros | Con 1 muro de 4 casillas y más pedidos que casillas: la caja espera en la banda, sale la alerta y ninguna caja se pierde ni se duplica |
+| Atasco de muros | Con 1 muro de 4 casillas y más pedidos que casillas: la caja espera en la banda, sale la alerta y ninguna caja se pierde ni se duplica. El aviso «muros llenos» sale a los 120 s simulados sin liberar ninguna casilla: ese valor está escrito en la prueba y sale de 4.9, no de `js/config.js` |
 | Cancelar y cancelar y reprocesar | Cuentas a mano sobre el escenario: la casilla queda libre, las cajas vuelven al activo y el total no cambia; el reprocesado tiene las mismas líneas y otro número; un pedido completo, empacado o despachado no se cancela |
 | Conservación de cajas | Invariante en cada hora simulada: cajas creadas = cajas vivas + cajas enviadas; pedidos despachados ≤ pedidos creados |
 | Repetición exacta | Dos corridas con la misma semilla y las mismas acciones dan los mismos indicadores, campo por campo; con otra semilla, distintos |
-| Sin `Math.random` | Se lee el código de `js/` siguiendo sus `import` y no aparece; además, un vigilante cuenta cero llamadas durante las pruebas |
+| Sin `Math.random` | Se leen todos los archivos de `js/`: la lista que da el servidor y los `import` desde `main.js` y `simulation.js`, con nombres en minúscula, dígitos y guion bajo. No aparece `Math.random`, `Math["random"]` ni sacar `random` de `Math`, con o sin espacios ni `globalThis`. Además, un vigilante cuenta cero llamadas durante las pruebas. No reconoce `Math?.random`, un alias (`const m = Math; m.random()`) ni `Reflect.get(Math, "random")`, ni nombres de archivo con guion o mayúsculas, que el proyecto no usa (E-005, aceptado por el titular el 2026-12-07) |
 | Horas de corte | Tabla a mano con los cortes de fábrica (03:00, 09:00, 12:00, 18:00 y 20:00), de minutos del día a segundos desde las 06:00 del día 1 |
 | Regla de los 60 minutos | Bordes a mano: un pedido a 3.601 s del corte sale en él; a 3.600 s y a 3.599 s, en el siguiente |
 | OTD solo de entregas | Escenario con entregas contadas a mano: a tiempo entre entregados; sin entregas, sin valor |
@@ -361,30 +406,35 @@ Medido el 2026-12-07 con el lanzador real, en Chrome 158 sin ventana, con los va
 - En la página no hay esperas de tiempo real: la prueba mueve los cuadros.
 - Quedan fuera las corridas de varios días simulados y la cifra de rendimiento de 4.10, que era de Node. Ninguna prueba da veredicto por lo que tarda.
 - Si la suite pasa de 30 s, se acortan primero los escenarios largos. El tope del lanzador no se toca.
+- Medido el 2026-12-07 al cerrar la fase: la suite completa tarda de 20,5 a 23,1 s (6 corridas). Para quedar bajo los 30 s se acortaron las esperas de existencias, de la página y de las descargas, y la economía llega a 3,5 h simuladas; el flujo largo sigue en 3 semillas de 4 h.
 
 ### 30.10 Control negativo
 
-Para comprobar que las pruebas vigilan algo, se rompe la lógica a propósito sobre una copia fuera del repositorio (la carpeta del proyecto y `dev_server.py`), un defecto cada vez, y el lanzador debe salir con código 1:
+Para comprobar que las pruebas vigilan algo, se rompe la lógica a propósito sobre una copia fuera del repositorio (la carpeta del proyecto y `dev_server.py`), un defecto cada vez, y el lanzador debe salir con un código distinto de 0 (1 si falla una prueba):
 
 - **Azar:** la constante de mulberry32 movida en 1, y `fork` sin el nombre.
 - **Cola:** quitar el desempate por orden de inserción.
 - **Reloj:** la escala de 4 a 3 y a 5, y el tope de 80 a 79 y a 81.
-- **Bandas:** el hueco de 0,12 a 0,11 y a 0,13, y dejar pasar con la salida bloqueada.
+- **Bandas:** el hueco de 0,12 a 0,11 y a 0,13, y dejar pasar con la salida bloqueada (vaciar el fin de banda aunque nadie tome la caja, o tratar «retener» como «pasar» en la compuerta).
 - **Máquinas de estados:** añadir una transición que no está en la tabla y quitar una que sí.
 - **Cortes:** el margen de 3.600 a 3.599 y a 3.601, `>` por `>=`, y un corte de fábrica movido un minuto.
 - **Muro:** soltar la cubeta con una caja menos.
+- **Atasco de muros:** el aviso de 120 s a 119 y a 121.
 - **Cancelar:** no devolver las cajas al activo, y permitir cancelar un pedido completo.
 - **OTD:** contar los despachados en lugar de los entregados.
 - **Economía:** el IVA de 0,19 a 0,18 y a 0,20, y el costo de lo vendido con el precio de venta.
 - **Catálogo:** 60 a 59 y a 61, y aceptar un precio de venta igual al de compra.
 - **Cola de pedidos:** 5.000 a 4.999 y a 5.001.
 - **Primer camión y pico:** 40 a 39 y a 41, y 120 a 119 y a 121.
+- **Flujo largo:** congelar la simulación pasadas las 3 h simuladas.
 - **Página:** el e-commerce encendido al arrancar, la clave sin prefijo y quitar un `try/catch` de `settings.js`.
-- **Azar del navegador:** una llamada a `Math.random` en un módulo de la simulación.
+- **Azar del navegador:** una llamada a `Math.random` en un módulo de la simulación, en `unlock()` de `audio.js` (que las pruebas no ejecutan) y en un archivo nuevo de `js/` que nadie importa, también con un dígito en el nombre.
 - **El muro de red:** quitar la política.
 - **El propio lanzador:** con cero archivos de prueba debe salir con código 1.
 
 Cada alteración se confirma con el lanzador real, en su navegador, sola y sin otras cargas en el equipo.
+
+`>` por `>=` en los cortes cuelga la simulación: el lanzador sale con código 2 por tiempo agotado (unos 62 s), no con 1. Se acepta porque la alteración se detecta igual y el lanzador sigue idéntico al de `financial_calculator` (decisión del titular del 2026-12-07).
 
 ### 30.11 Formato y análisis estático
 
@@ -395,7 +445,7 @@ Las reglas y los comandos están en CLAUDE.md 2.17 (Deno 2.9.8, solo como herram
 - `tests/run_tests.py` queda fuera de Deno. Solo se comprueba que compila, con `python -m py_compile tests/run_tests.py`.
 - En el código se escribe `globalThis` en lugar de `window`. Eran 24 líneas en 7 archivos (`audio.js`, `main.js`, `renderer.js`, `settings.js`, `table_tools.js`, `ui.js` y `ui_map.js`), que el análisis marcaba con 36 avisos. En `sim_coordinator.js` y `truck_schedule.js`, `window` es el nombre de una variable local y no se cambia.
 - El análisis marcaba 16 avisos más. 14 de `no-unused-vars`: a los parámetros sin uso se les pone un guion bajo delante y se quita una variable sin uso de `sim_outbound.js`. 1 de `prefer-const`, en `ui_catalog.js`: `let` por `const`. 1 de `no-dupe-keys`, en `state_machines.js`: la clave `READY` estaba dos veces en `STATE_LABELS`; se quita la primera, que no tenía efecto, así que en pantalla se ve lo mismo que antes.
-- Antes de formatear, los 49 archivos de `js/` tenían diferencias de formato. Al formatear, `js/` pasa de 13.599 a 19.238 líneas.
+- Antes de formatear, los 49 archivos de `js/` tenían diferencias de formato. Al formatear, `js/` pasa de 13.599 a 19.238 líneas. Tras traducir los comentarios, partidos a 80 caracteres (30.13), mide 19.932 líneas (contado el 2026-12-07 al cerrar la fase).
 
 Estas cifras se midieron el 2026-12-07 sobre una copia del proyecto, antes de implementar.
 
@@ -444,6 +494,8 @@ Un cambio lógico por commit, para que cada uno se pueda revisar y comprobar por
 
 Después de cada uno se ejecutan las pruebas. En el 3 y en el 4 se hace además la comprobación de 30.12.
 
+Así se hizo: fb9570d y 0760cfd (pruebas), b6cbb78 (`globalThis` y avisos), ed357e0 (formato), d256290 (pruebas: la carga de la página se pide una vez y se reintenta) y 39b050d (traducción). Las vueltas de corrección añadieron 97b5855, 120f05f, ab0d1eb y 269c06b, solo en `tests/`. Los documentos van en los commits de cierre.
+
 ### 30.15 Lo que esta vía no cubre y lo que se comprobó
 
 No cubre:
@@ -464,3 +516,17 @@ Comprobado el 2026-12-07, antes de implementar, con un prototipo temporal fuera 
 - La página, con el muro, no anota errores ni avisos de consola, bloquea exactamente tres direcciones (Font Awesome, Inter y Three.js) y muestra el mensaje de que no hay escena 3D.
 - Con los cuadros movidos por la prueba, el reloj pasa de «06:00 · Día 1» a «07:00 · Día 1» tras 180 cuadros a 100×, y queda guardada la clave `warehouse_dashboard_settings`.
 - El paquete minificado es idéntico antes y después de formatear una copia.
+
+Comprobado al implementar y al probar, el 2026-12-07 (informes en [docs/pruebas/](./pruebas/)):
+
+- La suite completa en verde, con código 0, dentro de la meta de 30 s de 30.9.
+- El muro de red independiente de 30.6: `PASS` y todas las peticiones de la página a `127.0.0.1`. Las externas del registro son del propio Chrome.
+- La zona horaria: la suite pasa en cinco zonas, de −11 a +14 horas, con la zona cambiada en Chrome.
+- El control negativo de 30.10: todas las alteraciones de la lista salen con código distinto de 0.
+- 30.12 y 30.13: el paquete minificado es idéntico tras formatear; tras traducir, la comparación sin minificar y sin comentarios dio idéntico en `js/`, y `index.html` y `css/` sin comentarios también; las 25 líneas `//` vacías se conservan y no quedó español en los comentarios.
+
+Queda sin vigilar, aceptado o para una fase futura:
+
+- Las formas de `Math.random` que 30.7 dice que la búsqueda no reconoce (E-005). Hoy `js/` no usa ninguna.
+- Mover `DOCK_PALLET_FLUSH_SECONDS` en 1 no hace caer ninguna prueba.
+- La economía se vigila hasta las 3,5 h simuladas.
