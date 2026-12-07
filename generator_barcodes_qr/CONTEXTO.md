@@ -16,9 +16,9 @@ Una página para crear códigos QR (texto o enlace, Wi-Fi, contacto y WhatsApp) 
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 5 del encargo 2: informe de cierre presentado al titular |
-| Vuelta | 1 |
-| «Va» pendiente | Cierre de la fase 5 del encargo 2 |
+| Paso actual | Ninguna fase en curso: fase 5 del encargo 2 cerrada («Aprobado») |
+| Vuelta | — |
+| «Va» pendiente | Ninguno |
 | Último agente lanzado | Violeta |
 | Fecha | 2026-12-06 |
 
