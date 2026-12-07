@@ -1,6 +1,7 @@
-// Cola de eventos discretos: llegadas de camiones, fin de tareas, creación de pedidos, salidas por horario, fin de disrupciones.
-// Es un montículo binario ordenado por tiempo; a igual tiempo sale primero el que se agregó antes, para que dos corridas con
-// la misma semilla atiendan los empates siempre en el mismo orden.
+// Queue of discrete events: truck arrivals, end of tasks, creation of orders,
+// scheduled departures, end of disruptions. It is a binary heap ordered by
+// time; at equal time the one added first comes out first, so that two runs
+// with the same seed always settle ties in the same order.
 
 export class EventQueue {
   constructor() {
@@ -13,7 +14,8 @@ export class EventQueue {
     return this.heap.length - this.cancelled.size;
   }
 
-  // Agenda un evento para el tiempo `time` (segundos simulados). Devuelve su identificador, que sirve para cancelarlo.
+  // Schedules an event for time `time` (simulated seconds). Returns its
+  // identifier, which is used to cancel it.
   schedule(time, type, payload = null) {
     const event = { time, type, payload, id: this.next_id };
     this.next_id += 1;
@@ -22,20 +24,22 @@ export class EventQueue {
     return event.id;
   }
 
-  // Quita un evento que todavía no se atendió. No hace nada si ya se atendió o no existe.
+  // Removes an event that has not been handled yet. It does nothing if it was
+  // already handled or does not exist.
   cancel(event_id) {
     if (this.heap.some((event) => event.id === event_id)) {
       this.cancelled.add(event_id);
     }
   }
 
-  // El tiempo del próximo evento, o Infinity si no hay
+  // The time of the next event, or Infinity if there is none
   peek_time() {
     this.discard_cancelled();
     return this.heap.length === 0 ? Infinity : this.heap[0].time;
   }
 
-  // Saca y devuelve el próximo evento si le toca a más tardar en `time`; si no, devuelve null
+  // Takes out and returns the next event if it is due at `time` at the latest;
+  // otherwise returns null
   pop_due(time) {
     this.discard_cancelled();
     if (this.heap.length === 0 || this.heap[0].time > time) return null;
@@ -64,7 +68,8 @@ export class EventQueue {
     return top;
   }
 
-  // ¿Va `first` antes que `second`? Por tiempo y, a igual tiempo, por orden de llegada
+  // Does `first` go before `second`? By time and, at equal time, by order of
+  // arrival
   is_before(first, second) {
     return first.time < second.time ||
       (first.time === second.time && first.id < second.id);

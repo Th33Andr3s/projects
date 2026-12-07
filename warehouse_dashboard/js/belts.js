@@ -1,18 +1,24 @@
-// Una banda transportadora: un camino con elementos encima que avanzan a la velocidad de la banda sin pasar al de adelante y
-// sin tocarlo. Si algo bloquea (banda detenida, salida llena, una compuerta que no deja pasar), los de atrás se acumulan.
+// A conveyor belt: a path with elements on top that move at the belt speed
+// without passing the one ahead and without touching it. If something blocks (a
+// stopped belt, a full exit, a gate that does not let through), the ones behind
+// pile up.
 //
-// Los elementos (cajas, cubetas, paquetes) tienen `belt_length`, que es lo que ocupan sobre la banda, y los campos `s`
-// (distancia recorrida), `belt` y `gate_index` que maneja la banda.
+// The elements (boxes, totes, parcels) have `belt_length`, which is what they
+// take up on the belt, and the fields `s` (distance traveled), `belt` and
+// `gate_index`, which the belt manages.
 //
-// Las compuertas (`gates`) son puntos de la banda donde se decide qué hace cada elemento que llega: seguir ("pass"), quedarse
-// esperando ("hold") o salirse de la banda porque alguien lo recibe ("take"). Con ellas se hacen los muros de consolidación,
-// las estaciones de empaque y las puertas de despacho sin que la banda sepa nada de ellos.
+// The gates (`gates`) are points of the belt where it is decided what each
+// arriving element does: go on ("pass"), stay waiting ("hold") or leave the
+// belt because someone takes it ("take"). They make the consolidation walls,
+// the packing stations and the dispatch doors possible without the belt knowing
+// anything about them.
 
 import { StateMachine } from "./state_machines.js";
 import { sample_path } from "./path_tools.js";
 import { describe_duration } from "./entities.js";
 
-// Hueco mínimo entre un elemento y el siguiente, además de la mitad de lo que mide cada uno (metros)
+// Minimum gap between one element and the next, besides half of what each one
+// measures (meters)
 const ITEM_GAP = 0.12;
 
 export class Belt {
@@ -22,12 +28,14 @@ export class Belt {
     this.path = path;
     this.get_speed = get_speed;
     this.machine = new StateMachine("belt", 0);
-    // De adelante hacia atrás: el primero es el de mayor `s`
+    // From front to back: the first one is the one with the largest `s`
     this.items = [];
     this.gates = [];
-    // Qué hacer con un elemento que llega al final: devuelve true si alguien lo recibió
+    // What to do with an element that reaches the end: returns true if someone
+    // took it
     this.on_end = null;
-    // Verdadero si hay elementos y ninguno se movió en el último paso estando la banda en marcha (la banda está atascada)
+    // True if there are elements and none moved in the last step while the belt
+    // is running (the belt is jammed)
     this.is_stalled = false;
     this.stalled_since = null;
     this.scratch = { x: 0, y: 0, z: 0, yaw: 0 };
@@ -47,7 +55,7 @@ export class Belt {
     if (this.machine.state !== next) this.machine.go_to(next, now);
   }
 
-  // Lo que muestra el panel de inspección
+  // What the inspection panel shows
   get_info(now) {
     const names = {
       rail: "Riel de descarga",
@@ -72,13 +80,15 @@ export class Belt {
     };
   }
 
-  // Las compuertas se ordenan por distancia al inicio; un elemento solo mira la siguiente que le toca
+  // The gates are sorted by distance from the start; an element only looks at
+  // the next one it meets
   add_gate(gate) {
     this.gates.push(gate);
     this.gates.sort((first, second) => first.s - second.s);
   }
 
-  // ¿Cabe un elemento de largo `length` centrado en `s`, sin tocar a los demás?
+  // Does an element of length `length` centered at `s` fit, without touching
+  // the others?
   has_space_at(s, length) {
     for (const other of this.items) {
       if (Math.abs(other.s - s) < (other.belt_length + length) / 2 + ITEM_GAP) {
@@ -88,7 +98,8 @@ export class Belt {
     return true;
   }
 
-  // Pone el elemento en la banda a `s` metros del inicio si hay lugar. Devuelve si lo logró.
+  // Puts the element on the belt at `s` meters from the start if there is room.
+  // Returns whether it succeeded.
   try_insert(item, s, _now) {
     if (!this.has_space_at(s, item.belt_length)) return false;
     item.s = s;
@@ -101,7 +112,8 @@ export class Belt {
     }
     this.items.splice(position, 0, item);
     this.place(item);
-    // Una caja que entra no parte desde el punto anterior que tuviera en otra banda
+    // A box that enters does not start from the previous point it had on
+    // another belt
     item.teleport(item.x, item.y, item.z, item.yaw);
     this.is_stalled = false;
     this.stalled_since = null;
@@ -114,7 +126,7 @@ export class Belt {
     if (item.belt === this) item.belt = null;
   }
 
-  // Escribe la posición del elemento según su `s`
+  // Writes the position of the element from its `s`
   place(item) {
     sample_path(this.path, item.s, this.scratch);
     item.set_position(
@@ -142,7 +154,8 @@ export class Belt {
       }
       let target = Math.max(item.s, Math.min(item.s + speed * dt, limit));
       let removed = false;
-      // Compuertas: se decide qué hace el elemento al llegar a la siguiente que le toca (la banda en pausa no decide nada)
+      // Gates: what the element does is decided when it reaches the next one it
+      // meets (a paused belt decides nothing)
       while (speed > 0 && item.gate_index < this.gates.length) {
         const gate = this.gates[item.gate_index];
         if (target < gate.s) break;
@@ -161,7 +174,7 @@ export class Belt {
         taken.push(item);
         continue;
       }
-      // Al final de la banda, el siguiente eslabón decide si lo recibe
+      // At the end of the belt, the next link decides whether to take it
       if (
         speed > 0 && target >= this.path.length - 1e-9 && this.on_end &&
         this.on_end(item, this, now)

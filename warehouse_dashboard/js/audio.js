@@ -1,15 +1,18 @@
-// El sonido ambiente, hecho con la Web Audio API (sin archivos): un zumbido grave de las bandas que sube con cuántas están
-// trabajando, el pitido de reversa de los montacargas, el motor de los camiones al llegar y al salir, un "ding" suave cuando un
-// pedido se completa en un muro y un "zip" de cinta en empaque.
+// The ambient sound, made with the Web Audio API (no files): a low hum of the
+// belts that rises with how many are working, the reverse beep of the
+// forklifts, the engine of the trucks when they arrive and leave, a soft "ding"
+// when an order is completed on a wall and a tape "zip" at packing.
 //
-// El navegador no deja sonar nada antes de que la persona toque la página, así que el contexto de audio se crea recién en la
-// primera interacción (`unlock`). El volumen general es bajo y hay un botón de silencio.
+// The browser does not let anything sound before the person touches the page,
+// so the audio context is only created at the first interaction (`unlock`). The
+// overall volume is low and there is a mute button.
 
 const MASTER_VOLUME = 0.32;
 const HUM_MAX_GAIN = 0.07;
 const BEEP_PERIOD_SECONDS = 0.8;
 const BEEP_SECONDS = 0.14;
-// Un mismo sonido no se repite antes de esto (segundos reales), para que a 10× no sea un ruido continuo
+// The same sound is not repeated before this time (real seconds), so that at
+// 10x it is not a constant noise
 const MIN_REPEAT_SECONDS = 0.18;
 
 export function create_audio() {
@@ -25,7 +28,8 @@ export function create_audio() {
     const length = context.sampleRate * 2;
     const buffer = context.createBuffer(1, length, context.sampleRate);
     const data = buffer.getChannelData(0);
-    // Ruido determinista simple: el sonido ambiente no usa el azar del navegador
+    // Simple deterministic noise: the ambient sound does not use the browser's
+    // randomness
     let state = 12345;
     for (let index = 0; index < length; index += 1) {
       state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
@@ -39,7 +43,7 @@ export function create_audio() {
     master.gain.value = muted ? 0 : MASTER_VOLUME;
     master.connect(context.destination);
 
-    // Zumbido de las bandas: dos osciladores graves por un filtro
+    // Belt hum: two low oscillators through a filter
     const filter = context.createBiquadFilter();
     filter.type = "lowpass";
     filter.frequency.value = 260;
@@ -57,7 +61,7 @@ export function create_audio() {
     noise_buffer = make_noise_buffer();
   }
 
-  // Se llama con la primera interacción de la persona
+  // Called with the first interaction of the person
   function unlock() {
     if (context) {
       if (context.state === "suspended") context.resume();
@@ -85,7 +89,7 @@ export function create_audio() {
     }
   }
 
-  // Con la pestaña oculta se suspende el contexto para no gastar batería
+  // With the tab hidden the context is suspended so as not to waste battery
   function set_hidden(hidden) {
     if (!context) return;
     if (hidden && context.state === "running") context.suspend();
@@ -149,7 +153,7 @@ export function create_audio() {
   }
 
   const sounds = {
-    // Motor de camión: un ronroneo grave con ruido filtrado, que sube y baja
+    // Truck engine: a low purr with filtered noise, rising and falling
     truck() {
       const start = context.currentTime;
       noise_burst(start, 2.2, "bandpass", 160, 90, 0.5, 0.5);
@@ -169,13 +173,13 @@ export function create_audio() {
       oscillator.start(start);
       oscillator.stop(start + 2.6);
     },
-    // Pedido completo en un muro: dos notas agudas y suaves
+    // Order complete on a wall: two high, soft notes
     ding() {
       const start = context.currentTime;
       tone(880, start, 0.5, "sine", 0.22);
       tone(1320, start + 0.09, 0.6, "sine", 0.16);
     },
-    // Cinta de empaque: un barrido corto de ruido agudo
+    // Packing tape: a short sweep of high noise
     zip() {
       noise_burst(context.currentTime, 0.32, "highpass", 4200, 1200, 0.3, 0.02);
     },
@@ -185,7 +189,7 @@ export function create_audio() {
     if (can_play(name)) sounds[name]();
   }
 
-  // Convierte los eventos de la simulación en sonidos
+  // Turns the events of the simulation into sounds
   function handle_events(events) {
     events.forEach((event) => {
       if (event.type === "truck_arrived" || event.type === "truck_departing") {
@@ -195,7 +199,8 @@ export function create_audio() {
     });
   }
 
-  // Lo continuo: zumbido de bandas y pitido de reversa. `state`: { running_belts_ratio, reversing, paused }
+  // The continuous parts: belt hum and reverse beep. `state`: {
+  // running_belts_ratio, reversing, paused }
   function update(state) {
     if (!context || context.state !== "running") return;
     const target = state.paused

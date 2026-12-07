@@ -1,11 +1,17 @@
-// La sección "Mapa de despachos": un mapa esquemático de Colombia con los camiones de despacho que van en camino, su recorrido hasta la
-// ciudad del cliente y una tabla con lo que lleva cada uno y cuándo llega. El camión avanza por la línea de su ruta según el tiempo
-// simulado: sale a la hora de su corte y llega a las horas de viaje que da su velocidad (entre 45 y 65 km/h) para los kilómetros de
-// carretera. Cuando llega, deja el mapa y la tabla (queda en el histórico de posiciones, que se descarga completo en CSV). El mapa se
-// acerca y se aleja con los botones, con Ctrl y la rueda, o con + y − (con el mapa enfocado), y se mueve arrastrándolo. Cada camión del
-// mapa se alcanza con Tab, se pasa de uno a otro con las flechas y se elige con Enter o Espacio (la tabla de al lado es el otro camino).
-// Las líneas son esquemáticas (pasan por ciudades intermedias, no son las carreteras reales); los kilómetros y los tiempos sí son los
-// de carretera. Todo se lee de la simulación.
+// The "Mapa de despachos" section: a schematic map of Colombia with the
+// dispatch trucks that are on their way, their route to the customer's city and
+// a table with what each one carries and when it arrives. The truck advances
+// along the line of its route according to the simulated time: it leaves at the
+// time of its cutoff and arrives after the hours of travel given by its speed
+// (between 45 and 65 km/h) for the kilometers of road. When it arrives, it
+// leaves the map and the table (it stays in the position history, which is
+// downloaded in full as CSV). The map zooms in and out with the buttons, with
+// Ctrl and the wheel, or with + and - (with the map focused), and it moves by
+// dragging it. Each truck on the map is reached with Tab, you go from one to
+// another with the arrows and pick it with Enter or Space (the table next to it
+// is the other way). The lines are schematic (they pass through intermediate
+// cities, they are not the real roads); the kilometers and times are the road
+// ones. Everything is read from the simulation.
 
 import { CD_CITY, REGIONS, SKUS } from "./catalog.js";
 import { format_number } from "./format.js";
@@ -30,15 +36,17 @@ import {
 } from "./table_tools.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-// Cuántos camiones se listan como máximo
+// How many trucks are listed at most
 const ROWS_SHOWN = 60;
-// Las ciudades con nombre en el mapa aunque no haya camiones: las más grandes (por su peso de pedidos)
+// The cities with a name on the map even if there are no trucks: the biggest
+// ones (by their weight of orders)
 const LABELLED_WEIGHT = 5;
-// Cuánto se puede acercar el mapa y cuánto cambia cada paso
+// How far the map can be zoomed in and how much each step changes
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 8;
 const ZOOM_STEP = 1.5;
-// Tamaños (en unidades del dibujo, con el mapa sin acercar) de los puntos y las letras
+// Sizes (in drawing units, with the map not zoomed) of the points and the
+// letters
 const TRUCK_RADIUS = 5.5;
 const TRUCK_RADIUS_SELECTED = 8;
 const CITY_RADIUS = 3.2;
@@ -53,7 +61,7 @@ function svg(tag, attributes = {}) {
   return element;
 }
 
-// "3 h 20 min" o "45 min"
+// "3 h 20 min" or "45 min"
 function format_travel(seconds) {
   const minutes = Math.max(0, Math.round(seconds / 60));
   if (minutes < 60) return `${minutes} min`;
@@ -81,7 +89,7 @@ export function build_map_panel(body) {
   );
   let current_sim = null;
 
-  // ---------- Encabezado con la descarga ----------
+  // ---------- Header with the download ----------
   const downloads = make_download_menu([
     {
       label: "Histórico de posiciones completo (CSV)",
@@ -96,7 +104,7 @@ export function build_map_panel(body) {
     },
   ]);
 
-  // ---------- Esqueleto ----------
+  // ---------- Skeleton ----------
   const filters = make_filter_bar([{
     kind: "search",
     label: "Buscar camión",
@@ -110,7 +118,8 @@ export function build_map_panel(body) {
   const canvas = svg("svg", {
     viewBox: `0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`,
     class: "map_svg",
-    // "group" y no "img": los camiones que contiene son botones y un lector de pantalla debe poder llegar a ellos
+    // "group" and not "img": the trucks it contains are buttons and a screen
+    // reader must be able to reach them
     role: "group",
     tabindex: "0",
     "aria-label":
@@ -145,7 +154,8 @@ export function build_map_panel(body) {
     ),
   );
 
-  // Las ciudades: un punto cada una, con nombre las grandes y la del destino elegido
+  // The cities: one point each, with a name for the big ones and for the picked
+  // destination
   const city_labels = new Map();
   const city_dots = [];
   mapped_cities().forEach((city) => {
@@ -193,7 +203,7 @@ export function build_map_panel(body) {
     layout,
   );
 
-  // ---------- Zoom y arrastre ----------
+  // ---------- Zoom and drag ----------
   const view = { zoom: 1, cx: MAP_WIDTH / 2, cy: MAP_HEIGHT / 2 };
 
   function labels_visible() {
@@ -205,7 +215,8 @@ export function build_map_panel(body) {
     });
   }
 
-  // Con el mapa acercado, los puntos y las letras conservan su tamaño en pantalla (se achican en el dibujo)
+  // With the map zoomed in, the points and letters keep their size on screen
+  // (they shrink in the drawing)
   function apply_view() {
     const width = MAP_WIDTH / view.zoom;
     const height = MAP_HEIGHT / view.zoom;
@@ -247,7 +258,8 @@ export function build_map_panel(body) {
     stage.classList.toggle("is_zoomed", view.zoom > 1);
   }
 
-  // Acerca o aleja manteniendo fijo el punto del dibujo `(x, y)` (el centro si no se da)
+  // Zooms in or out keeping the drawing point `(x, y)` fixed (the center if it
+  // is not given)
   function zoom_to(next_zoom, x = view.cx, y = view.cy) {
     const zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, next_zoom));
     const ratio = view.zoom / zoom;
@@ -257,12 +269,12 @@ export function build_map_panel(body) {
     apply_view();
   }
 
-  // De un punto de la pantalla (relativo al mapa) a uno del dibujo
+  // From a point of the screen (relative to the map) to one of the drawing
   function to_drawing(client_x, client_y) {
     const rect = canvas.getBoundingClientRect();
     const width = MAP_WIDTH / view.zoom;
     const height = MAP_HEIGHT / view.zoom;
-    // El dibujo se centra y conserva su proporción dentro del lienzo
+    // The drawing is centered and keeps its proportion inside the canvas
     const scale = Math.min(rect.width / width, rect.height / height);
     const left = rect.left + (rect.width - width * scale) / 2;
     const top = rect.top + (rect.height - height * scale) / 2;
@@ -280,7 +292,8 @@ export function build_map_panel(body) {
     view.cy = MAP_HEIGHT / 2;
     zoom_to(1);
   });
-  // La rueda sola baja la página; con Ctrl (o el gesto de pellizcar del trackpad) acerca el mapa
+  // The wheel alone scrolls the page; with Ctrl (or the trackpad pinch gesture)
+  // it zooms the map
   canvas.addEventListener(
     "wheel",
     (event) => {
@@ -309,9 +322,9 @@ export function build_map_panel(body) {
     event.preventDefault();
     apply_view();
   });
-  // Arrastrar mueve el mapa (solo tiene sentido acercado)
+  // Dragging moves the map (it only makes sense zoomed in)
   let drag = null;
-  // Soltar el botón después de arrastrar no cuenta como un clic sobre un camión
+  // Releasing the button after dragging does not count as a click on a truck
   let suppress_click = false;
   canvas.addEventListener("pointerdown", (event) => {
     if (view.zoom <= 1 || event.button !== 0) return;
@@ -350,8 +363,9 @@ export function build_map_panel(body) {
   canvas.addEventListener("pointerup", end_drag);
   canvas.addEventListener("pointercancel", end_drag);
 
-  // ---------- Camiones del mapa con teclado ----------
-  // Si el camión enfocado quedó fuera de la parte visible del mapa acercado, el mapa se centra en él
+  // ---------- Map trucks with the keyboard ----------
+  // If the focused truck ended up outside the visible part of the zoomed map,
+  // the map is centered on it
   function reveal_marker(trip_id) {
     const marker = markers.get(trip_id);
     if (!marker || !marker.point || view.zoom <= 1) return;
@@ -367,7 +381,8 @@ export function build_map_panel(body) {
     }
   }
 
-  // Enter o Espacio eligen el camión; las flechas, Inicio y Fin pasan al otro (en el orden de la tabla)
+  // Enter or Space pick the truck; the arrows, Home and End move to the other
+  // one (in the order of the table)
   function handle_truck_key(event, trip_id) {
     const ids = [...rows.keys()];
     const index = ids.indexOf(trip_id);
@@ -385,7 +400,7 @@ export function build_map_panel(body) {
     } else if (event.key === "Home") target = ids[0];
     else if (event.key === "End") target = ids[ids.length - 1];
     else return;
-    // Con un camión enfocado las flechas lo recorren a él, no mueven el mapa
+    // With a truck focused the arrows move through it, they do not move the map
     event.preventDefault();
     event.stopPropagation();
     if (target === undefined || target === trip_id) return;
@@ -395,7 +410,7 @@ export function build_map_panel(body) {
     markers.get(target).group.focus({ preventScroll: true });
   }
 
-  // ---------- Estado ----------
+  // ---------- State ----------
   let selected_id = null;
   let selected_city = null;
   let rows = new Map();
@@ -408,7 +423,8 @@ export function build_map_panel(body) {
     if (current_sim) update(current_sim);
   });
 
-  // Los camiones que van en camino ahora (los que ya llegaron salen del mapa y de la tabla)
+  // The trucks that are on their way now (those that already arrived leave the
+  // map and the table)
   function in_route(sim) {
     const now = sim.now;
     const [query] = filters.values();
@@ -434,7 +450,7 @@ export function build_map_panel(body) {
     );
   }
 
-  // ---------- Histórico de posiciones ----------
+  // ---------- Position history ----------
   function download_gps_history(sim, only_in_route) {
     const now = sim.now;
     const trips = only_in_route
@@ -489,7 +505,7 @@ export function build_map_panel(body) {
     );
   }
 
-  // ---------- Tabla ----------
+  // ---------- Table ----------
   function make_row(trip) {
     const row = make("tr");
     const cells = {};
@@ -525,7 +541,7 @@ export function build_map_panel(body) {
       : "";
   }
 
-  // ---------- Detalle ----------
+  // ---------- Detail ----------
   function render_detail(sim) {
     const trip = sim.outbound.trips.find((candidate) =>
       candidate.id === selected_id
@@ -599,7 +615,7 @@ export function build_map_panel(body) {
     if (current_sim) update(current_sim);
   }
 
-  // ---------- Un cuadro ----------
+  // ---------- One frame ----------
   function update(sim) {
     current_sim = sim;
     const now = sim.now;
@@ -617,7 +633,8 @@ export function build_map_panel(body) {
     }|${selected_id}`;
     if (next_signature !== signature) {
       signature = next_signature;
-      // Se redibujan la tabla, las rutas y los camiones del mapa; si la persona estaba en un camión del mapa con el teclado, el foco vuelve a él
+      // The table, the routes and the trucks of the map are redrawn; if the
+      // person was on a map truck with the keyboard, the focus goes back to it
       const focused_entry = [...markers].find(([, marker]) =>
         marker.group === document.activeElement
       );
@@ -665,8 +682,9 @@ export function build_map_panel(body) {
         row.append(cell);
         table_body.append(row);
       }
-      // Los camiones se dibujan de atrás hacia adelante: el elegido queda encima
-      // Un solo camión del mapa entra en el orden de Tab (el elegido o el primero); entre los demás se pasa con las flechas
+      // The trucks are drawn from back to front: the picked one stays on top
+      // Only one truck of the map enters the Tab order (the picked one or the
+      // first); among the others you move with the arrows
       const tab_id = trips.some((trip) => trip.id === selected_id)
         ? selected_id
         : trips.length > 0
@@ -707,7 +725,8 @@ export function build_map_panel(body) {
         markers.get(refocus_id).group.focus({ preventScroll: true });
       }
     }
-    // Lo que cambia con el tiempo: dónde va cada camión, cuánto lleva y cuándo llega
+    // What changes with time: where each truck is, how much it carries and when
+    // it arrives
     trips.forEach((trip) => {
       const fraction = progress_of(trip, now);
       const marker = markers.get(trip.id);
@@ -746,7 +765,7 @@ export function build_map_panel(body) {
           all.length === 1 ? "camión en camino" : "camiones en camino"
         }.`,
     );
-    // El detalle del camión elegido sigue al tiempo
+    // The detail of the picked truck follows the time
     if (selected_id !== null) render_detail(sim);
   }
 
@@ -754,7 +773,7 @@ export function build_map_panel(body) {
 
   return {
     update,
-    // Al reiniciar la simulación los viajes anteriores dejan de existir
+    // When the simulation restarts the previous trips cease to exist
     reset() {
       selected_id = null;
       selected_city = null;

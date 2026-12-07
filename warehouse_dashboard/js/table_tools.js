@@ -1,5 +1,7 @@
-// Piezas que comparten las tablas de la página: la barra de filtros (buscador, listas y casillas), el menú "Descargar" que va aparte
-// de la tabla y la escritura de archivos CSV (con ";" y coma decimal, como lo espera Excel en español).
+// Pieces shared by the tables of the page: the filter bar (search box, lists
+// and checkboxes), the "Descargar" menu that sits apart from the table and the
+// writing of CSV files (with ";" and a decimal comma, as Excel in Spanish
+// expects).
 
 import { normalize_search_text } from "./format.js";
 
@@ -16,9 +18,11 @@ function make_icon(name) {
   return icon;
 }
 
-// ---------- Barra de filtros ----------
-// `filters`: una lista de { kind: "search" | "select" | "check", label, placeholder?, options?: [[valor, texto]] }. Devuelve la barra,
-// una función que lee los valores ({ search, select_n, check_n }) y `on_change(callback)` para enterarse de cualquier cambio.
+// ---------- Filter bar ----------
+// `filters`: a list of { kind: "search" | "select" | "check", label,
+// placeholder?, options?: [[value, text]] }. Returns the bar, a function that
+// reads the values ({ search, select_n, check_n }) and `on_change(callback)` to
+// learn of any change.
 export function make_filter_bar(filters) {
   const bar = make("div", "filter_bar");
   const controls = [];
@@ -59,7 +63,8 @@ export function make_filter_bar(filters) {
     on_change(listener) {
       listeners.push(listener);
     },
-    // Lo que escribió o eligió la persona, en el orden de `filters`: texto normalizado (sin tildes ni mayúsculas), valor elegido o sí/no
+    // What the person typed or picked, in the order of `filters`: normalized
+    // text (without accents or capitals), chosen value or yes/no
     values() {
       return controls.map(({ filter, input }) => {
         if (filter.kind === "search") return normalize_search_text(input.value);
@@ -77,16 +82,18 @@ export function make_filter_bar(filters) {
   };
 }
 
-// Un texto cumple con la búsqueda si todas sus palabras aparecen (sin tildes ni mayúsculas)
+// A text matches the search if all its words appear (ignoring accents and
+// capitals)
 export function matches_search(normalized_query, text) {
   if (normalized_query === "") return true;
   const haystack = normalize_search_text(text);
   return normalized_query.split(/\s+/).every((word) => haystack.includes(word));
 }
 
-// ---------- Menú de descargas ----------
-// Un botón pequeño "Descargar" que abre una lista corta de archivos. Va a un lado del título de la tabla, no dentro de ella.
-// `items`: [{ label, hint, run }]. Se cierra al elegir algo, con Escape o al tocar fuera.
+// ---------- Download menu ----------
+// A small "Descargar" button that opens a short list of files. It sits beside
+// the title of the table, not inside it. `items`: [{ label, hint, run }]. It
+// closes when something is picked, with Escape or when tapping outside.
 export function make_download_menu(items) {
   const details = make("details", "download_menu");
   const summary = make(
@@ -129,24 +136,25 @@ export function make_download_menu(items) {
 // ---------- CSV ----------
 const SEPARATOR = ";";
 
-// Una celda de CSV: con comillas si lleva separador, comillas o saltos de línea
+// A CSV cell: quoted if it contains a separator, quotes or line breaks
 function csv_cell(value) {
   const text = value === null || value === undefined ? "" : String(value);
   return /[";\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
-// Un porcentaje con coma decimal, como lo espera Excel en español
+// A percentage with a decimal comma, as Excel in Spanish expects
 export function decimal_percent(ratio) {
   return ratio === null ? "" : (ratio * 100).toFixed(1).replace(".", ",");
 }
 
-// Cuántos renglones se juntan en cada trozo del archivo
+// How many rows are gathered in each chunk of the file
 const CSV_CHUNK_ROWS = 5000;
 
-// `lines` puede ser una lista o un generador de renglones (listas de celdas). El archivo se arma en trozos, así un histórico de cientos de
-// miles de renglones no se junta en un solo texto gigante.
+// `lines` can be a list or a generator of rows (lists of cells). The file is
+// built in chunks, so a history of hundreds of thousands of rows is not
+// gathered into a single giant text.
 export function download_csv(file_name, lines) {
-  // El BOM hace que Excel abra bien las tildes
+  // The BOM makes Excel open the accents correctly
   const parts = ["\ufeff"];
   let chunk = [];
   for (const line of lines) {
@@ -169,7 +177,8 @@ export function download_csv(file_name, lines) {
   globalThis.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-// Una barra con el título a la izquierda y, si hay, el menú de descargas a la derecha
+// A bar with the title on the left and, if there is one, the download menu on
+// the right
 export function make_table_header(title, download_menu) {
   const header = make("div", "table_header");
   header.append(make("h3", "table_title", title));

@@ -1,40 +1,42 @@
-/* Simulador de centro de distribución. Tema claro de panel de control: fondo gris muy suave, tarjetas blancas con borde fino, azul como
-   color principal y colores suaves para lo semántico (verde, ámbar, rojo). En escritorio, una barra lateral fija lleva a cada sección;
-   en pantallas angostas, esa barra pasa arriba y se desplaza de lado. La primera pantalla es la bodega en 3D con los controles
-   flotando encima en "vidrio" blanco.
+/* Distribution center simulator. Light control-panel theme: a very soft gray background, white cards
+   with a thin border, blue as the main color and soft colors for the semantic ones (green, amber,
+   red). On desktop, a fixed sidebar leads to each section; on narrow screens, that bar moves to the
+   top and scrolls sideways. The first screen is the warehouse in 3D with the controls floating on top
+   in white "glass".
 
-   Orden del archivo: 1 tokens · 2 base y tipografía · 3 botones y controles · 4 piezas comunes (marcas, barras y tarjetas) · 5 tablas ·
-   6 bodega (3D) y controles flotantes · 7 navegación y secciones · 8 contenido de las secciones · 9 diálogos · 10 mapa · 11 responsive ·
-   12 accesibilidad y movimiento. Puntos de corte: 480 / 768 / 1024 / 1280 px. */
+   File order: 1 tokens - 2 base and typography - 3 buttons and controls - 4 shared pieces (marks, bars
+   and cards) - 5 tables - 6 warehouse (3D) and floating controls - 7 navigation and sections - 8
+   content of the sections - 9 dialogs - 10 map - 11 responsive - 12 accessibility and motion.
+   Breakpoints: 480 / 768 / 1024 / 1280 px. */
 
 /* ============================== 1. Tokens ============================== */
 :root {
-  /* Superficies: la página es gris suave y las tarjetas blancas; 2 y 3 son rellenos y estados */
+  /* Surfaces: the page is soft gray and the cards are white; 2 and 3 are fills and states */
   --surface_0: #f4f6fa;
   --surface_1: #ffffff;
   --surface_2: #f1f3f8;
   --surface_3: #e4e8f0;
   --surface_overlay: rgba(255, 255, 255, 0.9);
 
-  /* Bordes: el suave separa tarjetas; el fuerte delimita controles (más de 3 a 1 contra el blanco, lo que pide WCAG) */
+  /* Borders: the soft one separates cards; the strong one delimits controls (more than 3 to 1 against white, as WCAG asks) */
   --border_soft: #e1e5ed;
   --border_strong: #76829a;
 
-  /* Texto: normal y atenuado (ambos pasan 4,5 a 1 sobre cualquier superficie) */
+  /* Text: normal and muted (both pass 4.5 to 1 on any surface) */
   --text: #101828;
   --text_muted: #475467;
 
-  /* Azul principal; la tinta es lo que va encima de un relleno de acento */
+  /* Main blue; the ink is what goes on top of an accent fill */
   --accent: #3b5bdb;
   --accent_strong: #2b47b8;
   --accent_ink: #ffffff;
   --accent_soft: #e7edff;
   --accent_softer: #f3f6ff;
-  /* El foco es ámbar oscuro (se ve sobre blanco) con un halo claro */
+  /* The focus is dark amber (visible on white) with a light halo */
   --focus: #b45309;
   --focus_halo: rgba(245, 158, 11, 0.38);
 
-  /* Semánticos: el color del texto y su fondo suave */
+  /* Semantic: the text color and its soft background */
   --ok: #067647;
   --ok_soft: #e6f6ed;
   --ok_line: #6fcf9b;
@@ -45,7 +47,7 @@
   --info: #175cd3;
   --info_soft: #e6f0ff;
 
-  /* Espaciado, radios y sombras (muy suaves: la jerarquía la dan los bordes) */
+  /* Spacing, radii and shadows (very soft: the hierarchy is given by the borders) */
   --space_1: 4px;
   --space_2: 8px;
   --space_3: 12px;
@@ -59,14 +61,14 @@
   --shadow_2: 0 4px 8px rgba(16, 24, 40, 0.08), 0 16px 40px rgba(16, 24, 40, 0.16);
   --card_padding: 20px;
 
-  /* Controles: un solo alto para botones e inputs, y uno compacto para los que van dentro de tablas */
+  /* Controls: a single height for buttons and inputs, and a compact one for those inside tables */
   --control_size: 40px;
   --input_height: 40px;
   --input_height_compact: 34px;
-  /* La flecha de las listas desplegables (SVG propio, en gris azulado) */
+  /* The arrow of the dropdown lists (own SVG, in blue-gray) */
   --select_arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%23475467' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
 
-  /* Tipografía: escala cerrada de seis pasos */
+  /* Typography: a closed scale of six steps */
   --font_ui: "Inter", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text_xs: 0.75rem;
   --text_sm: 0.8125rem;
@@ -74,17 +76,18 @@
   --text_lg: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
   --text_xl: 1.5rem;
 
-  /* Transiciones cortas */
+  /* Short transitions */
   --ease: 150ms ease;
 
-  /* Ancho de la barra lateral (solo escritorio), alto de la barra de arriba (solo pantallas angostas), y espacio que dejan el botón de
-     bajar y el pie de la bodega, para que los paneles flotantes no los tapen */
+  /* Width of the sidebar (desktop only), height of the top bar (narrow screens only), and the space left
+     by the scroll-down button and the foot of the warehouse, so that the floating panels do not cover
+     them */
   --sidebar_width: 248px;
   --nav_height: 56px;
   --hero_bottom: 64px;
 }
 
-/* ============================== 2. Base y tipografía ============================== */
+/* ============================== 2. Base and typography ============================== */
 * {
   box-sizing: border-box;
 }
@@ -96,7 +99,7 @@ body {
 
 html {
   scroll-behavior: smooth;
-  /* La página solo se desplaza hacia abajo: lo ancho se acomoda o se parte, nunca empuja hacia los lados (las tablas tienen su propio scroll) */
+  /* The page only scrolls down: what is wide adjusts or breaks, it never pushes sideways (the tables have their own scroll) */
   overflow-x: clip;
 }
 
@@ -166,7 +169,7 @@ select {
   color: var(--text_muted);
 }
 
-/* Las notas ocupan todo el ancho de su tarjeta o sección */
+/* The notes take the whole width of their card or section */
 .note {
   margin-top: var(--space_2);
   color: var(--text_muted);
@@ -185,8 +188,8 @@ kbd {
   text-align: center;
 }
 
-/* ============================== 3. Botones y controles ============================== */
-/* Secundario (por defecto): blanco con borde de control */
+/* ============================== 3. Buttons and controls ============================== */
+/* Secondary (default): white with a control border */
 .icon_button,
 .text_button {
   display: inline-flex;
@@ -225,7 +228,7 @@ kbd {
   box-shadow: none;
 }
 
-/* Primario: relleno azul */
+/* Primary: blue fill */
 .text_button_primary {
   border-color: var(--accent);
   background: var(--accent);
@@ -243,7 +246,7 @@ kbd {
   background: var(--accent_strong);
 }
 
-/* Peligro: borde y texto rojos, con fondo tenue al pasar */
+/* Danger: red border and text, with a faint background on hover */
 .text_button_danger {
   border-color: var(--danger);
   color: var(--danger);
@@ -259,7 +262,7 @@ kbd {
   background: var(--danger_soft);
 }
 
-/* Pequeño: sigue siendo cómodo */
+/* Small: still comfortable */
 .text_button_small {
   height: 32px;
   padding: 0 var(--space_3);
@@ -270,7 +273,7 @@ kbd {
   font-size: 0.875em;
 }
 
-/* Botón que se enciende y se apaga */
+/* Button that turns on and off */
 [aria-pressed="true"].icon_button,
 [aria-pressed="true"].text_button {
   border-color: var(--accent);
@@ -303,8 +306,8 @@ kbd {
   color: var(--danger);
 }
 
-/* Campos: blancos, con el mismo alto en toda la página (dentro de tablas, el compacto). Las listas desplegables usan una flecha propia
-   para verse iguales en todos los navegadores */
+/* Fields: white, with the same height across the whole page (inside tables, the compact one). The
+   dropdown lists use an arrow of their own to look the same in all browsers */
 .number_input,
 .text_input,
 .table_select,
@@ -392,7 +395,7 @@ kbd {
   accent-color: var(--accent);
 }
 
-/* ============================== 4. Piezas comunes: marcas, barras y tarjetas ============================== */
+/* ============================== 4. Shared pieces: marks, bars and cards ============================== */
 .swatch {
   flex: none;
   display: inline-block;
@@ -414,12 +417,12 @@ kbd {
   background: var(--danger);
 }
 
-/* Camión: cabezote azul cielo y contenedor blanco */
+/* Truck: sky-blue cab and white container */
 .swatch_truck {
   background: linear-gradient(90deg, #7dd3fc 0 38%, #ffffff 38%);
 }
 
-/* Barras de progreso */
+/* Progress bars */
 .bar_track {
   grid-column: 1 / -1;
   height: 8px;
@@ -437,7 +440,7 @@ kbd {
   transition: width 0.3s ease;
 }
 
-/* Tarjetas: todas iguales (blancas, borde fino, mismo relleno) y, dentro de una fila de la cuadrícula, del mismo alto */
+/* Cards: all alike (white, thin border, same padding) and, inside a grid row, of the same height */
 .yard_card,
 .param_group,
 .kpi_group,
@@ -471,7 +474,7 @@ kbd {
   grid-column: 1 / -1;
 }
 
-/* Títulos de tarjeta */
+/* Card titles */
 .yard_card h3,
 .param_group h3,
 .kpi_group h3,
@@ -485,7 +488,7 @@ kbd {
   font-weight: 600;
 }
 
-/* Cifras grandes */
+/* Big figures */
 .inventory_total_value,
 .inventory_card_value,
 .yard_total_value {
@@ -500,7 +503,7 @@ kbd {
   color: var(--accent);
 }
 
-/* ============================== 5. Tablas ============================== */
+/* ============================== 5. Tables ============================== */
 .table_title {
   margin: var(--space_6) 0 var(--space_3);
   font-size: var(--text_lg);
@@ -521,7 +524,7 @@ kbd {
   margin: 0;
 }
 
-/* Filtros: una fila de campos con su etiqueta pequeña encima, todos del mismo alto y alineados por abajo */
+/* Filters: a row of fields with their small label above, all the same height and aligned at the bottom */
 .table_toolbar,
 .filter_bar {
   display: flex;
@@ -572,7 +575,7 @@ kbd {
   margin: 0 0 var(--space_2);
 }
 
-/* Cada tabla se desplaza de lado dentro de su caja si no cabe (la página nunca); el encabezado y la primera columna se quedan fijos */
+/* Each table scrolls sideways inside its box if it does not fit (the page never does); the header and the first column stay fixed */
 .table_scroll {
   max-height: 560px;
   overflow: auto;
@@ -607,7 +610,7 @@ kbd {
   font-variant-numeric: tabular-nums;
 }
 
-/* Nada se parte en dos líneas: lo que no cabe se ve desplazando la tabla */
+/* Nothing breaks into two lines: what does not fit is seen by scrolling the table */
 .data_table th,
 .data_table td {
   padding: 11px var(--space_4);
@@ -632,7 +635,7 @@ kbd {
   font-weight: 600;
 }
 
-/* La primera columna se queda al desplazar de lado */
+/* The first column stays in place when scrolling sideways */
 .data_table th:first-child,
 .data_table td:first-child {
   position: sticky;
@@ -655,7 +658,7 @@ kbd {
   border-bottom: 0;
 }
 
-/* Cifras (cajas, unidades, kilómetros, porcentajes): a la derecha. El texto sigue a la izquierda. */
+/* Figures (boxes, units, kilometers, percentages): to the right. Text stays to the left. */
 .inventory_table td:not(:first-child),
 .inventory_table thead th:not(:first-child),
 .data_table_narrow td:not(:first-child),
@@ -723,8 +726,8 @@ kbd {
   white-space: nowrap;
 }
 
-/* Menú de descargas: un botón pequeño a un lado del título de la tabla. La lista se ancla a la cabecera (no al botón), así nunca se
-   sale de la pantalla aunque el botón caiga en otra línea. */
+/* Download menu: a small button beside the title of the table. The list is anchored to the header (not
+   to the button), so it never leaves the screen even if the button falls on another line. */
 .download_menu {
   position: static;
 }
@@ -776,7 +779,7 @@ kbd {
   color: var(--text_muted);
 }
 
-/* ============================== 6. Bodega (3D) y controles flotantes ============================== */
+/* ============================== 6. Warehouse (3D) and floating controls ============================== */
 .hero {
   position: relative;
   height: 100vh;
@@ -795,7 +798,7 @@ kbd {
   width: 100%;
   height: 100%;
   cursor: grab;
-  /* Sin esto el navegador se queda con el pellizco y el arrastre del dedo */
+  /* Without this the browser keeps the finger's pinch and drag for itself */
   touch-action: none;
 }
 
@@ -821,7 +824,7 @@ kbd {
   display: none;
 }
 
-/* La barra: píldoras de vidrio blanco. Los huecos entre grupos dejan pasar el arrastre al lienzo. */
+/* The bar: white glass pills. The gaps between groups let the drag through to the canvas. */
 .top_bar {
   position: absolute;
   top: var(--space_2);
@@ -850,7 +853,7 @@ kbd {
   pointer-events: auto;
 }
 
-/* Los botones de solo icono dentro de la barra son fantasma: sin borde ni sombra hasta que se tocan */
+/* The icon-only buttons inside the bar are ghost: no border or shadow until they are touched */
 .top_group .icon_button {
   border-color: transparent;
   background: transparent;
@@ -867,7 +870,7 @@ kbd {
   background: var(--accent_soft);
 }
 
-/* Silencio: dos iconos y se muestra el que corresponde al estado */
+/* Mute: two icons and the one that matches the state is shown */
 .icon_sound_off {
   display: none;
 }
@@ -886,7 +889,7 @@ kbd {
   color: var(--warn);
 }
 
-/* E-commerce: encendido se ve relleno de azul, apagado queda como un botón normal */
+/* E-commerce: on looks filled with blue, off stays as a normal button */
 #ecommerce_button[aria-pressed="true"] {
   border-color: var(--accent);
   background: var(--accent);
@@ -894,7 +897,7 @@ kbd {
   font-weight: 600;
 }
 
-/* Velocidad: control segmentado, con un fondo gris común y la opción elegida en blanco */
+/* Speed: a segmented control, with a common gray background and the chosen option in white */
 .speed_group {
   display: flex;
   gap: 2px;
@@ -955,7 +958,7 @@ kbd {
   font-size: var(--text_sm);
 }
 
-/* "Camiones ya": un campo corto en la barra */
+/* "Camiones ya": a short field in the bar */
 .send_trucks_input {
   width: 4.5rem;
 }
@@ -971,7 +974,7 @@ kbd {
   flex: 1 1 8rem;
 }
 
-/* Avisos, leyenda y tarjeta de lo elegido: superficie blanca sobre el lienzo */
+/* Warnings, legend and card of what is picked: white surface over the canvas */
 .alert_stack {
   position: absolute;
   left: 50%;
@@ -982,7 +985,7 @@ kbd {
   width: min(440px, calc(100% - 760px));
   min-width: 280px;
   transform: translateX(-50%);
-  /* Los huecos dejan pasar el arrastre al lienzo */
+  /* The gaps let the drag through to the canvas */
   pointer-events: none;
 }
 
@@ -1168,7 +1171,7 @@ kbd {
   font-size: var(--text_lg);
 }
 
-/* El botón para bajar a las secciones */
+/* The button to go down to the sections */
 .scroll_button {
   position: absolute;
   left: 50%;
@@ -1208,8 +1211,8 @@ kbd {
   }
 }
 
-/* ============================== 7. Navegación y secciones ============================== */
-/* Pantallas angostas (por defecto): una banda arriba que se desplaza de lado sin mostrar su barra, con desvanecido en los bordes */
+/* ============================== 7. Navigation and sections ============================== */
+/* Narrow screens (default): a band on top that scrolls sideways without showing its scrollbar, with a fade at the edges */
 .section_nav {
   position: sticky;
   top: 0;
@@ -1264,7 +1267,7 @@ kbd {
   color: var(--text);
 }
 
-/* La sección activa: texto azul y una raya azul debajo */
+/* The active section: blue text and a blue line underneath */
 .nav_link[aria-current="true"],
 .nav_link.is_active {
   color: var(--accent_strong);
@@ -1311,7 +1314,7 @@ kbd {
   display: none;
 }
 
-/* Las secciones: el título y su contenido directo sobre el fondo gris; las tarjetas blancas son las que agrupan */
+/* The sections: the title and its direct content over the gray background; the white cards are the ones that group */
 .page_sections {
   padding: var(--space_5) clamp(12px, 3vw, 40px) var(--space_2);
 }
@@ -1353,8 +1356,8 @@ kbd {
   text-align: center;
 }
 
-/* ============================== 8. Contenido de las secciones ============================== */
-/* Todas las cuadrículas llenan el ancho y estiran sus tarjetas al mismo alto dentro de cada fila */
+/* ============================== 8. Content of the sections ============================== */
+/* All the grids fill the width and stretch their cards to the same height within each row */
 .yard_grid,
 .disruption_list,
 .inventory_summary,
@@ -1395,8 +1398,8 @@ kbd {
   align-items: start;
 }
 
-/* Parámetros e indicadores: cada grupo es una tarjeta del ancho completo y sus controles se reparten en columnas, así el texto ocupa todo
-   el ancho y no hay tarjetas grandes junto a otras pequeñas */
+/* Parameters and indicators: each group is a full-width card and its controls are spread in columns,
+   so the text takes the whole width and there are no big cards beside small ones */
 #params_body,
 #kpis_body {
   display: grid;
@@ -1419,7 +1422,7 @@ kbd {
   margin-top: var(--space_4);
 }
 
-/* Parámetros */
+/* Parameters */
 .param_row {
   min-width: 0;
 }
@@ -1451,7 +1454,7 @@ kbd {
   margin-top: var(--space_1);
 }
 
-/* Indicadores */
+/* Indicators */
 .kpi_group {
   display: grid;
   gap: var(--space_3);
@@ -1487,7 +1490,7 @@ kbd {
   font-variant-numeric: tabular-nums;
 }
 
-/* Detalle de lo elegido */
+/* Detail of what is picked */
 .detail_list {
   display: grid;
   gap: var(--space_1);
@@ -1516,7 +1519,7 @@ kbd {
   gap: var(--space_2);
 }
 
-/* Listas de la inspección */
+/* Inspection lists */
 .item_list {
   display: grid;
   gap: var(--space_1);
@@ -1579,7 +1582,7 @@ kbd {
   margin-bottom: 6px;
 }
 
-/* Disrupciones */
+/* Disruptions */
 .disruption_button {
   display: grid;
   grid-template-columns: 40px 1fr;
@@ -1628,7 +1631,7 @@ kbd {
   font-size: var(--text_sm);
 }
 
-/* Patio y muelles */
+/* Yard and docks */
 .slot_fields {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1658,7 +1661,7 @@ kbd {
   gap: var(--space_2);
 }
 
-/* Muelles: libre, ocupado y bloqueado se distinguen por fondo, borde y texto */
+/* Docks: free, busy and blocked are told apart by background, border and text */
 .dock_toggle {
   display: grid;
   gap: 2px;
@@ -1705,7 +1708,7 @@ kbd {
   width: 100%;
 }
 
-/* Los dos interruptores generales de muelles y llegadas, y el aviso de lo que está cerrado o detenido */
+/* The two general switches for docks and arrivals, and the notice of what is closed or stopped */
 .dock_actions {
   display: flex;
   flex-wrap: wrap;
@@ -1750,7 +1753,7 @@ kbd {
   overflow-y: auto;
 }
 
-/* Coordinador de recibo */
+/* Receiving coordinator */
 .coordinator_log {
   display: grid;
   gap: var(--space_2);
@@ -1771,7 +1774,7 @@ kbd {
   color: var(--text);
 }
 
-/* Horas de corte */
+/* Cutoff hours */
 .cutoff_editor {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr));
@@ -1792,7 +1795,7 @@ kbd {
   min-width: 0;
 }
 
-/* Botones de un solo icono dentro de una fila: cuadrados y del alto del campo que acompañan */
+/* Single-icon buttons inside a row: square and the height of the field they accompany */
 .cutoff_item .icon_button,
 .catalog_floor_row .icon_button,
 .catalog_floor_row .text_button {
@@ -1820,7 +1823,7 @@ kbd {
   font-weight: 600;
 }
 
-/* Resumen del inventario: seis tarjetas iguales; la barra y la capacidad se quedan abajo */
+/* Inventory summary: six equal cards; the bar and the capacity stay at the bottom */
 .inventory_card,
 .inventory_total {
   display: flex;
@@ -1859,7 +1862,7 @@ kbd {
   margin-top: 0;
 }
 
-/* El porcentaje lleno va solo en su línea (así nada se corta) y se lee como un dato */
+/* The percentage full goes alone on its line (so nothing is cut) and is read as a datum */
 .inventory_card_percent {
   margin: 0 0 var(--space_2);
   color: var(--text);
@@ -1867,7 +1870,7 @@ kbd {
   font-weight: 600;
 }
 
-/* El promedio de ventas por día: una tarjeta del ancho de la fila con tres cifras */
+/* The average of sales per day: a card the width of the row with three figures */
 .inventory_card_wide {
   grid-column: 1 / -1;
 }
@@ -1884,7 +1887,7 @@ kbd {
   gap: 2px;
 }
 
-/* Mercancía: catálogo y distribución del activo */
+/* Merchandise: catalog and layout of the active area */
 .catalog_status {
   color: var(--text_muted);
 }
@@ -1925,7 +1928,7 @@ kbd {
   white-space: nowrap;
 }
 
-/* La distribución del activo no es una tarjeta: es el bloque de las ocho tarjetas de piso, con sus instrucciones arriba */
+/* The layout of the active area is not a card: it is the block of the eight floor cards, with its instructions above */
 #catalog_body .catalog_distribution {
   padding: 0;
   border: 0;
@@ -1937,7 +1940,7 @@ kbd {
   font-size: var(--text_lg);
 }
 
-/* Tres pasos cortos, numerados */
+/* Three short steps, numbered */
 .catalog_steps {
   display: grid;
   gap: var(--space_2);
@@ -1970,7 +1973,7 @@ kbd {
   font-weight: 700;
 }
 
-/* Una tarjeta por piso */
+/* One card per floor */
 .catalog_floor {
   display: flex;
   flex-direction: column;
@@ -1994,7 +1997,7 @@ kbd {
   font-weight: 650;
 }
 
-/* El aviso de la suma: verde cuando da 100 %, rojo cuando no */
+/* The notice of the sum: green when it is 100 %, red when it is not */
 .catalog_sum {
   padding: 3px 10px;
   border-radius: 999px;
@@ -2015,7 +2018,7 @@ kbd {
   color: var(--danger);
 }
 
-/* La barra de colores del piso: un tramo por producto; si falta, el hueco va rayado */
+/* The color bar of the floor: a segment per product; if something is missing, the gap is striped */
 .catalog_bar {
   display: flex;
   height: 30px;
@@ -2054,7 +2057,7 @@ kbd {
   gap: var(--space_3);
 }
 
-/* Cada producto del piso en dos líneas: arriba su color, su nombre y quitar; abajo el deslizador y el porcentaje */
+/* Each product of the floor on two lines: on top its color, its name and remove; below the slider and the percentage */
 .catalog_floor_row {
   display: grid;
   grid-template-columns: 16px minmax(0, 1fr) 76px 16px var(--input_height);
@@ -2104,7 +2107,7 @@ kbd {
   color: var(--text_muted);
 }
 
-/* Precios del catálogo: campos de pesos y el margen de cada producto */
+/* Catalog prices: peso fields and the margin of each product */
 .data_table .money_input {
   min-width: 8.5rem;
   text-align: right;
@@ -2123,13 +2126,13 @@ kbd {
   color: var(--danger);
 }
 
-/* Economía: las cifras de dinero van a la derecha en todas las columnas menos la primera */
+/* Economy: the money figures go to the right in all the columns but the first */
 .economy_table td:not(:first-child),
 .economy_table thead th:not(:first-child) {
   text-align: right;
 }
 
-/* ============================== 9. Diálogos ============================== */
+/* ============================== 9. Dialogs ============================== */
 .dialog {
   width: min(480px, calc(100% - 24px));
   max-height: calc(100dvh - 24px);
@@ -2182,7 +2185,7 @@ kbd {
   margin: 0;
 }
 
-/* ============================== 10. Mapa de despachos ============================== */
+/* ============================== 10. Dispatch map ============================== */
 .map_layout {
   display: grid;
   grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
@@ -2205,7 +2208,7 @@ kbd {
   max-height: 70vh;
   border-radius: var(--radius_sm);
   background: var(--surface_2);
-  /* Sin acercar, el dedo desplaza la página; acercado, arrastra el mapa */
+  /* Not zoomed, the finger scrolls the page; zoomed in, it drags the map */
   touch-action: pan-y pinch-zoom;
 }
 
@@ -2274,7 +2277,7 @@ kbd {
   vector-effect: non-scaling-stroke;
 }
 
-/* El aro de foco de un camión del mapa es el trazo grueso de su punto (el contorno del grupo SVG se dibuja distinto según el navegador) */
+/* The focus ring of a map truck is the thick stroke of its point (the outline of the SVG group is drawn differently depending on the browser) */
 .map_truck:focus {
   outline: none;
 }
@@ -2284,7 +2287,7 @@ kbd {
   stroke-width: 3;
 }
 
-/* Va después de los camiones tardíos: con el teclado el foco manda sobre el rojo */
+/* It goes after the late trucks: with the keyboard the focus rules over the red */
 .map_truck:focus-visible .map_truck_dot {
   stroke: var(--focus);
   stroke-width: 4;
@@ -2306,7 +2309,7 @@ kbd {
 }
 
 /* ============================== 11. Responsive ============================== */
-/* Escritorio (1024 en adelante): la barra de secciones pasa a ser una barra lateral fija y la bodega y las secciones se corren a su derecha */
+/* Desktop (1024 and up): the sections bar becomes a fixed sidebar and the warehouse and the sections shift to its right */
 @media (min-width: 1024px) {
   :root {
     --nav_height: 0px;
@@ -2370,7 +2373,7 @@ kbd {
     color: var(--accent);
   }
 
-  /* La sección activa: fondo azul suave (sin la raya de abajo) */
+  /* The active section: soft blue background (without the line below) */
   .nav_link[aria-current="true"],
   .nav_link.is_active {
     background: var(--accent_soft);
@@ -2393,14 +2396,14 @@ kbd {
     margin-left: var(--sidebar_width);
   }
 
-  /* Con la barra lateral siempre a la vista, el menú de descargas se abre desde su botón hacia la izquierda */
+  /* With the sidebar always in view, the download menu opens from its button toward the left */
   .download_list {
     right: 0;
     left: auto;
   }
 }
 
-/* Hasta 1279: los avisos pasan a la derecha, sobre la tarjeta de lo elegido (si no, chocarían con la leyenda y la tarjeta) */
+/* Up to 1279: the warnings move to the right, over the card of what is picked (otherwise they would collide with the legend and the card) */
 @media (max-width: 1279px) {
   .alert_stack {
     left: auto;
@@ -2423,7 +2426,7 @@ kbd {
   }
 }
 
-/* Con espacio para tres columnas, los muelles (la tarjeta más alta) ocupan dos filas y las demás se reparten a su lado */
+/* With room for three columns, the docks (the tallest card) take two rows and the others are arranged beside them */
 @media (min-width: 1280px) {
   .yard_grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2475,7 +2478,7 @@ kbd {
     bottom: calc(var(--hero_bottom) + 42dvh + var(--space_2));
   }
 
-  /* La leyenda se abre como una hoja inferior que tapa lo demás mientras está abierta */
+  /* The legend opens as a bottom sheet that covers everything else while it is open */
   .legend_panel {
     z-index: 48;
     right: var(--space_2);
@@ -2529,7 +2532,7 @@ kbd {
     display: none;
   }
 
-  /* Los diálogos apilan sus acciones a todo el ancho */
+  /* The dialogs stack their actions at full width */
   .dialog {
     padding: var(--space_4);
   }
@@ -2548,7 +2551,7 @@ kbd {
 }
 
 @media (max-width: 479px) {
-  /* El icono del reloj sobra: la hora ya se entiende sola */
+  /* The clock icon is unnecessary: the time is understood on its own */
   .clock i {
     display: none;
   }
@@ -2562,15 +2565,15 @@ kbd {
   }
 }
 
-/* ============================== 12. Accesibilidad y movimiento ============================== */
-/* Foco visible: aro ámbar oscuro con un halo claro (se ve igual sobre blanco, gris y la escena) */
+/* ============================== 12. Accessibility and motion ============================== */
+/* Visible focus: dark amber ring with a light halo (it looks the same over white, gray and the scene) */
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
   box-shadow: 0 0 0 6px var(--focus_halo);
 }
 
-/* El lienzo (aro hacia adentro, con una franja blanca) y los puntos del mapa (trazo del punto) dibujan el suyo */
+/* The canvas (ring inwards, with a white strip) and the map points (stroke of the point) draw their own */
 .scene_canvas:focus-visible {
   outline-offset: -3px;
   box-shadow: inset 0 0 0 6px var(--surface_1);
@@ -2586,7 +2589,7 @@ kbd {
   box-shadow: 0 0 0 6px var(--focus_halo);
 }
 
-/* Con puntero táctil, los controles miden al menos 44 px */
+/* With a touch pointer, the controls are at least 44 px tall */
 @media (pointer: coarse) {
   :root {
     --control_size: 44px;

@@ -1,10 +1,14 @@
-// Números al azar con semilla (mulberry32). La misma semilla da siempre la misma secuencia, y toda la aleatoriedad de la
-// simulación pasa por aquí: nunca se usa el azar del navegador, así una corrida se puede repetir exactamente.
+// Seeded random numbers (mulberry32). The same seed always gives the same
+// sequence, and all the randomness of the simulation goes through here: the
+// browser's randomness is never used, so a run can be repeated exactly.
 //
-// Cada parte de la simulación (llegada de camiones, pedidos, reparto de cajas…) saca sus números de un flujo propio, derivado
-// de la semilla con `fork`. Así, mover un parámetro que cambia cuántos números usa una parte no cambia los que recibe otra.
+// Each part of the simulation (truck arrivals, orders, box distribution...)
+// takes its numbers from a stream of its own, derived from the seed with
+// `fork`. This way, changing a parameter that changes how many numbers one part
+// uses does not change those that another receives.
 
-// Mezcla un texto en un número de 32 bits (xmur3): sirve para derivar la semilla de un flujo a partir de su nombre
+// Mixes a text into a 32-bit number (xmur3): it serves to derive the seed of a
+// stream from its name
 function hash_text(text) {
   let hash = 1779033703 ^ text.length;
   for (let index = 0; index < text.length; index += 1) {
@@ -22,7 +26,7 @@ export class Rng {
     this.state = this.seed;
   }
 
-  // Un número de 0 (incluido) a 1 (excluido)
+  // A number from 0 (included) to 1 (excluded)
   next() {
     this.state = (this.state + 0x6d2b79f5) >>> 0;
     let value = this.state;
@@ -31,27 +35,27 @@ export class Rng {
     return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
   }
 
-  // Un número entre minimum (incluido) y maximum (excluido)
+  // A number between minimum (included) and maximum (excluded)
   float(minimum, maximum) {
     return minimum + this.next() * (maximum - minimum);
   }
 
-  // Un entero entre minimum y maximum, los dos incluidos
+  // An integer between minimum and maximum, both included
   int(minimum, maximum) {
     return minimum + Math.floor(this.next() * (maximum - minimum + 1));
   }
 
-  // Verdadero con la probabilidad dada (de 0 a 1)
+  // True with the given probability (from 0 to 1)
   chance(probability) {
     return this.next() < probability;
   }
 
-  // Un elemento de una lista no vacía
+  // An element of a non-empty list
   pick(items) {
     return items[Math.floor(this.next() * items.length)];
   }
 
-  // Mezcla una lista en su lugar (Fisher-Yates) y la devuelve
+  // Shuffles a list in place (Fisher-Yates) and returns it
   shuffle(items) {
     for (let index = items.length - 1; index > 0; index -= 1) {
       const other = Math.floor(this.next() * (index + 1));
@@ -60,7 +64,8 @@ export class Rng {
     return items;
   }
 
-  // Un número con distribución normal (Box-Muller), con la media y la desviación dadas
+  // A number with normal distribution (Box-Muller), with the given mean and
+  // deviation
   normal(mean, deviation) {
     const first = Math.max(this.next(), 1e-12);
     const second = this.next();
@@ -69,7 +74,8 @@ export class Rng {
         Math.cos(2 * Math.PI * second);
   }
 
-  // Un flujo nuevo, independiente de este, que depende solo de la semilla y del nombre
+  // A new stream, independent of this one, that depends only on the seed and
+  // the name
   fork(name) {
     return new Rng(hash_text(`${this.seed}:${name}`));
   }

@@ -24,7 +24,7 @@
   <a class="skip_link" href="#scene_canvas">Saltar al simulador</a>
 
   <main id="main_content">
-    <!-- Primera pantalla: solo la bodega en 3D, completa. Todo lo demás está más abajo, con scroll. -->
+    <!-- First screen: only the warehouse in 3D, complete. Everything else is further down, with scrolling. -->
     <div id="hero" class="hero">
       <h1 class="visually_hidden">Simulador 3D de un centro de distribución</h1>
 
@@ -118,10 +118,10 @@
         </form>
       </header>
 
-      <!-- Avisos: problemas con pedidos y disrupciones activas -->
+      <!-- Warnings: problems with orders and active disruptions -->
       <div id="alert_stack" class="alert_stack"></div>
 
-      <!-- Lo que se elige con un clic en la escena: caja, camión, montacarga, pedido... -->
+      <!-- What is picked with a click on the scene: box, truck, forklift, order... -->
       <section id="selection_card" class="selection_card" aria-labelledby="selection_title" hidden>
         <header class="selection_header">
           <h2 id="selection_title">Lo que elegiste</h2>
@@ -154,7 +154,7 @@
       <p id="live_status" class="visually_hidden" role="status"></p>
     </div>
 
-    <!-- Navegación: barra lateral fija en escritorio; en pantallas angostas, una barra arriba que se desplaza de lado -->
+    <!-- Navigation: fixed sidebar on desktop; on narrow screens, a bar on top that scrolls sideways -->
     <nav id="section_nav" class="section_nav" aria-label="Secciones">
       <p class="nav_brand"><i class="fa-solid fa-warehouse" aria-hidden="true"></i><span>Centro de distribución</span></p>
       <a class="nav_link nav_link_scene" href="#hero"><i class="fa-solid fa-cube" aria-hidden="true"></i><span>Bodega</span></a>
@@ -295,7 +295,7 @@
       </footer>
     </div>
 
-    <!-- Diálogos -->
+    <!-- Dialogs -->
     <dialog id="reset_dialog" class="dialog" aria-labelledby="reset_title">
       <h2 id="reset_title">¿Reiniciar la simulación?</h2>
       <p id="reset_text">Se vuelve al inicio y se pierde el avance actual.</p>

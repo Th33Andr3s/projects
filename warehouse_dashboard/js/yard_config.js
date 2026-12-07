@@ -1,18 +1,23 @@
-// La configuración del patio de recibo y los muelles que maneja la persona: cuántos camiones llegan en cada franja del día, qué
-// muelles están bloqueados, si las llegadas de camiones están detenidas, las horas de corte de los despachos y las restricciones de cada camión. Se guarda en el
-// navegador y la simulación la lee en vivo. Cambiar los camiones por franja vale para las franjas que todavía no han empezado.
+// The configuration of the receiving yard and of the docks that the person
+// manages: how many trucks arrive in each time slot of the day, which docks are
+// blocked, whether the arrivals of trucks are stopped, the cutoff hours of the
+// dispatches and the restrictions of each truck. It is saved in the browser and
+// the simulation reads it live. Changing the trucks per time slot applies to
+// the slots that have not started yet.
 
 import { DOCK_COUNT, SIM_START_HOUR } from "./config.js";
 import { DEFAULT_CUTOFFS, normalize_cutoffs } from "./cutoffs.js";
 
-// Las franjas en que llegan camiones. De 10 de la noche a 6 de la mañana el patio no recibe.
+// The time slots in which trucks arrive. From 10 at night to 6 in the morning
+// the yard does not receive.
 export const SLOTS = [
   { key: "morning", label: "Mañana", start_hour: 6, end_hour: 12 },
   { key: "afternoon", label: "Tarde", start_hour: 12, end_hour: 18 },
   { key: "night", label: "Noche", start_hour: 18, end_hour: 22 },
 ];
 
-// Cada franja en segundos desde las 6 de la mañana, que es la hora en que arranca el reloj simulado
+// Each time slot in seconds since 6 in the morning, which is the hour the
+// simulated clock starts
 export const SLOT_OFFSETS = Object.fromEntries(
   SLOTS.map((
     slot,
@@ -27,7 +32,8 @@ const DEFAULT_COUNTS = { morning: 8, afternoon: 10, night: 6 };
 
 export function slot_label(slot_key) {
   const slot = SLOTS.find((candidate) => candidate.key === slot_key);
-  // "manual" son los camiones que la persona hizo llegar con el botón de llegada inmediata; los otros dos los pide el coordinador
+  // "manual" are the trucks the person made arrive with the immediate arrival
+  // button; the other two are requested by the coordinator
   if (slot_key === "coordinator") return "Coordinador";
   if (slot_key === "urgent") return "Urgente";
   return slot ? slot.label : "Manual";
@@ -42,13 +48,16 @@ export class YardConfig {
   reset() {
     this.counts = { ...DEFAULT_COUNTS };
     this.blocked_docks = Array(DOCK_COUNT).fill(false);
-    // Llegadas detenidas "hasta nueva orden": mientras es verdad, ningún camión de recibo sale a la carretera (los programados se saltan)
+    // Arrivals stopped "until further notice": while true, no receiving truck
+    // goes out onto the road (the scheduled ones are skipped)
     this.arrivals_blocked = false;
-    // Restricción por número de camión: { dock: índice del muelle o null, from_slot: franja o null }
+    // Restriction by truck number: { dock: dock index or null, from_slot: time
+    // slot or null }
     this.rules = {};
-    // La entrada de camiones de despacho: cuando está cerrada no entran camiones nuevos a las puertas
+    // The entrance of dispatch trucks: when it is closed no new trucks enter
+    // the doors
     this.dispatch_blocked = false;
-    // Las horas de corte de los despachos, en minutos desde la medianoche
+    // The cutoff hours of the dispatches, in minutes since midnight
     this.cutoffs = [...DEFAULT_CUTOFFS];
     this.notify("reset");
   }
@@ -76,7 +85,7 @@ export class YardConfig {
     this.notify("counts");
   }
 
-  // El total del día es la suma de las tres franjas
+  // The total of the day is the sum of the three time slots
   get daily_total() {
     return SLOTS.reduce((total, slot) => total + this.counts[slot.key], 0);
   }
@@ -91,7 +100,8 @@ export class YardConfig {
     this.notify("docks");
   }
 
-  // Cierra todos los muelles de una vez (o los abre todos). Un camión que ya está descargando termina.
+  // Closes all the docks at once (or opens them all). A truck already unloading
+  // finishes.
   set_all_docks_blocked(blocked) {
     const next = Boolean(blocked);
     if (this.blocked_docks.every((value) => value === next)) return;
@@ -103,7 +113,8 @@ export class YardConfig {
     return this.blocked_docks.every(Boolean);
   }
 
-  // Detiene o reanuda la llegada de camiones de recibo. Los que ya están en la carretera o en el predio siguen su camino.
+  // Stops or resumes the arrival of receiving trucks. Those already on the road
+  // or on the site go on their way.
   set_arrivals_blocked(blocked) {
     if (this.arrivals_blocked === Boolean(blocked)) return;
     this.arrivals_blocked = Boolean(blocked);
@@ -114,14 +125,16 @@ export class YardConfig {
     return this.rules[truck_id] || null;
   }
 
-  // Sin muelle fijo y sin franja, la restricción no existe
+  // Without a fixed dock and without a time slot, the restriction does not
+  // exist
   set_rule(truck_id, dock, from_slot) {
     if (dock === null && from_slot === null) delete this.rules[truck_id];
     else this.rules[truck_id] = { dock, from_slot };
     this.notify("rules");
   }
 
-  // Cambia las horas de corte (se ordenan y se quitan las repetidas o inválidas). Devuelve la lista que quedó.
+  // Changes the cutoff hours (they are sorted and repeated or invalid ones are
+  // removed). Returns the list that remained.
   set_cutoffs(values) {
     const next = normalize_cutoffs(values);
     if (
@@ -150,7 +163,7 @@ export class YardConfig {
     };
   }
 
-  // Carga lo guardado; lo que no se reconoce se ignora
+  // Loads what was saved; whatever is not recognized is ignored
   load(data) {
     if (!data || typeof data !== "object") return;
     if (data.counts && typeof data.counts === "object") {

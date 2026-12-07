@@ -1,6 +1,8 @@
-// El panel de inspección: el detalle de lo elegido (con el botón de cancelar si es de un pedido), la lista de pedidos con
-// problema y la lista de todo lo que hay en la bodega con su buscador. La lista es el equivalente accesible del clic en la
-// escena: con teclado o lector de pantalla se llega a lo mismo.
+// The inspection panel: the detail of what is picked (with the cancel button if
+// it belongs to an order), the list of orders with a problem and the list of
+// everything in the warehouse with its search box. The list is the accessible
+// equivalent of the click on the scene: with a keyboard or a screen reader the
+// same thing is reached.
 
 import {
   filter_entities,
@@ -17,7 +19,7 @@ function make_button(text, class_name, on_click) {
   return button;
 }
 
-// Cuántos pedidos con problema se listan como máximo
+// How many orders with a problem are listed at most
 const MAX_PROBLEMS_SHOWN = 30;
 
 export function build_inspector(elements, handlers) {
@@ -29,7 +31,7 @@ export function build_inspector(elements, handlers) {
   let problem_signature = "";
   let all_items = [];
 
-  // ---------- Detalle de lo elegido ----------
+  // ---------- Detail of what is picked ----------
   function order_of(entity) {
     return entity.kind === "order" ? entity : entity.order || null;
   }
@@ -129,7 +131,7 @@ export function build_inspector(elements, handlers) {
     highlight_selected();
   }
 
-  // ---------- Pedidos con problema ----------
+  // ---------- Orders with a problem ----------
   function update_problems(sim) {
     const alerts = sim.alerts.filter((alert) => alert.order_id !== undefined);
     const signature = `${alerts.length}|${
@@ -141,7 +143,8 @@ export function build_inspector(elements, handlers) {
     problem_signature = signature;
     problem_list.replaceChildren();
     problem_empty.hidden = alerts.length > 0;
-    // Con muchos pedidos con problema solo se listan los primeros (la cancelación masiva los atiende a todos)
+    // With many orders with a problem only the first ones are listed (the mass
+    // cancellation handles all of them)
     alerts.slice(0, MAX_PROBLEMS_SHOWN).forEach((alert) => {
       const order = sim.orders.orders.find((candidate) =>
         candidate.id === alert.order_id
@@ -168,7 +171,7 @@ export function build_inspector(elements, handlers) {
     });
   }
 
-  // ---------- Lista de todo lo que hay ----------
+  // ---------- List of everything there is ----------
   function highlight_selected() {
     list.querySelectorAll("button[data-key]").forEach((button) => {
       const is_selected = Boolean(selected) &&
@@ -214,10 +217,12 @@ export function build_inspector(elements, handlers) {
   }
 
   function refresh_list(sim, force = false) {
-    // Si el foco está dentro de la lista no se redibuja: quien navega con teclado perdería el lugar
+    // If the focus is inside the list it is not redrawn: whoever navigates with
+    // the keyboard would lose their place
     if (!force && list.contains(document.activeElement)) return;
     all_items = list_entities(sim);
-    // La lista de tipos sigue a lo que hay: si el elegido ya no existe, vuelve a "Todos"
+    // The list of types follows what there is: if the picked one no longer
+    // exists, it goes back to "Todos"
     const groups = [...new Set(all_items.map((entry) => entry.group))];
     const signature = groups.join("|");
     if (group.dataset.signature !== signature) {

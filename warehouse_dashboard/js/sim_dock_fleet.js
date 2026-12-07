@@ -1,9 +1,12 @@
-// Las montacargas de muelle a stock: cada una lleva un pallet de descarga (el que se llena al final del riel de un muelle con las cajas
-// que baja el camión) hasta un andén de la bodega de recibo, donde las cajas pasan a la pila de su producto. Son otra flota,
-// distinta de la de stock a racks y multinivel: solo hacen este viaje.
+// The dock-to-stock forklifts: each one takes an unloading pallet (the one that
+// fills at the end of the rail of a dock with the boxes the truck unloads) to a
+// platform of the receiving warehouse, where the boxes go to the pile of their
+// product. They are another fleet, different from the stock-to-racks and
+// multilevel one: they only make this trip.
 //
-// El camino: un carril norte-sur pegado a los rieles (A_LANE_X), el carril del taller por el sur y, desde el carril, un tramo corto
-// hacia el este hasta cada andén, a través de la pared de la bodega.
+// The path: a north-south lane next to the rails (A_LANE_X), the workshop lane
+// to the south and, from the lane, a short stretch to the east to each
+// platform, through the wall of the warehouse.
 
 import { Forklift } from "./entities.js";
 import {
@@ -16,7 +19,7 @@ import {
 const LIFT_SECONDS = 1.0;
 const TURN_SECONDS = 0.9;
 const FORKLIFT_LENGTH_HALF = 1.15;
-// Lo que sobresale la carga hacia adelante de la montacarga
+// How far the load sticks out in front of the forklift
 const CARRY_FORWARD = 1.15;
 
 export class DockFleet {
@@ -24,11 +27,11 @@ export class DockFleet {
     this.sim = sim;
     this.forklifts = [];
     this.park_slots = PARK_SPOTS_DOCK.map(() => null);
-    // Qué montacarga tiene apartado cada andén de la bodega
+    // Which forklift has reserved each platform of the warehouse
     this.bay_claims = UNLOAD_BAYS.map(() => null);
   }
 
-  // ---------- Cantidad ----------
+  // ---------- Quantity ----------
   sync_count(now) {
     const wanted = this.sim.config.get("dock_forklift_count");
     const active = this.forklifts.filter((forklift) => !forklift.retiring);
@@ -85,7 +88,7 @@ export class DockFleet {
     return this.bay_claims.findIndex((claim) => claim === null);
   }
 
-  // ---------- Tareas ----------
+  // ---------- Tasks ----------
   assign_tasks(now) {
     const idle = this.forklifts.filter((forklift) =>
       forklift.machine.state === "IDLE" &&
@@ -121,8 +124,8 @@ export class DockFleet {
     forklift.machine.go_to("GOING_TO_PICKUP", now);
   }
 
-  // Desde donde esté la montacarga (su puesto del taller, el carril del taller, el carril de los rieles o un andén) hasta el carril
-  // de los rieles
+  // From wherever the forklift is (its workshop spot, the workshop lane, the
+  // rails lane or a platform) to the rails lane
   to_lane_steps(forklift) {
     const steps = [];
     let { x, z } = forklift;
@@ -135,7 +138,7 @@ export class DockFleet {
       x = A_LANE_X;
       z = GARAGE_LANE_Z;
     } else if (Math.abs(x - A_LANE_X) > 0.3) {
-      // En un andén: sale hacia el carril a la misma altura
+      // At a platform: it goes out to the lane at the same height
       steps.push({ do: "drive", points: [{ x: A_LANE_X, z }] });
     }
     return steps;
@@ -148,7 +151,8 @@ export class DockFleet {
     const pallet_z = pallet.z;
     return [
       ...this.to_lane_steps(forklift),
-      // Por el carril hasta la altura del pallet; ahí se gira hacia los rieles y se mete la horquilla
+      // Along the lane to the height of the pallet; there it turns toward the
+      // rails and the fork is inserted
       { do: "drive", points: [{ x: A_LANE_X, z: pallet_z }] },
       { do: "turn", yaw: Math.PI, seconds: TURN_SECONDS },
       {
@@ -167,7 +171,7 @@ export class DockFleet {
         },
       },
       { do: "drive", points: [{ x: A_LANE_X, z: pallet_z }], reverse: true },
-      // Por el carril hasta el andén y hacia adentro de la bodega
+      // Along the lane to the platform and into the warehouse
       { do: "drive", points: [{ x: A_LANE_X, z: bay.z }] },
       {
         do: "drive",
@@ -191,7 +195,7 @@ export class DockFleet {
     ];
   }
 
-  // Sin tareas, la montacarga vuelve a su puesto del taller
+  // With no tasks, the forklift goes back to its workshop spot
   send_to_park(forklift) {
     const slot = this.park_slots.findIndex((occupant) => occupant === null);
     if (slot < 0) return;
@@ -209,7 +213,7 @@ export class DockFleet {
     ]);
   }
 
-  // ---------- Un paso ----------
+  // ---------- One step ----------
   step(now, dt) {
     this.sync_count(now);
     this.assign_tasks(now);

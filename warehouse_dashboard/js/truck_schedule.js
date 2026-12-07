@@ -1,10 +1,13 @@
-// La programación de los camiones de recibo: para cada día y cada franja (mañana, tarde, noche) se sortean cuántos camiones
-// configuró la persona, a qué hora llegan a la talanquera, qué categoría traen (según la prioridad de sus productos), de qué región de Colombia
-// vienen y qué cajas llevan. La programación de hoy y de mañana está siempre armada, así se pueden poner restricciones a un
-// camión antes de que llegue.
+// The schedule of the receiving trucks: for each day and each time slot
+// (morning, afternoon, night) as many trucks as the person configured are
+// drawn, at what time they reach the barrier, which category they bring
+// (according to the priority of its products), which region of Colombia they
+// come from and which boxes they carry. The schedule for today and tomorrow is
+// always built, so restrictions can be set on a truck before it arrives.
 //
-// Cada camión lleva un número (el que se pinta en su contenedor) que no cambia. Si la persona cambia cuántos camiones van en
-// una franja que todavía no ha empezado, esa franja se vuelve a sortear con números nuevos.
+// Each truck has a number (the one painted on its container) that does not
+// change. If the person changes how many trucks go in a time slot that has not
+// started yet, that slot is drawn again with new numbers.
 
 import { FIRST_TRUCK_SECONDS } from "./config.js";
 import {
@@ -18,28 +21,33 @@ import { slot_label, SLOT_OFFSETS, SLOTS } from "./yard_config.js";
 
 export const DAY_SECONDS = 86400;
 
-// La prioridad de un camión: la más alta de los productos que trae. Pasa primero a un muelle libre el de mayor prioridad.
+// The priority of a truck: the highest of the products it brings. The one with
+// the highest priority goes first to a free dock.
 export function entry_priority(entry) {
   return Math.max(...entry.product_ids.map((sku_id) => SKUS[sku_id].priority));
 }
-// Lo que tarda un camión en recorrer la carretera desde el borde de la pantalla hasta la talanquera
+// How long a truck takes to travel the road from the edge of the screen to the
+// barrier
 export const TRUCK_LEAD_SECONDS = 30;
-// Cuánto separa la salida de dos camiones pedidos a mano
+// How far apart the departures of two manually requested trucks are
 const MANUAL_SPACING_SECONDS = 5;
 export const MAX_MANUAL_TRUCKS = 40;
-// Cuántos camiones recuerda la programación antes de soltar los terminados más viejos, y cuántos terminados deja
+// How many trucks the schedule remembers before dropping the oldest finished
+// ones, and how many finished ones it keeps
 const PRUNE_ENTRIES_AT = 500;
 const FINISHED_ENTRIES_KEPT = 150;
 
-// Cuándo empieza y termina una franja de un día (segundos desde el arranque del reloj)
+// When a time slot of a day starts and ends (seconds since the start of the
+// clock)
 export function slot_window(day, slot_key) {
   const { start, length } = SLOT_OFFSETS[slot_key];
   const base = (day - 1) * DAY_SECONDS + start;
   return { start: base, end: base + length };
 }
 
-// Desde cuándo vale una restricción de franja para un camión: la primera vez que empieza esa franja en el momento en que llega el
-// camión o después (si ya está en ella, desde que llega)
+// Since when a time-slot restriction is valid for a truck: the first time that
+// slot starts at the moment the truck arrives or later (if it is already in it,
+// since it arrives)
 export function slot_threshold(entry, from_slot) {
   const { start, length } = SLOT_OFFSETS[from_slot];
   for (let day = Math.max(1, entry.day - 1); day < entry.day + 3; day += 1) {
@@ -54,11 +62,12 @@ export class TruckSchedule {
     this.sim = sim;
     this.entries = [];
     this.next_id = 1;
-    // Por cada día y franja: cuántos camiones se sortearon y cuáles
+    // For each day and time slot: how many trucks were drawn and which ones
     this.generated = new Map();
   }
 
-  // Se llama en cada paso: deja armados hoy y mañana, y vuelve a sortear las franjas futuras si cambió el número de camiones
+  // Called at every step: it leaves today and tomorrow built, and draws the
+  // future slots again if the number of trucks changed
   update(now) {
     const day = Math.floor(now / DAY_SECONDS) + 1;
     for (let offset = 0; offset < 2; offset += 1) {
@@ -67,8 +76,9 @@ export class TruckSchedule {
     if (this.entries.length > PRUNE_ENTRIES_AT) this.prune(day);
   }
 
-  // Tras días de corrida la lista de camiones crece sin fin: se sueltan los terminados más viejos (la tabla solo muestra los últimos) y
-  // las franjas de días que ya pasaron
+  // After days of running the list of trucks grows without end: the oldest
+  // finished ones are dropped (the table only shows the latest) and the slots
+  // of days that already passed
   prune(day) {
     let finished = this.entries.filter((entry) => entry.finished).length;
     this.entries = this.entries.filter((entry) => {
@@ -90,7 +100,8 @@ export class TruckSchedule {
       return;
     }
     if (generated.count !== count && slot_window(day, slot.key).start > now) {
-      // Se quitan los camiones de esa franja que todavía no salieron a la carretera y se sortean de nuevo
+      // The trucks of that slot that have not yet gone out onto the road are
+      // removed and drawn again
       generated.entries.forEach((entry) => {
         if (entry.spawned) return;
         this.sim.events.cancel(entry.spawn_event_id);
@@ -108,14 +119,15 @@ export class TruckSchedule {
       const jitter = sim.rng_agenda.float(0.1, 0.9);
       let arrival = window.start +
         ((index + jitter) * (window.end - window.start)) / count;
-      // El primer camión del primer día llega pronto: así no hay que esperar horas a que pase algo
+      // The first truck of the first day arrives soon: this way there is no
+      // need to wait hours for something to happen
       if (day === 1 && slot.key === "morning" && index === 0) {
         arrival = FIRST_TRUCK_SECONDS;
       }
       created.push(this.make_entry(day, slot.key, arrival, now));
     }
     created.sort((first, second) => first.arrival_time - second.arrival_time);
-    // Los números se reparten en el orden de llegada
+    // The numbers are handed out in order of arrival
     created.forEach((entry) => {
       entry.id = this.next_id;
       this.next_id += 1;
@@ -133,8 +145,9 @@ export class TruckSchedule {
     this.generated.set(key, { count, entries: created });
   }
 
-  // Sortea lo que trae un camión: categoría según la prioridad de sus productos, región y ciudad de origen, y las cajas (de los
-  // productos de esa categoría, más seguido los de mayor prioridad)
+  // Draws what a truck brings: category according to the priority of its
+  // products, region and city of origin, and the boxes (of the products of that
+  // category, more often those of higher priority)
   make_entry(day, slot_key, arrival, now) {
     const { sim } = this;
     const weights = CATEGORIES.map((_, index) =>
@@ -206,7 +219,8 @@ export class TruckSchedule {
     };
   }
 
-  // Una ruta de origen al azar (región y ciudad de Colombia), para un camión que pide el coordinador
+  // A random origin route (region and city of Colombia), for a truck requested
+  // by the coordinator
   pick_origin() {
     const { sim } = this;
     const region_index = sim.rng_coordinator.int(0, REGIONS.length - 1);
@@ -217,8 +231,9 @@ export class TruckSchedule {
     return make_route(region_index, city_index, true);
   }
 
-  // El coordinador pide un camión con `box_count` cajas de un solo producto, que llega a la talanquera a las `arrival` segundos.
-  // Sale a la carretera 30 s antes y no cuenta en los camiones por franja.
+  // The coordinator orders a truck with `box_count` boxes of a single product,
+  // which reaches the barrier at `arrival` seconds. It goes out onto the road
+  // 30 s earlier and does not count in the trucks per time slot.
   add_requested(sku_id, box_count, arrival, urgent, route, now) {
     const { sim } = this;
     const sku_ids = Array(box_count).fill(sku_id);
@@ -256,8 +271,10 @@ export class TruckSchedule {
     return entry;
   }
 
-  // La persona pide que lleguen `count` camiones ya: salen a la carretera uno tras otro, con unos segundos entre sí para que no
-  // se pisen, y no cuentan en los camiones por franja. Devuelve las entradas nuevas.
+  // The person asks for `count` trucks to arrive now: they go out onto the road
+  // one after another, with a few seconds between them so that they do not
+  // overlap, and they do not count in the trucks per time slot. Returns the new
+  // entries.
   add_manual(count, now) {
     const { sim } = this;
     const day = Math.floor(now / DAY_SECONDS) + 1;
@@ -286,7 +303,8 @@ export class TruckSchedule {
     return created;
   }
 
-  // El próximo camión que todavía no sale a la carretera tarda `factor` veces lo que le faltaba para llegar. Devuelve ese camión.
+  // The next truck that has not yet gone out onto the road takes `factor` times
+  // what it had left to arrive. Returns that truck.
   delay_next(now, factor) {
     const entry = this.entries.find((candidate) => !candidate.spawned);
     if (!entry) return null;
@@ -325,7 +343,8 @@ export class TruckSchedule {
     return this.entries.find((entry) => entry.id === id) || null;
   }
 
-  // ¿Puede este camión entrar ya al muelle `dock_index`? Respeta su muelle fijo y la franja desde la que puede entrar.
+  // Can this truck enter dock `dock_index` now? It respects its fixed dock and
+  // the time slot from which it can enter.
   can_use_dock(entry, dock_index, now) {
     const rule = this.sim.yard.get_rule(entry.id);
     if (!rule) return true;
@@ -345,7 +364,7 @@ export class TruckSchedule {
     return parts.join(", ");
   }
 
-  // Lo que dice la tabla en la columna de estado
+  // What the table says in the status column
   status_text(entry) {
     const truck = entry.truck;
     if (entry.skipped) return "No llegó (llegadas detenidas)";

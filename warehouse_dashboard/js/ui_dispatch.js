@@ -1,6 +1,8 @@
-// La sección "Despachos": las horas de corte (que se pueden cambiar), el interruptor que cierra la entrada de camiones de despacho,
-// lo que está listo para el próximo corte por ciudad, el informe de cada camión que salió y la Entrega a Tiempo (OTD) con su descarga
-// en CSV. Todo se lee de la simulación; lo único que se escribe es la configuración del patio (yard_config.js).
+// The "Despachos" section: the cutoff hours (which can be changed), the switch
+// that closes the entrance of dispatch trucks, what is ready for the next
+// cutoff by city, the report of each truck that left and the On-Time Delivery
+// (OTD) with its CSV download. Everything is read from the simulation; the only
+// thing written is the yard configuration (yard_config.js).
 
 import {
   DEFAULT_CUTOFFS,
@@ -19,11 +21,11 @@ import {
   matches_search,
 } from "./table_tools.js";
 
-// Cuántos renglones del informe de camiones se muestran si no se piden todos (los más recientes primero); el CSV lleva todos los
-// que recuerda la simulación
+// How many rows of the truck report are shown if not all are requested (the
+// most recent first); the CSV carries all those the simulation remembers
 const ROWS_SHOWN = 80;
 
-// Los renglones del CSV de OTD por día de entrega prometida
+// The rows of the OTD CSV by promised delivery day
 export function otd_day_lines(sim) {
   const report = sim.outbound.otd_report();
   const lines = [[
@@ -106,7 +108,8 @@ export function otd_order_lines(sim) {
       delivery.late_shipment ? "Sí" : "No",
       delivery.late_arrival ? "Sí" : "No",
       delivery.on_time ? "Sí" : "No",
-      // Solo los entregados cuentan para el OTD; los que van en camino son una estimación
+      // Only the delivered ones count for the OTD; those on their way are an
+      // estimate
       delivery.arrival_at <= sim.now
         ? "Entregado"
         : "En camino (no cuenta todavía)",
@@ -118,7 +121,7 @@ export function otd_order_lines(sim) {
 export function build_dispatch_panel(body, yard) {
   let current_sim = null;
 
-  // ---------- Horas de corte ----------
+  // ---------- Cutoff hours ----------
   const cutoffs_card = make("section", "yard_card");
   cutoffs_card.append(make("h3", "", "Horas de corte"));
   const cutoff_list = make("ul", "cutoff_editor");
@@ -187,11 +190,13 @@ export function build_dispatch_panel(body, yard) {
       cutoff_list.append(item);
     });
     add_button.disabled = yard.cutoffs.length >= MAX_CUTOFFS;
-    // Con muchas horas la tarjeta ocupa todo el ancho para que no quede una columna larguísima
+    // With many hours the card takes the whole width so that a very long column
+    // is not left
     cutoffs_card.classList.toggle("is_wide", yard.cutoffs.length > 6);
   }
   add_button.addEventListener("click", () => {
-    // El corte nuevo arranca una hora después del último (o a las 12 si ya estaba al final del día)
+    // The new cutoff starts one hour after the last one (or at 12 if it was
+    // already at the end of the day)
     const last = yard.cutoffs[yard.cutoffs.length - 1];
     const candidate = last + 60 < 1440 ? last + 60 : 720;
     let minutes = candidate;
@@ -204,7 +209,7 @@ export function build_dispatch_panel(body, yard) {
     render_cutoffs();
   });
 
-  // ---------- Entrada de camiones ----------
+  // ---------- Truck entrance ----------
   const gate_card = make("section", "yard_card");
   gate_card.append(make("h3", "", "Entrada de camiones de despacho"));
   const gate_button = make("button", "dock_toggle gate_toggle");
@@ -226,7 +231,7 @@ export function build_dispatch_panel(body, yard) {
     ),
   );
 
-  // ---------- Listos para el próximo corte ----------
+  // ---------- Ready for the next cutoff ----------
   const next_card = make("section", "yard_card");
   next_card.append(make("h3", "", "Próximo corte"));
   const next_line = make("p", "next_cutoff_line");
@@ -244,7 +249,7 @@ export function build_dispatch_panel(body, yard) {
   const grid = make("div", "yard_grid");
   grid.append(cutoffs_card, gate_card, next_card);
 
-  // ---------- Resumen ----------
+  // ---------- Summary ----------
   const summary = make("dl", "inventory_totals");
   const summary_cells = {};
   [
@@ -263,7 +268,7 @@ export function build_dispatch_panel(body, yard) {
     summary_cells[key] = value;
   });
 
-  // ---------- Informe de camiones y OTD ----------
+  // ---------- Truck report and OTD ----------
   const stamp =
     () => (current_sim
       ? current_sim.format_iso_date(current_sim.now)
@@ -324,7 +329,7 @@ export function build_dispatch_panel(body, yard) {
     },
   ]);
 
-  // El OTD por día, en una tabla propia (el mismo cálculo del CSV)
+  // The OTD by day, in a table of its own (the same computation as the CSV)
   const otd_scroll = make("div", "table_scroll table_scroll_short");
   otd_scroll.tabIndex = 0;
   otd_scroll.setAttribute("role", "region");
@@ -346,7 +351,7 @@ export function build_dispatch_panel(body, yard) {
   otd_table.append(otd_head, otd_body);
   otd_scroll.append(otd_table);
 
-  // El informe de cada camión que salió, con filtros
+  // The report of each truck that left, with filters
   const filters = make_filter_bar([
     {
       kind: "search",
@@ -522,7 +527,7 @@ export function build_dispatch_panel(body, yard) {
 
   let ready_signature = "";
   return {
-    // Se baja el KPI OTD de la corrida actual (lo usa el diálogo de reinicio)
+    // The OTD KPI of the current run is lowered (used by the restart dialog)
     download_otd(sim) {
       download_csv(
         `otd_por_dia_${sim.format_iso_date(sim.now)}.csv`,

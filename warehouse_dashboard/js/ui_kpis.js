@@ -1,5 +1,6 @@
-// El panel de indicadores: números en vivo de lo que pasa en la bodega. Solo se escribe en la página lo que cambió, para no
-// molestar a los lectores de pantalla ni gastar cuadros.
+// The indicators panel: live numbers of what happens in the warehouse. Only
+// what changed is written to the page, so as not to bother screen readers or
+// waste frames.
 
 import { FLOOR_COUNT } from "./config.js";
 import { format_duration, format_number, format_percent } from "./format.js";

@@ -1,7 +1,10 @@
-// La interfaz de la página: la barra que flota sobre la bodega en la primera pantalla, la tarjeta de lo que se elige con un clic,
-// la barra de secciones y las secciones de abajo (patio y muelles, inventario, parámetros, indicadores, inspección y
-// disrupciones), más los diálogos y los atajos de teclado. Este archivo enlaza la página con las acciones que le pasa main.js
-// (`handlers`); no sabe nada del 3D y de la simulación solo lee lo que le pasan en `update`.
+// The interface of the page: the bar that floats over the warehouse on the
+// first screen, the card of what is picked with a click, the sections bar and
+// the sections below (yard and docks, inventory, parameters, indicators,
+// inspection and disruptions), plus the dialogs and the keyboard shortcuts.
+// This file links the page with the actions that main.js gives it (`handlers`);
+// it knows nothing about the 3D and of the simulation it only reads what it is
+// given in `update`.
 
 import { SPEED_FACTORS } from "./config.js";
 import { CATEGORIES } from "./catalog.js";
@@ -17,12 +20,12 @@ import { build_map_panel } from "./ui_map.js";
 import { build_params_panel } from "./ui_params.js";
 import { build_yard_panel } from "./ui_yard.js";
 
-// Cada cuánto (ms reales) se refrescan las partes más pesadas de las secciones de abajo
+// How often (real ms) the heavier parts of the sections below are refreshed
 const LIST_REFRESH_MILLISECONDS = 2000;
 const INVENTORY_REFRESH_MILLISECONDS = 1000;
 const QUALITY_NOTICE_MILLISECONDS = 10000;
 const WHEEL_HINT_MILLISECONDS = 2500;
-// Lo que debe asomar de las secciones para considerarlas a la vista (px)
+// How much of the sections must show to consider them in view (px)
 const SECTIONS_VISIBLE_MARGIN = 24;
 const TEXT_INPUT_TYPES = new Set([
   "text",
@@ -40,7 +43,7 @@ function by_id(id) {
   return element;
 }
 
-// ¿Está la persona escribiendo? Entonces las letras y los números no son atajos
+// Is the person typing? Then letters and numbers are not shortcuts
 function is_typing_target(target) {
   if (!(target instanceof HTMLElement)) return false;
   if (target.isContentEditable) return true;
@@ -91,8 +94,9 @@ export function create_ui(config, yard, handlers) {
     };
   }
 
-  // ---- Ir y volver entre la bodega y las secciones ----
-  // Con el lienzo enfocado, Enter lleva al buscador de Inspección: es la forma de elegir algo sin el mouse
+  // ---- Going and coming back between the warehouse and the sections ----
+  // With the canvas focused, Enter takes you to the Inspection search box: it
+  // is the way to pick something without the mouse
   canvas.addEventListener("keydown", (event) => {
     if (event.key !== "Enter") return;
     const search = by_id("entity_search");
@@ -105,10 +109,11 @@ export function create_ui(config, yard, handlers) {
       hero.offsetHeight + SECTIONS_VISIBLE_MARGIN;
   }
 
-  // ---- Sección activa en la barra de secciones ----
-  // Marca con aria-current el enlace de la sección que va ocupando la pantalla (la última cuyo borde superior ya pasó por debajo de la
-  // barra) y, si la barra se desplaza de lado (pantallas angostas), deja ese enlace a la vista. Se calcula en el desplazamiento, pero a
-  // lo más una vez por cuadro.
+  // ---- Active section in the sections bar ----
+  // It marks with aria-current the link of the section that is taking up the
+  // screen (the last one whose top edge already went past below the bar) and,
+  // if the bar scrolls sideways (narrow screens), it keeps that link in view.
+  // It is computed on scroll, but at most once per frame.
   const section_nav = by_id("section_nav");
   const nav_links = [...section_nav.querySelectorAll(".nav_link")]
     .map((link) => ({
@@ -120,7 +125,8 @@ export function create_ui(config, yard, handlers) {
   let active_nav_link = null;
   function update_active_section() {
     nav_frame = 0;
-    // En escritorio la barra es lateral (no tapa lo de arriba); en pantallas angostas es una banda arriba y hay que descontarla
+    // On desktop the bar is a sidebar (it does not cover what is above); on
+    // narrow screens it is a band on top and it has to be subtracted
     const is_sidebar =
       globalThis.getComputedStyle(section_nav).position === "fixed";
     const threshold = (is_sidebar ? 0 : section_nav.offsetHeight) +
@@ -131,7 +137,8 @@ export function create_ui(config, yard, handlers) {
     nav_links.forEach((entry) => {
       if (entry.target.getBoundingClientRect().top <= threshold) active = entry;
     });
-    // Una sección final corta nunca llegaría arriba: al llegar al fondo de la página se da por activa la última
+    // A short final section would never reach the top: when the bottom of the
+    // page is reached, the last one is taken as active
     if (at_bottom) active = nav_links[nav_links.length - 1];
     if (!active || active.link === active_nav_link) return;
     active_nav_link = active.link;
@@ -140,7 +147,8 @@ export function create_ui(config, yard, handlers) {
         entry.link.setAttribute("aria-current", "true");
       } else entry.link.removeAttribute("aria-current");
     });
-    // Solo se mueve la barra (no la página): el enlace activo se deja a la vista dentro de ella, de lado o hacia arriba y abajo
+    // Only the bar moves (not the page): the active link is kept in view inside
+    // it, sideways or up and down
     const nav_box = section_nav.getBoundingClientRect();
     const link_box = active.link.getBoundingClientRect();
     const behavior = reduced_motion_query.matches ? "auto" : "smooth";
@@ -171,7 +179,7 @@ export function create_ui(config, yard, handlers) {
   globalThis.addEventListener("resize", schedule_active_section);
   update_active_section();
 
-  // ---- Leyenda ----
+  // ---- Legend ----
   function set_legend_open(open) {
     legend_panel.hidden = !open;
     legend_button.setAttribute("aria-expanded", String(open));
@@ -191,7 +199,7 @@ export function create_ui(config, yard, handlers) {
     category_legend.append(item);
   });
 
-  // ---- Barra superior y barra de secciones ----
+  // ---- Top bar and sections bar ----
   [play_button, nav_play_button].forEach((button) =>
     button.addEventListener("click", () => handlers.on_toggle_play())
   );
@@ -220,7 +228,8 @@ export function create_ui(config, yard, handlers) {
     () => handlers.on_select(null),
   );
 
-  // Llegada inmediata: se escribe cuántos camiones y llegan ya (también con Enter)
+  // Immediate arrival: the number of trucks is typed and they arrive now (also
+  // with Enter)
   const send_trucks_input = by_id("send_trucks_input");
   by_id("send_trucks_form").addEventListener("submit", (event) => {
     event.preventDefault();
@@ -242,11 +251,12 @@ export function create_ui(config, yard, handlers) {
     send_trucks_input.value = String(sent);
   });
 
-  // ---- Reinicio con confirmación ----
+  // ---- Restart with confirmation ----
   function ask_reset() {
     reset_text.textContent =
       "Se vuelve al inicio y se pierde el avance actual: el inventario empieza en cero, el e-commerce queda apagado y el azar de camiones y pedidos es otro. Los parámetros y la configuración del patio se conservan.";
-    // Si la corrida ya despachó pedidos, se ofrece bajar su KPI OTD antes de perderlo
+    // If the run already dispatched orders, lowering its OTD KPI is offered
+    // before losing it
     const has_otd = Boolean(current_sim) &&
       dispatch_panel.has_deliveries(current_sim);
     by_id("reset_otd_label").hidden = !has_otd;
@@ -279,7 +289,7 @@ export function create_ui(config, yard, handlers) {
     () => handlers.on_factory_reset(),
   );
 
-  // ---- Cancelar un pedido: una confirmación breve con las tres salidas ----
+  // ---- Cancelling an order: a short confirmation with the three exits ----
   let pending_order = null;
   function ask_cancel(order) {
     if (!order.is_cancellable) {
@@ -306,7 +316,7 @@ export function create_ui(config, yard, handlers) {
     () => finish_cancel(false),
   );
 
-  // ---- Cancelación masiva: de todos los pedidos o solo de los que tienen problema ----
+  // ---- Mass cancellation: of all the orders or only those with a problem ----
   let pending_scope = null;
   function ask_mass_cancel(scope) {
     if (!current_sim) return;
@@ -351,7 +361,7 @@ export function create_ui(config, yard, handlers) {
     () => finish_cancel(true),
   );
 
-  // ---- Secciones ----
+  // ---- Sections ----
   const yard_panel = build_yard_panel(by_id("yard_body"), yard, {
     on_send_trucks: (count) => handlers.on_send_trucks(count),
   });
@@ -389,7 +399,8 @@ export function create_ui(config, yard, handlers) {
     on_toggle: (kind) => handlers.on_toggle_disruption(kind),
   });
 
-  // Lo que se cambia en el patio se ve de inmediato, sin esperar al refresco periódico
+  // What is changed in the yard is seen at once, without waiting for the
+  // periodic refresh
   yard.subscribe(() => {
     if (current_sim) {
       yard_panel.update(current_sim);
@@ -397,7 +408,7 @@ export function create_ui(config, yard, handlers) {
     }
   });
 
-  // Al bajar hasta las secciones se ponen al día de una vez
+  // When scrolling down to the sections they are brought up to date at once
   globalThis.addEventListener(
     "scroll",
     () => {
@@ -410,7 +421,8 @@ export function create_ui(config, yard, handlers) {
     { passive: true },
   );
 
-  // Los botones de cancelación masiva dicen cuántos pedidos tocan y se apagan si no hay ninguno
+  // The mass cancellation buttons say how many orders they touch and turn off
+  // if there are none
   function update_mass_cancel_buttons(sim) {
     [[
       cancel_problems_button,
@@ -458,8 +470,8 @@ export function create_ui(config, yard, handlers) {
     }
   }
 
-  // ---- Atajos de teclado ----
-  // Escape cierra primero la leyenda y luego la tarjeta de lo elegido
+  // ---- Keyboard shortcuts ----
+  // Escape closes the legend first and then the card of the picked item
   function close_floating() {
     if (!legend_panel.hidden) {
       set_legend_open(false);
@@ -487,7 +499,7 @@ export function create_ui(config, yard, handlers) {
     }
     if (is_typing_target(event.target)) return;
     const key = event.key.toLowerCase();
-    // Una barra espaciadora sobre un botón o un enlace es su propio clic; no se le quita
+    // A space bar on a button or a link is its own click; it is not taken away
     const on_activatable = event.target instanceof HTMLElement &&
       ["BUTTON", "A", "SUMMARY"].includes(event.target.tagName);
     if (key === " " && !on_activatable) {
@@ -506,9 +518,9 @@ export function create_ui(config, yard, handlers) {
     }
   });
 
-  // ---- Lo que main.js actualiza ----
+  // ---- What main.js updates ----
   function announce(text) {
-    // Se vacía primero para que repetir el mismo mensaje se vuelva a anunciar
+    // It is emptied first so that repeating the same message is announced again
     live_status.textContent = "";
     live_status.textContent = text;
   }
@@ -534,7 +546,7 @@ export function create_ui(config, yard, handlers) {
     set_muted(muted) {
       mute_button.setAttribute("aria-pressed", String(muted));
     },
-    // El interruptor del e-commerce: encendido deja nacer pedidos de clientes, apagado no
+    // The e-commerce switch: on lets customer orders be born, off does not
     set_ecommerce(enabled) {
       ecommerce_button.setAttribute("aria-pressed", String(enabled));
       ecommerce_button.querySelector("span").textContent = enabled
@@ -547,7 +559,7 @@ export function create_ui(config, yard, handlers) {
     set_fps_text(text) {
       fps_badge.textContent = text;
     },
-    // Un aviso que se queda 10 segundos reales entre los avisos de la escena
+    // A warning that stays 10 real seconds among the warnings of the scene
     show_quality_notice(text) {
       alerts.notice(text, current_milliseconds + QUALITY_NOTICE_MILLISECONDS);
     },
@@ -560,7 +572,8 @@ export function create_ui(config, yard, handlers) {
         `${text} Con el lienzo enfocado, las flechas mueven la vista, más y menos acercan, Q y E giran.`,
       );
     },
-    // La rueda sola baja la página: se avisa un momento cómo acercar con el mouse
+    // The wheel alone scrolls the page: a notice briefly tells how to zoom with
+    // the mouse
     show_wheel_hint() {
       scene_hint.hidden = false;
       globalThis.clearTimeout(hint_timer);
@@ -568,16 +581,18 @@ export function create_ui(config, yard, handlers) {
         scene_hint.hidden = true;
       }, WHEEL_HINT_MILLISECONDS);
     },
-    // Si se eligió algo desde una lista o un aviso de más abajo, la página sube a la bodega para que se vea
+    // If something was picked from a list or a warning further down, the page
+    // goes up to the warehouse so that it can be seen
     reveal_scene() {
       if (globalThis.scrollY > 4) hero.scrollIntoView(scroll_options());
     },
-    // Lo que elige la persona (con un clic o desde la lista): sale en la tarjeta sobre la bodega
+    // What the person picks (with a click or from the list): it appears in the
+    // card over the warehouse
     show_selection(entity, now) {
       inspector.show(entity, now);
       selection_card.hidden = !entity;
     },
-    // Se llama unas veces por segundo (tiempo real) con la simulación actual
+    // Called a few times per second (real time) with the current simulation
     update(sim, real_milliseconds) {
       current_sim = sim;
       current_milliseconds = real_milliseconds;
@@ -594,7 +609,7 @@ export function create_ui(config, yard, handlers) {
         refresh_sections(sim, real_milliseconds, false);
       }
     },
-    // Al reiniciar la simulación todo lo anterior deja de existir
+    // When the simulation restarts everything before it ceases to exist
     reset_panels(sim) {
       map_panel.reset();
       alerts.clear();

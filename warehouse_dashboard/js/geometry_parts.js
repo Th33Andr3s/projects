@@ -1,7 +1,10 @@
-// Un recolector de piezas: junta muchas cajas, cilindros y rampas en una sola geometría con color por vértice. Así toda la
-// parte estática de la bodega (piso, racks, estructura, bandas) se dibuja con unas pocas mallas en lugar de miles.
+// A collector of parts: it gathers many boxes, cylinders and ramps into a
+// single geometry with color per vertex. This way the whole static part of the
+// warehouse (floor, racks, structure, belts) is drawn with a few meshes instead
+// of thousands.
 //
-// Recibe la librería Three.js por parámetro (se carga con import() dinámico), no la importa.
+// It receives the Three.js library as a parameter (it is loaded with dynamic
+// import()), it does not import it.
 
 export class PartCollector {
   constructor(THREE) {
@@ -28,7 +31,8 @@ export class PartCollector {
     this.indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
   }
 
-  // Una caja con orientación libre: `center` y tres vectores de medio lado (hacia +x, +y y +z locales)
+  // A box with free orientation: `center` and three half-side vectors (toward
+  // local +x, +y and +z)
   add_oriented_box(center, half_x, half_y, half_z, color) {
     const corner = (sign_x, sign_y, sign_z) => [
       center[0] + sign_x * half_x[0] + sign_y * half_y[0] + sign_z * half_z[0],
@@ -43,7 +47,7 @@ export class PartCollector {
     const uy = unit(half_y);
     const uz = unit(half_z);
     const negate = (vector) => [-vector[0], -vector[1], -vector[2]];
-    // Cada cara con sus cuatro esquinas en sentido antihorario visto desde afuera
+    // Each face with its four corners counterclockwise as seen from outside
     this.push_face(
       [corner(1, -1, 1), corner(1, -1, -1), corner(1, 1, -1), corner(1, 1, 1)],
       ux,
@@ -91,7 +95,8 @@ export class PartCollector {
     );
   }
 
-  // Una caja alineada con los ejes, centrada en (cx, cy, cz), con giro opcional alrededor de y
+  // A box aligned with the axes, centered at (cx, cy, cz), with an optional
+  // turn around y
   add_box(cx, cy, cz, size_x, size_y, size_z, color, rotation_y = 0) {
     const cos = Math.cos(rotation_y);
     const sin = Math.sin(rotation_y);
@@ -104,26 +109,29 @@ export class PartCollector {
     );
   }
 
-  // Una barra entre dos puntos, con `width` de ancho (horizontal) y `thickness` de grueso: sirve para bandas, rampas y rieles
+  // A bar between two points, with `width` of width (horizontal) and
+  // `thickness` of thickness: it serves for belts, ramps and rails
   add_beam(from, to, width, thickness, color) {
     const along = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
     const length = Math.hypot(along[0], along[1], along[2]);
     if (length < 1e-6) return;
     const direction = [along[0] / length, along[1] / length, along[2] / length];
-    // El lado de la barra: perpendicular a la dirección sobre el plano horizontal (o x si la barra es vertical)
+    // The side of the bar: perpendicular to the direction on the horizontal
+    // plane (or x if the bar is vertical)
     let side = [-direction[2], 0, direction[0]];
     const side_length = Math.hypot(side[0], side[2]);
     side = side_length < 1e-6
       ? [1, 0, 0]
       : [side[0] / side_length, 0, side[2] / side_length];
-    // El "arriba" de la barra: perpendicular a la dirección y al lado
+    // The "up" of the bar: perpendicular to the direction and to the side
     const up = [
       side[1] * direction[2] - side[2] * direction[1],
       side[2] * direction[0] - side[0] * direction[2],
       side[0] * direction[1] - side[1] * direction[0],
     ];
-    // Si el "arriba" calculado apunta hacia abajo se invierte, y el lado con él, para que la terna siga siendo directa
-    // (si no, las caras quedarían al revés y desaparecerían por el recorte de caras traseras)
+    // If the computed "up" points down it is flipped, and the side with it, so
+    // that the triple stays right-handed (otherwise the faces would end up
+    // reversed and would disappear because of back-face culling)
     const flip = up[1] < 0 ? -1 : 1;
     const center = [
       (from[0] + to[0]) / 2,
@@ -151,7 +159,7 @@ export class PartCollector {
     );
   }
 
-  // Un cilindro vertical (columnas, postes, tanques)
+  // A vertical cylinder (columns, posts, tanks)
   add_cylinder(
     cx,
     cy,
@@ -173,7 +181,8 @@ export class PartCollector {
     geometry.dispose();
   }
 
-  // Un cilindro acostado cuyo eje va a lo largo de z (ruedas de camiones y montacargas)
+  // A cylinder lying down whose axis runs along z (wheels of trucks and
+  // forklifts)
   add_cylinder_z(cx, cy, cz, radius, length, color, segments = 12) {
     const geometry = new this.THREE.CylinderGeometry(
       radius,

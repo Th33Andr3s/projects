@@ -1,6 +1,8 @@
-// Lo que no se mueve en la bodega: terreno, edificio, racks, estructura del multinivel, bandas, muros, estaciones, puertas y los
-// letreros de cada zona. Todo se junta en una sola malla con color por vértice (ver geometry_parts.js) y los letreros son
-// rótulos que siempre miran a la cámara. Las medidas salen de layout.js.
+// What does not move in the warehouse: terrain, building, racks, structure of
+// the multilevel, belts, walls, stations, doors and the signs of each zone. It
+// is all joined into a single mesh with color per vertex (see
+// geometry_parts.js) and the signs are labels that always face the camera. The
+// measurements come from layout.js.
 
 import { PartCollector } from "./geometry_parts.js";
 import {
@@ -72,8 +74,9 @@ const COLORS = {
   grid: "#ffffff",
 };
 
-// El color suave del cuadro de cada pila en el piso de la bodega de recibo: el de su categoría
-// (mezclado con blanco para que no compita con las pilas)
+// The soft color of the square of each pile on the floor of the receiving
+// warehouse: that of its category (mixed with white so that it does not compete
+// with the piles)
 function lighten(hex, amount) {
   const channels = [1, 3, 5].map((start) =>
     parseInt(hex.slice(start, start + 2), 16)
@@ -84,11 +87,12 @@ function lighten(hex, amount) {
     ).join("")
   }`;
 }
-// El tono suave de cada categoría para el cuadro de sus pilas (se calcula al armar la escena: el catálogo puede haber cambiado)
+// The soft tone of each category for the square of its piles (computed when the
+// scene is built: the catalog may have changed)
 const category_tones = () =>
   CATEGORIES.map((category) => lighten(category.color, 0.7));
 
-// El tinte del piso de cada zona cubierta
+// The floor tint of each covered zone
 const ZONE_TINTS = {
   receiving: "#d7e5f6",
   reserve: "#efe4d2",
@@ -100,7 +104,8 @@ const ZONE_TINTS = {
   dispatch: "#ece8d4",
 };
 
-// Alturas de las capas del piso, de abajo hacia arriba, para que nada parpadee al superponerse
+// Heights of the floor layers, from bottom to top, so that nothing flickers
+// when they overlap
 const LAYER = {
   ground: 0,
   road: 0.03,
@@ -132,7 +137,8 @@ function add_flat(
   );
 }
 
-// Un tramo de muro bajo de pared recta, con huecos (muelles o puertas) de ancho `gap` centrados en `openings`
+// A stretch of low straight wall, with gaps (docks or doors) of width `gap`
+// centered at `openings`
 function add_wall_run(collector, axis, fixed, start, end, openings, gap) {
   const thickness = 0.4;
   const cuts = [...openings].sort((first, second) => first - second);
@@ -189,7 +195,8 @@ function add_wall_run(collector, axis, fixed, start, end, openings, gap) {
   });
 }
 
-// Una banda transportadora: marco, superficie oscura y dos bordes, tramo por tramo (los tramos pueden ir inclinados)
+// A conveyor belt: frame, dark surface and two edges, segment by segment (the
+// segments can be inclined)
 function add_belt_path(collector, points, width = 0.9) {
   for (let index = 0; index < points.length - 1; index += 1) {
     const from = points[index];
@@ -205,7 +212,7 @@ function add_belt_path(collector, points, width = 0.9) {
       COLORS.belt_frame,
     );
     collector.add_beam(from_array, to_array, width, 0.06, COLORS.belt_surface);
-    // Bordes: la banda se desplaza al costado según su dirección
+    // Edges: the belt is shifted to the side according to its direction
     const delta_x = to.x - from.x;
     const delta_z = to.z - from.z;
     const length = Math.hypot(delta_x, delta_z) || 1;
@@ -236,7 +243,7 @@ function add_terrain(collector, layout) {
     0.2,
   );
 
-  // Carreteras con su línea central discontinua: salen de la pantalla en cualquier equipo
+  // Roads with their dashed center line: they leave the screen on any device
   road_segments().forEach((road) => {
     add_flat(
       collector,
@@ -279,7 +286,7 @@ function add_terrain(collector, layout) {
     }
   });
 
-  // El predio: un rectángulo de asfalto, con el edificio adentro
+  // The site: an asphalt rectangle, with the building inside
   add_flat(
     collector,
     COMPOUND.x0,
@@ -324,7 +331,7 @@ function add_terrain(collector, layout) {
   });
 }
 
-// Las plazas del parqueadero de camiones: dos rayas largas y una de fondo por plaza
+// The truck parking spaces: two long stripes and one at the end per space
 function add_parking(collector, layout) {
   layout.parking_bays.forEach((bay) => {
     const half_length = 6;
@@ -363,7 +370,7 @@ function add_parking(collector, layout) {
   });
 }
 
-// La valla de alambre que cierra el predio: postes, cinco hilos y un larguero arriba
+// The wire fence that closes the site: posts, five strands and a rail on top
 function add_fence_run(collector, axis, fixed, start, end) {
   const height = 2.4;
   const wire_levels = [0.35, 0.8, 1.25, 1.7, 2.15];
@@ -427,7 +434,8 @@ function add_fence_run(collector, axis, fixed, start, end) {
     );}
 }
 
-// El predio queda sellado por todos lados; solo se abren los huecos de las dos garitas (a los lados del eje, 8 m)
+// The site is sealed on all sides; only the gaps of the two gatehouses are open
+// (on both sides of the axis, 8 m)
 function add_fence(collector) {
   const gap = 8;
   add_fence_run(collector, "x", COMPOUND.z0, COMPOUND.x0, COMPOUND.x1);
@@ -438,8 +446,9 @@ function add_fence(collector) {
   add_fence_run(collector, "z", COMPOUND.x1, gap, COMPOUND.z1);
 }
 
-// Las garitas estilo peaje: una isleta con la caseta entre los dos carriles, un techo sobre ambos y la base de cada talanquera
-// (la barrera que sube y baja la dibuja scene_entities.js, porque se mueve)
+// The toll-style gatehouses: an island with the booth between the two lanes, a
+// roof over both and the base of each barrier (the barrier that rises and drops
+// is drawn by scene_entities.js, because it moves)
 function add_gates(collector) {
   Object.values(GATES).forEach((gate) => {
     collector.add_box(gate.x, 0.1, 0, 16, 0.2, 2.8, COLORS.wall_cap);
@@ -447,7 +456,7 @@ function add_gates(collector) {
     collector.add_box(gate.x, 1.9, 1.02, 2.4, 0.9, 0.06, COLORS.bumper);
     collector.add_box(gate.x, 1.9, -1.02, 2.4, 0.9, 0.06, COLORS.bumper);
     collector.add_box(gate.x, 3.0, 0, 3.6, 0.25, 2.4, COLORS.amber);
-    // Techo del peaje sobre los dos carriles
+    // Toll roof over the two lanes
     collector.add_box(gate.x, 5.4, 0, 10, 0.3, 17, COLORS.canopy);
     collector.add_box(gate.x, 5.25, 8.4, 10, 0.1, 0.3, COLORS.amber);
     collector.add_box(gate.x, 5.25, -8.4, 10, 0.1, 0.3, COLORS.amber);
@@ -469,7 +478,8 @@ function add_gates(collector) {
         0.3,
         COLORS.bumper,
       );
-      // Raya de pare un poco antes de la talanquera, del lado por donde llega el camión
+      // Stop line a little before the barrier, on the side the truck arrives
+      // from
       const stop_line = gate.x + (stop_x < gate.x ? -1.4 : 1.4);
       add_flat(
         collector,
@@ -485,7 +495,8 @@ function add_gates(collector) {
   });
 }
 
-// Los árboles: un solo modelo (tronco y dos copas) repetido por el terreno, cada uno con su tamaño y su tono de verde
+// The trees: a single model (trunk and two crowns) repeated over the terrain,
+// each with its own size and shade of green
 function build_trees_mesh(THREE) {
   const parts = new PartCollector(THREE);
   parts.add_cylinder(0, 1.0, 0, 0.22, 0.3, 2.0, COLORS.trunk, 6);
@@ -525,13 +536,13 @@ function add_customers(collector, layout) {
     zone.z1 - zone.z0,
     COLORS.customers,
   );
-  // Casitas: cada pedido web nace sobre una de ellas
+  // Little houses: each web order is born over one of them
   [-16, -8, 0, 8, 16].forEach((dx, index) => {
     const z = center_z + (index % 2 === 0 ? 1.5 : -1.5);
     collector.add_box(center_x + dx, 1.5, z, 3.6, 2.4, 3.2, COLORS.house);
     collector.add_box(center_x + dx, 3.0, z, 4.2, 0.5, 3.8, COLORS.roof);
   });
-  // Camino punteado desde los clientes hasta la valla del predio
+  // Dotted path from the customers to the fence of the site
   for (let z = zone.z1 + 2; z <= COMPOUND.z0 - 1; z += 2) {
     collector.add_box(center_x, 0.12, z, 0.5, 0.04, 0.8, COLORS.road_line);
   }
@@ -562,7 +573,7 @@ function add_building_walls(collector, layout) {
 
 function add_docks_and_rails(collector, layout) {
   layout.docks.forEach((dock) => {
-    // Tope del muelle y rampa de acople
+    // Dock bumper and docking ramp
     collector.add_box(
       dock.x - 0.7,
       0.55,
@@ -590,7 +601,7 @@ function add_docks_and_rails(collector, layout) {
       3.6,
       COLORS.rail_yellow,
     );
-    // Marcas del lugar del camión en el patio
+    // Marks of the truck's place in the yard
     add_flat(
       collector,
       dock.x - 15,
@@ -611,7 +622,7 @@ function add_docks_and_rails(collector, layout) {
       COLORS.road_line,
       0.02,
     );
-    // El riel inclinado por el que bajan las cajas
+    // The inclined rail down which the boxes come
     const from = [dock.rail_start.x, dock.rail_start.y, dock.rail_start.z];
     const to = [dock.rail_end.x, dock.rail_end.y, dock.rail_end.z];
     collector.add_beam(from, to, 1.2, 0.14, COLORS.belt_frame);
@@ -624,7 +635,7 @@ function add_docks_and_rails(collector, layout) {
         COLORS.belt_rail,
       );
     });
-    // El puesto del pallet de descarga, al pie del riel
+    // The spot of the unloading pallet, at the foot of the rail
     add_flat(
       collector,
       dock.pallet_spot.x - 0.8,
@@ -688,7 +699,7 @@ function add_active_structure(collector, allocation) {
   const center_z = (ACTIVE.z0 + ACTIVE.z1) / 2;
   const top_y = floor_y(ACTIVE.floors - 1) + ACTIVE.rack_height + 0.9;
 
-  // Columnas de la estructura
+  // Columns of the structure
   [ACTIVE.x0, center_x, ACTIVE.x1].forEach((x) => {
     [ACTIVE.z0, center_z, ACTIVE.z1].forEach((z) => {
       collector.add_box(x, top_y / 2, z, 0.4, top_y, 0.4, COLORS.steel);
@@ -706,7 +717,7 @@ function add_active_structure(collector, allocation) {
       depth,
       COLORS.slab,
     );
-    // Baranda en los dos bordes largos de los pisos altos
+    // Railing on both long edges of the upper floors
     if (floor > 0) {
       [ACTIVE.z0, ACTIVE.z1].forEach((z) => {
         collector.add_box(
@@ -740,7 +751,8 @@ function add_active_structure(collector, allocation) {
         }
       });
     }
-    // Dos racks por piso, con los productos del piso en las posiciones de picking
+    // Two racks per floor, with the products of the floor in the picking
+    // positions
     [ACTIVE.rack_a_z, ACTIVE.rack_b_z].forEach((z) => {
       const base = y + ACTIVE.slab_thickness;
       for (let post = 0; post <= 14; post += 1) {
@@ -777,7 +789,8 @@ function add_active_structure(collector, allocation) {
     });
   }
 
-  // La franja de color de cada producto sobre su tramo de rack, para reconocer qué se guarda dónde
+  // The color strip of each product over its stretch of rack, to recognize what
+  // is stored where
   build_segments(allocation).forEach((segment) => {
     segment_pieces(segment).forEach((piece) => {
       const length = Math.max(0.2, piece.x1 - piece.x0 - 0.2);
@@ -821,7 +834,8 @@ function add_elevator(collector) {
   );
   for (let floor = 0; floor < ACTIVE.floors; floor += 1) {
     const y = floor_y(floor) + BELT_HEIGHT;
-    // Descansos del elevador y el tramo corto que lleva la cubeta hasta el piso
+    // Landings of the elevator and the short stretch that takes the tote to the
+    // floor
     collector.add_box(
       ELEVATOR.x,
       y - 0.1,
@@ -840,7 +854,7 @@ function add_elevator(collector) {
       0.8,
     );
   }
-  // La cabina, abajo, a la espera
+  // The cabin, at the bottom, waiting
   collector.add_box(
     ELEVATOR.x,
     BELT_HEIGHT + 0.45,
@@ -868,7 +882,7 @@ function add_spiral(collector) {
       COLORS.belt_surface,
     );
   }
-  // Eje central y soportes
+  // Central axis and supports
   collector.add_cylinder(
     SPIRAL.center_x,
     SPIRAL.top_y / 2,
@@ -905,7 +919,8 @@ function add_walls_and_slots(collector, layout) {
       wall.length + 0.6,
       COLORS.wall_body,
     );
-    // Cada casilla es una bandeja que sobresale de la cara del muro hacia la banda principal
+    // Each slot is a tray that sticks out from the face of the wall toward the
+    // main belt
     wall.slots.forEach((slot) => {
       collector.add_box(
         slot.x,
@@ -917,7 +932,7 @@ function add_walls_and_slots(collector, layout) {
         COLORS.slot,
       );
     });
-    // Cinta de salida que une el muro con su banda de salida
+    // Exit belt that joins the wall with its exit belt
     const behind = wall.side === "west" ? -1 : 1;
     collector.add_box(
       wall.face_x + behind * (wall.depth + 0.4),
@@ -943,7 +958,7 @@ function add_pack_stations(collector, layout) {
       2.1,
       COLORS.table_top,
     );
-    // El brazo de la cinta y la pantalla
+    // The arm of the belt and the screen
     collector.add_box(
       station.x + 0.3,
       1.5,
@@ -986,7 +1001,7 @@ function add_dispatch(collector, layout) {
       COLORS.amber,
     );
     collector.add_box(door.x + 0.1, 3.8, door.z, 0.5, 0.4, 5.6, COLORS.amber);
-    // Zona de estacionamiento temporal de cajas ante la puerta
+    // Temporary parking zone for boxes in front of the door
     add_flat(
       collector,
       64,
@@ -1018,8 +1033,9 @@ function add_dispatch(collector, layout) {
   });
 }
 
-// El taller de montacargas: una franja pegada a la pared sur con diez puestos para cada flota: las de muelle a stock (naranja), las de
-// stock a reserva (azul) y las de reserva a activo (verde)
+// The forklift workshop: a strip against the south wall with ten spots for each
+// fleet: dock-to-stock (orange), stock-to-reserve (blue) and reserve-to-active
+// (green)
 function add_workshop(collector, layout) {
   const zone = layout.zones.find((candidate) => candidate.id === "workshop");
   const wall_color = COLORS.wall;
@@ -1060,9 +1076,11 @@ function add_workshop(collector, layout) {
   });
 }
 
-// La bodega de stock: muros bajos al sur y al este; al oeste, una pared con un hueco en cada andén por donde entran las
-// montacargas de muelle a stock; al norte queda abierta hacia el carril de las de stock a reserva. En el piso, el cuadro de
-// cada pila con el color de su categoría y los puestos de la franja de armado de pallets.
+// The stock warehouse: low walls to the south and east; to the west, a wall
+// with a gap at each platform through which the dock-to-stock forklifts enter;
+// to the north it is open toward the lane of the stock-to-reserve ones. On the
+// floor, the square of each pile with the color of its category and the spots
+// of the pallet building strip.
 function add_staging(collector, layout) {
   const zone = layout.zones.find((candidate) => candidate.id === "staging");
   const wall_color = COLORS.wall;
@@ -1117,7 +1135,8 @@ function add_staging(collector, layout) {
   for (let sku = 0; sku < SKUS.length; sku += 1) {
     const slot = staging_slot(sku);
     const half_width = grid.pile_width / 2 + 0.25;
-    // Los cuadros no se tocan entre filas (el paso en z es 2,4 m), para que no peleen por la misma altura
+    // The squares do not touch between rows (the step in z is 2.4 m), so that
+    // they do not fight over the same height
     const half_depth = grid.pile_depth / 2 + 0.05;
     add_flat(
       collector,
@@ -1144,7 +1163,8 @@ function add_staging(collector, layout) {
   );
 }
 
-// El cuadro de cada pila de despacho en el piso, con el color suave de su región
+// The square of each dispatch pile on the floor, with the soft color of its
+// region
 function add_dispatch_bins(collector) {
   DESTINATIONS.forEach((destination) => {
     const slot = dispatch_bin_slot(destination.index);
@@ -1188,12 +1208,13 @@ function add_grid(THREE) {
   return new THREE.LineSegments(geometry, material);
 }
 
-// El rótulo de una zona: texto en dos renglones como máximo, sobre fondo oscuro con borde cian
+// The label of a zone: text in two rows at most, over a dark background with a
+// cyan border
 function make_sign_texture(THREE, label) {
   const words = label.split(" ");
   let lines = [label];
   if (label.length > 15 && words.length > 1) {
-    // Se parte donde deja los dos renglones más parejos
+    // It is split where it leaves the two rows most even
     let best = 1;
     let best_difference = Infinity;
     for (let cut = 1; cut < words.length; cut += 1) {
@@ -1246,8 +1267,10 @@ function make_sign_texture(THREE, label) {
   return { texture, aspect: canvas.width / canvas.height, lines: lines.length };
 }
 
-// Los letreros: un poste fino y un rótulo flotante por zona. El tamaño del rótulo en el mundo lo ajusta el renderer según el
-// zoom y los acomoda para que no se pisen (ver `place_signs`), así se leen igual de cerca y de lejos.
+// The signs: a thin post and a floating label per zone. The size of the label
+// in the world is adjusted by the renderer according to the zoom and it
+// arranges them so that they do not overlap (see `place_signs`), so they read
+// the same near and far.
 function build_signs(THREE, layout, collector) {
   const signs = [];
   layout.zones.forEach((zone) => {
@@ -1284,8 +1307,10 @@ function build_signs(THREE, layout, collector) {
   return signs;
 }
 
-// Construye todo lo estático y lo devuelve en un grupo, junto con la lista de letreros
-// El número de cada muelle, para saber de cuál se habla en la configuración del patio: un círculo que siempre mira a la cámara
+// Builds everything static and returns it in a group, together with the list of
+// signs
+// The number of each dock, to know which one is meant in the yard
+// configuration: a circle that always faces the camera
 function build_dock_labels(THREE, layout) {
   return layout.docks.map((dock, index) => {
     const canvas = document.createElement("canvas");
@@ -1334,7 +1359,8 @@ export function build_static_scene(THREE, layout) {
   add_elevator(collector);
   add_spiral(collector);
   layout.belts.forEach((belt) => {
-    // Los rieles de los muelles y las bandas de piso ya se dibujan; las de piso solo llegan hasta la espiral
+    // The dock rails and the floor belts are already drawn; the floor ones only
+    // reach the spiral
     add_belt_path(collector, belt.points, belt.kind === "floor" ? 0.8 : 0.9);
   });
   add_walls_and_slots(collector, layout);

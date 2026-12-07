@@ -1,5 +1,6 @@
-// Las cuatro disrupciones que la persona puede activar y desactivar. No tienen caminos aparte: leen y escriben el mismo estado
-// que el resto de la simulación (la banda principal, un montacarga, la tasa de pedidos, la llegada del próximo camión).
+// The four disruptions the person can turn on and off. They have no separate
+// paths: they read and write the same state as the rest of the simulation (the
+// main belt, a forklift, the order rate, the arrival of the next truck).
 
 import { ORDER_SPIKE_SECONDS } from "./config.js";
 
@@ -10,7 +11,7 @@ export const DISRUPTION_KINDS = [
   "delayed_truck",
 ];
 
-// El camión retrasado tarda este múltiplo del tiempo que le faltaba
+// The delayed truck takes this multiple of the time it had left
 const DELAY_FACTOR = 3;
 
 export class Disruptions {
@@ -36,7 +37,7 @@ export class Disruptions {
     return this.active[kind];
   }
 
-  // Segundos simulados que le quedan al pico de pedidos, o 0
+  // Simulated seconds left in the order spike, or 0
   spike_remaining(now) {
     return this.spike_ends_at === null
       ? 0
@@ -76,7 +77,7 @@ export class Disruptions {
           now,
           DELAY_FACTOR,
         );
-        // Sin ningún camión por llegar no hay nada que retrasar
+        // With no truck still to arrive there is nothing to delay
         if (!this.delayed_entry) this.active.delayed_truck = false;
       } else if (this.delayed_entry) {
         sim.receiving.schedule.undo_delay(this.delayed_entry, now);
@@ -86,13 +87,13 @@ export class Disruptions {
     sim.emit({ type: "disruption_changed", kind, on });
   }
 
-  // El pico terminó solo
+  // The spike ended by itself
   on_spike_end(now) {
     this.spike_event_id = null;
     if (this.active.order_spike) this.set("order_spike", false, now);
   }
 
-  // El camión retrasado salió por fin a la carretera: la disrupción termina
+  // The delayed truck finally set out on the road: the disruption ends
   on_truck_spawned(entry) {
     if (entry !== this.delayed_entry) return;
     this.delayed_entry = null;
@@ -104,7 +105,8 @@ export class Disruptions {
     });
   }
 
-  // El montacarga con menos trabajo termina lo que lleva y va al taller
+  // The forklift with the least work finishes what it is carrying and goes to
+  // the workshop
   set_maintenance(on, now) {
     if (on) {
       const candidates = this.sim.forklifts.filter((forklift) =>

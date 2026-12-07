@@ -1,9 +1,12 @@
-// Todo lo que se mueve o cambia en la escena: cajas, pallets, cubetas, paquetes, camiones, montacargas, personas, el elevador,
-// las casillas de los muros, los avisos y los destellos. Cada tipo vive en un `InstancedMesh` con un tamaño fijo (un pool): en
-// cada cuadro se escribe la posición de lo que existe y se ajusta cuántas instancias se dibujan, sin crear ni destruir mallas.
+// Everything that moves or changes in the scene: boxes, pallets, totes,
+// parcels, trucks, forklifts, people, the elevator, the wall slots, the
+// warnings and the flashes. Each type lives in an `InstancedMesh` of a fixed
+// size (a pool): on every frame the position of what exists is written and the
+// number of instances drawn is adjusted, without creating or destroying meshes.
 //
-// El dibujo interpola entre la posición anterior y la actual de cada cosa (ver Renderable en entities.js) para que el movimiento
-// sea continuo aunque la simulación avance en pasos de 0,25 s.
+// The drawing interpolates between the previous position and the current one of
+// each thing (see Renderable in entities.js) so that the movement is continuous
+// even though the simulation advances in 0.25 s steps.
 
 import { PartCollector } from "./geometry_parts.js";
 import { sku_color, SKUS } from "./catalog.js";
@@ -12,15 +15,16 @@ import { ACTIVE, COMPOUND, floor_y, TRUCK } from "./layout.js";
 import { slot_position, visible_slots } from "./active_layout.js";
 import { staging_grid } from "./layout.js";
 
-// Una caja dentro de una casilla del muro se dibuja un poco más chica que en una banda
+// A box inside a wall slot is drawn a little smaller than on a belt
 const SLOT_BOX_SCALE = 0.76;
 const TRUCK_CAB_COLOR = "#7dd3fc";
 const TRUCK_TRAILER_COLOR = "#ffffff";
 const TRUCK_NUMBER_COLOR = "#0b3b66";
 const DIGIT_CAPACITY = 400;
 const BARRIER_CAPACITY = 4;
-// Estados en que una caja se dibuja por sí sola; en un pallet, una cubeta o un camión la dibuja su contenedor. Las del activo no
-// se dibujan una por una: cada estante muestra casillas llenas según lo que tiene (ver sync_active).
+// States in which a box is drawn on its own; in a pallet, a tote or a truck its
+// container draws it. The ones in the active area are not drawn one by one:
+// each shelf shows slots filled according to what it holds (see sync_active).
 const BOX_VISIBLE_STATES = new Set([
   "ON_RAIL",
   "PICKED",
@@ -28,7 +32,8 @@ const BOX_VISIBLE_STATES = new Set([
   "ON_MAIN_BELT",
   "IN_WALL_SLOT",
 ]);
-// active_boxes: las casillas de estante del activo (8 pisos, hasta 240 por piso); pallets: los 1.040 de la reserva y los que se arman
+// active_boxes: the shelf slots of the active area (8 floors, up to 240 per
+// floor); pallets: the 1,040 of the reserve and the ones being built
 const POOLS = {
   boxes: 2600,
   active_boxes: 2600,
@@ -45,7 +50,7 @@ const POOLS = {
   flashes: 28,
   leds: 32,
 };
-// Lo que solo adorna no se elige con el puntero
+// What only decorates is not picked with the pointer
 const NOT_PICKABLE = new Set([
   "wheels",
   "beacons",
@@ -57,18 +62,22 @@ const NOT_PICKABLE = new Set([
   "truck_digits",
 ]);
 const MAX_LABELS = 1;
-// Las pilas de la bodega de stock: el tamaño en planta lo da la cuadrícula del plano (más chicas si hay muchos productos). El alto
-// crece con la raíz de la cantidad de cajas, así una pila con pocas se ve y una con muchísimas no sale del techo; la pila llena es
-// la de una cuarta parte de la capacidad.
+// The piles of the stock warehouse: the footprint is given by the grid of the
+// plan (smaller if there are many products). The height grows with the square
+// root of the number of boxes, so a pile with few is visible and one with very
+// many does not leave the ceiling; the full pile is that of a quarter of the
+// capacity.
 const STACK_BASE_HEIGHT = 0.25;
 const STACK_MAX_HEIGHT = 5;
 const STACK_FULL_SHARE = 0.25;
-// Los pallets de descarga llevan cajas de varios productos: un tono de cartón
+// The unloading pallets carry boxes of several products: a cardboard tone
 const MIXED_PALLET_COLOR = "#c9a468";
-// Qué tan rápido sigue la altura dibujada de una pila a la real (por segundo): las pilas suben y bajan sin saltos ni parpadeos
+// How fast the drawn height of a pile follows the real one (per second): the
+// piles rise and fall without jumps or flicker
 const STACK_EASE_RATE = 4;
 const STACK_MIN_VISIBLE = 0.06;
-// Las pilas de despacho por destino: tamaño en planta, alto de cada paquete apilado y alto máximo
+// The dispatch piles by destination: footprint, height of each stacked parcel
+// and maximum height
 const BIN_SIZE = 3.2;
 const BIN_PARCEL_HEIGHT = 0.12;
 const BIN_MAX_HEIGHT = 3.6;
@@ -91,14 +100,15 @@ const LED_COLORS = {
   stalled: "#f59e0b",
   stopped: "#ef4444",
 };
-// Dónde nacen los pedidos web: sobre las casitas de la zona de clientes
+// Where the web orders are born: above the little houses of the customers zone
 const CUSTOMER_HOUSES = [-16, -8, 0, 8, 16];
 
 class Pool {
   constructor(THREE, name, geometry, material, capacity, shadow = false) {
     this.mesh = new THREE.InstancedMesh(geometry, material, capacity);
     this.mesh.name = name;
-    // La caja envolvente de un InstancedMesh no se actualiza sola: se desactiva el recorte por cámara
+    // The bounding box of an InstancedMesh is not updated by itself: culling by
+    // camera is turned off
     this.mesh.frustumCulled = false;
     this.mesh.castShadow = shadow;
     this.mesh.count = 0;
@@ -151,7 +161,7 @@ export function build_entity_layer(THREE, scene, layout) {
     return color;
   }
 
-  // ---------- Geometrías ----------
+  // ---------- Geometries ----------
   const unit_box = new THREE.BoxGeometry(1, 1, 1);
   const instance_material = (options = {}) =>
     new THREE.MeshStandardMaterial({
@@ -191,7 +201,8 @@ export function build_entity_layer(THREE, scene, layout) {
   truck_door_parts.add_box(0, 1.2, -1.25, 0.08, 2.4, 2.5, TRUCK_TRAILER_COLOR);
   const truck_door_geometry = truck_door_parts.build();
 
-  // Tres flotas con tres colores: las de muelle a stock son naranja, las de stock a reserva, azules y las de reserva a activo, verdes
+  // Three fleets with three colors: dock-to-stock ones are orange,
+  // stock-to-reserve ones are blue and reserve-to-active ones are green
   function build_forklift_body(body_color, counterweight_color) {
     const forklift_body_parts = new PartCollector(THREE);
     forklift_body_parts.add_box(-0.25, 0.55, 0, 1.6, 0.6, 1.1, body_color);
@@ -233,7 +244,8 @@ export function build_entity_layer(THREE, scene, layout) {
   fork_parts.add_box(0.98, 0.45, 0, 0.06, 0.9, 0.9, "#6b7280");
   const fork_geometry = fork_parts.build();
 
-  // La barrera de la talanquera: un brazo a rayas rojas y blancas que sale de su bisagra hacia +z
+  // The barrier of the gatehouse: an arm with red and white stripes that comes
+  // out of its hinge toward +z
   const barrier_parts = new PartCollector(THREE);
   for (let stripe = 0; stripe < 6; stripe += 1) {
     barrier_parts.add_box(
@@ -384,8 +396,9 @@ export function build_entity_layer(THREE, scene, layout) {
     POOLS.flashes,
   );
 
-  // Los números pintados en el contenedor de cada camión: un solo plano repetido, con un atlas de los diez dígitos del que cada
-  // instancia elige su celda (un atributo por instancia desplaza las coordenadas de la textura)
+  // The numbers painted on the container of each truck: a single repeated
+  // plane, with an atlas of the ten digits from which each instance picks its
+  // cell (one attribute per instance shifts the texture coordinates)
   const digit_canvas = document.createElement("canvas");
   digit_canvas.width = 640;
   digit_canvas.height = 128;
@@ -426,7 +439,7 @@ export function build_entity_layer(THREE, scene, layout) {
     DIGIT_CAPACITY,
   );
 
-  // El elevador: una sola cabina
+  // The elevator: a single cabin
   const cabin = new THREE.Mesh(
     unit_box,
     instance_material({ color: "#f59e0b" }),
@@ -436,8 +449,8 @@ export function build_entity_layer(THREE, scene, layout) {
   cabin.castShadow = true;
   group.add(cabin);
 
-  // Piezas invisibles que solo sirven para elegir con el clic lo que no tiene una malla propia: bandas, muelles, puertas,
-  // estaciones y muros
+  // Invisible pieces that only serve to pick with a click what has no mesh of
+  // its own: belts, docks, doors, stations and walls
   const proxy_entities = [];
   const proxy_boxes = [];
   const proxy_count_hint = layout.belts.length * 4 + 80 +
@@ -452,7 +465,7 @@ export function build_entity_layer(THREE, scene, layout) {
   proxy_mesh.name = "proxies";
   group.add(proxy_mesh);
 
-  // ---------- Marcadores de cerrado: dónde van ----------
+  // ---------- Closed markers: where they go ----------
   const marker_slots = [];
   layout.docks.forEach((dock, index) =>
     marker_slots.push({
@@ -491,7 +504,7 @@ export function build_entity_layer(THREE, scene, layout) {
     })
   );
 
-  // ---------- Avisos sobre la escena ----------
+  // ---------- Warnings over the scene ----------
   function make_canvas_texture(draw, width, height) {
     const canvas = document.createElement("canvas");
     canvas.width = width;
@@ -581,7 +594,8 @@ export function build_entity_layer(THREE, scene, layout) {
     return sprite;
   });
 
-  // Pedidos web: un carrito con el número que flota sobre la zona de clientes y una línea punteada hacia la bodega
+  // Web orders: a cart with the number that floats over the customers zone and
+  // a dotted line toward the warehouse
   const cart_items = Array.from({ length: CART_POOL }, () => {
     const canvas = document.createElement("canvas");
     canvas.width = 256;
@@ -638,12 +652,12 @@ export function build_entity_layer(THREE, scene, layout) {
     item.texture.needsUpdate = true;
   }
 
-  // Etiquetas con el número de pedido, visibles solo al acercarse
+  // Labels with the order number, visible only when zoomed in
   const label_cache = new Map();
   function label_texture(text) {
     let entry = label_cache.get(text);
     if (entry) {
-      // Se vuelve a poner al final para que los más usados no se borren
+      // It is put back at the end so that the most used ones are not erased
       label_cache.delete(text);
       label_cache.set(text, entry);
       return entry;
@@ -693,7 +707,7 @@ export function build_entity_layer(THREE, scene, layout) {
     return sprite;
   });
 
-  // Contorno del elemento elegido
+  // Outline of the picked element
   const outline = new THREE.LineSegments(
     new THREE.EdgesGeometry(unit_box),
     new THREE.LineBasicMaterial({ color: "#22d3ee", depthTest: false }),
@@ -703,11 +717,12 @@ export function build_entity_layer(THREE, scene, layout) {
   group.add(outline);
   let selected = null;
 
-  // ---------- Escritura de instancias ----------
+  // ---------- Writing instances ----------
   let alpha = 0;
 
   function place(entity) {
-    // Lo que no se movió en el último paso se dibuja quieto (ver step_clock en entities.js)
+    // What did not move in the last step is drawn still (see step_clock in
+    // entities.js)
     if (entity.moved_step !== undefined && !entity.moved_this_step) {
       spot.x = entity.x;
       spot.y = entity.y;
@@ -735,7 +750,7 @@ export function build_entity_layer(THREE, scene, layout) {
     pool.count += 1;
   }
 
-  // La matriz de un vehículo: posición y giro, sin escala
+  // The matrix of a vehicle: position and turn, without scale
   function vehicle_matrix(target, x, y, z, yaw) {
     position.set(x, y, z);
     quaternion.setFromAxisAngle(axis_y, yaw);
@@ -751,7 +766,7 @@ export function build_entity_layer(THREE, scene, layout) {
     pool.count += 1;
   }
 
-  // ---------- Un cuadro ----------
+  // ---------- One frame ----------
   function sync_boxes(sim) {
     const pool = pools.boxes;
     pool.begin();
@@ -760,7 +775,8 @@ export function build_entity_layer(THREE, scene, layout) {
       const p = place(box);
       const scale = box.machine.state === "IN_WALL_SLOT" ? SLOT_BOX_SCALE : 1;
       const [length, height, depth] = box.size;
-      // En una banda la posición es la de la superficie; la caja se apoya encima
+      // On a belt the position is that of the surface; the box rests on top of
+      // it
       const lift = box.belt ? (height * scale) / 2 + 0.03 : 0;
       put(
         pool,
@@ -778,8 +794,10 @@ export function build_entity_layer(THREE, scene, layout) {
     pool.end();
   }
 
-  // El activo: cada tramo (producto en un piso) dibuja tantas casillas llenas como le toquen según lo que tiene guardado. Es una
-  // representación: con miles de cajas por piso no se dibuja una por una, solo cuánto está lleno cada estante.
+  // The active area: each run (product on a floor) draws as many filled slots
+  // as it gets according to what it has stored. It is a representation: with
+  // thousands of boxes per floor they are not drawn one by one, only how full
+  // each shelf is.
   function sync_active(sim) {
     const pool = pools.active_boxes;
     pool.begin();
@@ -906,7 +924,8 @@ export function build_entity_layer(THREE, scene, layout) {
     pool.end();
   }
 
-  // Cada camión es azul cielo con el contenedor blanco y su número pintado, centrado, en los dos costados
+  // Each truck is sky blue with a white container and its number painted,
+  // centered, on both sides
   function sync_trucks(sim) {
     const bodies = pools.truck_bodies;
     const cabs = pools.truck_cabs;
@@ -921,7 +940,7 @@ export function build_entity_layer(THREE, scene, layout) {
       vehicle_matrix(matrix_a, p.x, 0, p.z, p.yaw);
       put_matrix(bodies, truck, matrix_a);
       put_matrix(cabs, truck, matrix_a, TRUCK_CAB_COLOR);
-      // La puerta trasera gira sobre su bisagra
+      // The rear door turns on its hinge
       matrix_b.makeTranslation(-5.55, 0.95, TRUCK.width / 2 - 0.05);
       matrix_c.makeRotationY(truck.door_open * 1.8);
       matrix_c.premultiply(matrix_b);
@@ -931,7 +950,8 @@ export function build_entity_layer(THREE, scene, layout) {
       [1, -1].forEach((side) => {
         for (let index = 0; index < digits.length; index += 1) {
           if (digit_pool.is_full) return;
-          // Vistos desde afuera, los dígitos se leen de atrás hacia el cabezote en un costado y al revés en el otro
+          // Seen from outside, the digits read from the back toward the cab on
+          // one side and the other way round on the other
           const offset = (index - (digits.length - 1) / 2) * 0.82 * side;
           matrix_b.makeTranslation(
             -1.4 + offset,
@@ -955,7 +975,7 @@ export function build_entity_layer(THREE, scene, layout) {
     digit_cells.needsUpdate = true;
   }
 
-  // Las talanqueras suben y bajan según lo que diga cada carril
+  // The barriers rise and fall according to what each lane says
   function sync_barriers(sim) {
     const pool = pools.barrier_arms;
     pool.begin();
@@ -998,7 +1018,7 @@ export function build_entity_layer(THREE, scene, layout) {
       matrix_b.makeTranslation(0, forklift.fork_height, 0);
       matrix_b.premultiply(matrix_a);
       put_matrix(forks, forklift, matrix_b);
-      // Las ruedas giran con lo que avanza el montacarga
+      // The wheels turn with how far the forklift advances
       [[0.55, 0.62], [0.55, -0.62], [-0.7, 0.62], [-0.7, -0.62]].forEach(
         ([x, z]) => {
           matrix_b.makeRotationZ(-forklift.wheel_angle);
@@ -1008,8 +1028,9 @@ export function build_entity_layer(THREE, scene, layout) {
           put_matrix(wheels, forklift, matrix_b);
         },
       );
-      // Luz giratoria ámbar: parpadea mientras trabaja
-      // Con movimiento reducido la luz no parpadea: queda fija mientras trabaja
+      // Amber rotating light: it blinks while working
+      // With reduced motion the light does not blink: it stays fixed while
+      // working
       const on = forklift.is_busy &&
         (view.reduced_motion || Math.sin(time * 9) > -0.2);
       matrix_b.makeTranslation(-0.7, 2.4, 0);
@@ -1031,7 +1052,7 @@ export function build_entity_layer(THREE, scene, layout) {
     heads.begin();
     const add = (worker) => {
       const p = place(worker);
-      // Una persona se agacha un poco mientras toma o empaca
+      // A person crouches a little while picking or packing
       put(
         bodies,
         worker,
@@ -1053,9 +1074,10 @@ export function build_entity_layer(THREE, scene, layout) {
     heads.end();
   }
 
-  // La bodega de stock: una pila por producto, tan alta como la cantidad de cajas, del color del producto. La altura dibujada va
-  // alcanzando a la real poco a poco: una pila que recibe y entrega cajas seguidas no aparece y desaparece a cada rato (eso se veía
-  // como un parpadeo).
+  // The stock warehouse: one pile per product, as tall as the number of boxes,
+  // in the color of the product. The drawn height gradually catches up with the
+  // real one: a pile that receives and delivers boxes in a row does not appear
+  // and disappear all the time (that looked like a flicker).
   let last_stack_time = 0;
   function sync_stock_stacks(sim, time) {
     const pool = pools.stock_stacks;
@@ -1100,8 +1122,9 @@ export function build_entity_layer(THREE, scene, layout) {
     pool.end();
   }
 
-  // Las pilas de despacho: una por ciudad, del color de su región, tan altas como paquetes listos esperan su corte (con el mismo
-  // suavizado de las pilas de la bodega)
+  // The dispatch piles: one per city, in the color of its region, as tall as
+  // the number of ready parcels waiting for their cutoff (with the same
+  // smoothing as the piles of the warehouse)
   function sync_dispatch_bins(sim) {
     const pool = pools.dispatch_bins;
     const blend = 1 - Math.exp(-STACK_EASE_RATE * 0.05);
@@ -1140,7 +1163,8 @@ export function build_entity_layer(THREE, scene, layout) {
       ),
     );
     sim.orders.walls.forEach((wall) => {
-      // La luz de estado va en el borde de la bandeja, del lado de la banda principal
+      // The status light goes on the edge of the tray, on the side of the main
+      // belt
       const direction = wall.layout.side === "west" ? 1 : -1;
       wall.slots.forEach((slot) => {
         let key = "disabled";
@@ -1210,7 +1234,7 @@ export function build_entity_layer(THREE, scene, layout) {
         hex = LED_COLORS.stopped;
       }
       if (!belt.led_point) {
-        // Un punto cerca del inicio de la banda donde se vea el LED
+        // A point near the start of the belt where the LED can be seen
         const index = Math.min(
           belt.path.points.length - 1,
           belt.kind === "main" ? belt.path.points.length - 3 : 0,
@@ -1247,7 +1271,8 @@ export function build_entity_layer(THREE, scene, layout) {
       dummy.updateMatrix();
       if (pool.is_full) return;
       pool.mesh.setMatrixAt(pool.count, dummy.matrix);
-      // Con mezcla aditiva, un color más oscuro es más transparente: así el destello se apaga
+      // With additive blending, a darker color is more transparent: this is how
+      // the flash fades out
       pool.mesh.setColorAt(pool.count, fade_colors[Math.round(fade * 10)]);
       pool.entities[pool.count] = null;
       pool.count += 1;
@@ -1261,7 +1286,7 @@ export function build_entity_layer(THREE, scene, layout) {
     cabin.position.set(elevator.x, y + 0.45, elevator.z);
   }
 
-  // Avisos (!) sobre lo que está mal: se recalculan con las alertas
+  // Warnings (!) about what is wrong: they are recomputed with the alerts
   let icon_signature = "";
   let icon_list = [];
   function update_icon_list(sim) {
@@ -1344,7 +1369,7 @@ export function build_entity_layer(THREE, scene, layout) {
     });
   }
 
-  // Los pedidos nuevos aparecen con su carrito
+  // New orders appear with their cart
   function on_events(events, now) {
     events.forEach((event) => {
       if (event.type !== "order_created") return;
@@ -1374,7 +1399,8 @@ export function build_entity_layer(THREE, scene, layout) {
       item.sprite.scale.set(height * 4, height, 1);
       item.sprite.material.opacity = Math.min(1, (CART_SECONDS - age) / 2);
       item.sprite.visible = true;
-      // La línea punteada baja del carrito hacia la entrada de la bodega
+      // The dotted line goes down from the cart toward the entrance of the
+      // warehouse
       const attribute = item.line.geometry.getAttribute("position");
       attribute.setXYZ(0, item.x, y - 0.8, z + 1);
       attribute.setXYZ(1, item.x, 0.6, COMPOUND.z0 - 1);
@@ -1385,8 +1411,10 @@ export function build_entity_layer(THREE, scene, layout) {
     });
   }
 
-  // El único rótulo de la escena sobre una caja: el de la caja que la persona eligió con un clic. Nada de textos sueltos sobre todas
-  // las cajas: se amontonaban y, al cambiar cuál estaba más cerca del centro, saltaban de una a otra y titilaban.
+  // The only label of the scene over a box: that of the box the person picked
+  // with a click. No loose texts over all the boxes: they piled up and, when
+  // which one was closest to the center changed, they jumped from one to
+  // another and flickered.
   function sync_labels(view) {
     const sprite = label_sprites[0];
     label_sprites.forEach((other) => (other.visible = false));
@@ -1403,7 +1431,7 @@ export function build_entity_layer(THREE, scene, layout) {
     sprite.visible = true;
   }
 
-  // ---------- Elemento elegido ----------
+  // ---------- Picked element ----------
   const outline_sizes = {
     box: [0.75, 0.75, 0.75],
     pallet: [1.5, 1.4, 1.3],
@@ -1444,11 +1472,12 @@ export function build_entity_layer(THREE, scene, layout) {
       size = [2.6, 2.6, selected.layout.length + 0.6];
     }
     if (!size || selected.x === undefined) {
-      // Pedidos y bandas no tienen un lugar propio que resaltar
+      // Orders and belts have no place of their own to highlight
       outline.visible = false;
       return;
     }
-    // Lo que no se mueve (muelles, puertas, casillas, el elevador) no guarda posición anterior
+    // What does not move (docks, doors, slots, the elevator) keeps no previous
+    // position
     if (selected.prev_x === undefined || selected.kind === "elevator") {
       static_target.x = static_target.prev_x = selected.x;
       static_target.y = selected.y + (selected.kind === "elevator" ? 0.45 : 0);
@@ -1477,7 +1506,7 @@ export function build_entity_layer(THREE, scene, layout) {
     outline.visible = true;
   }
 
-  // ---------- Piezas para elegir bandas, muelles, puertas, estaciones y muros ----------
+  // ---------- Pieces to pick belts, docks, doors, stations, walls ----------
   function rebuild_proxies(sim) {
     proxy_entities.length = 0;
     proxy_boxes.length = 0;
@@ -1488,7 +1517,8 @@ export function build_entity_layer(THREE, scene, layout) {
     sim.belts.forEach((belt) => {
       const points = belt.path.points;
       for (let index = 0; index < points.length - 1; index += 1) {
-        // Los tramos muy cortos de la espiral se agrupan de a ocho para no llenar de piezas
+        // The very short segments of the spiral are grouped in eights so as not
+        // to fill it with pieces
         if (belt.kind === "main" && index < 64 && index % 8 !== 0) continue;
         const from = points[index];
         const to = points[
@@ -1550,7 +1580,7 @@ export function build_entity_layer(THREE, scene, layout) {
     proxy_mesh.boundingSphere = null;
   }
 
-  // ---------- Elegir con el puntero ----------
+  // ---------- Picking with the pointer ----------
   const pickable = [];
   function pick(raycaster) {
     pickable.length = 0;
@@ -1563,7 +1593,8 @@ export function build_entity_layer(THREE, scene, layout) {
       }
     });
     pickable.push(cabin);
-    // Las piezas invisibles se eligen aparte para que lo visible siempre gane
+    // The invisible pieces are picked separately so that what is visible always
+    // wins
     proxy_mesh.boundingSphere = null;
     proxy_mesh.computeBoundingSphere();
     const hits = raycaster.intersectObjects(pickable, false);
@@ -1591,7 +1622,7 @@ export function build_entity_layer(THREE, scene, layout) {
   return {
     group,
     pools,
-    // Llamar una vez con la simulación recién creada (o reiniciada)
+    // Call once with the simulation just created (or restarted)
     attach(sim) {
       lookup.elevator = sim.storage.elevator;
       rebuild_proxies(sim);

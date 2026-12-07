@@ -1,11 +1,15 @@
-// Recibo: los camiones programados salen a la carretera, esperan en la talanquera, entran, van a un muelle libre o se parquean
-// en orden hasta que se desocupe uno, se acoplan de reversa y descargan las cajas por el riel hasta un pallet de descarga que una
-// montacarga lleva a la bodega de stock. De ahí, cada caja pasa a un pallet de su SKU, que va a la reserva; la reserva surte al
-// activo (ver sim_storage.js). Es el único lugar donde entran cajas nuevas a la bodega.
+// Receiving: the scheduled trucks go out onto the road, wait at the barrier,
+// enter, go to a free dock or park in order until one frees up, back in and
+// unload the boxes along the rail onto an unloading pallet that a forklift
+// takes to the stock warehouse. From there, each box goes onto a pallet of its
+// SKU, which goes to the reserve; the reserve supplies the active area (see
+// sim_storage.js). It is the only place where new boxes enter the warehouse.
 //
-// Quién pasa primero a un muelle libre: los camiones de la categoría con mayor prioridad y, entre iguales, el que llegó antes.
-// A un camión con restricción solo se le da el muelle que pidió y solo desde la franja que pidió; mientras tanto espera
-// parqueado y no estorba a los demás.
+// Who goes first to a free dock: the trucks of the category with the highest
+// priority and, among equals, the one that arrived first. A truck with a
+// restriction is only given the dock it asked for and only from the time slot
+// it asked for; meanwhile it waits parked and does not get in the way of the
+// others.
 
 import { PALLET_FLUSH_SECONDS, RAIL_SPEED } from "./config.js";
 import { CATEGORIES, SKUS } from "./catalog.js";
@@ -26,18 +30,22 @@ const TURN_SECONDS = 2.5;
 const ROAD_SPEED = 9;
 const GATE_CROSSING_SPEED = 3.5;
 const YARD_SPEED = 5;
-// Lo que se aleja un camión de la talanquera antes de soltarla, para que la barrera baje detrás de él
+// How far a truck moves away from the barrier before releasing it, so that the
+// barrier drops behind it
 const GATE_CLEARANCE = 9;
-// Distancia entre los centros de dos camiones que esperan en fila en la carretera: el largo de un camión más un hueco
+// Distance between the centers of two trucks waiting in a line on the road: the
+// length of a truck plus a gap
 const ROAD_QUEUE_SPACING = 13;
 const ROAD_RETRY_SECONDS = 3;
-// El reparto acumula como mucho este crédito (cajas) y revisa hasta tantas cajas por paso
+// The distribution accumulates at most this much credit (boxes) and checks up
+// to this many boxes per step
 const MAX_RELEASE_CREDIT = 3;
 const RELEASE_SCAN_LIMIT = 80;
-// El pallet de descarga de un muelle: cajas que lleva y segundos sin recibir cajas antes de salir incompleto
+// The unloading pallet of a dock: boxes it carries and seconds without
+// receiving boxes before it leaves incomplete
 const DOCK_PALLET_SIZE = 24;
 const DOCK_PALLET_FLUSH_SECONDS = 40;
-// Las coordenadas de los carriles de dentro del predio, ver PARKING en layout.js
+// The coordinates of the lanes inside the site, see PARKING in layout.js
 const INNER_IN_LANE_Z = GATES.west.in_lane_z;
 const INNER_OUT_LANE_Z = GATES.west.out_lane_z;
 
@@ -63,20 +71,24 @@ export class ReceivingSystem {
       kind: "parking_bay",
     }));
     this.trucks = [];
-    // Camiones que ya entraron al predio y todavía no tienen muelle: parqueados o yendo a su plaza
+    // Trucks that already entered the site and do not have a dock yet: parked
+    // or going to their space
     this.waiting = [];
     this.forming_pallets = [];
     this.pallet_spots = PALLET_SPOTS.map(() => null);
     this.schedule = new TruckSchedule(sim);
-    // La bodega de stock: todo lo que baja de los camiones entra aquí (en orden de llegada) y de aquí se reparte a pallets. Así la
-    // descarga no espera a que haya un pallet libre.
+    // The stock warehouse: everything that comes down from the trucks enters
+    // here (in order of arrival) and from here it is distributed to pallets.
+    // This way the unloading does not wait for a free pallet.
     this.staging = [];
     this.stacks = SKUS.map((sku) =>
       new StockStack(sku.id, staging_slot(sku.id))
     );
-    // Cuánto reparto "acumulado" hay: se gasta de a una caja
+    // How much "accumulated" distribution there is: it is spent one box at a
+    // time
     this.release_credit = 0;
-    // Cajas que ya bajaron del camión y todavía no llegan a la bodega: en los rieles, en pallets de descarga o en camino
+    // Boxes that already came down from the truck and have not reached the
+    // warehouse yet: on the rails, on unloading pallets or on the way
     this.inbound_boxes = 0;
   }
 
@@ -88,17 +100,19 @@ export class ReceivingSystem {
     return this.stacks[sku_id].boxes;
   }
 
-  // ---------- Del borde de la pantalla a la talanquera ----------
+  // ---------- From the edge of the screen to the barrier ----------
   on_truck_spawn(entry, now) {
     const { sim } = this;
-    // Con las llegadas detenidas el camión no sale: la entrada queda como terminada sin haber llegado (al reanudar no llegan de golpe)
+    // With arrivals stopped the truck does not leave: the entry is left as
+    // finished without having arrived (when resumed they do not arrive all at
+    // once)
     if (sim.yard.arrivals_blocked) {
       entry.skipped = true;
       entry.finished = true;
       return;
     }
-    // Si la fila de la carretera ya llega hasta el borde de la pantalla, el camión espera unos segundos afuera para no aparecer
-    // encima del último
+    // If the line on the road already reaches the edge of the screen, the truck
+    // waits a few seconds outside so as not to appear on top of the last one
     if (
       this.trucks.some((truck) =>
         truck.on_road && truck.x < -ROAD_SPAWN_X + ROAD_QUEUE_SPACING + 2
@@ -137,7 +151,8 @@ export class ReceivingSystem {
         points: [{ x: lane.stop_x, z: lane.z }],
         speed: ROAD_SPEED,
       },
-      // Antes de pedir la talanquera hay que saber que adentro hay a dónde ir: un muelle libre o una plaza del parqueadero
+      // Before asking for the barrier it must be known that there is somewhere
+      // to go inside: a free dock or a parking space
       {
         do: "until",
         test: () => {
@@ -177,12 +192,13 @@ export class ReceivingSystem {
     truck.needs_route = true;
   }
 
-  // ---------- Muelles y parqueadero ----------
+  // ---------- Docks and parking ----------
   free_bay() {
     return this.bays.find((bay) => bay.truck === null) || null;
   }
 
-  // El primer muelle (por número) que este camión puede usar ahora: habilitado, libre y dentro de su restricción
+  // The first dock (by number) this truck can use now: enabled, free and within
+  // its restriction
   find_dock_for(truck, now) {
     return this.docks.find((dock) =>
       dock.enabled && !dock.truck &&
@@ -190,35 +206,40 @@ export class ReceivingSystem {
     ) || null;
   }
 
-  // Mayor prioridad de su mercancía primero; entre iguales, el que llegó antes
+  // Higher priority of its merchandise first; among equals, the one that
+  // arrived first
   rank(first, second) {
     return entry_priority(second.entry) - entry_priority(first.entry) ||
       first.entry.arrival_time - second.entry.arrival_time ||
       first.id - second.id;
   }
 
-  // Los camiones que vienen por la carretera hacia la talanquera hacen fila: cada uno se queda detrás del que va delante
+  // The trucks coming along the road toward the barrier form a line: each one
+  // stays behind the one ahead of it
   queue_road_trucks() {
     const road = this.trucks.filter((truck) => truck.on_road).sort((
       first,
       second,
     ) => second.x - first.x);
     road.forEach((truck, index) => {
-      // El camino arranca en el borde de la pantalla y es recto, así que la distancia recorrida es x + ROAD_SPAWN_X
+      // The path starts at the edge of the screen and is straight, so the
+      // distance covered is x + ROAD_SPAWN_X
       truck.s_limit = index === 0
         ? null
         : road[index - 1].x - ROAD_QUEUE_SPACING + ROAD_SPAWN_X;
     });
   }
 
-  // A la talanquera de salida llega un camión a la vez; los demás esperan en su muelle con la puerta abierta
+  // One truck at a time reaches the exit barrier; the others wait at their dock
+  // with the door open
   exit_is_free() {
     return !this.trucks.some((truck) =>
       truck.machine.state === "LEAVING_EMPTY" && !truck.exit_claimed
     );
   }
 
-  // Cada paso: a los camiones que esperan se les da el muelle que les toque y a los que no, una plaza
+  // Each step: the waiting trucks are given the dock that falls to them and, if
+  // none, a space
   route_waiting_trucks(now) {
     const candidates = this.waiting.filter((truck) =>
       truck.needs_route || truck.machine.state === "QUEUED"
@@ -263,7 +284,8 @@ export class ReceivingSystem {
     const bay = truck.bay;
     let to_lane;
     if (bay) {
-      // Sale de su plaza en reversa hasta el pasillo y ahí gira hacia donde va
+      // It leaves its space in reverse to the aisle and there it turns toward
+      // where it goes
       const next_z = INNER_IN_LANE_Z;
       steps.push(
         {
@@ -312,7 +334,8 @@ export class ReceivingSystem {
     truck.start_script(steps);
   }
 
-  // Un camión vacío se va: cierra la puerta, sale por el carril de salida, pasa la talanquera y se pierde por la carretera
+  // An empty truck leaves: it closes the door, goes out through the exit lane,
+  // passes the barrier and disappears along the road
   start_leaving(truck, now) {
     const { sim } = this;
     const dock = truck.dock;
@@ -374,13 +397,15 @@ export class ReceivingSystem {
     ]);
   }
 
-  // ---------- Descarga y bodega de recibo ----------
+  // ---------- Unloading and receiving warehouse ----------
   staging_capacity() {
     return this.sim.config.get("staging_capacity");
   }
 
-  // Una caja llega al final del riel y se acomoda en el pallet de descarga de su muelle que se esté llenando. Si ese ya está lleno y
-  // todavía no se lo lleva una montacarga, empieza el segundo; si los dos esperan, la caja espera en el riel.
+  // A box reaches the end of the rail and is placed on the unloading pallet of
+  // its dock that is being filled. If that one is full and a forklift has not
+  // taken it yet, the second one starts; if both are waiting, the box waits on
+  // the rail.
   on_rail_end(dock, box, now) {
     const { sim } = this;
     let pallet = dock.pallets.find((candidate) =>
@@ -417,7 +442,7 @@ export class ReceivingSystem {
     return true;
   }
 
-  // Los pallets de descarga listos que todavía no tiene una montacarga (los más viejos primero)
+  // The ready unloading pallets that no forklift has yet (the oldest first)
   ready_dock_pallets() {
     return this.docks
       .flatMap((dock) => dock.pallets)
@@ -425,7 +450,8 @@ export class ReceivingSystem {
       .sort((first, second) => first.id - second.id);
   }
 
-  // Una montacarga levantó el pallet de descarga: su puesto en el muelle queda libre para el siguiente
+  // A forklift lifted the unloading pallet: its spot at the dock is free for
+  // the next one
   release_dock_pallet(pallet) {
     const dock = this.docks[pallet.dock_index];
     if (dock) {
@@ -433,7 +459,8 @@ export class ReceivingSystem {
     }
   }
 
-  // La montacarga llegó al andén de la bodega: las cajas del pallet pasan a su pila
+  // The forklift reached the platform of the warehouse: the boxes of the pallet
+  // go to their pile
   deliver_dock_pallet(pallet, now) {
     const { sim } = this;
     pallet.boxes.forEach((box) => {
@@ -451,7 +478,8 @@ export class ReceivingSystem {
     sim.pallets = sim.pallets.filter((candidate) => candidate !== pallet);
   }
 
-  // Los pallets de descarga que llevan un rato sin recibir cajas salen aunque no estén llenos
+  // The unloading pallets that have been a while without receiving boxes leave
+  // even if they are not full
   flush_dock_pallets(now) {
     this.docks.forEach((dock) => {
       dock.pallets.forEach((pallet) => {
@@ -463,8 +491,9 @@ export class ReceivingSystem {
     });
   }
 
-  // Reparto: de la bodega de stock salen cajas hacia pallets de la reserva al ritmo configurado. Si a una caja no le toca todavía
-  // lugar (sin puesto de pallet), se pasa a la siguiente.
+  // Distribution: boxes leave the stock warehouse toward reserve pallets at the
+  // configured rate. If a box has no place yet (no pallet spot), it moves on to
+  // the next one.
   release_staging(now, dt) {
     const rate = this.sim.config.get("staging_release_per_minute") / 60;
     this.release_credit = Math.min(
@@ -500,7 +529,8 @@ export class ReceivingSystem {
     );
     if (!pallet) {
       const spot = this.pallet_spots.findIndex((occupant) => occupant === null);
-      // Sin lugar para formar otro pallet: la caja espera en la mesa hasta que un montacarga se lleve alguno que ya esté listo
+      // No room to form another pallet: the box waits on the table until a
+      // forklift takes away one that is ready
       if (spot < 0) return false;
       pallet = new Pallet(
         sim.next_id("pallet"),
@@ -529,7 +559,7 @@ export class ReceivingSystem {
     );
   }
 
-  // ---------- Un paso ----------
+  // ---------- One step ----------
   step(now, dt) {
     const { sim } = this;
     this.schedule.update(now);
@@ -545,7 +575,7 @@ export class ReceivingSystem {
     this.docks.forEach((dock) => {
       const truck = dock.truck;
       if (truck) {
-        // La puerta trasera se abre y se cierra poco a poco
+        // The rear door opens and closes gradually
         const target = truck.door_target || 0;
         truck.door_open = Math.min(
           1,
@@ -564,7 +594,7 @@ export class ReceivingSystem {
 
     this.release_staging(now, dt);
 
-    // Lo incompleto que lleva mucho esperando sale igual
+    // What is incomplete and has waited a long time leaves anyway
     this.forming_pallets
       .filter((pallet) =>
         now - pallet.last_added_at >= PALLET_FLUSH_SECONDS &&
@@ -574,11 +604,14 @@ export class ReceivingSystem {
     this.flush_dock_pallets(now);
   }
 
-  // El camión suelta cajas al riel mientras haya lugar en el riel y en la bodega de recibo (contando lo que ya bajó y va en camino a ella)
+  // The truck drops boxes onto the rail while there is room on the rail and in
+  // the receiving warehouse (counting what already came down and is on its way
+  // to it)
   unload(dock, truck, now) {
     if (truck.door_open < 1) return;
-    // Las cajas miden distinto: el espacio que se pide es el de la caja que sigue, no uno fijo, o el riel podría rechazarla
-    // después de haberla anotado como recibida
+    // The boxes have different sizes: the space asked for is that of the next
+    // box, not a fixed one, or the rail could reject it after having noted it
+    // as received
     const next_box = truck.cargo[0];
     if (
       this.staging.length + this.inbound_boxes < this.staging_capacity() &&
@@ -597,7 +630,7 @@ export class ReceivingSystem {
     }
   }
 
-  // Los pallets cerrados que todavía no tiene un montacarga (los más viejos primero)
+  // The closed pallets that no forklift has yet (the oldest first)
   ready_pallets() {
     return this.pallet_spots.filter((pallet) =>
       pallet && pallet.machine.state === "READY" && !pallet.claimed

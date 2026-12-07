@@ -1,12 +1,17 @@
-// El catálogo de la bodega: las categorías de mercancía, los productos (SKU) con su tono, el tamaño de su caja, las unidades que lleva
-// cada caja y su prioridad, su precio de compra al proveedor y su precio de venta al cliente (en pesos colombianos por unidad), y las
-// regiones de Colombia de donde llegan los camiones. Son datos que usan la simulación, el dibujo y la interfaz.
+// The catalog of the warehouse: the merchandise categories, the products (SKUs)
+// with their color, the size of their box, the units each box holds and their
+// priority, their purchase price from the supplier and their sale price to the
+// customer (in Colombian pesos per unit), and the regions of Colombia the
+// trucks arrive from. This is data used by the simulation, the drawing and the
+// interface.
 //
-// De fábrica hay 5 categorías y 20 productos (cuatro por categoría), pero la persona puede crear categorías y productos nuevos desde
-// la sección Mercancía. Esos cambios se guardan en el navegador y valen al reiniciar: al cargar la página, este módulo lee lo
-// guardado y llena `CATEGORIES` y `SKUS` (los mismos arreglos, por eso todos los demás módulos los ven al día). El SKU `n` es el
-// producto número `n` de la lista; los productos de fábrica quedan en el mismo orden de siempre (el SKU `n` es el producto
-// `floor(n / 5)` de la categoría `n mod 5`).
+// By default there are 5 categories and 20 products (four per category), but
+// the person can create new categories and products from the Merchandise
+// section. Those changes are saved in the browser and take effect on restart:
+// when the page loads, this module reads what was saved and fills `CATEGORIES`
+// and `SKUS` (the same arrays, which is why every other module sees them up to
+// date). SKU `n` is product number `n` of the list; the factory products stay
+// in the usual order (SKU `n` is product `floor(n / 5)` of category `n mod 5`).
 
 import { load_settings } from "./settings.js";
 
@@ -15,32 +20,39 @@ export const CD_CITY = "Bogotá";
 export const MAX_PRODUCTS = 60;
 export const MAX_CATEGORIES = 20;
 export const MAX_NAME_LENGTH = 40;
-// El precio más alto que se acepta por unidad (COP) y el recargo que se pone si un precio guardado no sirve
+// The highest price accepted per unit (COP) and the markup applied if a saved
+// price is not valid
 export const MAX_PRICE = 100000000;
-// El IVA general de Colombia: el precio de venta es el que paga el cliente (con IVA) y el costo de compra es sin IVA
+// The general VAT of Colombia: the sale price is what the customer pays (with
+// VAT) and the purchase cost is without VAT
 export const VAT_RATE = 0.19;
 const FALLBACK_COST = 10000;
 const FALLBACK_MARKUP = 1.25;
 
-// Cuánto pesa cada nivel de prioridad: al sortear qué trae cada camión y al decidir quién pasa primero a un muelle libre
+// How much each priority level weighs: when drawing what each truck brings and
+// when deciding who goes first to a free dock
 export const PRIORITY_LEVELS = [
   { value: 1, label: "Normal" },
   { value: 3, label: "Alta" },
   { value: 5, label: "Máxima" },
 ];
 
-// Tamaños de caja que se ofrecen al crear un producto (largo, alto, fondo en metros)
+// Box sizes offered when creating a product (length, height, depth in meters)
 export const BOX_SIZES = [
   { key: "small", label: "Pequeña", size: [0.34, 0.22, 0.34] },
   { key: "medium", label: "Mediana", size: [0.5, 0.3, 0.4] },
   { key: "large", label: "Grande", size: [0.6, 0.4, 0.5] },
 ];
 
-// Los productos de fábrica, por categoría: nombre, clave, tono, unidades por caja, tamaño de la caja y precios en pesos colombianos por
-// unidad. Son productos reales que se venden en Colombia (marca y presentación). El precio de venta (`price`, con IVA) es el que se vio en
-// Falabella.com.co, Studio F y Arturo Calle el 12 de octubre de 2026; el de compra al proveedor (`cost`, sin IVA) y las unidades por caja
-// son estimados: no hay precios mayoristas públicos, así que se derivaron con márgenes brutos típicos de cada categoría
-// (juguetes 30–45 %, ropa 42–60 %, celulares y tablets 10–12 %, accesorios 28–30 %). Ver docs/01-plan-de-trabajo.md, sección 29.
+// The factory products, by category: name, key, color, units per box, box size
+// and prices in Colombian pesos per unit. They are real products sold in
+// Colombia (brand and presentation). The sale price (`price`, with VAT) is the
+// one seen at Falabella.com.co, Studio F and Arturo Calle on October 12, 2026;
+// the purchase price from the supplier (`cost`, without VAT) and the units per
+// box are estimates: there are no public wholesale prices, so they were derived
+// with typical gross margins for each category (toys 30–45 %, clothing 42–60 %,
+// phones and tablets 10–12 %, accessories 28–30 %). See
+// docs/01-plan-de-trabajo.md, section 29.
 const DEFAULT_CATEGORIES = [
   { key: "toys", name: "Juguetes", color: "#f97316" },
   { key: "women_clothes", name: "Ropa de mujer", color: "#ec4899" },
@@ -242,7 +254,8 @@ const DEFAULT_PRODUCTS_BY_CATEGORY = [
   ],
 ];
 
-// El catálogo de fábrica: los productos en el orden de siempre (el SKU n es el producto floor(n / 5) de la categoría n mod 5)
+// The factory catalog: the products in the usual order (SKU n is product
+// floor(n / 5) of category n mod 5)
 export function default_catalog() {
   const categories = DEFAULT_CATEGORIES.map((category) => ({ ...category }));
   const products = [];
@@ -283,7 +296,8 @@ function valid_money(value) {
   return Number.isInteger(value) && value >= 1 && value <= MAX_PRICE;
 }
 
-// Los precios de fábrica de un producto por su clave (para completar un catálogo guardado antes de que hubiera precios)
+// The factory prices of a product by its key (to complete a catalog saved
+// before there were prices)
 function default_prices(key) {
   const found = DEFAULT_PRODUCTS_BY_CATEGORY.flat().find((product) =>
     product.key === key
@@ -300,8 +314,10 @@ function valid_size(size) {
     );
 }
 
-// Revisa un catálogo (por ejemplo el que estaba guardado) y devuelve uno bien formado, o null si no sirve. Lo que no se reconoce
-// se descarta: un producto con datos malos se quita y una categoría sin nombre bueno se descarta con sus productos.
+// Checks a catalog (for example the one that was saved) and returns a
+// well-formed one, or null if it is not usable. Anything not recognized is
+// discarded: a product with bad data is removed and a category without a good
+// name is discarded along with its products.
 export function normalize_catalog(data) {
   if (
     !data || typeof data !== "object" || !Array.isArray(data.categories) ||
@@ -341,7 +357,9 @@ export function normalize_catalog(data) {
       )
       ? product.priority
       : 1;
-    // Los precios: si faltan o no sirven se usan los de fábrica del producto (o uno genérico), y el de venta siempre es mayor al de compra
+    // The prices: if they are missing or invalid, the factory ones of the
+    // product (or a generic one) are used, and the sale price is always higher
+    // than the purchase price
     const fallback = default_prices(product.key);
     let cost = valid_money(product.cost)
       ? product.cost
@@ -377,7 +395,8 @@ export function normalize_catalog(data) {
   return { categories, products };
 }
 
-// Los arreglos que todo el programa lee. Se llenan en el lugar (no se reemplazan) para que quien los importó los vea al día.
+// The arrays the whole program reads. They are filled in place (not replaced)
+// so that whoever imported them sees them up to date.
 export const CATEGORIES = [];
 export const SKUS = [];
 
@@ -405,7 +424,7 @@ export function apply_catalog(data) {
   });
 }
 
-// El catálogo actual en el formato que se guarda
+// The current catalog in the format that is saved
 export function catalog_to_json() {
   return {
     categories: CATEGORIES.map((category) => ({ ...category })),
@@ -442,16 +461,18 @@ export function sku_category(sku_id) {
   return CATEGORIES[SKUS[sku_id].category_index];
 }
 
-// Los productos de una categoría
+// The products of a category
 export function category_sku_ids(category_index) {
   return SKUS.filter((sku) => sku.category_index === category_index).map((
     sku,
   ) => sku.id);
 }
 
-// Las regiones naturales de Colombia a las que se llega por carretera (sin la insular ni las ciudades sin vía), con sus ciudades,
-// los kilómetros aproximados por carretera desde el centro de distribución (Bogotá) y un peso: cuánto más piden las ciudades grandes.
-// De aquí salen los orígenes de los camiones de recibo y los destinos de los pedidos.
+// The natural regions of Colombia that can be reached by road (without the
+// island region or cities without a road), with their cities, the approximate
+// kilometers by road from the distribution center (Bogotá) and a weight: how
+// much more the big cities order. The origins of the receiving trucks and the
+// destinations of the orders come from here.
 export const REGIONS = [
   {
     key: "caribe",
@@ -511,7 +532,8 @@ export const REGIONS = [
   },
 ];
 
-// Los destinos posibles de un pedido: todas las ciudades de arriba, en un solo arreglo
+// The possible destinations of an order: all the cities above, in a single
+// array
 export const DESTINATIONS = REGIONS.flatMap((region, region_index) =>
   region.cities.map(([city, kilometers, weight], city_index) => ({
     index: 0,
@@ -531,7 +553,7 @@ export const DESTINATION_WEIGHT_TOTAL = DESTINATIONS.reduce(
   0,
 );
 
-// Una ruta de región: de dónde viene (o a dónde va) un camión
+// A region route: where a truck comes from (or goes to)
 export function make_route(region_index, city_index, inbound) {
   const region = REGIONS[region_index];
   const [city, kilometers] = region.cities[city_index];

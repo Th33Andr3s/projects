@@ -1,42 +1,51 @@
-// Toda constante operativa de la simulación vive aquí. Hay dos clases:
-// - Las constantes fijas (paso de simulación, escala de tiempo, SKU, pisos): se exportan sueltas.
-// - Los parámetros con slider (PARAMETERS): tienen valor por defecto, rango y paso, y los guarda la clase Config, que avisa a
-//   quien escuche cuando uno cambia. Los cambios se aplican sin reiniciar.
+// Every operating constant of the simulation lives here. There are two kinds:
+// - The fixed constants (simulation step, time scale, SKUs, floors): exported
+//   one by one.
+// - The parameters with a slider (PARAMETERS): they have a default value, a
+//   range and a step, and the Config class stores them and notifies whoever
+//   listens when one changes. Changes apply without restarting.
 
-// ---- Constantes fijas ----
-// Cada paso de la simulación avanza este tiempo simulado
+// ---- Fixed constants ----
+// Each step of the simulation advances this much simulated time
 export const SIM_STEP_SECONDS = 0.25;
-// A 1× pasan tantos segundos simulados por segundo real
+// At 1x this many simulated seconds pass per real second
 export const BASE_TIME_SCALE = 4;
-// A 100× un día entero (24 h simuladas) pasa en unos 3 minutos y medio reales
+// At 100x a whole day (24 simulated hours) passes in about 3.5 real minutes
 export const SPEED_FACTORS = [1, 2, 5, 10, 25, 50, 100];
-// Tope de pasos por cuadro: evita congelar la página si el equipo no da abasto a 10×
+// Cap on steps per frame: it avoids freezing the page if the machine cannot
+// keep up at 10x
 export const MAX_STEPS_PER_FRAME = 80;
-// El reloj simulado arranca a esta hora
+// The simulated clock starts at this hour
 export const SIM_START_HOUR = 6;
-// El primer camión del primer día llega a la barrera a estos segundos simulados, para no esperar horas a que pase algo
+// The first truck of the first day reaches the barrier at this many simulated
+// seconds, so as not to wait hours for something to happen
 export const FIRST_TRUCK_SECONDS = 40;
-// Muelles de recepción (los habilita o bloquea la persona desde el panel del patio)
+// Receiving docks (the person enables or blocks them from the yard panel)
 export const DOCK_COUNT = 10;
 
-// Pisos del multinivel activo. Qué producto va en cada piso y en qué proporción lo decide la distribución del activo (active_layout.js)
+// Floors of the active multilevel. Which product goes on each floor and in what
+// proportion is decided by the layout of the active area (active_layout.js)
 export const FLOOR_COUNT = 8;
-// Un pallet incompleto sale igual si pasan estos segundos sin llegar más cajas de su SKU (con 20 SKU, cada camión trae pocas de cada uno)
+// An incomplete pallet leaves anyway if this many seconds pass without more
+// boxes of its SKU arriving (with 20 SKUs, each truck brings few of each)
 export const PALLET_FLUSH_SECONDS = 600;
-// Duración del pico de pedidos y cuánto multiplica la tasa
+// Duration of the order spike and how much it multiplies the rate
 export const ORDER_SPIKE_SECONDS = 120;
 export const ORDER_SPIKE_FACTOR = 5;
-// Si una caja espera casilla de muro y no se libera ninguna en este tiempo, se avisa del atasco
+// If a box waits for a wall slot and none is freed in this time, the jam is
+// reported
 export const WALL_JAM_SECONDS = 120;
 
-// Una cubeta de entrada, al desarmar un pallet junto al elevador, lleva hasta estas cajas
+// An inbound tote, when a pallet is taken apart next to the elevator, holds up
+// to this many boxes
 export const TOTE_CAPACITY = 10;
-// Velocidad de los rieles de descarga (m/s); las demás bandas siguen el slider
+// Speed of the unloading rails (m/s); the other belts follow the slider
 export const RAIL_SPEED = 0.8;
 
-// ---- Parámetros con slider ----
-// group: en qué sección del panel va. unit: lo que se muestra junto al valor. input: "number" pide el valor en un campo abierto (sin
-// slider) cuando no tiene un tope natural; hint es el texto de ayuda de ese campo.
+// ---- Parameters with a slider ----
+// group: which panel section it goes in. unit: what is shown next to the value.
+// input: "number" asks for the value in an open field (no slider) when there is
+// no natural cap; hint is the help text of that field.
 export const PARAMETER_GROUPS = [
   { key: "receiving", label: "Recibo" },
   { key: "reserve", label: "Reserva y reabasto" },
@@ -307,7 +316,7 @@ const PARAMETER_BY_KEY = new Map(
   PARAMETERS.map((parameter) => [parameter.key, parameter]),
 );
 
-// Cuántos decimales tiene un paso (0,5 → 1; 10 → 0)
+// How many decimals a step has (0.5 -> 1; 10 -> 0)
 function step_decimals(step) {
   const text = String(step);
   return text.includes(".") ? text.split(".")[1].length : 0;
@@ -334,7 +343,8 @@ export class Config {
     return this.values[key];
   }
 
-  // Cambia un parámetro (se ajusta al rango y al paso) y avisa. Devuelve el valor que quedó.
+  // Changes a parameter (adjusted to the range and the step) and notifies.
+  // Returns the value that was set.
   set(key, value) {
     const parameter = PARAMETER_BY_KEY.get(key);
     if (!parameter) return undefined;
@@ -352,7 +362,8 @@ export class Config {
     );
   }
 
-  // Cada vez que cambia un parámetro se llama a `listener(clave, valor)`. Devuelve la función que deja de escuchar.
+  // Every time a parameter changes, `listener(key, value)` is called. Returns
+  // the function that stops listening.
   subscribe(listener) {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
@@ -362,7 +373,8 @@ export class Config {
     return { ...this.values };
   }
 
-  // Carga valores guardados; lo que no se reconoce o no es un número se ignora
+  // Loads saved values; whatever is not recognized or is not a number is
+  // ignored
   load(saved) {
     if (!saved || typeof saved !== "object") return;
     PARAMETERS.forEach((parameter) => {

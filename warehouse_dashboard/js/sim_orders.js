@@ -1,9 +1,12 @@
-// Pedidos: se crean con una tasa al azar, cada línea la recoge un operario del piso de su SKU y la pone en la banda de ese piso;
-// las bandas de piso bajan por la espiral hasta la banda principal, que pasa por los muros de consolidación. Aquí también vive
-// la acción de la persona administradora de cancelar un pedido (y reprocesarlo).
+// Orders: they are created at a random rate, each line is picked by an operator
+// of the floor of its SKU and put on the belt of that floor; the floor belts go
+// down the spiral to the main belt, which passes by the consolidation walls.
+// The action of the administrator person to cancel an order (and reprocess it)
+// also lives here.
 //
-// Regla de los muros: la primera caja de un pedido que llega a la zona de muros toma una casilla libre. Si no hay ninguna, la
-// caja se queda en la banda aunque eso atasque a las que vienen detrás; el atasco se avisa pero no se resuelve solo.
+// Rule of the walls: the first box of an order that reaches the wall zone takes
+// a free slot. If there is none, the box stays on the belt even if that jams
+// the ones behind it; the jam is reported but does not resolve by itself.
 
 import { ORDER_SPIKE_FACTOR, WALL_JAM_SECONDS } from "./config.js";
 import { Belt } from "./belts.js";
@@ -15,15 +18,19 @@ import { project_on_path } from "./path_tools.js";
 
 const PICK_SECONDS = 1.5;
 const WALK_SPEED = 1.4;
-// Dónde se paran los operarios de picking junto a la banda: a este lado del eje
+// Where the picking operators stand next to the belt: on this side of the axis
 const PICKER_HOME_OFFSET_Z = 1.3;
-// La posición donde empieza la zona de muros: antes de la primera casilla de la primera fila
+// The position where the wall zone starts: before the first slot of the first
+// row
 const WALL_ZONE_Z = -11.8;
-// Cuántos pedidos esperando se revisan en cada paso para soltarlos a los operarios (los demás esperan su turno)
+// How many waiting orders are checked at each step to release them to the
+// operators (the others wait their turn)
 const RELEASE_SCAN_LIMIT = 150;
 const RELEASE_INTERVAL_SECONDS = 1;
-// Tope de pedidos de clientes esperando turno. Si la demanda supera por mucho la capacidad, la cola crecería sin fin y tras días de
-// simulación la página se volvería lenta; al llegar al tope no entran pedidos nuevos (se cuentan como rechazados y se avisa).
+// Cap on customer orders waiting their turn. If the demand exceeds the capacity
+// by a lot, the queue would grow without end and after days of simulation the
+// page would become slow; at the cap no new orders come in (they are counted as
+// rejected and a warning is shown).
 const PENDING_ORDERS_LIMIT = 5000;
 
 export class OrdersSystem {
@@ -32,13 +39,16 @@ export class OrdersSystem {
     const { layout, paths } = sim;
 
     this.orders = [];
-    // Los pedidos creados que todavía no se sueltan a los operarios (esperan existencias en el activo o un lugar en los muros), en
-    // orden de llegada. Solo cuando se sueltan sus líneas pasan a la cola de los operarios.
+    // The created orders not yet released to the operators (they wait for stock
+    // in the active area or for a place in the walls), in order of arrival.
+    // Only when they are released do their lines move to the operators' queue.
     this.pending = [];
-    // Las líneas de los pedidos soltados que esperan un operario: cada piso toma las de los productos que tiene en sus estantes
+    // The lines of the released orders that wait for an operator: each floor
+    // takes those of the products it has on its shelves
     this.line_queue = [];
-    // Por producto: líneas que no han apartado caja (en pedidos esperando o en la cola), líneas en la cola, y líneas que esperan
-    // existencias en el activo (para pedir el reabasto)
+    // By product: lines that have not reserved a box (in waiting orders or in
+    // the queue), lines in the queue, and lines waiting for stock in the active
+    // area (to request the replenishment)
     this.unpicked_by_sku = Array(SKUS.length).fill(0);
     this.queued_by_sku = Array(SKUS.length).fill(0);
     this.waiting_by_sku = Array(SKUS.length).fill(0);
@@ -47,10 +57,10 @@ export class OrdersSystem {
     this.last_release_at = -Infinity;
     this.pickers = Array.from({ length: ACTIVE.floors }, () => []);
     this.pending_order_event = null;
-    // El e-commerce arranca apagado: sin pedidos de clientes hasta que la persona lo active
+    // E-commerce starts off: no customer orders until the person turns it on
     this.ecommerce_enabled = false;
 
-    // Bandas de piso y banda principal (la espiral va incluida)
+    // Floor belts and main belt (the spiral is included)
     this.main = new Belt(
       "main_belt",
       "main",
@@ -64,7 +74,8 @@ export class OrdersSystem {
         path,
         () => sim.belt_speed(),
       );
-      // La banda de cada piso entra a la principal en el punto de la espiral que queda a su altura
+      // The belt of each floor joins the main one at the point of the spiral
+      // that is at its height
       const entry_index = (ACTIVE.floors - 1 - floor) * 16;
       belt.entry_s = paths.main_chain.cumulative[entry_index];
       belt.on_end = (box, _from, now) => this.merge_into_main(belt, box, now);
@@ -73,7 +84,7 @@ export class OrdersSystem {
     sim.belts.push(this.main, ...this.floor_belts);
     this.merge_start = 0;
 
-    // Muros de consolidación (todos dibujados; los habilitados dependen del slider)
+    // Consolidation walls (all drawn; the enabled ones depend on the slider)
     this.walls = layout.walls.map((layout_wall, index) => {
       const wall = new Wall(index, layout_wall);
       wall.row = Math.floor(index / 2);
@@ -96,13 +107,14 @@ export class OrdersSystem {
         handle: (box) => this.row_gate(box, row),
       });
     });
-    // Cuándo empezó el atasco de muros (la primera caja que espera sin casilla) y si algún cuadro la vio esperando
+    // When the wall jam started (the first box waiting without a slot) and
+    // whether any frame saw it waiting
     this.jam_started_at = null;
     this.jam_box = null;
     this.saw_waiting_box = false;
   }
 
-  // ---------- Creación de pedidos ----------
+  // ---------- Creating orders ----------
   order_rate_per_second() {
     const { config, disruptions } = this.sim;
     return (config.get("orders_per_minute") / 60) *
@@ -121,7 +133,7 @@ export class OrdersSystem {
     };
   }
 
-  // Cuando cambia la tasa (slider o pico de pedidos) se vuelve a sortear el próximo pedido
+  // When the rate changes (slider or order spike) the next order is drawn again
   reschedule(now) {
     if (this.pending_order_event) {
       this.sim.events.cancel(this.pending_order_event.id);
@@ -129,7 +141,8 @@ export class OrdersSystem {
     this.schedule_next_order(now);
   }
 
-  // Enciende o apaga el e-commerce. Apagado no nacen pedidos nuevos; los que ya están en proceso terminan normalmente.
+  // Turns e-commerce on or off. When off no new orders are born; those already
+  // in process finish normally.
   set_ecommerce(enabled, now) {
     if (this.ecommerce_enabled === enabled) return;
     this.ecommerce_enabled = enabled;
@@ -141,21 +154,26 @@ export class OrdersSystem {
     this.schedule_next_order(now);
   }
 
-  // La cola de pedidos esperando llegó al tope: la demanda supera lo que la bodega alcanza a atender
+  // The queue of waiting orders reached the cap: the demand exceeds what the
+  // warehouse can serve
   backlog_full() {
     return this.pending.length >= PENDING_ORDERS_LIMIT;
   }
 
-  // Cuántas cajas de un producto se pueden pedir todavía: las que hay en el activo (sin lo ya apartado), en la reserva y en camino al
-  // activo, menos lo que ya esperan los pedidos que no han apartado caja. Si un pedido pide algo que el activo no tiene pero la
-  // reserva sí, el pedido espera y se pide el reabasto de ese producto.
+  // How many boxes of a product can still be ordered: those in the active area
+  // (without what is already reserved), in the reserve and on the way to the
+  // active area, minus what the orders that have not reserved a box already
+  // wait for. If an order asks for something the active area does not have but
+  // the reserve does, the order waits and the replenishment of that product is
+  // requested.
   orderable_boxes(sku_id) {
     const { storage } = this.sim;
     return storage.available(sku_id) + storage.reserve_boxes(sku_id) +
       storage.inbound[sku_id] - this.unpicked_by_sku[sku_id];
   }
 
-  // Saca un pedido de la lista cambiándolo de lugar con el último (recorrer la lista en cada pedido que sale no aguanta con miles)
+  // Removes an order from the list by swapping it with the last one (walking
+  // the list for each order that leaves does not hold up with thousands)
   remove_order(order) {
     const last = this.orders.pop();
     if (last !== order) {
@@ -164,7 +182,7 @@ export class OrdersSystem {
     }
   }
 
-  // Cuántos lugares de muro hay en servicio
+  // How many wall places are in service
   wall_slot_total() {
     return this.walls.reduce(
       (
@@ -177,8 +195,9 @@ export class OrdersSystem {
     );
   }
 
-  // Cuántos pedidos ya soltados siguen ocupando o van a ocupar una casilla de muro: los que están en picking, en consolidación o
-  // completos con casilla. Se lleva una lista aparte de los soltados (son pocos) y se limpia aquí.
+  // How many already released orders still occupy or are going to occupy a wall
+  // slot: those in picking, in consolidation or complete with a slot. A
+  // separate list of the released ones is kept (they are few) and cleaned here.
   released_count() {
     this.released_orders = this.released_orders.filter((order) => {
       const state = order.machine.state;
@@ -188,16 +207,21 @@ export class OrdersSystem {
     return this.released_orders.length;
   }
 
-  // Suelta a los operarios los pedidos que ya se pueden atender: todos sus productos están en el activo (sin contar lo que ya esperan
-  // las líneas de pedidos soltados) y queda un lugar en los muros para ellos. Un pedido que espera un producto que el activo no tiene
-  // no ocupa casilla con sus primeras cajas, y nunca hay más pedidos empezados que lugares en los muros: así los muros no se llenan de
-  // pedidos incompletos y la banda no se atasca por mucho que se pida. Aquí también se cuentan las líneas que esperan existencias.
+  // Releases to the operators the orders that can already be served: all their
+  // products are in the active area (not counting what the lines of released
+  // orders already wait for) and there is a place in the walls for them. An
+  // order that waits for a product the active area does not have does not take
+  // a slot with its first boxes, and there are never more started orders than
+  // places in the walls: this way the walls do not fill with incomplete orders
+  // and the belt does not jam however much is ordered. The lines waiting for
+  // stock are also counted here.
   release_orders(now) {
     if (this.pending.length === 0) {
       this.waiting_by_sku.fill(0);
       return;
     }
-    // Revisar los pedidos que esperan una vez por segundo simulado basta (y evita recorrerlos en cada paso)
+    // Checking the waiting orders once per simulated second is enough (and
+    // avoids walking them at every step)
     if (now - this.last_release_at < RELEASE_INTERVAL_SECONDS) return;
     this.last_release_at = now;
     this.waiting_by_sku.fill(0);
@@ -226,7 +250,8 @@ export class OrdersSystem {
         }
       });
       if (!in_stock) {
-        // Las líneas que no tienen existencias en el activo esperan (y de ahí se pide el reabasto)
+        // The lines with no stock in the active area wait (and the
+        // replenishment is requested from there)
         order.lines.forEach((line) => {
           if (
             storage.available(line.sku_id) - this.queued_by_sku[line.sku_id] >=
@@ -254,8 +279,10 @@ export class OrdersSystem {
     this.pending = kept;
   }
 
-  // Crea un pedido. Si no se dan los productos, el cliente quiere unos al azar (de los que tienen lugar en el activo): el coordinador
-  // de recibo anota que se pidieron, y el pedido lleva solo los que el activo tiene; si no tiene ninguno, no se crea nada.
+  // Creates an order. If the products are not given, the customer wants some at
+  // random (among those that have a place in the active area): the receiving
+  // coordinator notes that they were requested, and the order carries only
+  // those the active area has; if it has none, nothing is created.
   create_order(now, sku_ids, replaces = null) {
     const { sim } = this;
     let skus = sku_ids;
@@ -266,7 +293,8 @@ export class OrdersSystem {
       }
       const wanted = [];
       for (let sku = 0; sku < SKUS.length; sku += 1) {
-        // Un producto sin lugar en el activo no se puede recoger, así que no se pide
+        // A product with no place in the active area cannot be picked, so it is
+        // not ordered
         if (sim.storage.sku_capacity(sku) > 0) wanted.push(sku);
       }
       if (wanted.length === 0) return null;
@@ -295,8 +323,9 @@ export class OrdersSystem {
     return order;
   }
 
-  // ---------- Destino y corte ----------
-  // Una ciudad de Colombia con acceso por carretera, al azar y con más peso para las ciudades grandes
+  // ---------- Destination and cutoff ----------
+  // A city of Colombia with road access, at random and with more weight for the
+  // big cities
   pick_destination() {
     let pick = this.sim.rng_order_destinations.float(
       0,
@@ -314,19 +343,22 @@ export class OrdersSystem {
     order.cutoff_text = this.sim.format_time(time);
   }
 
-  // El corte que le toca a un pedido que cae ahora: el primero a más de 60 minutos
+  // The cutoff an order falling now gets: the first one more than 60 minutes
+  // away
   assign_cutoff(order, now) {
     order.promised_cutoff = assigned_cutoff(now, this.sim.yard.cutoffs);
     this.set_cutoff(order, order.promised_cutoff);
   }
 
-  // Un pedido que no estaba listo a su hora de corte pierde el corte: es un envío tardío y sale en el siguiente
+  // An order that was not ready at its cutoff time loses the cutoff: it is a
+  // late shipment and leaves in the next one
   mark_late(order, now) {
     order.late = true;
     this.set_cutoff(order, next_cutoff_after(now, this.sim.yard.cutoffs, 0));
   }
 
-  // La persona cambió las horas de corte: los pedidos sin enviar toman el corte que les toca con las horas nuevas
+  // The person changed the cutoff hours: the orders not yet shipped take the
+  // cutoff they get with the new hours
   reassign_cutoffs(now) {
     const { cutoffs } = this.sim.yard;
     this.orders.forEach((order) => {
@@ -340,22 +372,24 @@ export class OrdersSystem {
     });
   }
 
-  // ---------- Stock y líneas ----------
+  // ---------- Stock and lines ----------
   waiting_lines(sku_id) {
     return this.waiting_by_sku[sku_id];
   }
 
-  // Llegó stock de un SKU: nada que hacer aquí, los operarios lo ven en su siguiente búsqueda
+  // Stock of a SKU arrived: nothing to do here, the operators see it in their
+  // next search
   on_stock_added() {}
 
   mark_progress(order, now) {
     order.last_progress_at = now;
   }
 
-  // ---------- Operarios de picking ----------
+  // ---------- Picking operators ----------
   sync_pickers(now) {
     const wanted = this.sim.config.get("pickers_per_floor");
-    // Con muchos operarios, revisar las listas en cada paso cuesta: solo se revisan si cambió la cantidad o si alguno se está retirando
+    // With many operators, checking the lists at every step is costly: they are
+    // only checked if the number changed or if any of them is retiring
     if (
       wanted === this.wanted_pickers &&
       !this.pickers.some((list) => list.some((worker) => worker.retiring))
@@ -390,12 +424,13 @@ export class OrdersSystem {
     this.pickers[floor].push(picker);
   }
 
-  // Cada picker libre toma la primera línea que tenga stock disponible en su piso
+  // Each free picker takes the first line that has stock available on its floor
   assign_lines(now) {
     const { sim } = this;
     const queue = this.line_queue;
     if (queue.length === 0) return;
-    // Las líneas sin stock en ningún piso pasan a esperar (y de ahí se pide el reabasto)
+    // The lines with no stock on any floor move to waiting (and the
+    // replenishment is requested from there)
     queue.forEach((line) => {
       if (
         line.machine.state === "PENDING" &&
@@ -482,7 +517,7 @@ export class OrdersSystem {
     ]);
   }
 
-  // ---------- De la banda de piso a la principal ----------
+  // ---------- From the floor belt to the main one ----------
   merge_into_main(belt, box, now) {
     if (!this.main.has_space_at(belt.entry_s, box.belt_length)) return false;
     box.machine.go_to("ON_MAIN_BELT", now);
@@ -490,7 +525,7 @@ export class OrdersSystem {
     return true;
   }
 
-  // ---------- Muros de consolidación ----------
+  // ---------- Consolidation walls ----------
   zone_gate(box, now) {
     const order = box.order;
     if (!order || order.slot) return "pass";
@@ -513,7 +548,8 @@ export class OrdersSystem {
     return "pass";
   }
 
-  // La casilla libre del muro más cercano en el sentido de la banda (primero las filas de arriba)
+  // The free slot of the nearest wall in the direction of the belt (the upper
+  // rows first)
   find_free_slot() {
     for (const wall of this.walls) {
       if (!wall.enabled) continue;
@@ -538,7 +574,7 @@ export class OrdersSystem {
     slot.boxes.push(box);
     box.line.machine.go_to("AT_WALL", now);
     this.mark_progress(order, now);
-    // Las cajas de una casilla se apilan una al lado de la otra
+    // The boxes of a slot are stacked one beside the other
     const index = slot.boxes.length - 1;
     box.set_position(
       slot.position.x,
@@ -553,7 +589,7 @@ export class OrdersSystem {
     }
   }
 
-  // Habilita o cierra muros y casillas según los sliders
+  // Enables or closes walls and slots according to the sliders
   sync_walls() {
     const { config } = this.sim;
     const wall_count = config.get("wall_count");
@@ -566,8 +602,9 @@ export class OrdersSystem {
     });
   }
 
-  // ---------- Cancelar un pedido ----------
-  // Devuelve { ok, order, new_order }. Un pedido ya completo, empacado o despachado no se puede cancelar.
+  // ---------- Cancelling an order ----------
+  // Returns { ok, order, new_order }. An order that is already complete, packed
+  // or dispatched cannot be cancelled.
   cancel_order(order_id, reprocess, now) {
     const { sim } = this;
     const order = this.orders.find((candidate) => candidate.id === order_id);
@@ -576,8 +613,8 @@ export class OrdersSystem {
     this.pending = this.pending.filter((candidate) => candidate !== order);
 
     order.lines.forEach((line) => {
-      // Líneas que todavía esperan un operario o stock
-      // Una línea que no llegó a apartar caja deja de contar como pendiente
+      // Lines still waiting for an operator or stock
+      // A line that did not manage to reserve a box stops counting as pending
       if (!line.box) {
         const queued = this.line_queue.indexOf(line);
         if (queued >= 0) {
@@ -590,7 +627,8 @@ export class OrdersSystem {
       if (!box) return;
       const state = box.machine.state;
       if (state === "IN_ACTIVE" || state === "PICKED") {
-        // Un operario va a recogerla o ya la lleva en la mano: deja lo que hacía
+        // An operator is going to pick it up or already carries it in the hand:
+        // it drops what it was doing
         this.pickers.flat().forEach((picker) => {
           if (picker.current_line === line) {
             picker.abort_script();
@@ -602,7 +640,8 @@ export class OrdersSystem {
             }
           }
         });
-        // Apartada pero todavía en su sitio: se libera el apartado; en la mano: vuelve al activo
+        // Reserved but still in its place: the reservation is released; in the
+        // hand: it goes back to the active area
         if (state === "IN_ACTIVE") sim.storage.unreserve_box(box);
         else this.return_box(box, now);
       } else if (state === "ON_FLOOR_BELT" || state === "ON_MAIN_BELT") {
@@ -618,7 +657,7 @@ export class OrdersSystem {
       line.box = null;
     });
 
-    // Su casilla queda libre, y la caja que esperaba en la banda la toma
+    // Its slot is freed, and the box that was waiting on the belt takes it
     const slot = order.slot;
     if (slot) {
       slot.order = null;
@@ -633,7 +672,8 @@ export class OrdersSystem {
     let new_order = null;
     if (reprocess) {
       new_order = this.create_order(now, sku_ids, order.id);
-      // Es el mismo cliente: el pedido reprocesado va al mismo destino
+      // It is the same customer: the reprocessed order goes to the same
+      // destination
       if (new_order) new_order.destination = order.destination;
     }
     this.remove_order(order);
@@ -641,7 +681,8 @@ export class OrdersSystem {
     return { ok: true, order, new_order };
   }
 
-  // Una caja deja el pedido: desaparece con un destello y vuelve al stock del activo
+  // A box leaves the order: it disappears with a flash and goes back to the
+  // stock of the active area
   return_box(box, now) {
     const { sim } = this;
     sim.effects.push({
@@ -654,7 +695,7 @@ export class OrdersSystem {
     sim.storage.add_to_active(box, now, box.home_floor, true);
   }
 
-  // ---------- Un paso ----------
+  // ---------- One step ----------
   step(now, dt) {
     this.sync_pickers(now);
     this.sync_walls();
@@ -663,7 +704,8 @@ export class OrdersSystem {
     this.pickers.flat().forEach((picker) => picker.update(dt, now));
   }
 
-  // Las bandas se mueven después de que todos decidieron; las de piso se turnan para entrar a la principal
+  // The belts move after everyone has decided; the floor ones take turns to
+  // enter the main one
   update_belts(dt, now) {
     this.saw_waiting_box = false;
     this.main.update(dt, now);

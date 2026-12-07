@@ -1,6 +1,7 @@
-// Arranque y bucle del simulador: une el reloj, la simulación, la escena 3D, la interfaz y el sonido. Aquí se decide qué pasa
-// cuando la persona elige algo, cancela un pedido, activa una disrupción, reinicia o vuelve a los valores de
-// fábrica, y se guardan y recuperan los ajustes.
+// Startup and loop of the simulator: it joins the clock, the simulation, the 3D
+// scene, the interface and the sound. Here it is decided what happens when the
+// person picks something, cancels an order, turns on a disruption, restarts or
+// goes back to the factory values, and the settings are saved and recovered.
 
 import { Config, SIM_START_HOUR } from "./config.js";
 import { SimClock } from "./sim_clock.js";
@@ -20,13 +21,15 @@ import {
   default_allocation_json,
 } from "./active_layout.js";
 
-// Cada cuánto se calculan los cuadros por segundo y a partir de cuántos se considera que el equipo no da abasto
+// How often the frames per second are computed and below how many the machine
+// is considered unable to keep up
 const FPS_WINDOW_SECONDS = 0.5;
 const LOW_FPS_LIMIT = 40;
 const LOW_FPS_SECONDS = 3;
-// Las sombras solo se encienden en pantallas anchas
+// Shadows are only turned on in wide screens
 const WIDE_SCREEN_QUERY = "(min-width: 900px)";
-// Cada cuánto (segundos reales) se refresca la interfaz, el sonido continuo y el resumen para lectores de pantalla
+// How often (real seconds) the interface, the continuous sound and the summary
+// for screen readers are refreshed
 const UI_UPDATE_SECONDS = 0.25;
 const AUDIO_UPDATE_SECONDS = 0.25;
 const SUMMARY_UPDATE_SECONDS = 2;
@@ -35,7 +38,8 @@ const SAVE_DELAY_SECONDS = 0.8;
 const config = new Config();
 const clock = new SimClock();
 const audio = create_audio();
-// La bodega se dibuja siempre con todo lo que los sliders pueden abrir; la simulación decide qué está en servicio
+// The warehouse is always drawn with everything the sliders can open; the
+// simulation decides what is in service
 const layout = build_layout();
 
 const yard = new YardConfig();
@@ -43,8 +47,10 @@ const saved = load_settings();
 if (saved.params) config.load(saved.params);
 if (saved.yard) yard.load(saved.yard);
 
-// El día 1 es hoy y arranca a las 6 de la mañana. Las fechas de los camiones se escriben con el reloj de la persona, así que se
-// usa Date.UTC con las partes locales: así no hay saltos por zona horaria ni por cambio de hora.
+// Day 1 is today and starts at 6 in the morning. The dates of the trucks are
+// written with the clock of the person, so Date.UTC is used with the local
+// parts: this way there are no jumps because of the time zone or a change of
+// hour.
 function today_start_ms() {
   const today = new Date();
   return Date.UTC(
@@ -57,11 +63,13 @@ function today_start_ms() {
   );
 }
 
-// Qué producto va en cada piso del activo: lo guardado o la distribución de fábrica. La escena estática lo lee de `layout`.
+// Which product goes on each floor of the active area: what was saved or the
+// factory layout. The static scene reads it from `layout`.
 const allocation = allocation_from_json(saved.allocation);
 layout.allocation = allocation;
 
-// Cada corrida usa un azar distinto: la semilla sale del navegador y no se le pide a la persona
+// Each run uses a different randomness: the seed comes from the browser and is
+// not asked of the person
 function random_seed() {
   return globalThis.crypto.getRandomValues(new Uint32Array(1))[0];
 }
@@ -86,7 +94,8 @@ let summary_timer = 0;
 let save_pending = false;
 let save_timer = 0;
 
-// Una vez que las sombras se bajan por falta de fluidez, no se vuelven a encender solas
+// Once the shadows are lowered for lack of smoothness, they are not turned on
+// again by themselves
 let shadows_dropped = false;
 let fps_frames = 0;
 let fps_time = 0;
@@ -116,13 +125,15 @@ function save_now() {
 config.subscribe(request_save);
 yard.subscribe(request_save);
 
-// Elegir algo (con un clic en la escena o desde una lista): se resalta, se muestra su detalle y, si viene de una lista o de
-// un aviso, la vista se acerca a donde está
+// Picking something (with a click on the scene or from a list): it is
+// highlighted, its detail is shown and, if it comes from a list or from a
+// warning, the view zooms in to where it is
 function select_entity(entity, move_camera) {
   if (scene) scene.entities.set_selected(entity);
   ui.show_selection(entity, sim.now);
   if (!entity || !move_camera) return;
-  // Si se eligió desde una lista de abajo, la página sube a la bodega y la vista se acerca a lo elegido
+  // If it was picked from a list below, the page scrolls up to the warehouse
+  // and the view zooms in to what was picked
   ui.reveal_scene();
   if (scene && entity.x !== undefined) scene.focus(entity.x, entity.z);
 }
@@ -163,7 +174,8 @@ const ui = create_ui(config, yard, {
     );
     request_save();
   },
-  // Mercancía: el catálogo y la distribución del activo nuevos se guardan y la página se recarga, así toda la bodega se arma de cero
+  // Merchandise: the new catalog and active-area layout are saved and the page
+  // reloads, so the whole warehouse is built from scratch
   merchandise: {
     catalog: catalog_to_json(),
     allocation: allocation_to_json(allocation),
@@ -284,7 +296,8 @@ audio.set_muted(is_muted);
 ui.update(sim, 0);
 ui.set_scene_summary(sim.describe_scene());
 
-// El navegador no deja sonar nada antes de una interacción: el audio se prepara con la primera
+// The browser does not let anything sound before an interaction: the audio is
+// prepared with the first one
 ["pointerdown", "keydown"].forEach((type) =>
   globalThis.addEventListener(type, () => audio.unlock(), { once: true })
 );
@@ -293,7 +306,8 @@ document.addEventListener(
   () => audio.set_hidden(document.hidden),
 );
 
-// Cuadros por segundo: se promedian en ventanas cortas. Si bajan de LOW_FPS_LIMIT de forma sostenida, se apagan las sombras.
+// Frames per second: they are averaged in short windows. If they drop below
+// LOW_FPS_LIMIT in a sustained way, the shadows are turned off.
 function track_fps(dt) {
   fps_frames += 1;
   fps_time += dt;
@@ -312,7 +326,8 @@ function track_fps(dt) {
   }
 }
 
-// Lo continuo del sonido: cuántas bandas trabajan y si algún montacarga va en reversa
+// The continuous part of the sound: how many belts work and whether any
+// forklift is reversing
 function update_audio() {
   const belts = sim.belts.filter((belt) => belt.kind !== "rail");
   const working =
@@ -376,7 +391,8 @@ async function start() {
   );
   const wide_screen_query = globalThis.matchMedia(WIDE_SCREEN_QUERY);
 
-  // El bucle arranca ya: el reloj, la simulación y la interfaz funcionan aunque el 3D tarde o no cargue
+  // The loop starts right away: the clock, the simulation and the interface
+  // work even if the 3D is slow or does not load
   start_animation_loop(update);
 
   const controller = await start_scene({

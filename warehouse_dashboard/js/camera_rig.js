@@ -1,8 +1,11 @@
-// La matemática de la cámara isométrica: hacia dónde mira, cuánto se ve, cómo se mueve con el arrastre, el zoom y los giros de
-// 90°. Es pura (sin Three.js ni la página), así se prueba con números; renderer.js solo copia su resultado a la cámara real.
+// The math of the isometric camera: where it looks, how much is visible, how it
+// moves with the drag, the zoom and the 90° turns. It is pure (no Three.js or
+// page), so it is tested with numbers; renderer.js only copies its result to
+// the real camera.
 //
-// La cámara es ortográfica y mira el centro (target) desde un ángulo de elevación fijo, el isométrico verdadero (35,264°).
-// Girar es cambiar el ángulo horizontal (yaw) en pasos de 90°, con una transición corta.
+// The camera is orthographic and looks at the center (target) from a fixed
+// elevation angle, the true isometric one (35.264°). Turning means changing the
+// horizontal angle (yaw) in 90° steps, with a short transition.
 
 export const ISO_ELEVATION = Math.atan(1 / Math.SQRT2);
 const SIN_ELEVATION = Math.sin(ISO_ELEVATION);
@@ -10,9 +13,10 @@ const COS_ELEVATION = Math.cos(ISO_ELEVATION);
 const INITIAL_YAW = Math.PI / 4;
 export const MIN_ZOOM = 0.6;
 export const MAX_ZOOM = 8;
-// Lo que dura el giro de 90° (s)
+// How long the 90° turn lasts (s)
 export const ROTATE_SECONDS = 0.3;
-// Cuánto se mueve el paneo con una flecha del teclado, en fracción de la pantalla por segundo
+// How far the pan moves with a keyboard arrow, as a fraction of the screen per
+// second
 const KEY_PAN_SCREENS_PER_SECOND = 0.6;
 const KEY_ZOOM_FACTOR = 1.25;
 
@@ -23,7 +27,8 @@ function ease_in_out(progress) {
 }
 
 export class CameraRig {
-  // `site` es el rectángulo del terreno {x0, x1, z0, z1}; `height` es lo más alto que llega lo construido (para encuadrar)
+  // `site` is the rectangle of the terrain {x0, x1, z0, z1}; `height` is the
+  // highest point the construction reaches (to frame the view)
   constructor(site, height, reduced_motion = false) {
     this.site = site;
     this.height = height;
@@ -45,12 +50,13 @@ export class CameraRig {
     this.yaw_from = INITIAL_YAW;
     this.yaw_to = INITIAL_YAW;
     this.rotate_progress = 1;
-    // El número de giros acumulados, para anunciar la orientación (0 a 3)
+    // The number of accumulated turns, to announce the orientation (0 to 3)
     this.quarter_turns = 0;
   }
 
-  // Alto del recuadro visible a zoom 1: lo justo para que quepa todo el terreno, sea cual sea la forma de la ventana.
-  // Se calcula para el peor giro (a 45° el terreno proyecta lo más ancho) y sirve para todos.
+  // Height of the visible frame at zoom 1: just enough for the whole terrain to
+  // fit, whatever the shape of the window. It is computed for the worst turn
+  // (at 45° the terrain projects widest) and serves for all of them.
   base_frustum_height(aspect) {
     const width = this.site.x1 - this.site.x0;
     const depth = this.site.z1 - this.site.z0;
@@ -61,13 +67,14 @@ export class CameraRig {
     return Math.max(screen_height, screen_width / aspect) * margin;
   }
 
-  // Medio alto y medio ancho del recuadro visible con el zoom actual
+  // Half height and half width of the visible frame with the current zoom
   half_extents(aspect) {
     const half_height = this.base_frustum_height(aspect) / (2 * this.zoom);
     return { half_width: half_height * aspect, half_height };
   }
 
-  // Gira 90° a la derecha (step = 1) o a la izquierda (step = -1). Si ya está girando, suma al destino.
+  // Turns 90° to the right (step = 1) or to the left (step = -1). If it is
+  // already turning, it adds to the target.
   rotate(step) {
     const direction = step >= 0 ? 1 : -1;
     this.quarter_turns = (((this.quarter_turns + direction) % 4) + 4) % 4;
@@ -78,13 +85,13 @@ export class CameraRig {
       this.rotate_progress = 1;
       return;
     }
-    // Se parte del ángulo actual para que un segundo giro no dé un salto
+    // It starts from the current angle so that a second turn does not jump
     this.yaw_from = this.yaw;
     this.yaw_to += direction * (Math.PI / 2);
     this.rotate_progress = 0;
   }
 
-  // Avanza la transición del giro. Devuelve true si la vista cambió.
+  // Advances the turn transition. Returns true if the view changed.
   update(dt) {
     if (this.rotate_progress >= 1) return false;
     this.rotate_progress = Math.min(
@@ -100,7 +107,8 @@ export class CameraRig {
     return this.rotate_progress < 1;
   }
 
-  // El suelo visto desde la cámara: hacia dónde es "derecha" y hacia dónde es "arriba en la pantalla", sobre el plano del suelo
+  // The ground as seen from the camera: which way is "right" and which way is
+  // "up on the screen", on the plane of the ground
   ground_basis() {
     const forward_x = -Math.sin(this.yaw);
     const forward_z = -Math.cos(this.yaw);
@@ -110,7 +118,7 @@ export class CameraRig {
     };
   }
 
-  // La posición de la cámara a `distance` metros del centro
+  // The position of the camera at `distance` meters from the center
   camera_position(distance) {
     return {
       x: this.target.x + Math.sin(this.yaw) * COS_ELEVATION * distance,
@@ -119,13 +127,15 @@ export class CameraRig {
     };
   }
 
-  // Arrastre de `dx`, `dy` píxeles: el mundo sigue al dedo, así que el centro se mueve al revés
+  // Drag of `dx`, `dy` pixels: the world follows the finger, so the center
+  // moves the opposite way
   pan_pixels(dx, dy, viewport_height, aspect) {
     if (viewport_height <= 0) return;
     const meters_per_pixel = (this.half_extents(aspect).half_height * 2) /
       viewport_height;
     const basis = this.ground_basis();
-    // Un metro del suelo a lo largo de "arriba" solo ocupa sin(elevación) metros de pantalla; por eso se divide
+    // A meter of ground along "up" only takes sin(elevation) meters of screen;
+    // that is why it is divided
     const vertical = (dy * meters_per_pixel) / SIN_ELEVATION;
     const horizontal = dx * meters_per_pixel;
     this.target.x += -basis.right.x * horizontal + basis.up.x * vertical;
@@ -133,7 +143,8 @@ export class CameraRig {
     this.clamp_target();
   }
 
-  // Paneo con teclado: `x` e `y` valen -1, 0 o 1 (derecha / arriba en la pantalla), durante `dt` segundos
+  // Keyboard pan: `x` and `y` are -1, 0 or 1 (right / up on the screen), for
+  // `dt` seconds
   pan_keys(x, y, dt, aspect) {
     const half = this.half_extents(aspect);
     const basis = this.ground_basis();
@@ -147,7 +158,8 @@ export class CameraRig {
     this.clamp_target();
   }
 
-  // El punto del suelo (relativo al centro) que cae bajo un punto de la pantalla dado en coordenadas normalizadas (-1 a 1)
+  // The point of the ground (relative to the center) that falls under a given
+  // screen point in normalized coordinates (-1 to 1)
   ground_offset_at(ndc_x, ndc_y, aspect) {
     const half = this.half_extents(aspect);
     const basis = this.ground_basis();
@@ -159,8 +171,9 @@ export class CameraRig {
     };
   }
 
-  // Cambia el zoom multiplicándolo por `factor`. Con un punto (ndc_x, ndc_y) el zoom se hace hacia ese punto: lo que está bajo
-  // el cursor se queda bajo el cursor.
+  // Changes the zoom by multiplying it by `factor`. With a point (ndc_x, ndc_y)
+  // the zoom goes toward that point: what is under the cursor stays under the
+  // cursor.
   zoom_by(factor, aspect, ndc_x = 0, ndc_y = 0) {
     const next = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, this.zoom * factor));
     if (next === this.zoom) return;
@@ -172,7 +185,8 @@ export class CameraRig {
     this.clamp_target();
   }
 
-  // Pone el centro de la vista en un punto del suelo (sin cambiar el zoom ni el giro)
+  // Puts the center of the view on a point of the ground (without changing the
+  // zoom or the turn)
   set_target(x, z) {
     this.target.x = x;
     this.target.z = z;
@@ -183,7 +197,7 @@ export class CameraRig {
     this.zoom_by(direction > 0 ? KEY_ZOOM_FACTOR : 1 / KEY_ZOOM_FACTOR, aspect);
   }
 
-  // El centro nunca se sale del terreno
+  // The center never leaves the terrain
   clamp_target() {
     this.target.x = Math.min(
       this.site.x1,

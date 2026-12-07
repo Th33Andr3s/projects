@@ -1,9 +1,10 @@
-// Los gestos y teclas que mueven la cámara: arrastrar para desplazarse, Ctrl + rueda o pellizco para acercar, flechas y +/− con el
-// lienzo enfocado. La matemática está en camera_rig.js; aquí solo se traducen eventos de la página a esas llamadas.
-// Los giros de 90° (Q y E) son atajos globales y los maneja main.js.
+// The gestures and keys that move the camera: drag to pan, Ctrl + wheel or
+// pinch to zoom, arrows and +/- with the canvas focused. The math is in
+// camera_rig.js; here the events of the page are only translated into those
+// calls. The 90° turns (Q and E) are global shortcuts and main.js handles them.
 
 const WHEEL_ZOOM_SPEED = 0.0016;
-// Lo que se mueve el puntero antes de contar como arrastre y no como un clic
+// How far the pointer moves before it counts as a drag and not as a click
 const DRAG_THRESHOLD_PIXELS = 4;
 const PAN_KEYS = {
   ArrowLeft: [-1, 0],
@@ -43,10 +44,12 @@ export function attach_camera_controls(controller) {
     ) return;
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     try {
-      // Con el puntero capturado, el arrastre sigue aunque el dedo salga del lienzo
+      // With the pointer captured, the drag goes on even if the finger leaves
+      // the canvas
       canvas.setPointerCapture(event.pointerId);
     } catch {
-      // Si el puntero ya no está activo no hay nada que capturar; el arrastre sigue funcionando dentro del lienzo
+      // If the pointer is no longer active there is nothing to capture; the
+      // drag keeps working inside the canvas
     }
     moved_pixels = 0;
     if (pointers.size === 2) pinch_distance = pointer_distance();
@@ -72,7 +75,8 @@ export function attach_camera_controls(controller) {
       }
       return;
     }
-    // Dos dedos: la distancia entre ellos acerca o aleja, y su punto medio arrastra
+    // Two fingers: the distance between them zooms in or out, and their
+    // midpoint drags
     const middle_before = pointer_middle();
     pointers.set(event.pointerId, current);
     const middle_after = pointer_middle();
@@ -99,7 +103,7 @@ export function attach_camera_controls(controller) {
   function on_pointer_end(event) {
     const was_single = pointers.size === 1;
     if (!pointers.delete(event.pointerId)) return;
-    // Un toque o clic sin arrastre elige lo que haya debajo
+    // A tap or click without a drag picks whatever is underneath
     if (
       event.type === "pointerup" && was_single &&
       moved_pixels <= DRAG_THRESHOLD_PIXELS && controller.on_click
@@ -112,15 +116,16 @@ export function attach_camera_controls(controller) {
   }
 
   function on_wheel(event) {
-    // La rueda sola baja la página hasta las secciones; para acercar con el mouse se mantiene Ctrl (o Cmd). El pellizco del
-    // trackpad llega como rueda con Ctrl, así que también acerca.
+    // The wheel alone scrolls the page down to the sections; to zoom with the
+    // mouse, Ctrl (or Cmd) is held. The trackpad pinch arrives as a wheel with
+    // Ctrl, so it also zooms.
     if (!event.ctrlKey && !event.metaKey) {
       if (controller.on_wheel_hint) controller.on_wheel_hint();
       return;
     }
     event.preventDefault();
     const anchor = normalized(event.clientX, event.clientY);
-    // deltaMode 1 son líneas en lugar de píxeles (algunos ratones en Firefox)
+    // deltaMode 1 means lines instead of pixels (some mice in Firefox)
     const delta = event.deltaMode === 1 ? event.deltaY * 33 : event.deltaY;
     rig.zoom_by(
       Math.exp(-delta * WHEEL_ZOOM_SPEED),
@@ -164,7 +169,7 @@ export function attach_camera_controls(controller) {
   canvas.addEventListener("keyup", on_key_up);
   canvas.addEventListener("blur", () => held_keys.clear());
 
-  // Se llama en cada cuadro: mueve la cámara mientras haya flechas apretadas
+  // Called on every frame: moves the camera while arrows are held down
   function update(dt) {
     if (held_keys.size === 0) return;
     let x = 0;

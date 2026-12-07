@@ -1,13 +1,16 @@
-// Lo que la página recuerda entre visitas: los valores de los sliders, la configuración del patio, el catálogo de mercancía, la
-// distribución del activo por piso, la velocidad y el silencio. Va en
-// `localStorage` con el nombre del proyecto como prefijo (para no pisarse con otros proyectos del mismo dominio) y toda lectura o
-// escritura va dentro de try/catch: en modo privado o con el almacenamiento bloqueado puede fallar, y la página sigue igual.
+// What the page remembers between visits: the values of the sliders, the
+// configuration of the yard, the merchandise catalog, the layout of the active
+// area by floor, the speed and the mute. It goes in `localStorage` with the
+// project name as a prefix (so as not to clash with other projects on the same
+// domain) and every read or write goes inside try/catch: in private mode or
+// with storage blocked it can fail, and the page carries on the same.
 
 import { SPEED_FACTORS } from "./config.js";
 
 const STORAGE_KEY = "warehouse_dashboard_settings";
 
-// Devuelve lo guardado ya validado, o un objeto vacío si no hay nada o no sirve
+// Returns what was saved already validated, or an empty object if there is
+// nothing or it is not usable
 export function load_settings() {
   try {
     const raw = globalThis.localStorage.getItem(STORAGE_KEY);
@@ -19,7 +22,8 @@ export function load_settings() {
       settings.params = data.params;
     }
     if (data.yard && typeof data.yard === "object") settings.yard = data.yard;
-    // El catálogo y la distribución del activo se revisan donde se usan (catalog.js y active_layout.js)
+    // The catalog and the layout of the active area are checked where they are
+    // used (catalog.js and active_layout.js)
     if (data.catalog && typeof data.catalog === "object") {
       settings.catalog = data.catalog;
     }
@@ -36,7 +40,7 @@ export function save_settings(settings) {
   try {
     globalThis.localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
   } catch {
-    // Sin almacenamiento la página funciona igual, solo que no recuerda
+    // Without storage the page works the same, it just does not remember
   }
 }
 
@@ -44,6 +48,6 @@ export function clear_settings() {
   try {
     globalThis.localStorage.removeItem(STORAGE_KEY);
   } catch {
-    // Igual que arriba
+    // Same as above
   }
 }

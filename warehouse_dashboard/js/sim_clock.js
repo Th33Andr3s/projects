@@ -1,6 +1,8 @@
-// El reloj de la simulación. Es independiente del reloj real: lleva los segundos simulados, tiene un factor de velocidad
-// (1×, 2×, 5×, 10×) y una pausa, y convierte el tiempo real que pasó entre dos cuadros en cuántos pasos de simulación hay
-// que avanzar. A 1× pasan BASE_TIME_SCALE segundos simulados por segundo real.
+// The clock of the simulation. It is independent of the real clock: it keeps
+// the simulated seconds, has a speed factor (1x, 2x, 5x, 10x) and a pause, and
+// converts the real time that passed between two frames into how many
+// simulation steps must advance. At 1x BASE_TIME_SCALE simulated seconds pass
+// per real second.
 
 import {
   BASE_TIME_SCALE,
@@ -16,11 +18,11 @@ export class SimClock {
   }
 
   reset() {
-    // Segundos simulados desde las SIM_START_HOUR del primer día
+    // Simulated seconds since SIM_START_HOUR of the first day
     this.elapsed = 0;
     this.speed_factor = 1;
     this.paused = false;
-    // Tiempo simulado pendiente de convertir en pasos completos
+    // Simulated time still to be converted into whole steps
     this.accumulator = 0;
     this.steps_done = 0;
   }
@@ -29,8 +31,9 @@ export class SimClock {
     if (SPEED_FACTORS.includes(factor)) this.speed_factor = factor;
   }
 
-  // Los pasos que tocan por `real_seconds` segundos reales. Con un tope por cuadro: si la página se trabó, no se intenta
-  // recuperar todo de golpe (eso congelaría la página a 10×), simplemente se sigue desde ahora.
+  // The steps due for `real_seconds` real seconds. With a cap per frame: if the
+  // page froze, it does not try to catch up all at once (that would freeze the
+  // page at 10x), it simply goes on from now.
   steps_for(real_seconds) {
     if (this.paused) return 0;
     this.accumulator += real_seconds * BASE_TIME_SCALE * this.speed_factor;
@@ -43,19 +46,21 @@ export class SimClock {
     return steps;
   }
 
-  // Cuánto va del paso actual (de 0 a 1): el dibujo interpola con esto
+  // How far into the current step we are (from 0 to 1): the drawing
+  // interpolates with this
   get step_progress() {
     return this.accumulator / SIM_STEP_SECONDS;
   }
 
-  // Da un paso: avanza el tiempo simulado y devuelve el nuevo tiempo
+  // Takes a step: advances the simulated time and returns the new time
   step() {
     this.steps_done += 1;
     this.elapsed = this.steps_done * SIM_STEP_SECONDS;
     return this.elapsed;
   }
 
-  // La hora del reloj simulado como "HH:MM" (con las SIM_START_HOUR como hora de arranque)
+  // The hour of the simulated clock as "HH:MM" (with SIM_START_HOUR as the
+  // start hour)
   get clock_text() {
     const total_minutes = Math.floor(this.elapsed / 60) + SIM_START_HOUR * 60;
     const minutes_of_day = total_minutes % 1440;
@@ -65,7 +70,7 @@ export class SimClock {
     }`;
   }
 
-  // Día simulado, empezando en 1
+  // Simulated day, starting at 1
   get day() {
     return Math.floor(
       (Math.floor(this.elapsed / 60) + SIM_START_HOUR * 60) / 1440,

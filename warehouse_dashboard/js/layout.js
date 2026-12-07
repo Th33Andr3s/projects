@@ -1,41 +1,51 @@
-// La tabla de la bodega: dónde está cada zona, muelle, rack, piso, banda, muro, estación y puerta. Todas las medidas están
-// aquí, en metros, y no repartidas por el código. Son números puros (sin Three.js), así se pueden probar con Node.
+// The table of the warehouse: where each zone, dock, rack, floor, belt, wall,
+// station and door is. All the measurements are here, in meters, and not spread
+// around the code. They are pure numbers (no Three.js), so they can be tested
+// directly.
 //
-// Sistema de coordenadas: x crece hacia la derecha (el flujo va de izquierda a derecha), z crece hacia "delante" (hacia
-// quien mira) e y hacia arriba. El origen está en el centro del recorrido.
+// Coordinate system: x grows to the right (the flow goes from left to right), z
+// grows "forward" (toward the viewer) and y upward. The origin is at the center
+// of the route.
 //
-// Los muelles de recepción son siempre 10. Las cantidades que la persona cambia con sliders (puertas, muros, casillas,
-// estaciones) entran a `build_layout` y el diseño las acomoda; el resto es fijo.
+// The receiving docks are always 10. The quantities the person changes with
+// sliders (doors, walls, slots, stations) go into `build_layout` and the design
+// fits them in; the rest is fixed.
 
 import { DOCK_COUNT, FLOOR_COUNT, PARAMETERS } from "./config.js";
 import { SKUS } from "./catalog.js";
 import { make_path } from "./path_tools.js";
 import { Rng } from "./rng.js";
 
-// ---- Terreno, predio y edificio ----
-// El terreno es enorme (las carreteras salen de la pantalla en cualquier equipo); SITE es lo que se encuadra al inicio y por
-// donde se mueve la cámara: el predio con su carretera perimetral, y los clientes al norte.
+// ---- Terrain, site and building ----
+// The terrain is huge (the roads leave the screen on any device); SITE is what
+// is framed at the start and where the camera moves: the site with its
+// perimeter road, and the customers to the north.
 export const WORLD = { half_size: 900 };
 export const SITE = { x0: -145, x1: 129, z0: -80, z1: 58 };
-// El predio es un rectángulo cerrado con vallas de alambre; solo se entra por las dos garitas con talanquera
+// The site is a closed rectangle with wire fences; it can only be entered
+// through the two gatehouses with a barrier
 export const COMPOUND = { x0: -126, x1: 110, z0: -40, z1: 40 };
 export const BUILDING = { x0: -53, x1: 78, z0: -30, z1: 30 };
-// Los muros del edificio son bajos (corte de maqueta) para que nunca tapen lo de adentro, gire como gire la cámara
+// The walls of the building are low (model cutaway) so that they never hide
+// what is inside, however the camera turns
 export const BUILDING_WALL_HEIGHT = 1.4;
-// La altura a la que van las bandas sobre el piso de cada nivel
+// The height at which the belts run above the floor of each level
 export const BELT_HEIGHT = 0.9;
 
-// ---- Carreteras ----
-// La carretera perimetral rodea la valla a RING_OFFSET metros; cuatro carreteras salen de ella hasta el borde del mundo. Los
-// camiones de recibo llegan y se van por la del oeste; los de despacho, por la del este. Se maneja por la derecha.
+// ---- Roads ----
+// The perimeter road surrounds the fence at RING_OFFSET meters; four roads
+// leave from it to the edge of the world. The receiving trucks arrive and leave
+// by the west one; the dispatch ones, by the east one. Traffic drives on the
+// right.
 export const ROAD_WIDTH = 10;
 export const RING_OFFSET = 14;
 export const ROAD_END = 420;
 export const ROAD_NORTH_SOUTH_X = -60;
-// Por dónde llegan y salen los camiones, a lo largo de x, cuando no están en una garita
+// Where the trucks arrive and leave, along x, when they are not at a gatehouse
 export const ROAD_SPAWN_X = 400;
 
-// Cada garita: la talanquera está en `x` y cada carril tiene el punto donde el camión se detiene antes de la talanquera
+// Each gatehouse: the barrier is at `x` and each lane has the point where the
+// truck stops before the barrier
 export const GATES = {
   west: {
     id: "west",
@@ -57,10 +67,12 @@ export const GATES = {
   },
 };
 
-// ---- Zonas con letrero ----
-// kind: indoor (bajo techo), yard (patio de asfalto), gate (garita) o customers (afuera, fuera del predio).
-// sign: dónde queda el poste del letrero (x, z) y a qué altura (y) flota el rótulo. priority: si dos rótulos se pisan en
-// pantalla, el de mayor prioridad se queda donde está y el otro se corre hacia arriba.
+// ---- Zones with a sign ----
+// kind: indoor (under a roof), yard (asphalt yard), gate (gatehouse) or
+// customers (outside, off the site). sign: where the sign post is (x, z) and at
+// what height (y) the label floats. priority: if two labels overlap on the
+// screen, the one with the higher priority stays where it is and the other is
+// moved up.
 export const ZONES = [
   {
     id: "gate_west",
@@ -218,11 +230,13 @@ export const ZONES = [
   },
 ];
 
-// ---- Bodega de recibo (stock) ----
-// Una sala grande al sur de los racks, pegada a los rieles de los muelles. Toda la mercancía que baja de los camiones llega aquí en
-// pallets de descarga (las montacargas de muelle a stock) y de aquí se arman los pallets que llevan las montacargas de stock a los
-// racks de la reserva. Una pila por producto: una fila por categoría y una columna por producto.
-// Al norte de las pilas hay una franja de armado con los puestos de pallets.
+// ---- Receiving warehouse (stock) ----
+// A big room south of the racks, next to the dock rails. All the merchandise
+// that comes down from the trucks arrives here on unloading pallets (the
+// dock-to-stock forklifts) and from here the pallets that the stock-to-reserve
+// forklifts take to the reserve racks are built. One pile per product: one row
+// per category and one column per product. North of the piles there is a
+// building strip with the pallet spots.
 export const STAGING = {
   x0: -38,
   x1: -4,
@@ -238,8 +252,9 @@ export const STAGING = {
   first_z: 13.2,
 };
 
-// La cuadrícula de pilas según cuántos productos hay: con 20 o menos, las pilas grandes de siempre; con más, se achican para que
-// quepan hasta los 60 productos que admite el catálogo en la misma sala
+// The grid of piles according to how many products there are: with 20 or fewer,
+// the usual big piles; with more, they shrink so that up to the 60 products the
+// catalog admits fit in the same room
 export function staging_grid(count = SKUS.length) {
   if (count <= 20) return STAGING;
   if (count <= 40) {
@@ -265,21 +280,24 @@ export function staging_slot(sku_id, count = SKUS.length) {
     z: grid.first_z + row * grid.pitch_z,
   };
 }
-// La franja de armado (norte de la bodega): diez puestos de pallet, en una sola fila
+// The building strip (north of the warehouse): ten pallet spots, in a single
+// row
 export const ARMADO_Z = 9.4;
 export const PALLET_SPOTS = Array.from(
   { length: 10 },
   (_, index) => ({ x: -36.6 + index * 2.1, z: ARMADO_Z }),
 );
-// Los andenes donde las montacargas de muelle a stock descargan, sobre la pared oeste de la bodega
+// The platforms where the dock-to-stock forklifts unload, on the west wall of
+// the warehouse
 export const UNLOAD_BAYS = [13.2, 15.6, 18, 20.4, 22.8].map((z) => ({
   x: -36.8,
   z,
 }));
 
-// ---- Pilas de despacho por destino ----
-// Los paquetes empacados esperan su corte en una pila por ciudad de destino, en la zona de despacho entre la banda y las puertas:
-// tres columnas por nueve filas, con las ciudades en el orden del catálogo (por región).
+// ---- Dispatch piles by destination ----
+// The packed parcels wait for their cutoff in one pile per destination city, in
+// the dispatch zone between the belt and the doors: three columns by nine rows,
+// with the cities in the order of the catalog (by region).
 export const DISPATCH_BINS = {
   columns: 3,
   rows: 9,
@@ -298,28 +316,31 @@ export function dispatch_bin_slot(index) {
   };
 }
 
-// ---- Reserva (racks de pallets) ----
+// ---- Reserve (pallet racks) ----
 export const RESERVE = {
   x0: -38.5,
   bay_width: 1.95,
   bays_per_row: 13,
-  // Cada fila es un rack doble (dos caras espalda con espalda); la fila se identifica por el centro en z
+  // Each row is a double rack (two faces back to back); the row is identified
+  // by its center in z
   row_z: [-26, -20, -14, -8],
   sides: 2,
   side_offset: 0.65,
   rack_depth: 1.1,
   levels: 10,
   level_height: 1.5,
-  // Altura del primer larguero; el pallet se apoya encima
+  // Height of the first beam; the pallet rests on top of it
   first_level_y: 0.3,
 };
 
 export const RESERVE_POSITION_COUNT = RESERVE.row_z.length * RESERVE.sides *
   RESERVE.bays_per_row * RESERVE.levels;
 
-// Las ubicaciones de la reserva, una por pallet, en el orden en que se van llenando: piso por piso, de abajo hacia arriba, y en cada
-// piso de recibo hacia el fondo; en cada hueco se pasa por las ocho caras de rack seguidas, así los pallets que llegan juntos van a
-// pasillos distintos y las montacargas no hacen fila ante el mismo.
+// The locations of the reserve, one per pallet, in the order they are filled:
+// floor by floor, from bottom to top, and on each floor from receiving toward
+// the back; in each gap it goes through the eight rack faces in a row, so that
+// pallets that arrive together go to different aisles and the forklifts do not
+// queue at the same one.
 export function reserve_positions() {
   const positions = [];
   for (let level = 0; level < RESERVE.levels; level += 1) {
@@ -336,7 +357,7 @@ export function reserve_positions() {
             y: RESERVE.first_level_y + level * RESERVE.level_height,
             z: RESERVE.row_z[row] +
               (side === 0 ? -RESERVE.side_offset : RESERVE.side_offset),
-            // Desde dónde se accede: el pasillo hacia el que mira esa cara
+            // From where it is accessed: the aisle that face looks toward
             aisle_z: RESERVE.row_z[row] + (side === 0 ? -3 : 3),
           });
         }
@@ -346,7 +367,7 @@ export function reserve_positions() {
   return positions;
 }
 
-// ---- Activo multinivel ----
+// ---- Active multilevel ----
 export const ACTIVE = {
   x0: -9,
   x1: 19,
@@ -355,7 +376,7 @@ export const ACTIVE = {
   floors: FLOOR_COUNT,
   floor_height: 3.2,
   slab_thickness: 0.25,
-  // La banda de cada piso corre por el pasillo central
+  // The belt of each floor runs along the central aisle
   belt_z: -16,
   rack_a_z: -21.8,
   rack_b_z: -10.2,
@@ -367,9 +388,10 @@ export function floor_y(floor) {
   return floor * ACTIVE.floor_height;
 }
 
-// Qué producto va en cada piso y en qué proporción lo decide la distribución del activo (active_layout.js).
+// Which product goes on each floor and in what proportion is decided by the
+// layout of the active area (active_layout.js).
 
-// ---- Elevador de cubetas y espiral ----
+// ---- Tote elevator and spiral ----
 export const ELEVATOR = {
   x: -11.5,
   z: -16,
@@ -383,13 +405,15 @@ export const SPIRAL = {
   radius: 2.6,
   turns: ACTIVE.floors - 1,
   segments_per_turn: 16,
-  // Arriba, a la altura de la banda del último piso; abajo, a la altura de la banda a nivel de piso
+  // At the top, at the height of the belt of the last floor; at the bottom, at
+  // the height of the ground-level belt
   top_y: floor_y(ACTIVE.floors - 1) + BELT_HEIGHT,
   bottom_y: BELT_HEIGHT,
 };
 
-// Un punto de la espiral: t va de 0 (arriba) a 1 (abajo). Empieza y termina del lado oeste, donde llegan las bandas de piso:
-// con una vuelta por piso, la espiral pasa por el lado oeste exactamente a la altura de la banda de cada piso.
+// A point of the spiral: t goes from 0 (top) to 1 (bottom). It starts and ends
+// on the west side, where the floor belts arrive: with one turn per floor, the
+// spiral passes the west side exactly at the height of the belt of each floor.
 export function spiral_point(t) {
   const angle = Math.PI - t * SPIRAL.turns * Math.PI * 2;
   return {
@@ -399,27 +423,33 @@ export function spiral_point(t) {
   };
 }
 
-// ---- Camiones ----
+// ---- Trucks ----
 export const TRUCK = { length: 11, width: 2.6, height: 3.4 };
 
-// ---- Red de las montacargas ----
-// De muelle a stock: un carril norte-sur pegado a los rieles (A_LANE_X) y, por el sur, el carril del taller. De stock a reserva y de
-// reserva a activo: un eje norte-sur entre la bodega y los racks (el troncal), un pasillo horizontal por cada cara de rack (el de
-// cada ubicación está en `reserve_positions`), un carril cruzado por delante de los racks, un carril al frente de la franja de
-// armado y un pasillo entre los racks y el multinivel que sube hasta el elevador.
+// ---- Forklift network ----
+// Dock to stock: a north-south lane next to the rails (A_LANE_X) and, to the
+// south, the workshop lane. Stock to reserve and reserve to active: a
+// north-south axis between the warehouse and the racks (the trunk), a
+// horizontal aisle for each rack face (the one of each location is in
+// `reserve_positions`), a cross lane in front of the racks, a lane in front of
+// the building strip and an aisle between the racks and the multilevel that
+// goes up to the elevator.
 export const TRUNK_X = -39.3;
 export const CROSS_LANE_Z = 1.2;
 export const FRONT_LANE_Z = 6;
 export const A_LANE_X = -41.9;
 export const GARAGE_LANE_Z = 25.2;
-// El pasillo entre los racks y el multinivel: por él van los pallets de reabasto hasta la mesa de desarme junto al elevador
+// The aisle between the racks and the multilevel: the replenishment pallets go
+// along it to the unpacking table next to the elevator
 export const REPLEN_LANE_X = -10;
-// Donde se deja la cubeta para el elevador (la deja la mesa de desarme), y donde se deja el pallet que se va a desarmar en cubetas
+// Where the tote is left for the elevator (the unpacking table leaves it), and
+// where the pallet to be taken apart into totes is left
 export const ELEVATOR_DOOR = { x: -12.2, z: -13.8 };
 export const UNLOAD_POINT = { x: REPLEN_LANE_X, z: -8 };
-// Los puestos de pallet de descarga, al final de cada riel
+// The unloading pallet spots, at the end of each rail
 export const DOCK_ZS = spread(DOCK_COUNT, -27, 27);
-// El taller: diez puestos para cada flota, en una fila: las de muelle a stock, las de stock a reserva y las de reserva a activo
+// The workshop: ten spots for each fleet, in a row: dock-to-stock,
+// stock-to-reserve and reserve-to-active
 export const PARK_SPOTS_DOCK = Array.from(
   { length: 10 },
   (_, index) => ({ x: -51 + index * 1.6, z: 27.9 }),
@@ -433,10 +463,11 @@ export const PARK_SPOTS_REPLEN = Array.from(
   (_, index) => ({ x: -18.6 + index * 1.6, z: 27.9 }),
 );
 
-// ---- Parqueadero de camiones ----
-// Dos columnas de 10 plazas a los lados de un pasillo norte-sur, con un hueco al centro para el carril de entrada. Los camiones
-// entran de frente a su plaza; las plazas se numeran en el orden en que se llenan: primero la columna de la entrada, alternando
-// norte y sur desde el centro hacia afuera.
+// ---- Truck parking ----
+// Two columns of 10 spaces on both sides of a north-south aisle, with a gap in
+// the middle for the entrance lane. The trucks enter their space head-on; the
+// spaces are numbered in the order they are filled: first the entrance column,
+// alternating north and south from the center outward.
 export const PARKING = {
   aisle_x: -105,
   left_x: -117,
@@ -479,8 +510,9 @@ export function parking_bays() {
   return bays;
 }
 
-// La cantidad máxima de cada estructura que se puede abrir con los sliders. La bodega se dibuja siempre con todas; la
-// simulación decide cuántas están en servicio y las demás se muestran cerradas.
+// The maximum number of each structure that can be opened with the sliders. The
+// warehouse is always drawn with all of them; the simulation decides how many
+// are in service and the others are shown closed.
 export function max_counts() {
   const maximum = (key) =>
     PARAMETERS.find((parameter) => parameter.key === key).max;
@@ -492,8 +524,9 @@ export function max_counts() {
   };
 }
 
-// ---- Utilidades ----
-// `count` posiciones repartidas parejo entre `from` y `to`, cada una en el centro de su tramo
+// ---- Utilities ----
+// `count` positions spread evenly between `from` and `to`, each one at the
+// center of its segment
 export function spread(count, from, to) {
   const pitch = (to - from) / count;
   return Array.from(
@@ -506,27 +539,31 @@ function belt(id, kind, points) {
   return { id, kind, points };
 }
 
-// ---- La bodega completa para unas cantidades dadas ----
+// ---- The complete warehouse for given quantities ----
 export function build_layout(counts = max_counts()) {
   const { door_count, wall_count, slots_per_wall, pack_station_count } = counts;
 
-  // Muelles de recibo en el muro izquierdo del edificio, con su riel hacia adentro
+  // Receiving docks on the left wall of the building, with their rail going
+  // inside
   const docks = DOCK_ZS.map((z, index) => ({
     id: `dock_${index + 1}`,
     x: BUILDING.x0,
     z,
-    // Donde queda el centro del camión: de reversa contra el muelle, con el cabezote hacia el patio
+    // Where the center of the truck is: reversed against the dock, with the cab
+    // toward the yard
     truck_x: BUILDING.x0 - 0.9 - TRUCK.length / 2,
-    // Desde dónde empieza a dar reversa, después de girar
+    // Where it starts to reverse, after turning
     approach_x: PARKING.pivot_x,
     rail_start: { x: BUILDING.x0, y: 1.3, z },
     rail_end: { x: -45, y: BELT_HEIGHT, z },
-    // Dos puestos de pallet de descarga al pie del riel: mientras uno espera montacarga, las cajas siguen llegando al otro
+    // Two unloading pallet spots at the foot of the rail: while one waits for a
+    // forklift, the boxes keep arriving at the other
     pallet_spot: { x: -43.8, z },
     pallet_spots: [{ x: -43.8, z }, { x: -43.8, z: z + 1.9 }],
   }));
 
-  // Bandas de piso: una por piso, por el pasillo central hasta el lado oeste de la espiral
+  // Floor belts: one per floor, along the central aisle to the west side of the
+  // spiral
   const floor_belts = Array.from(
     { length: ACTIVE.floors },
     (_, floor) =>
@@ -540,7 +577,8 @@ export function build_layout(counts = max_counts()) {
       ]),
   );
 
-  // Banda principal: sale de la espiral, rodea la espiral por el norte y recorre los muros de arriba a abajo
+  // Main belt: it leaves the spiral, goes around the spiral on the north and
+  // runs along the walls from top to bottom
   const main_belt = belt("main_belt", "main", [
     { x: spiral_point(1).x, y: BELT_HEIGHT, z: SPIRAL.center_z },
     { x: spiral_point(1).x, y: BELT_HEIGHT, z: -20.5 },
@@ -548,7 +586,7 @@ export function build_layout(counts = max_counts()) {
     { x: 30, y: BELT_HEIGHT, z: 27 },
   ]);
 
-  // Muros de consolidación a los dos lados de la banda principal, de a pares
+  // Consolidation walls on both sides of the main belt, in pairs
   const per_side = Math.ceil(wall_count / 2);
   const wall_rows = spread(per_side, -11, 23);
   const wall_pitch = per_side > 0 ? 34 / per_side : 34;
@@ -558,7 +596,8 @@ export function build_layout(counts = max_counts()) {
     const side = index % 2 === 0 ? "west" : "east";
     const row = Math.floor(index / 2);
     const center_z = wall_rows[row];
-    // La cara con las casillas mira a la banda principal; las casillas sobresalen de ella hacia la banda
+    // The face with the slots looks toward the main belt; the slots stick out
+    // from it toward the belt
     const face_x = side === "west" ? 28.7 : 31.3;
     const toward_belt = side === "west" ? 1 : -1;
     const slots = [];
@@ -581,12 +620,12 @@ export function build_layout(counts = max_counts()) {
       length: wall_columns * slot_pitch,
       slot_pitch,
       slots,
-      // Por dónde sale la cubeta del pedido completo
+      // Where the tote of the completed order leaves
       out_x: side === "west" ? 25.4 : 34.6,
     };
   });
 
-  // Bandas de salida de los muros hacia empaque
+  // Exit belts from the walls to packing
   const wall_out_west = belt("wall_out_west", "tote_out", [
     { x: 25.4, y: BELT_HEIGHT, z: -13 },
     { x: 25.4, y: BELT_HEIGHT, z: 28.5 },
@@ -597,7 +636,7 @@ export function build_layout(counts = max_counts()) {
     { x: 34.6, y: BELT_HEIGHT, z: 28.5 },
   ]);
 
-  // Empaque: banda de alimentación, estaciones al lado y banda de salida
+  // Packing: feed belt, stations on the side and exit belt
   const pack_feed = belt("pack_feed", "pack", [
     { x: 42, y: BELT_HEIGHT, z: 28.5 },
     { x: 42, y: BELT_HEIGHT, z: -24 },
@@ -606,7 +645,7 @@ export function build_layout(counts = max_counts()) {
     id: `pack_${index + 1}`,
     x: 45.5,
     z,
-    // Donde entra la cubeta y donde sale la caja sellada
+    // Where the tote enters and where the sealed box leaves
     in_x: 42,
     out_x: 50,
   }));
@@ -616,7 +655,7 @@ export function build_layout(counts = max_counts()) {
     { x: 58, y: BELT_HEIGHT, z: -28.5 },
   ]);
 
-  // Despacho: banda a lo largo de la zona y un carril de rodillos hacia cada puerta
+  // Dispatch: a belt along the zone and a roller lane toward each door
   const dispatch_belt = belt("dispatch_belt", "dispatch", [
     { x: 58, y: BELT_HEIGHT, z: -28.5 },
     { x: 58, y: BELT_HEIGHT, z: 28 },
@@ -629,7 +668,8 @@ export function build_layout(counts = max_counts()) {
       { x: 58, y: BELT_HEIGHT, z },
       { x: 75, y: BELT_HEIGHT, z },
     ]),
-    // Donde queda el centro del camión de despacho, de reversa contra la puerta, con el cabezote hacia el patio
+    // Where the center of the dispatch truck is, reversed against the door,
+    // with the cab toward the yard
     truck_x: BUILDING.x1 + 0.9 + TRUCK.length / 2,
     approach_x: 95,
   }));
@@ -655,7 +695,8 @@ export function build_layout(counts = max_counts()) {
     doors,
     belts,
     workshop: { x: -35.5, z: 27.9 },
-    // Cuántas ubicaciones tiene cada estructura, para comprobar que lo dibujado coincide con lo simulado
+    // How many locations each structure has, to check that what is drawn
+    // matches what is simulated
     counts: {
       dock_count: DOCK_COUNT,
       door_count,
@@ -668,8 +709,9 @@ export function build_layout(counts = max_counts()) {
   };
 }
 
-// Los caminos continuos que recorren las cajas, cubetas y paquetes. Algunas bandas dibujadas se encadenan en una sola para la
-// simulación: la espiral sigue como banda principal, y la salida de los muros sigue como alimentación de empaque.
+// The continuous paths that the boxes, totes and parcels travel. Some drawn
+// belts are chained into a single one for the simulation: the spiral continues
+// as the main belt, and the exit of the walls continues as the feed of packing.
 export function build_belt_paths(layout) {
   const spiral_total = SPIRAL.turns * SPIRAL.segments_per_turn;
   const spiral_points = Array.from(
@@ -697,7 +739,8 @@ export function build_belt_paths(layout) {
     floor_belts: layout.belts.filter((item) => item.kind === "floor").map((
       item,
     ) => make_path(item.points)),
-    // El índice de cada vuelta de la espiral donde entra la banda de cada piso: de arriba hacia abajo
+    // The index of each turn of the spiral where the belt of each floor enters:
+    // from top to bottom
     main_chain: make_path(main_points),
     wall_chain: make_path(joined("wall_out_west", "pack_feed")),
     wall_east: make_path(belt_by_id.get("wall_out_east").points),
@@ -706,9 +749,10 @@ export function build_belt_paths(layout) {
   };
 }
 
-// ---- Carreteras y árboles (solo decoración del terreno) ----
-// Los rectángulos de asfalto de las carreteras: la perimetral, las cuatro que salen hasta el borde del mundo y los accesos a
-// las garitas. `axis` es hacia dónde corre la línea central discontinua.
+// ---- Roads and trees (decoration of the terrain only) ----
+// The asphalt rectangles of the roads: the perimeter one, the four that go out
+// to the edge of the world and the accesses to the gatehouses. `axis` is the
+// direction the dashed center line runs.
 export function road_segments() {
   const half = ROAD_WIDTH / 2;
   const ring_x0 = COMPOUND.x0 - RING_OFFSET;
@@ -799,7 +843,8 @@ export function road_segments() {
   ];
 }
 
-// Árboles repartidos con una semilla fija (no con el azar del navegador), lejos del predio, las carreteras y los clientes
+// Trees spread with a fixed seed (not with the browser's randomness), far from
+// the site, the roads and the customers
 export function build_trees(count = 520) {
   const rng = new Rng(20260711);
   const margin = RING_OFFSET + ROAD_WIDTH / 2 + 5;

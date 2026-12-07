@@ -1,6 +1,8 @@
-// Avisos sobre la escena y los botones de las disrupciones. Los problemas de pedidos (bloqueos, muros llenos) salen como
-// banners con `role="alert"` y un botón para cancelar el pedido; las disrupciones activas salen con `role="status"`. Cada
-// banner se identifica por su clave, así que solo se agregan, cambian o quitan los que hacen falta.
+// Warnings over the scene and the buttons of the disruptions. The problems of
+// orders (blockages, full walls) come out as banners with `role="alert"` and a
+// button to cancel the order; the active disruptions come out with
+// `role="status"`. Each banner is identified by its key, so only those needed
+// are added, changed or removed.
 
 import { DISRUPTION_KINDS } from "./disruptions.js";
 import { format_duration } from "./format.js";
@@ -28,7 +30,8 @@ function make_button(text, on_click) {
 
 export function build_alerts(container, handlers) {
   const banners = new Map();
-  // Avisos que se quitan solos: la clave y el momento (ms reales) en que caducan
+  // Warnings that remove themselves: the key and the moment (real ms) at which
+  // they expire
   const notice_expiry = new Map();
 
   function create_banner(key, severity, role) {
@@ -73,7 +76,8 @@ export function build_alerts(container, handlers) {
   }
 
   return {
-    // Un aviso breve (por ejemplo, que bajó la calidad de las sombras) que desaparece solo
+    // A brief warning (for example, that the quality of the shadows dropped)
+    // that disappears by itself
     notice(text, expires_at) {
       const key = `notice:${text}`;
       sync_banner(key, "info", "status", text, "", null);
@@ -139,7 +143,7 @@ export function build_alerts(container, handlers) {
         banners.delete(key);
       });
     },
-    // Cuando se reinicia la simulación se limpian los avisos viejos
+    // When the simulation restarts the old warnings are cleaned
     clear() {
       banners.forEach((banner) => banner.element.remove());
       banners.clear();
@@ -148,7 +152,8 @@ export function build_alerts(container, handlers) {
   };
 }
 
-// Los cuatro botones de disrupciones: se activan y se desactivan, y reflejan el estado de la simulación
+// The four disruption buttons: they are turned on and off, and reflect the
+// state of the simulation
 export function build_disruptions(container, handlers) {
   const buttons = new Map();
   container.querySelectorAll("[data-disruption]").forEach((button) => {

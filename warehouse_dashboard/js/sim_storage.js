@@ -1,11 +1,16 @@
-// Almacenamiento: la reserva (racks de pallets), el activo (la mercancía de cada producto en cada piso del multinivel), las dos
-// flotas de montacargas que trabajan aquí (de stock a reserva y de reserva a activo), el elevador que sube las cubetas y el
-// reabasto, que trae pallets de la reserva cuando el activo de un producto se queda corto. (Las montacargas de muelle a stock están
-// en sim_dock_fleet.js.)
+// Storage: the reserve (pallet racks), the active area (the merchandise of each
+// product on each floor of the multilevel), the two fleets of forklifts that
+// work here (stock to reserve and reserve to active), the elevator that lifts
+// the totes and the replenishment, which brings pallets from the reserve when
+// the active area of a product runs short. (The dock-to-stock forklifts are in
+// sim_dock_fleet.js.)
 //
-// El flujo de la mercancía es siempre el mismo: stock → reserva → activo. Al activo solo llega lo que sale de un pallet de la
-// reserva, desarmado en cubetas junto al elevador. Cada flota hace una sola cosa: las de stock a reserva guardan pallets en los
-// racks, y las de reserva a activo traen un pallet al pie del multinivel. Un pasillo de rack lo usa una montacarga a la vez.
+// The flow of the merchandise is always the same: stock -> reserve -> active.
+// Only what comes out of a reserve pallet, taken apart into totes next to the
+// elevator, reaches the active area. Each fleet does only one thing: the
+// stock-to-reserve ones store pallets in the racks, and the reserve-to-active
+// ones bring a pallet to the foot of the multilevel. A rack aisle is used by
+// one forklift at a time.
 
 import { FLOOR_COUNT, TOTE_CAPACITY } from "./config.js";
 import { SKUS } from "./catalog.js";
@@ -40,12 +45,15 @@ const UNPACK_INTERVAL_SECONDS = 3;
 const LIFT_SECONDS = 1.2;
 const TURN_SECONDS = 0.9;
 const INSERT_DISTANCE = 1.2;
-// Las montacargas con la fila de abajo de la franja de armado: se paran a esta distancia del puesto, mirando hacia él
+// The forklifts with the bottom row of the building strip: they stop at this
+// distance from the spot, facing it
 const PICKUP_DISTANCE = 1.75;
-// La mesa de desarme junto al elevador es una sola: de las montacargas de reserva a activo, una descarga y otra espera su turno.
-// Más en camino a la vez solo harían fila en el mismo punto del pasillo.
+// The unpacking table next to the elevator is a single one: of the
+// reserve-to-active forklifts, one unloads and another waits its turn. More on
+// their way at the same time would only queue at the same point of the aisle.
 const MAX_REPLEN_IN_FLIGHT = 2;
-// Una devolución (un pedido cancelado) puede pasar un poco de lo que cabe en un tramo; así ninguna caja se pierde
+// A return (a cancelled order) can exceed a little what fits in a run; this way
+// no box is lost
 const OVERFLOW_FACTOR = 1.25;
 const OVERFLOW_EXTRA = 2;
 
@@ -54,16 +62,19 @@ export class StorageSystem {
     this.sim = sim;
 
     this.positions = reserve_positions();
-    // Qué pallet ocupa cada ubicación de la reserva, y cuáles están apartadas por un montacarga
+    // Which pallet occupies each location of the reserve, and which ones are
+    // reserved by a forklift
     this.reserve_slots = this.positions.map(() => null);
     this.reserve_claims = this.positions.map(() => false);
     this.reserve_pallets = [];
-    // Los pallets de la reserva de cada producto, del más viejo al más nuevo
+    // The reserve pallets of each product, from the oldest to the newest
     this.reserve_by_sku = Array.from({ length: SKUS.length }, () => []);
-    // Desde qué ubicación hay que buscar un lugar libre: así no se recorre toda la reserva cada vez
+    // From which location to look for a free place: this way the whole reserve
+    // is not walked each time
     this.free_hint = 0;
 
-    // Los tramos del activo: uno por producto y piso, con las cajas que tiene guardadas
+    // The runs of the active area: one per product and floor, with the boxes it
+    // has stored
     this.segments = build_segments(sim.allocation).map((segment) => {
       segment.boxes = [];
       segment.reserved = 0;
@@ -77,7 +88,8 @@ export class StorageSystem {
       return segment;
     });
     this.segments_by_sku = Array.from({ length: SKUS.length }, () => []);
-    // Un tramo por piso y producto, en una tabla (se consulta muchísimas veces por paso)
+    // One run per floor and product, in a table (it is looked up very many
+    // times per step)
     this.segment_grid = Array.from(
       { length: FLOOR_COUNT },
       () => Array(SKUS.length).fill(null),
@@ -86,13 +98,16 @@ export class StorageSystem {
       this.segments_by_sku[segment.sku_id].push(segment);
       this.segment_grid[segment.floor][segment.sku_id] = segment;
     });
-    // Cajas que van en camino al activo de cada producto (en un pallet que viene del reabasto o ya en cubetas)
+    // Boxes of each product on their way to the active area (on a pallet coming
+    // from the replenishment or already in totes)
     this.inbound = Array(SKUS.length).fill(0);
     this.replen_pending = Array(SKUS.length).fill(false);
-    // Un producto entra en "reabasto" cuando baja del umbral y sigue en él hasta llegar a la meta
+    // A product enters "replenishment" when it drops below the threshold and
+    // stays in it until it reaches the target
     this.replen_mode = Array(SKUS.length).fill(false);
 
-    // Las dos flotas: cada una con su cantidad (un parámetro), su fila de puestos en el taller y la tarea que le toca
+    // The two fleets: each with its quantity (a parameter), its row of spots in
+    // the workshop and the task it gets
     this.groups = {
       stock: {
         fleet: "stock",
@@ -116,17 +131,18 @@ export class StorageSystem {
 
     this.elevator = new Elevator(ELEVATOR, 0);
     this.elevator_box_timer = 0;
-    // La cubeta que espera en la puerta del elevador (una a la vez) y quién tiene ocupado el pasillo de reabasto
+    // The tote waiting at the door of the elevator (one at a time) and who has
+    // the replenishment aisle busy
     this.door_tote = null;
     this.replen_lane_busy = false;
   }
 
-  // Las dos flotas juntas
+  // The two fleets together
   get forklifts() {
     return [...this.groups.stock.forklifts, ...this.groups.replen.forklifts];
   }
 
-  // ---------- Activo ----------
+  // ---------- Active area ----------
   active_capacity() {
     return this.sim.config.get("active_capacity");
   }
@@ -139,7 +155,7 @@ export class StorageSystem {
     return this.segment_grid[floor][sku_id];
   }
 
-  // Lo que cabe de un producto en todo el activo
+  // What fits of a product in the whole active area
   sku_capacity(sku_id) {
     return this.segments_by_sku[sku_id].reduce(
       (sum, segment) => sum + this.capacity_of(segment),
@@ -154,7 +170,8 @@ export class StorageSystem {
     );
   }
 
-  // Cajas del producto que se pueden asignar a un pedido: las que hay en el activo sin las ya apartadas
+  // Boxes of the product that can be assigned to an order: those in the active
+  // area without the ones already reserved
   available(sku_id) {
     return this.segments_by_sku[sku_id].reduce(
       (sum, segment) => sum + segment.boxes.length - segment.reserved,
@@ -167,7 +184,8 @@ export class StorageSystem {
     return segment ? segment.boxes.length - segment.reserved : 0;
   }
 
-  // Cuántas cajas más de este producto caben en el activo, contando las que vienen en camino
+  // How many more boxes of this product fit in the active area, counting those
+  // on their way
   active_room(sku_id) {
     return Math.max(
       0,
@@ -193,7 +211,7 @@ export class StorageSystem {
     );
   }
 
-  // Lo que queda libre en un tramo para las cubetas que van llegando
+  // What is left free in a run for the totes that keep arriving
   segment_room(segment) {
     return this.capacity_of(segment) - segment.boxes.length - segment.inbound;
   }
@@ -203,7 +221,8 @@ export class StorageSystem {
       OVERFLOW_EXTRA;
   }
 
-  // El tramo del producto con más lugar libre (el piso al que le conviene la siguiente cubeta)
+  // The run of the product with the most free room (the floor the next tote
+  // should go to)
   roomiest_segment(sku_id) {
     let best = null;
     let best_room = -Infinity;
@@ -217,7 +236,8 @@ export class StorageSystem {
     return best;
   }
 
-  // Una caja entra al activo, en el tramo dado. Devuelve false si el tramo ya llegó a su tope.
+  // A box enters the active area, in the given run. Returns false if the run
+  // already reached its cap.
   add_to_segment(box, segment, now, teleport = true) {
     if (!segment || segment.boxes.length >= this.segment_limit(segment)) {
       return false;
@@ -236,7 +256,8 @@ export class StorageSystem {
     return true;
   }
 
-  // Una caja que vuelve al activo (un pedido cancelado): al piso del que salió si le queda lugar, y si no, al que más tenga
+  // A box that returns to the active area (a cancelled order): to the floor it
+  // left from if there is room, and if not, to the one with the most
   add_to_active(box, now, preferred_floor = null, teleport = true) {
     const preferred = preferred_floor === null
       ? null
@@ -253,7 +274,8 @@ export class StorageSystem {
     );
   }
 
-  // Dónde se ve la última casilla llena de un tramo: de ahí se recoge la caja que sigue
+  // Where the last filled slot of a run is seen: the next box is picked from
+  // there
   top_position(segment, box) {
     const capacity = this.capacity_of(segment);
     const slot = Math.max(
@@ -276,7 +298,8 @@ export class StorageSystem {
     box.reserved = false;
   }
 
-  // Aparta una caja del producto en un piso para una línea de pedido (la de más arriba que no esté apartada)
+  // Reserves a box of the product on a floor for an order line (the uppermost
+  // one that is not reserved)
   reserve_box(sku_id, floor) {
     const segment = this.segment_of(floor, sku_id);
     if (!segment) return null;
@@ -286,7 +309,8 @@ export class StorageSystem {
       box.reserved = true;
       box.home_floor = segment.floor;
       segment.reserved += 1;
-      // Se pone donde está la casilla de la que se recoge, para que el operario camine hasta ahí
+      // It is placed where the slot it is picked from is, so that the operator
+      // walks up to it
       const position = this.top_position(segment, box);
       box.teleport(position.x, position.y, position.z, 0);
       box.aisle_z = position.aisle_z;
@@ -301,12 +325,13 @@ export class StorageSystem {
     if (box.segment) box.segment.reserved -= 1;
   }
 
-  // ---------- Reserva ----------
+  // ---------- Reserve ----------
   reserve_used() {
     return this.reserve_pallets.length;
   }
 
-  // Cuántos pallets caben: la capacidad (en cajas) entre el tamaño del pallet, sin pasar de las ubicaciones que tienen los racks
+  // How many pallets fit: the capacity (in boxes) divided by the size of the
+  // pallet, without exceeding the locations the racks have
   reserve_pallet_capacity() {
     const { config } = this.sim;
     return Math.min(
@@ -327,7 +352,7 @@ export class StorageSystem {
     return -1;
   }
 
-  // Un pallet queda guardado en su ubicación
+  // A pallet is stored in its location
   store_pallet(pallet, index, now) {
     const position = this.positions[index];
     this.reserve_slots[index] = pallet;
@@ -341,7 +366,7 @@ export class StorageSystem {
     this.reserve_by_sku[pallet.sku_id].push(pallet);
   }
 
-  // Un montacarga saca un pallet de su ubicación: queda libre
+  // A forklift takes a pallet out of its location: it is left free
   release_reserve_pallet(pallet) {
     this.reserve_slots[pallet.reserve_index] = null;
     this.free_hint = Math.min(this.free_hint, pallet.reserve_index);
@@ -365,8 +390,9 @@ export class StorageSystem {
     );
   }
 
-  // ---------- Cubetas hacia el elevador ----------
-  // Una cubeta queda en la puerta del elevador (nace ahí al desarmar un pallet de reabasto)
+  // ---------- Totes toward the elevator ----------
+  // A tote is left at the door of the elevator (it is born there when a
+  // replenishment pallet is taken apart)
   place_at_door(tote, now) {
     if (this.door_tote) {
       throw new Error("La puerta del elevador ya tiene una cubeta");
@@ -376,7 +402,7 @@ export class StorageSystem {
     tote.teleport(ELEVATOR_DOOR.x, 0.2, ELEVATOR_DOOR.z, 0);
   }
 
-  // El elevador, cuando está libre, toma la cubeta de la puerta
+  // The elevator, when it is free, takes the tote from the door
   elevator_take_from_door(now) {
     const elevator = this.elevator;
     const tote = this.door_tote;
@@ -437,17 +463,19 @@ export class StorageSystem {
     }
   }
 
-  // ---------- Desarmar un pallet de reabasto en cubetas ----------
-  // Cada cubeta va al piso donde el producto tenga más lugar libre; un pallet puede repartirse en varios pisos.
+  // ---------- Taking a replenishment pallet apart into totes ----------
+  // Each tote goes to the floor where the product has the most free room; a
+  // pallet can be split among several floors.
   step_unpack(now) {
     for (const job of [...this.unpack_jobs]) {
       if (now < job.next_at) continue;
-      // La cubeta nueva necesita la puerta del elevador libre
+      // The new tote needs the door of the elevator to be free
       if (this.door_tote) continue;
       const pallet = job.pallet;
       const segment = this.roomiest_segment(pallet.sku_id);
       if (!segment) continue;
-      // Si ningún piso tiene lugar (se cambió la distribución o la capacidad mientras tanto) la cubeta sale igual y llena lo que pueda
+      // If no floor has room (the layout or the capacity was changed in the
+      // meantime) the tote leaves anyway and fills what it can
       const room = Math.max(1, this.segment_room(segment));
       const count = Math.min(TOTE_CAPACITY, pallet.boxes.length, room);
       const tote = new Tote(this.sim.next_id("tote"), "in", now);
@@ -476,14 +504,15 @@ export class StorageSystem {
     }
   }
 
-  // ---------- Flotas de montacargas ----------
+  // ---------- Forklift fleets ----------
   sync_forklift_count(now, group) {
     const wanted = this.sim.config.get(group.count_key);
     const active = group.forklifts.filter((forklift) => !forklift.retiring);
     for (let index = active.length; index < wanted; index += 1) {
       this.add_forklift(now, group);
     }
-    // Si sobran, las que están libres se retiran en cuanto estén en el taller
+    // If there are too many, the free ones retire as soon as they are in the
+    // workshop
     let surplus = active.length - wanted;
     for (let index = active.length - 1; index >= 0 && surplus > 0; index -= 1) {
       active[index].retiring = true;
@@ -522,12 +551,12 @@ export class StorageSystem {
     forklift.task = null;
   }
 
-  // ¿Está en su puesto del taller?
+  // Is it at its spot in the workshop?
   in_garage(forklift) {
     return forklift.z >= GARAGE_LANE_Z + 1;
   }
 
-  // Un pasillo solo lo usa una montacarga a la vez
+  // An aisle is used by one forklift at a time
   aisle_free(aisle_z) {
     return !this.aisle_locks.has(aisle_z);
   }
@@ -542,7 +571,8 @@ export class StorageSystem {
     }
   }
 
-  // Las tareas de las montacargas de stock a reserva: guardar los pallets que ya están listos en la franja de armado
+  // The tasks of the stock-to-reserve forklifts: storing the pallets that are
+  // already ready in the building strip
   store_tasks() {
     return this.sim.receiving.ready_pallets().map((pallet) => ({
       type: "store",
@@ -550,10 +580,12 @@ export class StorageSystem {
     }));
   }
 
-  // Las tareas de las montacargas de reserva a activo: traer un pallet de un producto cuyo activo se quedó corto. Un producto entra
-  // en reabasto cuando baja del umbral (un porcentaje de lo que le cabe en el activo) y sigue en él hasta llegar a la meta: así el
-  // activo queda lleno, pero no a tope, con todos sus productos. Si un pedido espera un producto que el activo no tiene, ese producto
-  // va primero.
+  // The tasks of the reserve-to-active forklifts: bringing a pallet of a
+  // product whose active area ran short. A product enters replenishment when it
+  // drops below the threshold (a percentage of what fits in its active area)
+  // and stays in it until it reaches the target: this way the active area stays
+  // full, but not to the brim, with all its products. If an order waits for a
+  // product the active area does not have, that product goes first.
   replen_tasks() {
     const { sim } = this;
     const threshold = sim.config.get("replenish_threshold") / 100;
@@ -588,7 +620,7 @@ export class StorageSystem {
   }
 
   assign_group_tasks(now, group, collect) {
-    // Una montacarga que va de vuelta al taller puede tomar una tarea nueva en el camino
+    // A forklift going back to the workshop can take a new task on the way
     const idle = group.forklifts.filter((forklift) =>
       forklift.machine.state === "IDLE" &&
       (!forklift.is_busy || forklift.parking) && !forklift.retiring &&
@@ -621,7 +653,8 @@ export class StorageSystem {
       forklift.abort_script();
       forklift.parking = false;
     }
-    // Su puesto del taller queda libre (si ya iba hacia él, se sigue desde donde quedó)
+    // Its workshop spot is free (if it was already heading to it, it continues
+    // from where it was)
     this.free_park_slot(forklift);
     if (task.type === "store") {
       task.pallet.claimed = true;
@@ -645,9 +678,11 @@ export class StorageSystem {
     forklift.machine.go_to("GOING_TO_PICKUP", now);
   }
 
-  // El camino hasta el troncal desde donde esté la montacarga (el puesto del taller, el carril del taller, el frente de la franja de
-  // armado, el pasillo del elevador, el carril cruzado o un pasillo de rack) y por él hasta la altura `target_z`. Siempre se
-  // recorren segmentos rectos y se entra al troncal por el carril de su sentido.
+  // The path to the trunk from wherever the forklift is (the workshop spot, the
+  // workshop lane, the front of the building strip, the elevator aisle, the
+  // cross lane or a rack aisle) and along it to the height `target_z`. Straight
+  // segments are always followed and the trunk is entered through the lane of
+  // its direction.
   to_trunk_steps(forklift, target_z) {
     const steps = [];
     let x = forklift.x;
@@ -655,7 +690,7 @@ export class StorageSystem {
     const near = (value, goal, tolerance) =>
       Math.abs(value - goal) <= tolerance;
     if (z >= GARAGE_LANE_Z + 1) {
-      // En su puesto del taller: sale al carril del taller
+      // At its workshop spot: it goes out to the workshop lane
       steps.push({ do: "drive", points: [{ x, z: GARAGE_LANE_Z }] });
       z = GARAGE_LANE_Z;
     }
@@ -669,7 +704,8 @@ export class StorageSystem {
     } else if (
       z > FRONT_LANE_Z + 0.8 && z < GARAGE_LANE_Z - 0.8 && !near(x, TRUNK_X, 1)
     ) {
-      // Frente a un puesto de la franja de armado: vuelve al carril del frente
+      // In front of a spot of the building strip: it goes back to the front
+      // lane
       steps.push({ do: "drive", points: [{ x, z: FRONT_LANE_Z }] });
       z = FRONT_LANE_Z;
     }
@@ -683,7 +719,8 @@ export class StorageSystem {
     } else if (
       x > TRUNK_X + 3 && z < FRONT_LANE_Z - 0.8 && near(x, REPLEN_LANE_X, 1)
     ) {
-      // En el pasillo del elevador: baja al carril del frente y va al troncal
+      // In the elevator aisle: it goes down to the front lane and on to the
+      // trunk
       steps.push({
         do: "drive",
         points: [{ x, z: FRONT_LANE_Z }, { x: TRUNK_X - 0.3, z: FRONT_LANE_Z }],
@@ -691,7 +728,8 @@ export class StorageSystem {
       x = TRUNK_X - 0.3;
       z = FRONT_LANE_Z;
     } else if (!near(x, TRUNK_X, 1)) {
-      // En el carril cruzado o en un pasillo de rack: sale hacia el troncal a la misma altura
+      // In the cross lane or in a rack aisle: it goes out toward the trunk at
+      // the same height
       steps.push({
         do: "drive",
         points: [{ x: target_z >= z ? TRUNK_X + 0.3 : TRUNK_X - 0.3, z }],
@@ -706,7 +744,7 @@ export class StorageSystem {
     return steps;
   }
 
-  // El grupo (flota) al que pertenece una montacarga
+  // The group (fleet) a forklift belongs to
   group_of(forklift) {
     return this.groups[forklift.fleet];
   }
@@ -720,7 +758,8 @@ export class StorageSystem {
     forklift.park_index = -1;
   }
 
-  // Entrar a un pasillo, poner o sacar un pallet de su ubicación y salir en reversa
+  // Entering an aisle, putting or taking a pallet from its location and leaving
+  // in reverse
   aisle_steps(forklift, position, pallet_action) {
     const aisle_z = position.aisle_z;
     const faces_positive = position.z > aisle_z;
@@ -760,8 +799,9 @@ export class StorageSystem {
     ];
   }
 
-  // Recoge algo del puesto de la franja de armado: viene por el carril del frente, baja hasta quedar frente al puesto y vuelve a
-  // subir en reversa con la carga
+  // Picks up something from the spot of the building strip: it comes along the
+  // front lane, goes down until it is in front of the spot and goes back up in
+  // reverse with the load
   armado_pickup_steps(_forklift, spot, pickup_action) {
     return [
       { do: "drive", points: [{ x: spot.x, z: FRONT_LANE_Z }] },
@@ -782,7 +822,8 @@ export class StorageSystem {
     const spot = PALLET_SPOTS[pallet.spot_index];
     const position = this.positions[task.index];
     return [
-      // Al carril del frente por el troncal, hasta la altura del frente de la franja de armado
+      // To the front lane along the trunk, up to the height of the front of the
+      // building strip
       ...this.to_trunk_steps(forklift, FRONT_LANE_Z),
       ...this.armado_pickup_steps(forklift, spot, (time) => {
         pallet.machine.go_to("CARRIED", time);
@@ -830,7 +871,8 @@ export class StorageSystem {
           },
         ],
       }),
-      // Del troncal al carril cruzado y por el pasillo de reabasto hasta la mesa de desarme junto al elevador
+      // From the trunk to the cross lane and along the replenishment aisle to
+      // the unpacking table next to the elevator
       { do: "drive", points: [{ x: TRUNK_X + 0.3, z: CROSS_LANE_Z }] },
       { do: "drive", points: [{ x: REPLEN_LANE_X, z: CROSS_LANE_Z }] },
       {
@@ -866,7 +908,8 @@ export class StorageSystem {
     ];
   }
 
-  // Sin tareas, la montacarga vuelve a su puesto del taller: por el troncal hasta el carril del taller y por él hasta su puesto
+  // With no tasks, the forklift goes back to its workshop spot: along the trunk
+  // to the workshop lane and along it to its spot
   send_to_park(forklift) {
     const group = this.group_of(forklift);
     const slot = group.park_slots.findIndex((occupant) => occupant === null);
@@ -884,7 +927,7 @@ export class StorageSystem {
     ]);
   }
 
-  // ---------- Un paso ----------
+  // ---------- One step ----------
   step(now, dt) {
     Object.values(this.groups).forEach((group) =>
       this.sync_forklift_count(now, group)
@@ -893,7 +936,7 @@ export class StorageSystem {
     Object.values(this.groups).forEach((group) => {
       group.forklifts.forEach((forklift) => {
         forklift.update(dt, now);
-        // Rueda con lo que avanza
+        // The wheels turn with how far it advances
         if (forklift.moved_this_step) {
           forklift.wheel_angle += (Math.hypot(
             forklift.x - forklift.prev_x,
@@ -919,7 +962,8 @@ export class StorageSystem {
     this.step_elevator(now, dt);
   }
 
-  // Lo que hace una montacarga que no tiene nada en marcha: mantenimiento, volver al taller o quedarse libre
+  // What a forklift that has nothing underway does: maintenance, going back to
+  // the workshop or staying free
   settle_forklift(forklift, now) {
     if (forklift.is_busy) return;
     const state = forklift.machine.state;

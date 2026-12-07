@@ -1,10 +1,12 @@
-// La lista de todo lo que se puede inspeccionar: es el equivalente accesible del clic sobre la escena (para teclado y lectores
-// de pantalla) y lo que busca el cuadro de búsqueda. Son funciones puras sobre la simulación.
+// The list of everything that can be inspected: it is the accessible equivalent
+// of clicking on the scene (for the keyboard and screen readers) and what the
+// search box looks through. Pure functions over the simulation.
 
 import { normalize_search_text } from "./format.js";
 import { sku_label, sku_name } from "./catalog.js";
 
-// Cuántos resultados se muestran como máximo: una lista de miles de cajas no sirve para nadie
+// How many results are shown at most: a list of thousands of boxes is of no use
+// to anyone
 export const MAX_LIST_ITEMS = 120;
 
 function item(group, entity, label, state) {
@@ -17,7 +19,8 @@ function item(group, entity, label, state) {
   };
 }
 
-// Todas las entidades de la simulación, agrupadas por tipo. Las cajas sueltas no se listan: se llega a ellas por su pedido.
+// All the entities of the simulation, grouped by type. Loose boxes are not
+// listed: they are reached through their order.
 export function list_entities(sim) {
   const items = [];
   sim.receiving.trucks.forEach((truck) =>
@@ -80,7 +83,8 @@ export function list_entities(sim) {
       item("Personas", worker, `Empacador ${worker.id}`, worker.machine.label),
     )
   );
-  // La lista de pedidos cambia de orden al sacar uno (ver OrdersSystem.remove_order): se muestran por número
+  // The list of orders changes its order when one is removed (see
+  // OrdersSystem.remove_order): they are shown by number
   [...sim.orders.orders].sort((first, second) => first.id - second.id).forEach((
     order,
   ) =>
@@ -89,7 +93,8 @@ export function list_entities(sim) {
     )
   );
   sim.pallets.forEach((pallet) => {
-    // Los pallets guardados en la reserva son muchos; solo se listan los que están en movimiento o formándose
+    // The pallets stored in the reserve are many; only those that are moving or
+    // being formed are listed
     if (pallet.machine.state !== "IN_RESERVE") {
       items.push(
         item(
@@ -222,7 +227,8 @@ export function list_entities(sim) {
   return items;
 }
 
-// Filtra por un texto (sin tildes ni mayúsculas); cada palabra debe aparecer. Devuelve los primeros `limit` y cuántos había.
+// Filters by a text (ignoring accents and capitals); every word must appear.
+// Returns the first `limit` and how many there were.
 export function filter_entities(items, query, limit = MAX_LIST_ITEMS) {
   const words = normalize_search_text(query).split(/\s+/).filter(Boolean);
   const matches = words.length === 0

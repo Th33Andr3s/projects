@@ -1,5 +1,8 @@
-// La sección "Patio de recibo y muelles": cuántos camiones llegan en cada franja, qué muelles se usan, cómo va el parqueadero y la tabla de camiones programados con la restricción de cada uno (muelle fijo y
-// franja desde la que puede entrar). Todo lo que se cambia aquí se guarda en la configuración del patio (yard_config.js).
+// The "Patio de recibo y muelles" section: how many trucks arrive in each time
+// slot, which docks are used, how the parking is doing and the table of
+// scheduled trucks with the restriction of each one (fixed dock and time slot
+// from which it can enter). Everything changed here is saved in the yard
+// configuration (yard_config.js).
 
 import { DOCK_COUNT } from "./config.js";
 import { CATEGORIES } from "./catalog.js";
@@ -8,7 +11,8 @@ import { MAX_TRUCKS_PER_SLOT, slot_label, SLOTS } from "./yard_config.js";
 import { DAY_SECONDS, MAX_MANUAL_TRUCKS } from "./truck_schedule.js";
 import { make_filter_bar, matches_search } from "./table_tools.js";
 
-// Cuántos camiones terminados se siguen mostrando en el filtro de terminados, y cuántas decisiones del coordinador
+// How many finished trucks keep being shown in the finished filter, and how
+// many decisions of the coordinator
 const FINISHED_SHOWN = 30;
 const COORDINATOR_LOG_SHOWN = 8;
 
@@ -37,7 +41,7 @@ function make_select(options, label) {
 }
 
 export function build_yard_panel(body, yard, handlers) {
-  // ---------- Camiones por día ----------
+  // ---------- Trucks per day ----------
   const counts_card = make_card("Camiones por día");
   const slot_fields = make("div", "slot_fields");
   SLOTS.forEach((slot) => {
@@ -71,7 +75,7 @@ export function build_yard_panel(body, yard, handlers) {
     make("p", "note", "De 10 de la noche a 6 de la mañana no llegan camiones."),
   );
 
-  // ---------- Muelles ----------
+  // ---------- Docks ----------
   const docks_card = make_card("Muelles de recepción");
   const dock_grid = make("div", "dock_grid");
   const dock_buttons = Array.from({ length: DOCK_COUNT }, (_, index) => {
@@ -88,7 +92,8 @@ export function build_yard_panel(body, yard, handlers) {
     dock_grid.append(button);
     return { button, state };
   });
-  // Dos interruptores generales: cerrar todos los muelles, y detener la llegada de camiones hasta nueva orden
+  // Two general switches: close all the docks, and stop the arrival of trucks
+  // until further notice
   const dock_actions = make("div", "dock_actions");
   const close_docks_button = make("button", "text_button text_button_small");
   close_docks_button.type = "button";
@@ -124,7 +129,7 @@ export function build_yard_panel(body, yard, handlers) {
     ),
   );
 
-  // ---------- Parqueadero ----------
+  // ---------- Parking ----------
   const parking_card = make_card("Parqueadero de camiones");
   const parking_summary = make("p", "parking_summary");
   const parking_list = make("ol", "parking_list");
@@ -138,7 +143,7 @@ export function build_yard_panel(body, yard, handlers) {
     ),
   );
 
-  // ---------- Coordinador de recibo ----------
+  // ---------- Receiving coordinator ----------
   const coordinator_card = make_card("Coordinador de recibo");
   const coordinator_summary = make("p", "coordinator_summary");
   const coordinator_log = make("ol", "coordinator_log");
@@ -152,7 +157,7 @@ export function build_yard_panel(body, yard, handlers) {
     ),
   );
 
-  // ---------- Llegada inmediata ----------
+  // ---------- Immediate arrival ----------
   const now_card = make_card("Hacer llegar camiones ahora");
   const now_form = make("form", "send_now_form");
   const now_label = make("label", "slot_field");
@@ -203,7 +208,7 @@ export function build_yard_panel(body, yard, handlers) {
     parking_card,
   );
 
-  // ---------- Camiones programados ----------
+  // ---------- Scheduled trucks ----------
   const table_title = make("h3", "table_title", "Camiones programados");
   const toolbar = make("div", "table_toolbar");
   const filter_label = make("label", "filter_field filter_select");
@@ -218,7 +223,7 @@ export function build_yard_panel(body, yard, handlers) {
     "Qué camiones mostrar",
   );
   filter_label.append(filter_select);
-  // Además del día, se puede buscar un camión y quedarse con los que están en un estado
+  // Besides the day, a truck can be searched and the ones in a given state kept
   const extra_filters = make_filter_bar([
     {
       kind: "search",
@@ -268,7 +273,7 @@ export function build_yard_panel(body, yard, handlers) {
   wrapper.append(table);
   body.append(grid, table_title, toolbar, table_note, count_note, wrapper);
 
-  // ---------- Filas ----------
+  // ---------- Rows ----------
   const rows = new Map();
   let signature = "";
   let force_rebuild = true;
@@ -282,7 +287,8 @@ export function build_yard_panel(body, yard, handlers) {
     force_rebuild = true;
   });
 
-  // Dónde está un camión: programado (todavía no sale), en la carretera o ya dentro del predio
+  // Where a truck is: scheduled (not out yet), on the road or already inside
+  // the site
   function truck_place(entry) {
     if (!entry.spawned) return "scheduled";
     return !entry.truck || entry.truck.on_road ? "road" : "yard";
@@ -376,7 +382,8 @@ export function build_yard_panel(body, yard, handlers) {
   function update_rows(sim) {
     const entries = visible_entries(sim);
     const next_signature = entries.map((entry) => entry.id).join(",");
-    // Mientras la persona tiene un selector de la tabla en uso no se redibuja, para no cerrarle la lista de opciones
+    // While the person has a selector of the table in use it is not redrawn, so
+    // as not to close its list of options
     const is_editing = wrapper.contains(document.activeElement) &&
       document.activeElement !== wrapper;
     if (force_rebuild || (next_signature !== signature && !is_editing)) {

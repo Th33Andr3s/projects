@@ -1,9 +1,13 @@
-// La sección "Mercancía": las categorías y los productos del catálogo (nombre, color, unidades por caja, tamaño de caja y prioridad) y
-// los precios de cada producto (compra al proveedor y venta al cliente, en pesos colombianos por unidad; el de venta siempre tiene que
-// ser mayor) y la distribución del activo por piso (qué productos van en cada piso y qué porcentaje del piso ocupa cada uno, con una barra de
-// colores por piso que muestra el reparto de un vistazo y un aviso de si suma 100 %). Lo que se edita aquí
-// es un borrador: no cambia la simulación que corre. Al "Aplicar y reiniciar" se guarda en el navegador y la página se recarga, así la
-// bodega se arma de cero con el catálogo y la distribución nuevos.
+// The "Mercancía" section: the categories and the products of the catalog
+// (name, color, units per box, box size and priority) and the prices of each
+// product (purchase from the supplier and sale to the customer, in Colombian
+// pesos per unit; the sale one must always be higher) and the layout of the
+// active area by floor (which products go on each floor and what percentage of
+// the floor each one takes, with a color bar per floor that shows the split at
+// a glance and a warning if it does not add up to 100 %). What is edited here
+// is a draft: it does not change the running simulation. On "Aplicar y
+// reiniciar" it is saved in the browser and the page reloads, so the warehouse
+// is built from scratch with the new catalog and layout.
 
 import { FLOOR_COUNT } from "./config.js";
 import {
@@ -67,7 +71,8 @@ function make_number(label, value, min, max) {
   return input;
 }
 
-// Un precio en pesos por unidad: entero, de 1 al tope, de 100 en 100 con las flechas
+// A price in pesos per unit: integer, from 1 to the cap, in steps of 100 with
+// the arrows
 function make_money(label, value) {
   const input = make("input", "number_input money_input");
   input.type = "number";
@@ -80,7 +85,8 @@ function make_money(label, value) {
   return input;
 }
 
-// El margen bruto de un producto: lo que queda del precio sin IVA después de pagar el costo (puede ser negativo)
+// The gross margin of a product: what is left of the price without VAT after
+// paying the cost (it can be negative)
 function margin_of(product) {
   const net = product.price / (1 + VAT_RATE);
   return net > 0 ? ((net - product.cost) / net) * 100 : 0;
@@ -103,7 +109,8 @@ function make_color(label, value) {
   return input;
 }
 
-// Si un color es claro, el texto que va encima tiene que ser oscuro (y al revés): se decide por su luminosidad
+// If a color is light, the text on top of it must be dark (and the other way
+// round): it is decided by its luminosity
 function is_light_color(hex) {
   const value = parseInt(hex.slice(1), 16);
   const red = (value >> 16) & 255;
@@ -112,7 +119,7 @@ function is_light_color(hex) {
   return 0.299 * red + 0.587 * green + 0.114 * blue > 160;
 }
 
-// Una clave nueva que no repite ninguna: prefijo + número
+// A new key that repeats none: prefix + number
 function next_key(prefix, taken) {
   let number = taken.size + 1;
   while (taken.has(`${prefix}_${number}`)) number += 1;
@@ -127,7 +134,8 @@ function size_key_of(size) {
 }
 
 export function build_catalog_panel(body, config, initial) {
-  // El borrador: se parte de lo que está guardado y se cambia sin tocar la simulación
+  // The draft: it starts from what is saved and is changed without touching the
+  // simulation
   const saved = {
     catalog: JSON.parse(JSON.stringify(initial.catalog)),
     allocation: JSON.parse(JSON.stringify(initial.allocation)),
@@ -135,7 +143,7 @@ export function build_catalog_panel(body, config, initial) {
   let draft = JSON.parse(JSON.stringify(saved));
   let boxes_by_key = new Map();
 
-  // ---------- Esqueleto ----------
+  // ---------- Skeleton ----------
   const actions = make("div", "catalog_actions");
   const apply_button = make_button(
     "Aplicar y reiniciar",
@@ -188,7 +196,8 @@ export function build_catalog_panel(body, config, initial) {
 
   const distribution_card = make("section", "yard_card catalog_distribution");
   distribution_card.append(make("h3", "", "Distribución del activo por piso"));
-  // Tres ideas, cortas: así se entiende de un vistazo qué hay que hacer
+  // Three short ideas: this way it is understood at a glance what has to be
+  // done
   const steps = make("ol", "catalog_steps");
   [
     "Cada piso reparte su espacio entre sus productos, en porcentajes.",
@@ -214,7 +223,7 @@ export function build_catalog_panel(body, config, initial) {
     distribution_card,
   );
 
-  // ---------- Lo que se puede saber del borrador ----------
+  // ---------- What can be known about the draft ----------
   const category_of = (key) =>
     draft.catalog.categories.find((category) => category.key === key);
   const product_of = (key) =>
@@ -263,7 +272,7 @@ export function build_catalog_panel(body, config, initial) {
     return list;
   }
 
-  // ---------- Categorías ----------
+  // ---------- Categories ----------
   function render_categories() {
     categories_list.replaceChildren();
     draft.catalog.categories.forEach((category, index) => {
@@ -326,7 +335,7 @@ export function build_catalog_panel(body, config, initial) {
     rows[rows.length - 1].querySelector(".text_input").focus();
   });
 
-  // ---------- Productos ----------
+  // ---------- Products ----------
   function render_products() {
     products_body.replaceChildren();
     draft.catalog.products.forEach((product, index) => {
@@ -405,7 +414,8 @@ export function build_catalog_panel(body, config, initial) {
         refresh();
       });
       priority_cell.append(priority);
-      // Precios por unidad en pesos: lo que se paga al proveedor y lo que paga el cliente (con IVA)
+      // Prices per unit in pesos: what is paid to the supplier and what the
+      // customer pays (with VAT)
       const cost_cell = make("td");
       const cost = make_money(
         `Precio de compra por unidad de ${product.name}`,
@@ -493,15 +503,17 @@ export function build_catalog_panel(body, config, initial) {
     rows[rows.length - 1].querySelector(".text_input").focus();
   });
 
-  // ---------- Distribución por piso ----------
-  // Deja los porcentajes de un piso sumando 100 % sin cambiar sus proporciones (cada uno de al menos 1 %)
+  // ---------- Layout by floor ----------
+  // Leaves the percentages of a floor adding up to 100 % without changing their
+  // proportions (each at least 1 %)
   function normalize_percents(entries) {
     const total = entries.reduce((sum, entry) => sum + entry.percent, 0);
     if (entries.length === 0 || total === 0) return;
     entries.forEach((entry) => {
       entry.percent = Math.max(1, Math.round((entry.percent / total) * 100));
     });
-    // El redondeo puede dejar 99 o 101: la diferencia se la lleva el producto más grande
+    // Rounding can leave 99 or 101: the difference is taken by the biggest
+    // product
     const difference = 100 -
       entries.reduce((sum, entry) => sum + entry.percent, 0);
     const largest = entries.reduce(
@@ -524,7 +536,7 @@ export function build_catalog_panel(body, config, initial) {
         "note",
         `Caben unas ${format_number(floor_capacity())} cajas`,
       );
-      // La barra de colores: un tramo por producto, tan ancho como su porcentaje
+      // The color bar: a segment per product, as wide as its percentage
       const bar = make("div", "catalog_bar");
       bar.setAttribute("role", "img");
       const list = make("div", "catalog_floor_rows");
@@ -563,7 +575,7 @@ export function build_catalog_panel(body, config, initial) {
             floor + 1
           }`,
         );
-        // El deslizador y el campo cambian juntos
+        // The slider and the field change together
         slider.addEventListener("input", () => {
           entry.percent = Number(slider.value);
           percent.value = String(entry.percent);
@@ -599,7 +611,8 @@ export function build_catalog_panel(body, config, initial) {
       );
       add.disabled = free.length === 0;
       add.addEventListener("click", () => {
-        // Entra primero un producto que no esté en ningún piso, y el piso se reparte en partes iguales para que siga sumando 100 %
+        // A product that is on no floor goes in first, and the floor is split
+        // in equal parts so that it keeps adding up to 100 %
         const assigned = new Set(
           draft.allocation.flat().map((entry) => entry.key),
         );
@@ -621,7 +634,8 @@ export function build_catalog_panel(body, config, initial) {
         render_floors();
         refresh();
       });
-      // Si el piso no suma 100 %, un botón lo ajusta sin cambiar las proporciones
+      // If the floor does not add up to 100 %, a button adjusts it without
+      // changing the proportions
       const fit = make_button(
         "Ajustar a 100 %",
         "fa-arrows-left-right-to-line",
@@ -632,7 +646,7 @@ export function build_catalog_panel(body, config, initial) {
         render_floors();
         refresh();
       });
-      // El mismo reparto en los 8 pisos
+      // The same split on the 8 floors
       const copy = make_button("Copiar a todos los pisos", "fa-copy");
       copy.disabled = entries.length === 0;
       copy.addEventListener("click", () => {
@@ -655,8 +669,9 @@ export function build_catalog_panel(body, config, initial) {
     refresh();
   });
 
-  // ---------- Estado, avisos y botones ----------
-  // Lo que cambia con cualquier edición sin volver a dibujar todo: los nombres en las listas, las sumas, los avisos y los botones
+  // ---------- State, warnings and buttons ----------
+  // What changes with any edit without redrawing everything: the names in the
+  // lists, the sums, the warnings and the buttons
   function refresh() {
     const catalog_problems = find_problems();
     problems.replaceChildren();
@@ -681,7 +696,9 @@ export function build_catalog_panel(body, config, initial) {
       sum.classList.toggle("is_good", entries.length > 0 && total === 100);
       card.querySelector("[data-action='fit']").disabled =
         entries.length === 0 || total === 100;
-      // La barra: tramos de color con su porcentaje; si sobra, la barra se escala y se marca en rojo; si falta, queda un hueco rayado
+      // The bar: color segments with their percentage; if there is an excess,
+      // the bar is scaled and marked in red; if there is a shortfall, a striped
+      // gap is left
       const bar = card.querySelector(".catalog_bar");
       bar.replaceChildren();
       bar.classList.toggle("is_bad", entries.length > 0 && total !== 100);
@@ -725,7 +742,7 @@ export function build_catalog_panel(body, config, initial) {
       : `Sin piso (no entran al activo): ${
         missing.map((product) => product.name || "(sin nombre)").join(", ")
       }.`;
-    // Las listas que muestran nombres de producto o de categoría se actualizan en el lugar
+    // The lists that show product or category names are updated in place
     products_body.querySelectorAll("select[aria-label^='Categoría de']")
       .forEach((select) => {
         [...select.options].forEach((option) => {
@@ -749,7 +766,8 @@ export function build_catalog_panel(body, config, initial) {
         }`;
       },
     );
-    // El margen de cada producto y el aviso si el precio de venta no supera al de compra
+    // The margin of each product and the warning if the sale price does not
+    // exceed the purchase price
     products_body.querySelectorAll("td.cell_margin").forEach((cell) => {
       const product = draft.catalog.products[Number(cell.dataset.index)];
       if (!product) return;
@@ -774,7 +792,8 @@ export function build_catalog_panel(body, config, initial) {
     refresh_stock();
   }
 
-  // Cuánta mercancía de cada producto hay ahora en la bodega: solo se puede quitar un producto sin inventario
+  // How much merchandise of each product there is now in the warehouse: only a
+  // product with no inventory can be removed
   function refresh_stock() {
     products_body.querySelectorAll("td.cell_stock").forEach((cell) => {
       const boxes = boxes_by_key.get(cell.dataset.key);
@@ -802,7 +821,7 @@ export function build_catalog_panel(body, config, initial) {
     refresh();
   }
 
-  // ---------- Botones de arriba ----------
+  // ---------- Buttons at the top ----------
   discard_button.addEventListener("click", () => {
     draft = JSON.parse(JSON.stringify(saved));
     render_all();
@@ -815,7 +834,7 @@ export function build_catalog_panel(body, config, initial) {
     };
     render_all();
   });
-  // Aplicar recarga la página y pierde la corrida: se pide confirmación
+  // Applying reloads the page and loses the run: confirmation is asked
   const dialog = document.getElementById("merch_dialog");
   apply_button.addEventListener("click", () => {
     if (find_problems().length === 0) dialog.showModal();
@@ -841,7 +860,8 @@ export function build_catalog_panel(body, config, initial) {
   render_all();
 
   return {
-    // Se llama con la simulación actual: de ahí salen las cajas que hay de cada producto
+    // Called with the current simulation: the boxes there are of each product
+    // come from it
     update(sim) {
       const snapshot = sim.inventory.snapshot();
       boxes_by_key = new Map(

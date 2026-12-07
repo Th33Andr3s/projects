@@ -1,13 +1,17 @@
-// Las máquinas de estados de cada entidad. Cada una es una tabla explícita: de cada estado, a cuáles se puede pasar. Una
-// transición que no está en la tabla es un error (lanza una excepción), así un fallo de lógica se descubre en el momento y
-// no como una caja que aparece en un lugar imposible.
+// The state machines of each entity. Each one is an explicit table: from each
+// state, which ones can be moved to. A transition that is not in the table is
+// an error (it throws an exception), so a logic failure is found at that moment
+// and not as a box that shows up in an impossible place.
 //
-// Los nombres de los estados salen del encargo y se quedan en inglés porque son identificadores; lo que ve la persona se
-// traduce en `STATE_LABELS` (para el panel de inspección).
+// The names of the states come from the brief and stay in English because they
+// are identifiers; what the person sees is translated in `STATE_LABELS` (for
+// the inspection panel).
 
-// Cada tabla: { estado: [estados a los que se puede pasar] }. El primer estado de la tabla es el inicial.
+// Each table: { state: [states that can be moved to] }. The first state of the
+// table is the initial one.
 export const TRANSITIONS = {
-  // Camión de recibo: llega, espera si no hay muelle, acopla, descarga y se va vacío
+  // Receiving truck: it arrives, waits if there is no dock, docks, unloads and
+  // leaves empty
   truck_receiving: {
     ARRIVING: ["QUEUED", "DOCKING"],
     QUEUED: ["DOCKING"],
@@ -16,15 +20,18 @@ export const TRANSITIONS = {
     LEAVING_EMPTY: ["GONE"],
     GONE: [],
   },
-  // Camión de despacho: espera en su puerta, se carga y sale (o sale vacío)
+  // Dispatch truck: it waits at its door, is loaded and leaves (or leaves
+  // empty)
   truck_dispatch: {
     WAITING_AT_DOOR: ["LOADING", "DEPARTING"],
     LOADING: ["DEPARTING"],
     DEPARTING: ["GONE"],
     GONE: [],
   },
-  // Caja: del camión al despacho. Las del 70 % pasan por pallet y reserva; las del 30 %, por cubeta. Desde la reserva también
-  // se puede pasar a cubeta (reabasto). Al cancelar un pedido, sus cajas vuelven al activo.
+  // Box: from the truck to the dispatch. Those of the 70 % go through pallet
+  // and reserve; those of the 30 %, through a tote. From the reserve it can
+  // also go to a tote (replenishment). When an order is cancelled, its boxes go
+  // back to the active area.
   box: {
     IN_TRUCK: ["ON_RAIL"],
     ON_RAIL: ["ON_DOCK_PALLET"],
@@ -46,7 +53,8 @@ export const TRANSITIONS = {
     LOADED: ["SHIPPED"],
     SHIPPED: [],
   },
-  // Pallet de reserva: se forma en recibo, lo lleva un montacarga a un rack y, si hace falta, otro a reabastecer
+  // Reserve pallet: it is formed at receiving, a forklift takes it to a rack
+  // and, if needed, another one takes it to replenish
   pallet: {
     FORMING: ["READY"],
     READY: ["CARRIED"],
@@ -56,8 +64,10 @@ export const TRANSITIONS = {
     CARRIED_TO_REPLENISH: ["UNPACKED"],
     UNPACKED: [],
   },
-  // Cubeta de entrada: se llena en la franja de armado de la bodega, una montacarga la lleva a la puerta del elevador y sube a su piso
-  // (las que salen de desarmar un pallet de reabasto nacen ya en la puerta del elevador)
+  // Inbound tote: it is filled in the building strip of the warehouse, a
+  // forklift takes it to the door of the elevator and it goes up to its floor
+  // (those that come from taking a replenishment pallet apart are born already
+  // at the door of the elevator)
   tote_in: {
     FILLING: ["READY", "AT_DOOR"],
     READY: ["CARRIED"],
@@ -67,14 +77,16 @@ export const TRANSITIONS = {
     AT_FLOOR: ["EMPTY"],
     EMPTY: [],
   },
-  // Cubeta de salida: se llena en un muro con un pedido completo y va a empaque
+  // Outbound tote: it is filled at a wall with a complete order and goes to
+  // packing
   tote_out: {
     FILLING_ORDER: ["ON_OUT_BELT"],
     ON_OUT_BELT: ["AT_PACK"],
     AT_PACK: ["CONSUMED"],
     CONSUMED: [],
   },
-  // Montacarga: la disrupción de mantenimiento lo saca de circulación y lo devuelve
+  // Forklift: the maintenance disruption takes it out of circulation and brings
+  // it back
   forklift: {
     IDLE: ["GOING_TO_PICKUP", "MAINTENANCE"],
     GOING_TO_PICKUP: ["CARRYING", "IDLE"],
@@ -83,10 +95,11 @@ export const TRANSITIONS = {
     RETURNING: ["IDLE"],
     MAINTENANCE: ["IDLE"],
   },
-  // Operario de picking de un piso
+  // Picking operator of a floor
   worker_picker: {
     IDLE: ["WALKING_TO_SLOT"],
-    // Si el pedido se cancela, el operario que iba a recoger deja lo que hacía y queda libre
+    // If the order is cancelled, the operator who was going to pick drops what
+    // they were doing and becomes free
     WALKING_TO_SLOT: ["PICKING", "IDLE"],
     PICKING: ["PLACING_ON_BELT", "IDLE"],
     PLACING_ON_BELT: ["IDLE"],
@@ -99,7 +112,7 @@ export const TRANSITIONS = {
     IDLE: ["PACKING"],
     PACKING: ["IDLE"],
   },
-  // Pedido. Solo se cancela mientras no esté completo.
+  // Order. It can only be cancelled while it is not complete.
   order: {
     CREATED: ["PICKING", "CANCELLED"],
     PICKING: ["CONSOLIDATING", "CANCELLED"],
@@ -109,7 +122,7 @@ export const TRANSITIONS = {
     DISPATCHED: [],
     CANCELLED: [],
   },
-  // Línea de un pedido (un SKU). Espera stock si el activo no tiene.
+  // Line of an order (one SKU). It waits for stock if the active area has none.
   order_line: {
     PENDING: ["WAITING_STOCK", "PICKED"],
     WAITING_STOCK: ["PICKED"],
@@ -120,7 +133,7 @@ export const TRANSITIONS = {
     RUNNING: ["STOPPED"],
     STOPPED: ["RUNNING"],
   },
-  // Casilla de un muro de consolidación
+  // Slot of a consolidation wall
   wall_slot: {
     FREE: ["ASSIGNED"],
     ASSIGNED: ["COMPLETE", "FREE"],
@@ -135,7 +148,8 @@ export const TRANSITIONS = {
     EMPTY: ["OCCUPIED"],
     OCCUPIED: ["EMPTY"],
   },
-  // Elevador de cubetas: sube una cubeta a la vez al piso de sus cajas y vuelve vacío
+  // Tote elevator: it takes one tote at a time up to the floor of its boxes and
+  // returns empty
   elevator: {
     IDLE: ["LOADING"],
     LOADING: ["RISING"],
@@ -145,7 +159,7 @@ export const TRANSITIONS = {
   },
 };
 
-// Lo que ve la persona en el panel de inspección
+// What the person sees in the inspection panel
 export const STATE_LABELS = {
   ARRIVING: "Llegando",
   QUEUED: "Parqueado en el patio",
@@ -218,7 +232,8 @@ export const STATE_LABELS = {
   DESCENDING: "Bajando",
 };
 
-// Palabras que cambian según de qué se hable: "PICKING" en un pedido es "En picking", en una persona es "Tomando la caja"
+// Words that change depending on what is being talked about: "PICKING" in an
+// order is "En picking", in a person it is "Tomando la caja"
 const MACHINE_LABELS = {
   order: { PICKING: "En picking", PACKED: "Empacado" },
 };
@@ -232,7 +247,7 @@ export function can_transition(machine_type, from, to) {
   return Boolean(table && table[from] && table[from].includes(to));
 }
 
-// Una máquina de estados concreta: guarda su estado y desde cuándo está en él
+// A concrete state machine: it keeps its state and since when it has been in it
 export class StateMachine {
   constructor(machine_type, now = 0) {
     if (!TRANSITIONS[machine_type]) {
@@ -247,7 +262,8 @@ export class StateMachine {
     return can_transition(this.machine_type, this.state, next_state);
   }
 
-  // Pasa a otro estado; si no está permitido, lanza un error que dice cuál fue la transición
+  // Moves to another state; if it is not allowed, it throws an error that says
+  // which transition it was
   go_to(next_state, now) {
     if (!this.can_go_to(next_state)) {
       throw new Error(
@@ -258,7 +274,7 @@ export class StateMachine {
     this.entered_at = now;
   }
 
-  // Segundos simulados que lleva en el estado actual
+  // Simulated seconds it has been in the current state
   time_in_state(now) {
     return now - this.entered_at;
   }

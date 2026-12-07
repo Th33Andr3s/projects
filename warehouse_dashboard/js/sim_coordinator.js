@@ -1,50 +1,61 @@
-// El coordinador de recibo: mira cuánto se pide de cada producto, cuánta mercancía hay y cuánta viene en camino, y cuando va a faltar
-// pide camiones de ese producto. Sabe lo que ya va a llegar (los camiones programados por franja, los que ya están en el patio
-// descargando y los que él mismo pidió), así no pide de más. Si lo que falta se acaba antes de que llegue ayuda, pide un camión
-// urgente que llega en una hora; si no, un camión normal que tarda lo que tarda el viaje desde la región de donde sale.
+// The receiving coordinator: it looks at how much of each product is requested,
+// how much merchandise there is and how much is on the way, and when one is
+// going to run short it orders trucks of that product. It knows what is already
+// going to arrive (the trucks scheduled by time slot, those already in the yard
+// unloading and those it ordered itself), so it does not order too much. If
+// what is lacking runs out before help arrives, it orders an urgent truck that
+// arrives in one hour; otherwise, a normal truck that takes as long as the trip
+// from the region it leaves from.
 //
-// Se guía por la demanda real: las líneas de pedido de clientes de las últimas horas. Con el e-commerce apagado no hay demanda y no
-// pide nada; la bodega se llena entonces con los camiones programados y con "Hacer llegar camiones ahora".
+// It is guided by the real demand: the customer order lines of the last hours.
+// With e-commerce off there is no demand and it orders nothing; the warehouse
+// is then filled with the scheduled trucks and with "Hacer llegar camiones
+// ahora".
 
 import { SKUS } from "./catalog.js";
 import { LOCATION_BY_STATE } from "./inventory.js";
 
-// Cada cuánto revisa (segundos simulados)
+// How often it checks (simulated seconds)
 const TICK_SECONDS = 300;
-// Con cuántas horas de pedidos recientes calcula el ritmo de cada producto
+// Over how many hours of recent orders it computes the rate of each product
 const DEMAND_WINDOW_SECONDS = 3 * 3600;
-// Las primeras horas de demanda se promedian al menos sobre este tiempo, para que unas pocas líneas no den un ritmo exagerado
+// The first hours of demand are averaged over at least this time, so that a few
+// lines do not give an exaggerated rate
 const MIN_WINDOW_SECONDS = 1800;
-// Un camión urgente llega a la talanquera en esta hora, sin importar de dónde salga
+// An urgent truck reaches the barrier in this hour, wherever it leaves from
 export const URGENT_SECONDS = 3600;
-// Velocidad promedio con la que se calcula lo que tarda un camión normal en llegar (km/h, la de los despachos)
+// Average speed used to compute how long a normal truck takes to arrive (km/h,
+// that of the dispatches)
 const NORMAL_SPEED_KMH = 55;
-// Un producto no pide más de estos camiones en una revisión
+// A product does not order more than this many trucks in one check
 const MAX_TRUCKS_PER_PRODUCT = 2;
-// No pide si con lo pedido la bodega de stock pasaría de esta parte de su capacidad
+// It does not order if with what was ordered the stock warehouse would exceed
+// this part of its capacity
 const STAGING_LIMIT = 0.9;
 const LOG_KEPT = 60;
 
 export class Coordinator {
   constructor(sim) {
     this.sim = sim;
-    // Cuándo se pidió cada línea de pedido, por producto (solo las últimas horas)
+    // When each order line was placed, by product (only the last hours)
     this.demand = SKUS.map(() => []);
     this.first_demand_at = null;
     this.next_tick_at = TICK_SECONDS;
-    // Lo que se muestra en la interfaz: lo pedido en total y las últimas decisiones
+    // What is shown in the interface: the total ordered and the latest
+    // decisions
     this.requested_trucks = 0;
     this.requested_urgent = 0;
     this.log = [];
   }
 
-  // Alguien quiso un producto (se haya podido atender o no): así el coordinador ve la demanda aunque no haya existencias
+  // Someone wanted a product (whether it could be served or not): this way the
+  // coordinator sees the demand even if there is no stock
   register_demand(sku_id, now) {
     if (this.first_demand_at === null) this.first_demand_at = now;
     this.demand[sku_id].push(now);
   }
 
-  // Cajas por hora que se piden de un producto
+  // Boxes per hour requested of a product
   demand_rate(sku_id, now) {
     const list = this.demand[sku_id];
     const from = now - DEMAND_WINDOW_SECONDS;
@@ -57,14 +68,15 @@ export class Coordinator {
     return (list.length / window) * 3600;
   }
 
-  // Los camiones que ya están pedidos o programados y todavía no terminan: lo que traen y cuándo llegan, por producto
+  // The trucks already ordered or scheduled that have not finished yet: what
+  // they bring and when they arrive, by product
   incoming(now) {
     const boxes = SKUS.map(() => ({ total: 0, arrivals: [] }));
     this.sim.receiving.schedule.entries.forEach((entry) => {
       if (entry.finished) return;
       const counts = new Map();
       if (entry.truck) {
-        // El camión ya está en el patio: solo cuenta lo que le falta por descargar
+        // The truck is already in the yard: only what is left to unload counts
         entry.truck.cargo.forEach((box) =>
           counts.set(box.sku_id, (counts.get(box.sku_id) || 0) + 1)
         );
@@ -84,8 +96,9 @@ export class Coordinator {
     return boxes;
   }
 
-  // Cuánta mercancía de cada producto hay ya en el centro de distribución (sin lo que está en pedidos): se cuenta todo, el stock, la
-  // reserva, el activo y lo que está en camino entre ellos
+  // How much merchandise of each product is already in the distribution center
+  // (without what is in orders): everything is counted, the stock, the reserve,
+  // the active area and what is on the way between them
   on_hand() {
     const counts = SKUS.map(() => 0);
     this.sim.boxes.forEach((box) => {
@@ -101,7 +114,8 @@ export class Coordinator {
     const { sim } = this;
     const max_trucks = sim.config.get("coordinator_max_trucks");
     if (max_trucks <= 0) return;
-    // Con las llegadas detenidas no se pide nada: ningún camión saldría a la carretera
+    // With arrivals stopped nothing is ordered: no truck would set out on the
+    // road
     if (sim.yard.arrivals_blocked) return;
     const cover_hours = sim.config.get("coordinator_cover_hours");
     const max_urgent = sim.config.get("coordinator_max_urgent");
@@ -110,12 +124,12 @@ export class Coordinator {
       schedule.entries.filter((entry) => entry.coordinated && !entry.finished);
     const on_hand = this.on_hand();
     const incoming = this.incoming(now);
-    // No se pide si la bodega de stock ya está casi llena
+    // Nothing is ordered if the stock warehouse is already almost full
     const staging_full = () =>
       sim.receiving.staging.length + sim.receiving.inbound_boxes >
         sim.config.get("staging_capacity") * STAGING_LIMIT;
 
-    // Primero los productos que antes se quedan sin mercancía
+    // First the products that run out of merchandise sooner
     const needs = [];
     for (let sku_id = 0; sku_id < SKUS.length; sku_id += 1) {
       const rate = this.demand_rate(sku_id, now);
@@ -149,7 +163,8 @@ export class Coordinator {
         if (staging_full()) return;
         const route = schedule.pick_origin();
         const normal_hours = route.kilometers / NORMAL_SPEED_KMH;
-        // Si lo que hay se acaba antes de que llegue ayuda, el camión es urgente (si quedan urgentes disponibles)
+        // If what there is runs out before help arrives, the truck is urgent
+        // (if there are urgent ones left)
         const help_hours = Math.min(first_arrival_hours, normal_hours);
         const urgent_now = flight.filter((entry) => entry.urgent).length;
         const urgent = need.hours_left < help_hours && urgent_now < max_urgent;

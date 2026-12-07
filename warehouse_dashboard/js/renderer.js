@@ -1,8 +1,12 @@
-// La escena 3D: luces, cámara ortográfica isométrica, la parte estática de la bodega y el dibujo en el lienzo. Recibe Three.js
-// por parámetro (se carga con import() dinámico en animations.js) y devuelve un controlador con lo que necesita el resto.
+// The 3D scene: lights, isometric orthographic camera, the static part of the
+// warehouse and the drawing on the canvas. It receives Three.js as a parameter
+// (it is loaded with dynamic import() in animations.js) and returns a
+// controller with what the rest needs.
 //
-// Solo dibuja cuando algo cambió (la cámara, el tamaño o una marca de `mark_dirty`); así, con la simulación en pausa y la
-// cámara quieta, no gasta batería. Las fases siguientes marcan cada cuadro como cambiado mientras haya cosas en movimiento.
+// It only draws when something changed (the camera, the size or a `mark_dirty`
+// mark); this way, with the simulation paused and the camera still, it does not
+// use battery. The following phases mark each frame as changed while things are
+// moving.
 
 import { CameraRig } from "./camera_rig.js";
 import { SITE } from "./layout.js";
@@ -10,16 +14,20 @@ import { build_entity_layer } from "./scene_entities.js";
 import { build_static_scene } from "./static_scene.js";
 
 const BACKGROUND_COLOR = "#0b1220";
-// A qué distancia se pone la cámara del centro. En una cámara ortográfica solo importa que todo quede dentro del rango.
+// How far from the center the camera is placed. In an orthographic camera it
+// only matters that everything stays inside the range.
 const CAMERA_DISTANCE = 300;
-// Lo más alto que llega lo construido (el elevador del multinivel), para encuadrar
+// The highest point the construction reaches (the elevator of the multilevel),
+// to frame the view
 const SCENE_HEIGHT = 18;
 const MAX_PIXEL_RATIO = 2;
-// Tamaño del rótulo en pantalla, en píxeles: un tramo fijo más lo que ocupa cada renglón
+// Size of the label on screen, in pixels: a fixed part plus what each row takes
 const SIGN_BASE_PIXELS = 8;
 const SIGN_LINE_PIXELS = 15;
-// Espacio mínimo entre dos rótulos, en píxeles, y cuántas veces se intenta correr uno hacia arriba para que no pise a otro.
-// Si ni así cabe, se oculta hasta que el zoom lo separe de los demás. En ventanas angostas los rótulos son un poco más chicos.
+// Minimum space between two labels, in pixels, and how many times it is tried
+// to move one up so that it does not overlap another. If it still does not fit,
+// it is hidden until the zoom separates it from the others. In narrow windows
+// the labels are a little smaller.
 const SIGN_GAP_PIXELS = 4;
 const SIGN_MAX_SHIFTS = 2;
 const NARROW_VIEWPORT_PIXELS = 600;
@@ -52,7 +60,8 @@ export function build_renderer(
   );
   const rig = new CameraRig(SITE, SCENE_HEIGHT, reduced_motion);
 
-  // Luces: un hemisferio suave para que nada quede negro y un sol que da las sombras
+  // Lights: a soft hemisphere so that nothing is black and a sun that gives the
+  // shadows
   scene.add(new THREE.HemisphereLight("#dfe9ff", "#8e96a3", 1.15));
   const sun = new THREE.DirectionalLight("#ffffff", 1.6);
   sun.position.set(70, 120, 60);
@@ -82,8 +91,9 @@ export function build_renderer(
     is_dirty = true;
   }
 
-  // Los rótulos siempre miran a la cámara y se ven del mismo tamaño en pantalla, cerca o lejos. Si dos se pisan, el de
-  // mayor prioridad se queda y el otro sube lo justo para no taparlo; si no hay sitio, se oculta.
+  // The labels always face the camera and look the same size on screen, near or
+  // far. If two overlap, the one with the higher priority stays and the other
+  // goes up just enough not to cover it; if there is no room, it is hidden.
   const sign_up = new THREE.Vector3();
   const sign_point = new THREE.Vector3();
   const sign_order = [...static_scene.signs].sort((first, second) =>
@@ -91,7 +101,8 @@ export function build_renderer(
   );
 
   function place_signs(meters_per_pixel) {
-    // Los números de los muelles son círculos pequeños que se ven del mismo tamaño en pantalla
+    // The numbers of the docks are small circles that look the same size on
+    // screen
     const dock_label_size = (width < NARROW_VIEWPORT_PIXELS ? 18 : 24) *
       meters_per_pixel;
     static_scene.dock_labels.forEach((label) =>
@@ -158,18 +169,20 @@ export function build_renderer(
     mark_dirty();
   }
 
-  // Las sombras cuestan: se encienden en pantallas anchas y se apagan si los cuadros por segundo bajan
+  // Shadows are costly: they are turned on in wide screens and turned off if
+  // the frames per second drop
   function set_shadows(enabled) {
     if (enabled === shadows_on) return;
     shadows_on = enabled;
     renderer.shadowMap.enabled = enabled;
     sun.castShadow = enabled;
-    // Cambiar las sombras obliga a recompilar los materiales
+    // Changing the shadows forces the materials to be recompiled
     static_scene.mesh.material.needsUpdate = true;
     mark_dirty();
   }
 
-  // Un cuadro: avanza la transición del giro y dibuja si hay algo nuevo que mostrar
+  // A frame: it advances the turn transition and draws if there is something
+  // new to show
   function frame(dt) {
     if (rig.update(dt)) {
       apply_camera();
@@ -181,13 +194,15 @@ export function build_renderer(
     return true;
   }
 
-  // Cambió la cámara desde fuera (arrastre, zoom, teclado): se recalcula y se redibuja
+  // The camera changed from outside (drag, zoom, keyboard): it is recomputed
+  // and redrawn
   function camera_changed() {
     apply_camera();
     mark_dirty();
   }
 
-  // Acciones de los botones de la barra: giro de 90°, un paso de zoom y volver al encuadre inicial
+  // Actions of the toolbar buttons: 90° turn, a zoom step and going back to the
+  // initial framing
   function rotate(step) {
     rig.rotate(step);
     camera_changed();
@@ -203,13 +218,15 @@ export function build_renderer(
     camera_changed();
   }
 
-  // La escena muestra una simulación: se llama al crearla y cada vez que se reinicia
+  // The scene shows a simulation: it is called when created and every time it
+  // restarts
   function attach_simulation(sim) {
     entities.attach(sim);
     mark_dirty();
   }
 
-  // Un cuadro de lo que se mueve: `step_alpha` (0 a 1) es cuánto va del paso actual de la simulación, para interpolar
+  // A frame of what moves: `step_alpha` (0 to 1) is how far into the current
+  // simulation step we are, to interpolate
   function sync(sim, step_alpha, time) {
     const { half_height } = rig.half_extents(width / height);
     entities.sync(sim, step_alpha, {
@@ -225,7 +242,8 @@ export function build_renderer(
     entities.on_events(events, now);
   }
 
-  // Lo que hay bajo un punto de la pantalla (coordenadas normalizadas de -1 a 1), o null
+  // What is under a point of the screen (normalized coordinates from -1 to 1),
+  // or null
   function pick(ndc_x, ndc_y) {
     pointer.set(ndc_x, ndc_y);
     raycaster.setFromCamera(pointer, camera);

@@ -1,7 +1,11 @@
-// La sección "Economía": cuánto dinero se gastó en comprar mercancía, cuánto vale lo que hay hoy en el centro de distribución, cuánto
-// se vendió y cuánto se ganó, todo en pesos colombianos. Solo es seguimiento: el dinero no limita nada de la simulación. La compra se
-// mide a precio de compra al proveedor (sin IVA), el inventario al mismo precio, y la venta a precio de venta al cliente (con IVA); la
-// utilidad bruta es lo vendido sin IVA menos el costo de lo vendido. Los precios de cada producto se editan en Mercancía.
+// The "Economía" section: how much money was spent buying merchandise, how much
+// what is in the distribution center today is worth, how much was sold and how
+// much was earned, all in Colombian pesos. It is only tracking: money does not
+// limit anything in the simulation. The purchase is measured at the purchase
+// price from the supplier (without VAT), the inventory at the same price, and
+// the sale at the sale price to the customer (with VAT); the gross profit is
+// what was sold without VAT minus the cost of what was sold. The prices of each
+// product are edited in Mercancía.
 
 import { CATEGORIES, sku_name, SKUS, VAT_RATE } from "./catalog.js";
 import {
@@ -47,7 +51,7 @@ export function build_economy_panel(body) {
   let last_economy = null;
   let last_date = "corrida";
 
-  // ---------- Tarjetas de resumen ----------
+  // ---------- Summary cards ----------
   const summary = make("div", "inventory_summary economy_summary");
   const cards = {};
   const add_card = (key, title, main_card = false) => {
@@ -70,7 +74,7 @@ export function build_economy_panel(body) {
   add_card("profit", "Utilidad bruta");
   add_card("per_day", "Ventas promedio por día");
 
-  // ---------- Dónde está el dinero del inventario ----------
+  // ---------- Where the money of the inventory is ----------
   const places_title = make(
     "h3",
     "table_title",
@@ -100,7 +104,7 @@ export function build_economy_panel(body) {
   places_table.append(places_body);
   places_scroll.append(places_table);
 
-  // ---------- Tabla por producto, agrupada por categoría ----------
+  // ---------- Table by product, grouped by category ----------
   const header = make_table_header(
     "Economía por producto",
     make_download_menu([
@@ -179,7 +183,8 @@ export function build_economy_panel(body) {
     if (element.textContent !== text) element.textContent = text;
   }
 
-  // El margen de un precio de venta (con IVA) contra su costo, sobre el precio sin IVA
+  // The margin of a sale price (with VAT) against its cost, over the price
+  // without VAT
   function margin_text(price, cost) {
     const net = price / (1 + VAT_RATE);
     return net > 0 ? format_percent(((net - cost) / net) * 100) : "—";
@@ -192,7 +197,7 @@ export function build_economy_panel(body) {
     set_text(card.exact, exact);
   }
 
-  // Los renglones del CSV: un producto por renglón, con sus precios y su dinero
+  // The rows of the CSV: one product per row, with its prices and its money
   function economy_lines(economy) {
     const lines = [[
       "Producto",

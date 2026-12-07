@@ -1,10 +1,14 @@
-// El motor de la simulación. Es híbrido: lo que ocurre en un momento exacto (llegada de un camión, nacimiento de un pedido,
-// salida de un camión por horario, fin de un pico de pedidos) va en una cola de eventos, y lo continuo (bandas, vehículos,
-// personas) avanza en pasos de tiempo fijos. Cada paso atiende primero los eventos que ya tocan y luego mueve todo.
+// The engine of the simulation. It is hybrid: what happens at an exact moment
+// (arrival of a truck, birth of an order, scheduled departure of a truck, end
+// of an order spike) goes in an event queue, and what is continuous (belts,
+// vehicles, people) advances in fixed time steps. Each step first handles the
+// events that are due and then moves everything.
 //
-// No usa nada del navegador ni de Three.js, y todo el azar sale de flujos con semilla: dos corridas con la misma semilla y las
-// mismas acciones terminan igual. Lo que la interfaz y el dibujo necesitan se lee de las listas públicas (`boxes`, `pallets`,
-// `totes`, `parcels`, `belts`, los actores de cada sistema) y de `drain_events()`.
+// It uses nothing from the browser or Three.js, and all the randomness comes
+// from seeded streams: two runs with the same seed and the same actions end up
+// the same. What the interface and the drawing need is read from the public
+// lists (`boxes`, `pallets`, `totes`, `parcels`, `belts`, the actors of each
+// system) and from `drain_events()`.
 
 import { FLOOR_COUNT, SIM_STEP_SECONDS } from "./config.js";
 import { EventQueue } from "./event_queue.js";
@@ -24,15 +28,16 @@ import { OrdersSystem } from "./sim_orders.js";
 import { Coordinator } from "./sim_coordinator.js";
 import { OutboundSystem } from "./sim_outbound.js";
 
-// Cada cuánto se recalculan las alertas y se acumulan las utilizaciones
+// How often the alerts are recomputed and the utilizations accumulated
 const SLOW_UPDATE_SECONDS = 5;
 const MAX_PENDING_EVENTS = 400;
 const FLASH_SECONDS = 1.2;
 const FINISHED_ORDERS_KEPT = 300;
 
 export class Simulation {
-  // `yard` es la configuración del patio (camiones por franja, muelles, restricciones) y `start_ms` el instante
-  // real (UTC) que corresponde a las 6 de la mañana del primer día, para escribir fechas
+  // `yard` is the configuration of the yard (trucks per time slot, docks,
+  // restrictions) and `start_ms` is the real instant (UTC) that corresponds to
+  // 6 in the morning of the first day, to write dates
   constructor(
     config,
     yard,
@@ -94,14 +99,16 @@ export class Simulation {
     this.parcels = [];
     this.belts = [];
     this.finished_orders = [];
-    // Destellos y otros efectos breves que el dibujo muestra; los eventos que la interfaz y el audio consumen
+    // Flashes and other brief effects that the drawing shows; the events the
+    // interface and the audio consume
     this.effects = [];
     this.pending_events = [];
     this.alerts = [];
     this.slow_timer = 0;
     this.reschedule_orders = false;
 
-    // Qué producto va en cada piso del activo y en qué proporción
+    // Which product goes on each floor of the active area and in what
+    // proportion
     this.allocation = allocation;
     this.gates = build_gate_lanes();
     this.disruptions = new Disruptions(this);
@@ -113,7 +120,8 @@ export class Simulation {
     this.orders = new OrdersSystem(this);
     this.outbound = new OutboundSystem(this);
 
-    // Si la persona cambia las horas de corte, el próximo paso reprograma el corte que viene
+    // If the person changes the cutoff hours, the next step reschedules the
+    // cutoff that is coming
     this.reschedule_cutoffs = false;
     this.unsubscribe_yard = yard.subscribe((kind) => {
       if (kind === "cutoffs" || kind === "reset") {
@@ -134,8 +142,9 @@ export class Simulation {
     this.unsubscribe_yard();
   }
 
-  // ---------- Servicios para los sistemas ----------
-  // Las tres flotas de montacargas juntas: de muelle a stock, de stock a reserva y de reserva a activo
+  // ---------- Services for the systems ----------
+  // The three fleets of forklifts together: dock to stock, stock to reserve and
+  // reserve to active
   get forklifts() {
     return [...this.dock_fleet.forklifts, ...this.storage.forklifts];
   }
@@ -153,18 +162,20 @@ export class Simulation {
     return sku_label(sku_id);
   }
 
-  // La fecha de un momento de la simulación como AAAA-MM-DD (para los archivos que se descargan)
+  // The date of a moment of the simulation as YYYY-MM-DD (for the files that
+  // are downloaded)
   format_iso_date(seconds) {
     return new Date(this.start_ms + seconds * 1000).toISOString().slice(0, 10);
   }
 
-  // La fecha y hora de un momento como AAAA-MM-DD HH:MM
+  // The date and time of a moment as YYYY-MM-DD HH:MM
   format_iso_datetime(seconds) {
     return new Date(this.start_ms + seconds * 1000).toISOString().slice(0, 16)
       .replace("T", " ");
   }
 
-  // La fecha y hora (con el día) de un momento de la simulación, para los camiones y la programación
+  // The date and time (with the day) of a moment of the simulation, for the
+  // trucks and the schedule
   format_time(seconds) {
     return format_sim_datetime(this.start_ms, seconds);
   }
@@ -179,7 +190,9 @@ export class Simulation {
 
   retire_box(box) {
     this.counters.boxes_shipped += 1;
-    // Se saca de la lista cambiándola de lugar con la última (con decenas de miles de cajas, recorrer la lista en cada envío no aguanta)
+    // It is removed from the list by swapping it with the last one (with tens
+    // of thousands of boxes, walking the list on every shipment does not hold
+    // up)
     const last = this.boxes.pop();
     if (last !== box) {
       this.boxes[box.list_index] = last;
@@ -194,14 +207,14 @@ export class Simulation {
     }
   }
 
-  // Los eventos desde la última vez que se pidieron
+  // The events since the last time they were requested
   drain_events() {
     const drained = this.pending_events;
     this.pending_events = [];
     return drained;
   }
 
-  // ---------- Un paso ----------
+  // ---------- One step ----------
   handle_event(event, now) {
     switch (event.type) {
       case "truck_spawn":
@@ -221,7 +234,8 @@ export class Simulation {
     }
   }
 
-  // El e-commerce (los pedidos de clientes) arranca apagado y la persona lo enciende o lo apaga cuando quiera
+  // E-commerce (the customer orders) starts off and the person turns it on or
+  // off whenever they want
   get ecommerce_enabled() {
     return this.orders.ecommerce_enabled;
   }
@@ -230,7 +244,8 @@ export class Simulation {
     this.orders.set_ecommerce(Boolean(enabled), this.now);
   }
 
-  // Avanza un paso de SIM_STEP_SECONDS. `now` es el tiempo simulado al final del paso.
+  // Advances one step of SIM_STEP_SECONDS. `now` is the simulated time at the
+  // end of the step.
   step(now) {
     const dt = SIM_STEP_SECONDS;
     this.now = now;
@@ -269,7 +284,8 @@ export class Simulation {
       this.slow_timer -= SLOW_UPDATE_SECONDS;
       this.slow_update(now);
     }
-    // Los pedidos terminados que el panel ya no necesita se sueltan para no crecer sin límite
+    // The finished orders the panel no longer needs are dropped so as not to
+    // grow without limit
     if (this.finished_orders.length > FINISHED_ORDERS_KEPT) {
       this.finished_orders.splice(
         0,
@@ -278,7 +294,7 @@ export class Simulation {
     }
   }
 
-  // Lo que no hace falta calcular en cada paso: utilizaciones y alertas
+  // What does not need to be computed at every step: utilizations and alerts
   slow_update(now) {
     const { outbound, utilization } = this;
     this.forklifts.forEach((forklift) => {
@@ -297,7 +313,7 @@ export class Simulation {
     this.alerts = this.compute_alerts(now);
   }
 
-  // ---------- Alertas ----------
+  // ---------- Alerts ----------
   compute_alerts(now) {
     const alerts = [];
     const { storage, orders, config } = this;
@@ -331,7 +347,8 @@ export class Simulation {
       });
     }
 
-    // Lo que se mueve por una banda que corre es avance para su pedido (se recorren las bandas, no todas las cajas de la bodega)
+    // What moves along a running belt is progress for its order (the belts are
+    // walked, not all the boxes of the warehouse)
     this.belts.forEach((belt) => {
       if (!belt.is_running || belt.is_stalled) return;
       belt.items.forEach((item) => {
@@ -356,7 +373,8 @@ export class Simulation {
     orders.orders.forEach((order) => {
       if (!order.is_cancellable || order === jam_order) return;
       if (now - order.last_progress_at < limit) return;
-      // Un pedido que espera su turno para soltarse a los operarios (muros ocupados) no está bloqueado: solo uno que espera existencias
+      // An order waiting for its turn to be released to the operators (walls
+      // busy) is not blocked: only one waiting for stock is
       if (
         order.machine.state === "CREATED" &&
         !order.lines.some((line) => line.machine.state === "WAITING_STOCK")
@@ -408,7 +426,8 @@ export class Simulation {
     return `Pedido #${order.id} bloqueado: lleva mucho sin avanzar.`;
   }
 
-  // Los pedidos que se pueden cancelar y están con problema (para la lista de la interfaz)
+  // The orders that can be cancelled and have a problem (for the list of the
+  // interface)
   problem_orders() {
     const ids = new Set(
       this.alerts.filter((alert) => alert.order_id !== undefined).map((alert) =>
@@ -422,7 +441,8 @@ export class Simulation {
     return this.orders.cancel_order(order_id, reprocess, this.now);
   }
 
-  // Los pedidos que se pueden cancelar: todos, o solo los que están con problema (bloqueados o esperando casilla)
+  // The orders that can be cancelled: all of them, or only those with a problem
+  // (blocked or waiting for a slot)
   cancellable_orders(scope) {
     const source = scope === "problems"
       ? this.problem_orders()
@@ -430,7 +450,7 @@ export class Simulation {
     return source.filter((order) => order.is_cancellable);
   }
 
-  // Cancelación masiva. Devuelve cuántos pedidos se cancelaron.
+  // Mass cancellation. Returns how many orders were cancelled.
   cancel_orders(scope) {
     let cancelled = 0;
     this.cancellable_orders(scope).forEach((order) => {
@@ -439,7 +459,7 @@ export class Simulation {
     return cancelled;
   }
 
-  // ---------- Lo que lee la interfaz ----------
+  // ---------- What the interface reads ----------
   box_counts_by_state() {
     const counts = {};
     this.boxes.forEach((box) => {
@@ -507,7 +527,8 @@ export class Simulation {
       trucks_dispatched: counters.trucks_dispatched,
       cutoffs_run: counters.cutoffs_run,
       late_shipments: counters.late_shipments,
-      // El OTD mide solo entregas: pedidos a tiempo entre pedidos que ya llegaron al cliente
+      // The OTD measures only deliveries: on-time orders among the orders that
+      // already reached the customer
       otd_percent: counters.orders_delivered > 0
         ? Math.round(
           (counters.orders_on_time / counters.orders_delivered) * 100,
@@ -523,7 +544,7 @@ export class Simulation {
     };
   }
 
-  // Resumen para el lienzo, que lo lee un lector de pantalla
+  // Summary for the canvas, which a screen reader reads
   describe_scene() {
     const docked =
       this.receiving.docks.filter((dock) =>

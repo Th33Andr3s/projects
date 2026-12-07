@@ -1,16 +1,20 @@
-// Las talanqueras de las garitas, estilo peaje: cada carril tiene una barrera que se levanta cuando el camión que espera
-// delante ya se registró y baja apenas pasa. Un carril atiende a un camión a la vez; los demás esperan su turno.
+// The barriers of the gatehouses, toll-booth style: each lane has a barrier
+// that rises when the truck waiting in front has already registered and drops
+// as soon as it passes. A lane serves one truck at a time; the others wait
+// their turn.
 //
-// La simulación solo lleva el estado de cada talanquera (cuánto está levantada); el dibujo la pinta con ese número.
+// The simulation only keeps the state of each barrier (how far it is raised);
+// the drawing paints it with that number.
 
 import { GATES } from "./layout.js";
 
-// Lo que tarda el registro con el camión detenido antes de que la barrera empiece a subir, y lo que tarda en subir o bajar
+// How long the registration takes with the truck stopped before the barrier
+// starts to rise, and how long it takes to rise or drop
 const REGISTER_SECONDS = 1.2;
 const MOVE_SECONDS = 1.0;
 
 export class GateLane {
-  // gate: "west" o "east"; direction: "in" (entra al predio) o "out" (sale)
+  // gate: "west" or "east"; direction: "in" (enters the site) or "out" (leaves)
   constructor(gate_key, direction) {
     const gate = GATES[gate_key];
     this.kind = "gate_lane";
@@ -25,14 +29,15 @@ export class GateLane {
     this.z = direction === "in" ? gate.in_lane_z : gate.out_lane_z;
     this.stop_x = direction === "in" ? gate.in_stop_x : gate.out_stop_x;
     this.occupant = null;
-    // Cuánto está levantada la barrera: 0 cerrada, 1 abierta del todo
+    // How far the barrier is raised: 0 closed, 1 fully open
     this.progress = 0;
     this.timer = 0;
     this.machine = null;
     this.order = null;
   }
 
-  // Un camión pide el carril; se lo da si está libre (o ya es suyo). Devuelve si lo tiene.
+  // A truck asks for the lane; it gets it if it is free (or already its own).
+  // Returns whether it has it.
   try_claim(truck) {
     if (this.occupant === null || this.occupant === truck) {
       this.occupant = truck;
@@ -45,7 +50,7 @@ export class GateLane {
     return this.occupant === truck && this.progress >= 1;
   }
 
-  // El camión ya pasó: la barrera empieza a bajar
+  // The truck has already passed: the barrier starts to drop
   release(truck) {
     if (this.occupant === truck) this.occupant = null;
   }

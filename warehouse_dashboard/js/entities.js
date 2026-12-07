@@ -1,18 +1,24 @@
-// Las cosas que existen en la bodega: cajas, pallets, cubetas, paquetes, camiones, montacargas, personas, pedidos, casillas de
-// muro, estaciones, puertas y el elevador. Cada una lleva su máquina de estados (ver state_machines.js), su posición para
-// dibujarla y un `get_info` con lo que muestra el panel de inspección.
+// The things that exist in the warehouse: boxes, pallets, totes, parcels,
+// trucks, forklifts, people, orders, wall slots, stations, doors and the
+// elevator. Each one has its state machine (see state_machines.js), its
+// position to draw it and a `get_info` with what the inspection panel shows.
 //
-// La posición de lo que se mueve se guarda dos veces, la del paso anterior y la actual: el dibujo interpola entre las dos y
-// así el movimiento se ve continuo aunque la simulación avance en pasos de 0,25 s.
+// The position of whatever moves is stored twice, the one from the previous
+// step and the current one: the drawing interpolates between the two, so the
+// movement looks continuous even though the simulation advances in 0.25 s
+// steps.
 
 import { StateMachine } from "./state_machines.js";
 import { TOTE_CAPACITY } from "./config.js";
 import { make_path, sample_path } from "./path_tools.js";
 import { sku_category, sku_label, SKUS } from "./catalog.js";
 
-// El número del paso de simulación en curso (lo pone Simulation.step). Con él se sabe si algo se movió en este paso: lo que no se
-// movió se dibuja quieto en su lugar; si se interpolara con una posición anterior vieja, "bailaría" entre las dos al repetirse
-// la fracción del paso en cada cuadro (era el titileo de camiones parados, cajas detenidas y montacargas esperando).
+// The number of the simulation step in progress (set by Simulation.step). With
+// it we know whether something moved in this step: what did not move is drawn
+// still in its place; if it were interpolated with an old previous position, it
+// would "dance" between the two as the fraction of the step repeats on every
+// frame (it was the flicker of parked trucks, stopped boxes and waiting
+// forklifts).
 export const step_clock = { current: 0 };
 
 export class Renderable {
@@ -30,7 +36,8 @@ export class Renderable {
     this.moved_step = -1;
   }
 
-  // ¿Se movió en el último paso de la simulación? Solo entonces tiene sentido interpolar desde la posición anterior
+  // Did it move in the last simulation step? Only then does it make sense to
+  // interpolate from the previous position
   get moved_this_step() {
     return this.moved_step === step_clock.current;
   }
@@ -47,7 +54,7 @@ export class Renderable {
     this.yaw = yaw;
   }
 
-  // Cambia de lugar sin que el dibujo recorra el camino entre los dos puntos
+  // Changes place without the drawing traveling the path between the two points
   teleport(x, y, z, yaw = this.yaw) {
     this.moved_step = -1;
     this.x = this.prev_x = x;
@@ -57,7 +64,7 @@ export class Renderable {
   }
 }
 
-// Cómo se cuenta el tiempo en un estado para el panel: "1 min 5 s"
+// How the time in a state is counted for the panel: "1 min 5 s"
 export function describe_duration(seconds) {
   const whole = Math.max(0, Math.floor(seconds));
   if (whole < 60) return `${whole} s`;
@@ -80,7 +87,7 @@ function info(entity, type, destination, now, extra = []) {
   };
 }
 
-// ---------- Cajas ----------
+// ---------- Boxes ----------
 export class Box extends Renderable {
   constructor(id, sku_id, now) {
     super("box", id);
@@ -88,22 +95,26 @@ export class Box extends Renderable {
     this.machine = new StateMachine("box", now);
     this.order = null;
     this.line = null;
-    // Contenedor donde está: pallet, cubeta, casilla de muro...
+    // Container it is in: pallet, tote, wall slot...
     this.container = null;
-    // El tramo del activo (piso y producto) donde está guardada, o null; y el piso del que salió para un pedido
+    // The run of the active area (floor and product) where it is stored, or
+    // null; and the floor it left from for an order
     this.segment = null;
     this.home_floor = null;
-    // Desde qué pasillo del piso se recoge, cuando está apartada
+    // From which aisle of the floor it is picked, when it is reserved
     this.aisle_z = 0;
-    // Está apartada para una línea de pedido pero todavía en su sitio del activo
+    // It is reserved for an order line but still in its place in the active
+    // area
     this.reserved = false;
-    // El producto define cuántas unidades lleva la caja y cuánto mide (largo, alto, fondo en metros)
+    // The product defines how many units the box holds and how big it is
+    // (length, height, depth in meters)
     this.units = SKUS[sku_id].units_per_box;
     this.size = SKUS[sku_id].size;
-    // El camión que la trajo (ninguno si venía del inventario inicial)
+    // The truck that brought it (none if it came from the initial inventory)
     this.truck = null;
     this.belt_length = this.size[0] + 0.1;
-    // Su lugar en la lista de cajas de la simulación (para sacarla sin recorrer la lista)
+    // Its place in the list of boxes of the simulation (to remove it without
+    // walking the list)
     this.list_index = -1;
     this.s = 0;
     this.gate_index = 0;
@@ -152,7 +163,7 @@ export class Box extends Renderable {
   }
 }
 
-// ---------- Pallets y cubetas ----------
+// ---------- Pallets and totes ----------
 export class Pallet extends Renderable {
   constructor(id, sku_id, capacity, now) {
     super("pallet", id);
@@ -161,11 +172,12 @@ export class Pallet extends Renderable {
     this.boxes = [];
     this.machine = new StateMachine("pallet", now);
     this.last_added_at = now;
-    // Dónde está: puesto de formación en recibo o ubicación de la reserva
+    // Where it is: forming spot at receiving or location in the reserve
     this.spot_index = -1;
     this.reserve_index = -1;
     this.order = null;
-    // Un pallet de descarga lleva cajas de varios productos del mismo camión, del muelle a la bodega de recibo
+    // An unloading pallet carries boxes of several products from the same
+    // truck, from the dock to the receiving warehouse
     this.mixed = false;
     this.dock_index = -1;
   }
@@ -205,7 +217,8 @@ export class Pallet extends Renderable {
 }
 
 export class Tote extends Renderable {
-  // variant: "in" (cubeta de entrada, sube al activo) u "out" (cubeta de un pedido, va a empaque)
+  // variant: "in" (inbound tote, goes up to the active area) or "out" (tote of
+  // an order, goes to packing)
   constructor(id, variant, now) {
     super("tote", id);
     this.variant = variant;
@@ -215,7 +228,7 @@ export class Tote extends Renderable {
     );
     this.boxes = [];
     this.floor = -1;
-    // El tramo del activo al que va una cubeta de entrada
+    // The run of the active area an inbound tote goes to
     this.segment = null;
     this.order = null;
     this.capacity = TOTE_CAPACITY;
@@ -240,7 +253,7 @@ export class Tote extends Renderable {
   }
 }
 
-// El paquete sellado en que se convierte la cubeta de un pedido al empacarse
+// The sealed parcel the tote of an order becomes when it is packed
 export class Parcel extends Renderable {
   constructor(id, order, boxes) {
     super("parcel", id);
@@ -251,7 +264,7 @@ export class Parcel extends Renderable {
     this.s = 0;
     this.gate_index = 0;
     this.belt = null;
-    // Se pone al empacar: para el panel de inspección
+    // Set when packing: for the inspection panel
     this.machine = null;
   }
 
@@ -266,15 +279,16 @@ export class Parcel extends Renderable {
   }
 }
 
-// ---------- Quien se mueve: camiones, montacargas y personas ----------
-// Un Actor sigue un guion: una lista de pasos que hace uno tras otro. Los pasos que no gastan tiempo (call) se encadenan en
-// el mismo cuadro; los demás consumen el tiempo del paso y pasan lo que sobra al siguiente.
-//   { do: "drive", points, speed, reverse }  recorre los puntos (parte de donde está)
-//   { do: "turn", yaw, seconds }             gira en el lugar
-//   { do: "lift", to, seconds }              sube o baja la horquilla
-//   { do: "wait", seconds }                  espera
-//   { do: "until", test }                    espera hasta que test() sea verdadero
-//   { do: "call", fn }                       ejecuta fn(ahora) sin gastar tiempo
+// ---------- Whoever moves: trucks, forklifts and people ----------
+// An Actor follows a script: a list of steps it does one after another. The
+// steps that spend no time (call) are chained in the same frame; the others use
+// up the time of the step and pass what is left to the next one.
+//   { do: "drive", points, speed, reverse }  goes along the points from here
+//   { do: "turn", yaw, seconds }             turns in place
+//   { do: "lift", to, seconds }              raises or lowers the fork
+//   { do: "wait", seconds }                  waits
+//   { do: "until", test }                    waits until test() is true
+//   { do: "call", fn }                       runs fn(now) without spending time
 const TURN_RATE = 2.6;
 
 function approach_angle(current, target, max_step) {
@@ -297,7 +311,8 @@ export class Actor extends Renderable {
     this.drive_path = null;
     this.drive_s = 0;
     this.drive_reverse = false;
-    // Hasta dónde puede avanzar por el camino actual (distancia recorrida): así un camión no pisa al que va delante en una fila
+    // How far it can advance along the current path (distance covered): this
+    // way a truck does not run over the one ahead of it in a line
     this.s_limit = null;
     this.turn_from = 0;
     this.turn_total = 0;
@@ -305,7 +320,7 @@ export class Actor extends Renderable {
     this.lift_total = 0;
     this.fork_height = 0;
     this.is_reversing = false;
-    // Lo que lleva: se mueve con el actor (pallets, cajas, cubetas)
+    // What it carries: it moves with the actor (pallets, boxes, totes)
     this.carried = [];
     this.carry_forward = 1.0;
     this.carry_up = 0.2;
@@ -362,7 +377,8 @@ export class Actor extends Renderable {
     }
   }
 
-  // Avanza el paso actual con `remaining` segundos. Devuelve lo que sobró si lo terminó, o -1 si sigue.
+  // Advances the current step with `remaining` seconds. Returns what is left if
+  // it finished, or -1 if it goes on.
   run_step(step, remaining, now) {
     switch (step.do) {
       case "call":
@@ -412,7 +428,8 @@ export class Actor extends Renderable {
           : remaining;
         this.drive_s = next_s;
         sample_path(path, next_s, this.scratch);
-        // Mira hacia donde avanza (o al revés si va en reversa) y gira con suavidad en las esquinas
+        // It looks where it is heading (or the opposite way if it is reversing)
+        // and turns smoothly at the corners
         const heading = this.scratch.yaw + (this.drive_reverse ? Math.PI : 0);
         const yaw = approach_angle(
           this.yaw,
@@ -448,7 +465,8 @@ export class Actor extends Renderable {
       const left = this.run_step(step, remaining, now);
       if (left < 0) break;
       remaining = left;
-      // Un guion nuevo (o ninguno) puesto desde dentro de un paso (call) reemplaza al actual y empieza desde su primer paso
+      // A new script (or none) set from inside a step (call) replaces the
+      // current one and starts from its first step
       if (this.script !== script_before) continue;
       this.cursor += 1;
       this.entered = false;
@@ -471,9 +489,10 @@ export class Actor extends Renderable {
   }
 }
 
-// ---------- Camiones ----------
+// ---------- Trucks ----------
 export class Truck extends Actor {
-  // role: "receiving" (trae cajas) o "dispatch" (se las lleva). `id` es el número que lleva pintado en el contenedor.
+  // role: "receiving" (brings boxes) or "dispatch" (takes them away). `id` is
+  // the number painted on the container.
   constructor(id, role, now) {
     super(
       "truck",
@@ -489,18 +508,20 @@ export class Truck extends Actor {
     this.door = null;
     this.door_open = 0;
     this.door_target = 0;
-    // La ruta de región (de dónde viene o a dónde va) y cuándo cruzó la talanquera
+    // The region route (where it comes from or goes to) and when it crossed the
+    // barrier
     this.route = null;
     this.arrived_text = "—";
-    // Lo que trae: categoría, cajas y unidades (camiones de recibo)
+    // What it brings: category, boxes and units (receiving trucks)
     this.category = null;
     this.box_count = 0;
     this.units = 0;
     this.restriction_text = "Ninguna";
     this.bay = null;
-    // Lo que usa el reparto de muelles y el cuaderno de programación
+    // What the dock assignment and the scheduling notebook use
     this.entry = null;
-    // Camión de despacho: la ciudad a la que va, los paquetes que le faltan por cargar y a qué velocidad promedio hace el viaje
+    // Dispatch truck: the city it goes to, the parcels it still has to load and
+    // the average speed it travels at
     this.destination = null;
     this.load_queue = null;
     this.speed_kmh = 55;
@@ -547,7 +568,7 @@ export class Truck extends Actor {
   }
 }
 
-// ---------- Montacargas y personas ----------
+// ---------- Forklifts and people ----------
 const FLEET_NAMES = {
   dock: "Montacarga de muelle a stock",
   stock: "Montacarga de stock a reserva",
@@ -555,8 +576,10 @@ const FLEET_NAMES = {
 };
 
 export class Forklift extends Actor {
-  // fleet: "dock" (lleva pallets de descarga del muelle a la bodega de stock), "stock" (lleva los pallets de la bodega de stock a los
-  // racks de la reserva) o "replen" (trae pallets de la reserva al pie del multinivel para surtir el activo)
+  // fleet: "dock" (takes unloading pallets from the dock to the stock
+  // warehouse), "stock" (takes the pallets from the stock warehouse to the
+  // reserve racks) or "replen" (brings pallets from the reserve to the foot of
+  // the multilevel to supply the active area)
   constructor(id, now, fleet = "stock") {
     super("forklift", id, "forklift", 3.0, now);
     this.fleet = fleet;
@@ -580,7 +603,8 @@ export class Forklift extends Actor {
 }
 
 export class Worker extends Actor {
-  // role: "picker" (piso del activo), "wall" (operario de un muro) o "packer" (estación de empaque)
+  // role: "picker" (active area floor), "wall" (operator of a wall) or "packer"
+  // (packing station)
   constructor(id, role, now) {
     super(
       "worker",
@@ -618,14 +642,14 @@ export class Worker extends Actor {
   }
 }
 
-// ---------- Pedidos ----------
+// ---------- Orders ----------
 export class OrderLine {
   constructor(order, sku_id, now) {
     this.order = order;
     this.sku_id = sku_id;
     this.machine = new StateMachine("order_line", now);
     this.box = null;
-    // Cuándo empezó a esperar stock, si lo está esperando
+    // When it started waiting for stock, if it is waiting for it
     this.waiting_since = null;
   }
 }
@@ -641,17 +665,21 @@ export class Order {
     this.slot = null;
     this.packed_at = null;
     this.dispatched_at = null;
-    // Si nació de "Cancelar y reprocesar", el número del pedido que reemplaza
+    // If it came from "Cancel and reprocess", the number of the order it
+    // replaces
     this.replaces = null;
-    // A dónde va (una ciudad de Colombia) y en qué corte sale: el que le toca según la regla de los 60 minutos. Si no alcanza a salir
-    // en él, queda como envío tardío y pasa al siguiente corte.
+    // Where it goes (a city of Colombia) and in which cutoff it leaves: the one
+    // it gets by the 60-minute rule. If it does not manage to leave in it, it
+    // stays as a late shipment and moves to the next cutoff.
     this.destination = null;
     this.promised_cutoff = null;
     this.cutoff_at = null;
     this.late = false;
-    // Su lugar en la lista de pedidos de la simulación (para sacarlo sin recorrer la lista)
+    // Its place in the list of orders of the simulation (to remove it without
+    // walking the list)
     this.list_index = -1;
-    // Ya se soltó a los operarios (sus líneas están en la cola de picking o ya se recogieron)
+    // It was already released to the operators (its lines are in the picking
+    // queue or already picked)
     this.released = false;
     this.order = this;
     this.x = 0;
@@ -692,7 +720,7 @@ export class Order {
   }
 }
 
-// ---------- Muros, estaciones, puertas, muelles y elevador ----------
+// ---------- Walls, stations, doors, docks and elevator ----------
 export class WallSlot {
   constructor(wall, index, position) {
     this.kind = "wall_slot";
@@ -841,7 +869,8 @@ export class Dock {
     this.machine = new StateMachine("dispatch_door", now);
     this.truck = null;
     this.rail = null;
-    // Los pallets de descarga que hay al final del riel (hasta dos: uno que se llena y otro que espera montacarga)
+    // The unloading pallets at the end of the rail (up to two: one being filled
+    // and another waiting for a forklift)
     this.pallets = [];
     this.enabled = true;
     this.x = layout_dock.x;
@@ -866,7 +895,7 @@ export class Dock {
   }
 }
 
-// Lo que hay de un producto en la bodega de recibo: una pila por SKU
+// What there is of one product in the receiving warehouse: one pile per SKU
 export class StockStack {
   constructor(sku_id, slot) {
     this.kind = "stock_stack";
@@ -899,7 +928,8 @@ export class StockStack {
   }
 }
 
-// Los paquetes listos de un destino, esperando el corte: una pila por ciudad en la zona de despacho
+// The ready parcels of a destination, waiting for the cutoff: one pile per city
+// in the dispatch area
 export class DispatchBin {
   constructor(destination, slot) {
     this.kind = "dispatch_bin";
@@ -950,7 +980,8 @@ export class DispatchBin {
   }
 }
 
-// Un tramo del activo: lo que hay de un producto en un piso del multinivel. Es lo que se elige al tocar una casilla de estante.
+// A run of the active area: what there is of one product on one floor of the
+// multilevel. It is what gets picked when a shelf slot is touched.
 export class ActiveShelf {
   constructor(segment, center) {
     this.kind = "active_shelf";
@@ -960,7 +991,7 @@ export class ActiveShelf {
     this.y = center.y;
     this.z = center.z;
     this.order = null;
-    // Los llena Storage: cuánto cabe y cuánto viene en cubetas
+    // They are filled by Storage: how much fits and how much is coming in totes
     this.capacity = 0;
   }
 

@@ -1,23 +1,30 @@
-// La distribución del activo: qué producto se guarda en cada piso del multinivel y qué parte del piso ocupa. Cada piso tiene dos
-// racks (A atrás y B adelante) que se cuentan como un solo tramo seguido; cada producto de un piso toma un pedazo de ese tramo
-// proporcional a su porcentaje. Un producto puede estar en más de un piso. Son datos y cuentas puras (sin Three.js).
+// The layout of the active area: which product is kept on each floor of the
+// multilevel and how much of the floor it takes. Each floor has two racks (A at
+// the back and B in front) that count as one continuous run; each product on a
+// floor takes a piece of that run proportional to its percentage. A product can
+// be on more than one floor. This is data and pure calculation (no Three.js).
 //
-// El dibujo del activo es representativo: un estante tiene pocas casillas visibles y mucha mercancía contable. Por eso cada tramo
-// tiene un número fijo de casillas dibujadas (`slots`) y la cantidad de cajas que hay decide cuántas de ellas se ven llenas.
+// The drawing of the active area is representative: a shelf has few visible
+// slots and many countable goods. So each run has a fixed number of drawn slots
+// (`slots`) and the number of boxes it holds decides how many of them look
+// full.
 
 import { FLOOR_COUNT } from "./config.js";
 import { catalog_to_json, SKUS } from "./catalog.js";
 import { ACTIVE, floor_y } from "./layout.js";
 
-// Altura de cada estante sobre la losa, y lo que ocupa cada casilla a lo largo del rack
+// Height of each shelf above the slab, and what each slot takes along the rack
 const SHELF_TOPS = [0.7, 1.45, 2.2];
 const COLUMN_PITCH = 0.69;
-// Cuánto se aleja el pasillo de picking de cada rack, a lado y lado de la banda del piso
+// How far the picking aisle sits from each rack, on both sides of the floor
+// belt
 const AISLE_OFFSET = 2.8;
 const RACK_LENGTH = ACTIVE.x1 - ACTIVE.x0;
 
-// Reparte una lista de claves en bloques seguidos entre los pisos (con 20 productos y 8 pisos, cuatro pisos llevan 3 y cuatro llevan 2),
-// y cada piso reparte su espacio en partes iguales (la sobra del redondeo va al primero)
+// Splits a list of keys into consecutive blocks among the floors (with 20
+// products and 8 floors, four floors take 3 and four take 2), and each floor
+// splits its space in equal parts (the rounding remainder goes to the first
+// one)
 function distribute_keys(keys) {
   const base = Math.floor(keys.length / FLOOR_COUNT);
   const extra = keys.length % FLOOR_COUNT;
@@ -32,7 +39,7 @@ function distribute_keys(keys) {
   return allocation;
 }
 
-// Los porcentajes de un piso en partes iguales: enteros que suman 100
+// The percentages of a floor in equal parts: integers that add up to 100
 export function equal_shares(keys) {
   const share = keys.length > 0 ? Math.floor(100 / keys.length) : 0;
   return keys.map((key, index) => ({
@@ -41,7 +48,8 @@ export function equal_shares(keys) {
   }));
 }
 
-// La distribución de fábrica para un catálogo: los productos, ordenados por categoría, repartidos en bloques entre los pisos
+// The factory layout for a catalog: the products, sorted by category, split
+// into blocks among the floors
 export function default_allocation_json(catalog) {
   const category_order = new Map(
     catalog.categories.map((category, index) => [category.key, index]),
@@ -57,7 +65,7 @@ export function default_allocation_json(catalog) {
   return distribute_keys(keys);
 }
 
-// La distribución de fábrica del catálogo actual, con el número de cada producto
+// The factory layout of the current catalog, with the number of each product
 export function default_allocation() {
   const by_key = new Map(SKUS.map((sku) => [sku.key, sku.id]));
   return default_allocation_json(catalog_to_json()).map((entries) =>
@@ -68,8 +76,9 @@ export function default_allocation() {
   );
 }
 
-// La distribución guardada en el navegador usa la clave de cada producto (no su número, que cambia al borrar uno). Lo que no se
-// reconoce se descarta; si no queda nada, se usa la de fábrica.
+// The layout saved in the browser uses the key of each product (not its number,
+// which changes when one is deleted). Anything not recognized is discarded; if
+// nothing is left, the factory one is used.
 export function allocation_to_json(allocation) {
   return allocation.map((entries) =>
     entries.map((entry) => ({
@@ -102,8 +111,9 @@ export function allocation_from_json(saved) {
   return assigned > 0 ? allocation : default_allocation();
 }
 
-// Los tramos del activo, uno por producto y piso. El porcentaje de un piso que no suma 100 se reparte tal cual sobre el total
-// que tenga, así el piso siempre se aprovecha completo.
+// The runs of the active area, one per product and floor. The percentage of a
+// floor that does not add up to 100 is shared as it is over the total it has,
+// so the floor is always fully used.
 export function build_segments(allocation) {
   const segments = [];
   allocation.forEach((entries, floor) => {
@@ -128,7 +138,8 @@ export function build_segments(allocation) {
   return segments;
 }
 
-// Cuántas cajas caben en un tramo: su parte del piso (la capacidad del activo entre los pisos), por su porcentaje
+// How many boxes fit in a run: its part of the floor (the capacity of the
+// active area divided among the floors), times its percentage
 export function segment_capacity(segment, active_capacity) {
   return Math.max(
     1,
@@ -136,7 +147,7 @@ export function segment_capacity(segment, active_capacity) {
   );
 }
 
-// Cuántas casillas dibujadas se ven llenas con `count` cajas de `capacity`
+// How many drawn slots look full with `count` boxes out of `capacity`
 export function visible_slots(segment, count, capacity) {
   if (count <= 0) return 0;
   return Math.min(
@@ -145,7 +156,8 @@ export function visible_slots(segment, count, capacity) {
   );
 }
 
-// Dónde está la casilla dibujada número `slot` de un tramo: llena primero el estante de abajo, de izquierda a derecha
+// Where drawn slot number `slot` of a run is: it fills the bottom shelf first,
+// from left to right
 export function slot_position(segment, slot) {
   const column = slot % segment.columns;
   const shelf = Math.floor(slot / segment.columns) % SHELF_TOPS.length;
@@ -156,14 +168,16 @@ export function slot_position(segment, slot) {
     x: ACTIVE.x0 + (along - rack * RACK_LENGTH),
     y: floor_y(segment.floor) + ACTIVE.slab_thickness + SHELF_TOPS[shelf],
     z: rack === 0 ? ACTIVE.rack_a_z : ACTIVE.rack_b_z,
-    // Dónde se para quien recoge: el pasillo, del lado del rack en que está la casilla
+    // Where the picker stands: the aisle, on the side of the rack that holds
+    // the slot
     aisle_z: rack === 0
       ? ACTIVE.belt_z - AISLE_OFFSET
       : ACTIVE.belt_z + AISLE_OFFSET,
   };
 }
 
-// Los pedazos de rack que ocupa un tramo, para pintar su franja de color: uno si cabe en un rack, dos si cruza del A al B
+// The pieces of rack a run takes up, to paint its colored strip: one if it fits
+// in one rack, two if it crosses from A to B
 export function segment_pieces(segment) {
   const end = segment.start + segment.length;
   const pieces = [];

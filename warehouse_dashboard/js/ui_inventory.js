@@ -1,5 +1,7 @@
-// La sección "Inventario": cuánta mercancía hay hoy en el centro de distribución, por categoría y por producto, y dónde está. Parte
-// de cero y crece con cada caja que un camión suelta en el riel. Solo se escribe en la página lo que cambió.
+// The "Inventario" section: how much merchandise there is today in the
+// distribution center, by category and by product, and where it is. It starts
+// at zero and grows with each box that a truck drops on the rail. Only what
+// changed is written to the page.
 
 import { CATEGORIES, sku_name, SKUS } from "./catalog.js";
 import { LOCATIONS } from "./inventory.js";
@@ -20,7 +22,7 @@ function make(tag, class_name, text) {
 }
 
 export function build_inventory_panel(body) {
-  // ---------- Resumen: lo que hay en el CD, dónde está y cuánto cabe ----------
+  // ---------- Summary: what the DC holds, where, and how much fits ----------
   const summary = make("div", "inventory_summary");
   const summary_cells = {};
   const add_card = (key, label, with_capacity) => {
@@ -34,7 +36,8 @@ export function build_inventory_panel(body) {
     card.append(boxes, units);
     const cells = { boxes, units };
     if (with_capacity) {
-      // La capacidad en una línea y el porcentaje lleno en la siguiente, para que ninguna se corte
+      // The capacity on one line and the percentage full on the next, so that
+      // neither is cut off
       const capacity = make("p", "inventory_card_capacity");
       const percent = make("p", "inventory_card_percent");
       const track = make("div", "bar_track");
@@ -56,7 +59,8 @@ export function build_inventory_panel(body) {
   add_card("other", "En proceso (muelle, armado y pedidos)", false);
   add_card("shipped", "Enviado (acumulado)", false);
 
-  // El promedio de ventas por día: una tarjeta ancha con las cajas, las unidades y los pesos que salen en promedio cada día
+  // The average of sales per day: a wide card with the boxes, units and pesos
+  // that go out on average each day
   const sales_card = make("section", "inventory_card inventory_card_wide");
   sales_card.append(make("h3", "", "Promedio de ventas por día"));
   const sales_stats = make("div", "inventory_sales");
@@ -76,8 +80,9 @@ export function build_inventory_panel(body) {
   sales_card.append(sales_stats, sales_note);
   summary.append(sales_card);
 
-  // ---------- Tabla por producto, agrupada por categoría ----------
-  // Encima de la tabla: su título con el menú de descarga a un lado, y los filtros (producto, categoría y solo lo que tiene mercancía)
+  // ---------- Table by product, grouped by category ----------
+  // Above the table: its title with the download menu on one side, and the
+  // filters (product, category and only what has merchandise)
   let last_snapshot = null;
   const header = make_table_header(
     "Inventario por producto",
@@ -206,7 +211,8 @@ export function build_inventory_panel(body) {
       const exact = capacity.boxes > 0
         ? Math.min(100, (boxes / capacity.boxes) * 100)
         : 0;
-      // Con capacidades tan grandes, unas pocas cajas no llegan a 1 %: se dice así y la barra deja ver una franja
+      // With such large capacities, a few boxes do not reach 1 %: it is said
+      // that way and the bar lets a sliver show
       const percent = exact > 0 && exact < 1
         ? "menos de 1"
         : String(Math.round(exact));
@@ -221,7 +227,8 @@ export function build_inventory_panel(body) {
     }
   }
 
-  // Los renglones de producto que cumplen los filtros; una categoría sin ninguno se oculta con su renglón de total
+  // The product rows that meet the filters; a category with none is hidden
+  // along with its total row
   function apply_filters() {
     if (!last_snapshot) return;
     const [query, category_value, only_stock] = filters.values();
@@ -254,7 +261,7 @@ export function build_inventory_panel(body) {
   }
   filters.on_change(apply_filters);
 
-  // Los renglones del CSV: un producto por renglón, con lo que hay en cada lugar
+  // The rows of the CSV: one product per row, with what there is in each place
   function inventory_lines(snapshot) {
     const lines = [[
       "Producto",
@@ -339,7 +346,8 @@ export function build_inventory_panel(body) {
       });
       snapshot.by_category.forEach((entry, index) => {
         const cells = category_cells[index];
-        // La fila de la categoría suma la de sus productos, incluida la ubicación
+        // The row of the category adds up those of its products, including the
+        // location
         const rows = snapshot.by_sku.filter((sku_entry) =>
           SKUS[sku_entry.sku_id].category_index === index
         );

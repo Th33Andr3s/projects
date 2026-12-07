@@ -1,9 +1,12 @@
-// Salida: cuando un pedido completa su casilla, un operario del muro la vacía en una cubeta que va por banda a empaque; una
-// estación la convierte en un paquete sellado que sigue por la banda de despacho hasta la pila de su destino. A cada hora de corte
-// salen camiones, uno por ciudad, con los paquetes de los pedidos a los que les tocaba ese corte; los que no estaban listos son
-// envíos tardíos y salen en el siguiente. Cada salida queda en el informe. El registro de Entrega a Tiempo (OTD) mide solo entregas:
-// un pedido cuenta (a tiempo o tarde) cuando su camión llega al cliente, no cuando sale.
-// La persona puede cerrar la entrada de camiones de despacho.
+// Outbound: when an order completes its slot, a wall operator empties it into a
+// tote that goes by belt to packing; a station turns it into a sealed parcel
+// that continues along the dispatch belt to the pile of its destination. At
+// each cutoff hour trucks leave, one per city, with the parcels of the orders
+// that were due for that cutoff; those that were not ready are late shipments
+// and leave in the next one. Each departure is recorded in the report. The
+// On-Time Delivery (OTD) record measures only deliveries: an order counts (on
+// time or late) when its truck reaches the customer, not when it leaves. The
+// person can close the entrance of dispatch trucks.
 
 import { Belt } from "./belts.js";
 import { DESTINATIONS, make_route } from "./catalog.js";
@@ -22,29 +25,33 @@ import { project_on_path } from "./path_tools.js";
 
 const EMPTY_SLOT_SECONDS = 4;
 const TOTE_OUT_HEIGHT = 0.3;
-// Cuántos camiones recuerda el informe como máximo
-// Cuántos camiones que salieron recuerda la simulación (informe y viajes del mapa) y cuántas entregas por pedido (para el detalle del
-// OTD). El OTD por día no depende de estos topes: se va sumando aparte.
+// How many trucks the report remembers at most
+// How many trucks that left the simulation remembers (report and map trips) and
+// how many deliveries per order (for the OTD detail). The OTD per day does not
+// depend on these caps: it is added up separately.
 const DISPATCH_LOG_LIMIT = 20000;
 const TRIPS_LIMIT = 20000;
 const DELIVERIES_LIMIT = 60000;
-// Lo que tarda en cargarse un paquete al camión, y cada cuánto puede salir a la carretera un camión nuevo
+// How long a parcel takes to be loaded onto the truck, and how often a new
+// truck can go out onto the road
 const LOAD_SECONDS = 0.6;
 const SPAWN_GAP_SECONDS = 8;
-// El viaje: a qué velocidad promedio se promete la entrega (km/h), cuánto cambia la de cada camión y la tolerancia de la promesa
+// The trip: at what average speed the delivery is promised (km/h), how much the
+// one of each truck varies and the tolerance of the promise
 const NOMINAL_SPEED_KMH = 55;
 const SPEED_DEVIATION_KMH = 4;
 const MIN_SPEED_KMH = 45;
 const MAX_SPEED_KMH = 65;
 const DELIVERY_TOLERANCE_SECONDS = 3600;
-// Separación entre los camiones que esperan en la carretera, para que no se pisen
+// Spacing between the trucks waiting on the road, so that they do not overlap
 const ROAD_QUEUE_SPACING = 13;
 const TURN_SECONDS = 2.5;
 const ROAD_SPEED = 9;
 const GATE_CROSSING_SPEED = 3.5;
 const YARD_SPEED = 5;
 const GATE_CLEARANCE = 9;
-// Los camiones de despacho llevan números desde aquí, para no confundirlos con los de recibo
+// The dispatch trucks carry numbers from here on, so as not to confuse them
+// with the receiving ones
 const DISPATCH_FIRST_NUMBER = 501;
 
 export class OutboundSystem {
@@ -72,7 +79,7 @@ export class OutboundSystem {
     );
     sim.belts.push(this.feed, this.east, this.out);
 
-    // La banda del lado este se junta con la principal de alimentación
+    // The belt on the east side joins the main feed one
     const merge_s = project_on_path(paths.wall_chain, 34.6, 28.5);
     this.east.on_end = (tote, _belt, now) => {
       if (!this.feed.has_space_at(merge_s, tote.belt_length)) return false;
@@ -110,22 +117,26 @@ export class OutboundSystem {
     });
     this.trucks = [];
     this.operators = [];
-    // El informe de despachos: un renglón por cada camión que sale en un corte
+    // The dispatch report: one row for each truck that leaves in a cutoff
     this.log = [];
     this.log_count = 0;
-    // Una pila de paquetes listos por destino, los camiones que faltan por entrar en la ola del corte y las entregas registradas
+    // A pile of ready parcels per destination, the trucks still to enter in the
+    // wave of the cutoff and the registered deliveries
     this.bins = DESTINATIONS.map((destination) =>
       new DispatchBin(destination, dispatch_bin_slot(destination.index))
     );
     this.jobs = [];
     this.deliveries = [];
-    // El OTD sumado por día de entrega prometida, que no se pierde cuando el detalle por pedido llega a su tope
+    // The OTD added up by promised delivery day, which is not lost when the
+    // per-order detail reaches its cap
     this.otd_days = new Map();
     this.otd_totals = { orders: 0, on_time: 0 };
-    // Las entregas de pedidos que ya salieron y todavía no llegan al cliente, y cuándo llega la próxima
+    // The deliveries of orders that already left and have not reached the
+    // customer yet, and when the next one arrives
     this.in_transit = [];
     this.next_arrival_at = Infinity;
-    // Los viajes de los camiones que salieron, para el mapa: dónde van, cuánto llevan y cuándo llegan
+    // The trips of the trucks that left, for the map: where they are going, how
+    // much they carry and when they arrive
     this.trips = [];
     this.last_spawn_at = -Infinity;
     this.cutoff_event_id = null;
@@ -133,12 +144,16 @@ export class OutboundSystem {
     this.schedule_next_cutoff(0);
   }
 
-  // ---------- Camiones de despacho: una ola por hora de corte ----------
-  // Los paquetes empacados llegan al final de la banda de despacho y esperan en la pila de su destino. A cada hora de corte salen
-  // los de los pedidos a los que les tocaba ese corte (o uno anterior, si habían quedado tardíos): un camión por ciudad, o más si
-  // no caben en uno. Los pedidos que no estaban listos pierden el corte: son envíos tardíos y salen en el siguiente.
+  // ---------- Dispatch trucks: one wave per cutoff hour ----------
+  // The packed parcels arrive at the end of the dispatch belt and wait in the
+  // pile of their destination. At each cutoff hour those of the orders that
+  // were due for that cutoff leave (or an earlier one, if they had become
+  // late): one truck per city, or more if they do not fit in one. The orders
+  // that were not ready lose the cutoff: they are late shipments and leave in
+  // the next one.
 
-  // El paquete llega al final de la banda: queda en la pila de su destino, esperando el corte
+  // The parcel reaches the end of the belt: it stays in the pile of its
+  // destination, waiting for the cutoff
   receive_parcel(parcel, now) {
     const { sim } = this;
     const bin = this.bins[parcel.order.destination.index];
@@ -149,14 +164,15 @@ export class OutboundSystem {
     return true;
   }
 
-  // ---------- Cortes ----------
+  // ---------- Cutoffs ----------
   schedule_next_cutoff(now) {
     const at = next_cutoff_after(now, this.sim.yard.cutoffs, 0);
     this.cutoff_event_time = at;
     this.cutoff_event_id = this.sim.events.schedule(at, "dispatch_cutoff", {});
   }
 
-  // La persona cambió las horas de corte: se cancela el corte que venía, se programa el que sigue y los pedidos toman su corte nuevo
+  // The person changed the cutoff hours: the cutoff that was coming is
+  // cancelled, the next one is scheduled and the orders take their new cutoff
   reschedule_cutoffs(now) {
     if (this.cutoff_event_id !== null) {
       this.sim.events.cancel(this.cutoff_event_id);
@@ -170,7 +186,8 @@ export class OutboundSystem {
     this.schedule_next_cutoff(now);
   }
 
-  // Llegó una hora de corte: se arman los camiones con lo que está listo y los demás pedidos del corte pasan a tardíos
+  // A cutoff hour arrived: the trucks are built with what is ready and the
+  // other orders of the cutoff become late
   run_cutoff(now) {
     const { sim } = this;
     const capacity = sim.config.get("dispatch_truck_capacity");
@@ -185,7 +202,7 @@ export class OutboundSystem {
       if (going.length === 0) return;
       bin.parcels = bin.parcels.filter((parcel) => !going.includes(parcel));
       going.forEach((parcel) => going_orders.add(parcel.order));
-      // Un camión por ciudad; si no caben, otro de la misma ciudad
+      // One truck per city; if they do not fit, another one from the same city
       let current = null;
       going.forEach((parcel) => {
         const boxes = parcel.boxes.length;
@@ -205,14 +222,15 @@ export class OutboundSystem {
         current.boxes += boxes;
       });
     });
-    // Los pedidos de este corte que no estaban listos (en proceso, o empacados pero todavía en la banda) pierden el corte
+    // The orders of this cutoff that were not ready (in process, or packed but
+    // still on the belt) lose the cutoff
     sim.orders.orders.forEach((order) => {
       if (order.cutoff_at <= now && !going_orders.has(order)) {
         sim.orders.mark_late(order, now);
         sim.counters.late_shipments += 1;
       }
     });
-    // Las rutas más largas salen primero
+    // The longest routes leave first
     created.sort((first, second) =>
       second.destination.kilometers - first.destination.kilometers
     );
@@ -221,7 +239,7 @@ export class OutboundSystem {
     sim.emit({ type: "dispatch_cutoff", trucks: created.length, at: now });
   }
 
-  // ---------- Camiones ----------
+  // ---------- Trucks ----------
   new_dispatch_truck(door, job, now) {
     const { sim } = this;
     const truck = new Truck(
@@ -242,7 +260,8 @@ export class OutboundSystem {
     truck.load_timer = 0;
     truck.cutoff_at = job.cutoff_at;
     truck.cutoff_text = job.cutoff_text;
-    // A qué velocidad promedio hace el viaje (con paradas y tráfico): cambia de un camión a otro
+    // At what average speed it makes the trip (with stops and traffic): it
+    // changes from one truck to another
     truck.speed_kmh = Math.min(
       MAX_SPEED_KMH,
       Math.max(
@@ -256,14 +275,16 @@ export class OutboundSystem {
     return truck;
   }
 
-  // El camión llega por la carretera del este, espera en la talanquera, entra y se acopla de reversa a su puerta
+  // The truck arrives along the east road, waits at the barrier, enters and
+  // backs into its door
   spawn_entering_truck(door, job, now) {
     const { sim } = this;
     const truck = this.new_dispatch_truck(door, job, now);
     const lane = sim.gates.east_in;
     truck.teleport(ROAD_SPAWN_X, 0, lane.z, Math.PI);
     truck.start_script([
-      // Cada puerta espera en su propio lugar de la fila, así dos camiones detenidos por el bloqueo no quedan uno encima del otro
+      // Each door waits in its own place in the line, so two trucks stopped by
+      // the blockage do not end up one on top of the other
       {
         do: "drive",
         points: [{
@@ -318,7 +339,8 @@ export class OutboundSystem {
     ]);
   }
 
-  // Los camiones que faltan entran a las puertas libres, de a uno cada cierto tiempo para que no salgan encimados de la pantalla
+  // The trucks still to come enter the free doors, one at a time every so often
+  // so that they do not leave stacked on screen
   fill_doors(now) {
     if (this.sim.yard.dispatch_blocked || this.jobs.length === 0) return;
     for (const door of this.doors) {
@@ -331,7 +353,7 @@ export class OutboundSystem {
     }
   }
 
-  // Un camión acoplado carga sus paquetes de a uno; cuando termina, sale
+  // A docked truck loads its parcels one by one; when it finishes, it leaves
   step_loading(now, dt) {
     this.doors.forEach((door) => {
       const truck = door.truck;
@@ -341,7 +363,8 @@ export class OutboundSystem {
         this.load_one(door, truck, now);
         truck.load_timer += LOAD_SECONDS;
       }
-      // A la talanquera de salida va un camión a la vez; los demás esperan cargados en su puerta
+      // One truck at a time goes to the exit barrier; the others wait loaded at
+      // their door
       if (truck.load_queue.length === 0 && this.exit_is_free()) {
         this.depart(door, truck, now);
       }
@@ -416,8 +439,9 @@ export class OutboundSystem {
     truck.door_open = 0;
   }
 
-  // El viaje de un camión que salió: a dónde va, a qué velocidad, qué lleva y cuándo llega al cliente. Las entregas de sus pedidos
-  // acaban de quedar registradas (son las últimas de la lista).
+  // The trip of a truck that left: where it goes, at what speed, what it
+  // carries and when it reaches the customer. The deliveries of its orders have
+  // just been registered (they are the last ones of the list).
   record_trip(truck, now) {
     const delivered = this.deliveries.slice(
       this.deliveries.length - truck.cargo.length,
@@ -454,7 +478,7 @@ export class OutboundSystem {
     if (this.trips.length > TRIPS_LIMIT) this.trips.shift();
   }
 
-  // Un renglón del informe de despachos: un camión que salió en un corte
+  // A row of the dispatch report: a truck that left in a cutoff
   record(door, truck, now) {
     let boxes = 0;
     let units = 0;
@@ -485,7 +509,8 @@ export class OutboundSystem {
     if (this.log.length > DISPATCH_LOG_LIMIT) this.log.shift();
   }
 
-  // Lo que va en el camión que sale queda despachado, y su entrega queda registrada para la Entrega a Tiempo (OTD)
+  // What goes in the truck that leaves is dispatched, and its delivery is
+  // registered for the On-Time Delivery (OTD)
   ship_parcel(parcel, now, truck) {
     const { sim } = this;
     const order = parcel.order;
@@ -507,8 +532,9 @@ export class OutboundSystem {
     this.record_delivery(order, truck, now, parcel.boxes.length, units);
   }
 
-  // Cuándo llega el pedido al cliente (salida más el viaje) contra cuándo se prometió (corte más el viaje a velocidad normal más una
-  // tolerancia). Un pedido que perdió su corte nunca es a tiempo.
+  // When the order reaches the customer (departure plus the trip) against when
+  // it was promised (cutoff plus the trip at normal speed plus a tolerance). An
+  // order that lost its cutoff is never on time.
   record_delivery(order, truck, now, boxes, units) {
     const { kilometers } = order.destination;
     const arrival_at = now + (kilometers / truck.speed_kmh) * 3600;
@@ -535,16 +561,19 @@ export class OutboundSystem {
       on_time,
     };
     this.deliveries.push(delivery);
-    // Al pasar el tope se sueltan de un golpe las más viejas (no una por una, que cuesta mover todo el arreglo cada vez)
+    // When the cap is passed, the oldest ones are dropped all at once (not one
+    // by one, which costs moving the whole array each time)
     if (this.deliveries.length > DELIVERIES_LIMIT * 1.1) {
       this.deliveries.splice(0, this.deliveries.length - DELIVERIES_LIMIT);
     }
-    // Todavía no es una entrega: cuenta para el OTD cuando el camión llegue al cliente
+    // It is not a delivery yet: it counts for the OTD when the truck reaches
+    // the customer
     this.in_transit.push(delivery);
     this.next_arrival_at = Math.min(this.next_arrival_at, arrival_at);
   }
 
-  // Los pedidos cuyo camión ya llegó al cliente pasan a contar: a tiempo o tarde, por día de entrega prometida
+  // The orders whose truck already reached the customer start to count: on time
+  // or late, by promised delivery day
   settle_arrivals(now) {
     if (now < this.next_arrival_at) return;
     const { sim } = this;
@@ -582,7 +611,8 @@ export class OutboundSystem {
     this.next_arrival_at = next;
   }
 
-  // El informe de Entrega a Tiempo por día de entrega prometida: { days, deliveries, pending_late, totals }
+  // The On-Time Delivery report by promised delivery day: { days, deliveries,
+  // pending_late, totals }
   otd_report() {
     const { sim } = this;
     const rows = [...this.otd_days.values()]
@@ -593,7 +623,8 @@ export class OutboundSystem {
         otd: row.orders > 0 ? row.on_time / row.orders : null,
       }));
     const { orders: total, on_time } = this.otd_totals;
-    // Pedidos que ya perdieron su corte y todavía no salen: atrasados sin enviar
+    // Orders that already lost their cutoff and have not left yet: late and not
+    // shipped
     const pending_late = sim.orders.orders.filter((order) => order.late).length;
     return {
       days: rows,
@@ -607,7 +638,7 @@ export class OutboundSystem {
     };
   }
 
-  // Puertas que se abren con el slider
+  // Doors that are opened with the slider
   sync_doors() {
     const wanted = this.sim.config.get("door_count");
     this.doors.forEach((door, index) => {
@@ -615,7 +646,8 @@ export class OutboundSystem {
     });
   }
 
-  // Los pedidos listos de cada destino y los camiones que faltan por salir (para la interfaz)
+  // The ready orders of each destination and the trucks still to leave (for the
+  // interface)
   pending_summary() {
     return {
       bins: this.bins.filter((bin) => bin.parcels.length > 0),
@@ -624,7 +656,7 @@ export class OutboundSystem {
     };
   }
 
-  // ---------- Muros: vaciar una casilla completa ----------
+  // ---------- Walls: emptying a complete slot ----------
   step_operators(now) {
     const { sim } = this;
     this.sim.orders.walls.forEach((wall) => {
@@ -687,7 +719,7 @@ export class OutboundSystem {
           });
           tote.teleport(wall.layout.out_x, TOTE_OUT_HEIGHT, slot.position.z, 0);
           this.sim.totes.push(tote);
-          // La casilla queda libre desde que se vacía
+          // The slot is free from the moment it is emptied
           slot.boxes = [];
           slot.order = null;
           order.slot = null;
@@ -708,10 +740,12 @@ export class OutboundSystem {
     ]);
   }
 
-  // ---------- Empaque ----------
-  // Una cubeta toma la primera estación libre que encuentre en su camino; si no hay ninguna libre, espera en la primera
-  // compuerta. Al pasar una estación ocupada, la cubeta ya lleva apartada otra libre de más adelante (`reserved_for`), así
-  // dos cubetas nunca van por la misma y ninguna se queda esperando delante de una estación mientras otras están libres.
+  // ---------- Packing ----------
+  // A tote takes the first free station it finds on its way; if none is free,
+  // it waits at the first gate. When passing an occupied station, the tote
+  // already carries another free one from further ahead reserved
+  // (`reserved_for`), so two totes never go to the same one and none is left
+  // waiting in front of a station while others are free.
   station_gate(station, tote, now) {
     if (!station.enabled) {
       if (tote.target_station === station) tote.target_station = null;
@@ -726,7 +760,8 @@ export class OutboundSystem {
       this.take_tote(station, tote, now);
       return "take";
     }
-    // "Más adelante" es más lejos a lo largo de la banda, que no es el orden de los números de las estaciones
+    // "Further ahead" means further along the belt, which is not the order of
+    // the station numbers
     const next = this.stations
       .filter((other) =>
         other.enabled && other.pickup_s > station.pickup_s &&
@@ -763,7 +798,8 @@ export class OutboundSystem {
     });
   }
 
-  // Un empacador de pie junto a cada estación abierta; trabaja mientras la estación esté ocupada
+  // A packer standing next to each open station; it works while the station is
+  // occupied
   sync_packers(now) {
     this.stations.forEach((station) => {
       let packer = station.worker;
@@ -810,7 +846,8 @@ export class OutboundSystem {
         parcel.teleport(station.x + 1.0, 1.1, station.z, 0);
         sim.emit({ type: "parcel_packed", station });
       }
-      // Se pone en la banda de salida cuando hay hueco; mientras tanto la estación sigue ocupada
+      // It is put on the exit belt when there is room; meanwhile the station
+      // stays occupied
       const parcel = station.parcel;
       if (!this.out.has_space_at(station.drop_s, parcel.belt_length)) return;
       parcel.boxes.forEach((box) => box.machine.go_to("ON_DISPATCH_BELT", now));
@@ -821,7 +858,7 @@ export class OutboundSystem {
     });
   }
 
-  // ---------- Un paso ----------
+  // ---------- One step ----------
   step(now, dt) {
     this.sync_stations();
     this.sync_packers(now);

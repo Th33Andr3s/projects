@@ -1,13 +1,18 @@
-// El inventario del centro de distribución: arranca en cero y cada caja se anota cuando un camión la suelta en el riel (entra) y
-// cuando sale en un camión de despacho (sale). Lo que hay ahora se cuenta desde las cajas vivas, agrupado por producto y por
-// dónde está: en recibo, en la reserva, en el activo o en un pedido. También lleva la cuenta del dinero (en pesos colombianos):
-// lo comprado y lo que vale lo que hay se miden a precio de compra al proveedor, y lo vendido a precio de venta al cliente.
+// The inventory of the distribution center: it starts at zero and each box is
+// recorded when a truck drops it on the rail (it comes in) and when it leaves
+// on a dispatch truck (it goes out). What there is now is counted from the live
+// boxes, grouped by product and by where it is: at receiving, in the reserve,
+// in the active area or in an order. It also keeps the count of the money (in
+// Colombian pesos): what was bought and what the current stock is worth are
+// measured at the purchase price from the supplier, and what was sold at the
+// sale price to the customer.
 
 import { CATEGORIES, SKUS, VAT_RATE } from "./catalog.js";
 
 const DAY_SECONDS = 86400;
 
-// En qué parte del proceso está una caja, según su estado. Las que siguen en el camión todavía no son inventario.
+// Which part of the process a box is in, according to its state. Those still on
+// the truck are not inventory yet.
 export const LOCATION_BY_STATE = {
   ON_RAIL: "rails",
   ON_DOCK_PALLET: "rails",
@@ -46,7 +51,7 @@ export class Inventory {
     this.shipped_units = Array(SKUS.length).fill(0);
   }
 
-  // Una caja del camión entra al inventario
+  // A box from the truck enters the inventory
   receive(box) {
     this.received_boxes[box.sku_id] += 1;
     this.received_units[box.sku_id] += box.units;
@@ -63,9 +68,12 @@ export class Inventory {
     this.shipped_units[box.sku_id] += box.units;
   }
 
-  // La mercancía total del centro de distribución y cómo se reparte: bodega de stock, reserva, activo y lo demás (muelle, armado de
-  // pallets y cubetas, y pedidos en proceso), más lo que ya se envió, con lo que cabe en cada lugar. Las capacidades son en cajas
-  // (la de la reserva no pasa de lo que dan sus ubicaciones) y se dan también en unidades con el promedio de unidades por caja.
+  // The total merchandise of the distribution center and how it is split: stock
+  // warehouse, reserve, active area and the rest (dock, building of pallets and
+  // totes, and orders in process), plus what was already shipped, with what
+  // fits in each place. The capacities are in boxes (the reserve one does not
+  // exceed what its locations give) and are also given in units with the
+  // average of units per box.
   summary() {
     const { sim } = this;
     const places = {
@@ -116,13 +124,15 @@ export class Inventory {
     };
   }
 
-  // Cuántos días simulados han pasado (el reloj arranca en 0); con menos de una hora todavía no se puede promediar nada
+  // How many simulated days have passed (the clock starts at 0); with less than
+  // an hour nothing can be averaged yet
   elapsed_days() {
     const days = this.sim.now / DAY_SECONDS;
     return days >= 1 / 24 ? days : null;
   }
 
-  // El promedio de ventas por día de lo enviado hasta ahora: cajas, unidades y pesos a precio de venta (null si es muy pronto)
+  // The average of sales per day of what has been shipped so far: boxes, units
+  // and pesos at sale price (null if it is too early)
   average_daily_sales() {
     const days = this.elapsed_days();
     if (days === null) return null;
@@ -140,10 +150,13 @@ export class Inventory {
     };
   }
 
-  // La economía del centro de distribución: lo gastado en compras (cada caja que entra, a precio de compra), lo que vale hoy la
-  // mercancía que hay (a precio de compra, por lugar), lo vendido (cada caja que sale, a precio de venta al público, con IVA), el IVA de
-  // esas ventas, el costo de eso vendido y la utilidad bruta (ventas sin IVA menos costo). Se da en total, por producto y por categoría.
-  // Siempre se cumple: comprado = lo que hay + costo de lo vendido.
+  // The economy of the distribution center: what was spent on purchases (each
+  // box that comes in, at purchase price), what the merchandise on hand is
+  // worth today (at purchase price, by place), what was sold (each box that
+  // leaves, at the retail sale price, with VAT), the VAT of those sales, the
+  // cost of what was sold and the gross profit (sales without VAT minus cost).
+  // It is given in total, by product and by category. It always holds:
+  // purchased = what is on hand + cost of what was sold.
   economy() {
     const places = { staging: 0, reserve: 0, active: 0, other: 0 };
     const stock_units = Array(SKUS.length).fill(0);
@@ -224,7 +237,7 @@ export class Inventory {
     };
   }
 
-  // Lo que hay ahora, por producto, por categoría y en total
+  // What there is now, by product, by category and in total
   snapshot() {
     const by_sku = SKUS.map((sku) => {
       const entry = {

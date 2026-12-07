@@ -1,6 +1,7 @@
-// El panel de parámetros: un slider por cada valor de PARAMETERS, agrupados por sección. Cada cambio se aplica al instante en
-// la simulación y el panel sigue a Config cuando el valor cambia por otro lado, por ejemplo con "Valores de fábrica" o al cargar
-// lo guardado.
+// The parameters panel: a slider for each value of PARAMETERS, grouped by
+// section. Each change is applied instantly in the simulation and the panel
+// follows Config when the value changes elsewhere, for example with "Valores de
+// fábrica" or when loading what was saved.
 
 import { PARAMETER_GROUPS, PARAMETERS } from "./config.js";
 import { format_parameter_value } from "./format.js";
@@ -35,7 +36,8 @@ export function build_params_panel(config, body) {
         input.step = String(parameter.step);
         input.min = String(parameter.min);
         if (is_open) {
-          // Un campo abierto: sin tope. Se aplica al terminar de escribir (cambio o Enter), no tecla por tecla
+          // An open field: no cap. It is applied when typing ends (change or
+          // Enter), not key by key
           input.type = "number";
           input.inputMode = "numeric";
           input.className = "number_input param_number";
@@ -59,7 +61,8 @@ export function build_params_panel(config, body) {
             return;
           }
           config.set(parameter.key, Number(input.value));
-          // Un valor que se ajusta al paso o al rango debe mostrar el que quedó
+          // A value that is adjusted to the step or the range must show the one
+          // that was set
           show(config.get(parameter.key));
         });
 
@@ -79,7 +82,8 @@ export function build_params_panel(config, body) {
     body.append(section);
   });
 
-  // Cuando un valor cambia sin pasar por el slider (valores de fábrica, carga de lo guardado), el slider lo refleja
+  // When a value changes without going through the slider (factory values,
+  // loading what was saved), the slider reflects it
   config.subscribe((key, value) => {
     const show = controls.get(key);
     if (show) show(value);

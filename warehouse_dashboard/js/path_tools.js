@@ -1,14 +1,18 @@
-// Caminos hechos de segmentos rectos: se mide su largo, se pregunta dónde cae un punto a cierta distancia del inicio y se busca
-// el punto más cercano a una posición. Los usan las bandas, los camiones, los montacargas y las personas. Son funciones puras.
+// Paths made of straight segments: their length is measured, we ask where a
+// point falls at a certain distance from the start and the nearest point to a
+// position is found. They are used by the belts, trucks, forklifts and people.
+// Pure functions.
 //
-// Convención de giro: el ángulo `yaw` mira hacia donde apunta el vector (cos yaw, 0, -sin yaw) en el plano x-z, que es como
-// Three.js gira un objeto sobre y. Un objeto cuyo "frente" es su eje +x y tiene yaw = heading_yaw(dx, dz) mira hacia (dx, dz).
+// Turning convention: the angle `yaw` looks toward where the vector (cos yaw,
+// 0, -sin yaw) points in the x-z plane, which is how Three.js turns an object
+// about y. An object whose "front" is its +x axis and has yaw = heading_yaw(dx,
+// dz) looks toward (dx, dz).
 
 export function heading_yaw(delta_x, delta_z) {
   return Math.atan2(-delta_z, delta_x);
 }
 
-// Un camino a partir de una lista de puntos {x, y, z} (y puede faltar)
+// A path from a list of points {x, y, z} (y may be missing)
 export function make_path(points) {
   const normalized = points.map((point) => ({
     x: point.x,
@@ -31,7 +35,7 @@ export function make_path(points) {
   };
 }
 
-// El segmento que contiene la distancia `s` (búsqueda binaria)
+// The segment that contains the distance `s` (binary search)
 function segment_index(path, s) {
   const { cumulative } = path;
   let low = 0;
@@ -44,8 +48,9 @@ function segment_index(path, s) {
   return low;
 }
 
-// Escribe en `out` la posición y el giro a `s` metros del inicio (limitado a los extremos). Si el segmento es vertical, el
-// giro anterior de `out` se conserva.
+// Writes into `out` the position and the turn at `s` meters from the start
+// (clamped to the ends). If the segment is vertical, the previous turn of `out`
+// is kept.
 export function sample_path(path, s, out) {
   const { points, cumulative } = path;
   if (points.length === 1) {
@@ -69,7 +74,8 @@ export function sample_path(path, s, out) {
   return out;
 }
 
-// La distancia desde el inicio del punto del camino más cercano (en planta) a (x, z)
+// The distance from the start of the point of the path nearest (in plan view)
+// to (x, z)
 export function project_on_path(path, x, z) {
   let best_distance = Infinity;
   let best_s = 0;
@@ -96,7 +102,8 @@ export function project_on_path(path, x, z) {
   return best_s;
 }
 
-// Interpolación de ángulos por el lado corto, para dibujar entre dos cuadros de la simulación
+// Interpolation of angles the short way round, to draw between two frames of
+// the simulation
 export function lerp_angle(from, to, fraction) {
   let difference = (to - from) % (Math.PI * 2);
   if (difference > Math.PI) difference -= Math.PI * 2;

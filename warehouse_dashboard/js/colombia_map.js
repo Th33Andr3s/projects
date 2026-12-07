@@ -1,11 +1,15 @@
-// El mapa esquemático de Colombia: el contorno del país, dónde queda cada ciudad y por qué ciudades intermedias pasa la ruta de cada
-// destino desde Bogotá. Es un dibujo propio (sin librerías de mapas ni imágenes externas): el contorno y las rutas son aproximados y
-// las rutas son líneas quebradas entre ciudades, no las carreteras reales. Los kilómetros y los tiempos de viaje de la simulación sí
-// son los de carretera (catalog.js); aquí solo se reparte ese viaje a lo largo de la línea dibujada. Son datos y cuentas puras.
+// The schematic map of Colombia: the outline of the country, where each city is
+// and which intermediate cities the route of each destination passes through
+// from Bogotá. It is our own drawing (no map libraries or external images): the
+// outline and the routes are approximate and the routes are broken lines
+// between cities, not the real roads. The kilometers and travel times of the
+// simulation are the real road ones (catalog.js); here that trip is only spread
+// along the drawn line. This is data and pure calculation.
 
 import { CD_CITY } from "./catalog.js";
 
-// El dibujo mide 520 × 700: 40 unidades por grado, de 79,5° O a 66,5° O y de 13° N a 4,5° S
+// The drawing is 520 × 700: 40 units per degree, from 79.5° W to 66.5° W and
+// from 13° N to 4.5° S
 const SCALE = 40;
 const LON_MIN = -79.5;
 const LAT_MAX = 13;
@@ -16,13 +20,14 @@ export function project(longitude, latitude) {
   return { x: (longitude - LON_MIN) * SCALE, y: (LAT_MAX - latitude) * SCALE };
 }
 
-// De un punto del dibujo a longitud y latitud (lo contrario de `project`)
+// From a point of the drawing to longitude and latitude (the opposite of
+// `project`)
 export function unproject(x, y) {
   return { longitude: x / SCALE + LON_MIN, latitude: LAT_MAX - y / SCALE };
 }
 
-// El contorno (longitud, latitud), siguiendo la costa del Caribe, la frontera con Venezuela, Brasil, Perú y Ecuador, y la costa del
-// Pacífico
+// The outline (longitude, latitude), following the Caribbean coast, the border
+// with Venezuela, Brazil, Peru and Ecuador, and the Pacific coast
 const OUTLINE = [
   [-77.37, 8.67],
   [-77.28, 8.5],
@@ -89,7 +94,7 @@ const OUTLINE = [
   [-77.45, 8.05],
 ];
 
-// Dónde queda cada ciudad (latitud, longitud)
+// Where each city is (latitude, longitude)
 const CITY_COORDINATES = {
   Bogotá: [4.711, -74.072],
   Barranquilla: [10.96, -74.8],
@@ -121,7 +126,8 @@ const CITY_COORDINATES = {
   "San José del Guaviare": [2.57, -72.64],
 };
 
-// Por qué ciudades pasa la ruta de cada destino (siempre empieza en Bogotá y termina en la ciudad)
+// Which cities the route of each destination passes through (it always starts
+// in Bogotá and ends in the city)
 const ROUTE_CITIES = {
   Barranquilla: [
     "Bogotá",
@@ -179,7 +185,8 @@ export function mapped_cities() {
   return Object.keys(CITY_COORDINATES);
 }
 
-// La ruta de un destino como una línea quebrada: sus puntos y la distancia acumulada hasta cada uno (en unidades del dibujo)
+// The route of a destination as a broken line: its points and the distance
+// accumulated up to each one (in drawing units)
 const route_cache = new Map();
 export function route_of(city) {
   if (route_cache.has(city)) return route_cache.get(city);
@@ -207,13 +214,15 @@ export function route_of(city) {
   return route;
 }
 
-// Lo mismo que position_at, pero en longitud y latitud (para el histórico de posiciones que se descarga)
+// The same as position_at, but in longitude and latitude (for the position
+// history that is downloaded)
 export function geo_position_at(city, fraction) {
   const point = position_at(city, fraction);
   return point ? unproject(point.x, point.y) : null;
 }
 
-// Dónde está un camión que ha recorrido `fraction` (de 0 a 1) del viaje: un punto sobre la línea de su ruta
+// Where a truck is that has covered `fraction` (from 0 to 1) of the trip: a
+// point on the line of its route
 export function position_at(city, fraction) {
   const route = route_of(city);
   if (!route || route.points.length === 1) {
@@ -232,9 +241,10 @@ export function position_at(city, fraction) {
   return { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t };
 }
 
-// ---------- Histórico de posiciones ----------
-// Cada cuánto (segundos simulados) se anota la posición de un camión en el histórico que se descarga: 15, 30 o 60 minutos, el más fino que
-// deje el archivo en unos 600.000 renglones como máximo
+// ---------- Position history ----------
+// How often (simulated seconds) the position of a truck is recorded in the
+// history that is downloaded: 15, 30 or 60 minutes, the finest one that keeps
+// the file at about 600,000 rows at most
 const TRACK_INTERVALS = [900, 1800, 3600];
 const TRACK_ROWS_LIMIT = 600000;
 
@@ -251,8 +261,9 @@ export function track_interval(trips, now) {
   return TRACK_INTERVALS[TRACK_INTERVALS.length - 1];
 }
 
-// Las posiciones de un viaje desde su salida, una cada `interval` segundos, y la última: la de llegada (o la de ahora si todavía va en
-// ruta). Cada una: momento, longitud, latitud, kilómetros recorridos y restantes.
+// The positions of a trip since its departure, one every `interval` seconds,
+// and the last one: the arrival (or the current one if it is still on the way).
+// Each one: moment, longitude, latitude, kilometers covered and remaining.
 export function* trip_track(trip, now, interval) {
   const end = Math.min(trip.arrival_at, now);
   const span = Math.max(1, trip.arrival_at - trip.departed_at);
