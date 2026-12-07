@@ -42,7 +42,8 @@ export function init_chapters() {
     cancel: document.getElementById("chapter_cancel"),
   };
 
-  dom.retry.addEventListener("click", load_chapters);
+  // The arrow keeps the click event from being taken as the notice.
+  dom.retry.addEventListener("click", () => load_chapters());
   dom.form.addEventListener("submit", handle_submit);
   dom.cancel.addEventListener("click", () => start_editing(null));
   dom.list.addEventListener("click", handle_list_click);

@@ -6,12 +6,7 @@
 // chapter belong to none, two chapters cannot start the same day) and the texts
 // the person reads. The page counts of each chapter are worked out by hand from
 // the dates of the invented pages.
-import {
-  assert_deep_equal,
-  assert_equal,
-  assert_true,
-  test,
-} from "./test_runner.js";
+import { assert_deep_equal, assert_equal, test } from "./test_runner.js";
 import {
   data_calls,
   hold_requests,
@@ -404,12 +399,8 @@ test("capítulos: si faltan las tablas lo explica, y si no hay conexión permite
       "the list after retrying",
     );
     assert_equal(page.element("chapters_retry").hidden, true);
-    // FINDING: the Retry button passes the click event to load_chapters as the
-    // notice, so the status starts with "[object PointerEvent]". The text is
-    // reported and not asserted until the owner decides.
-    assert_true(
-      page.text("chapters_status").endsWith(HINT),
-      "the hint is back",
-    );
+    // Retry regression: the click event used to reach load_chapters as the
+    // notice, so the text started with "[object PointerEvent]".
+    assert_equal(page.text("chapters_status"), HINT);
   });
 });
