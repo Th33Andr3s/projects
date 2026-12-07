@@ -16,10 +16,10 @@ Un simulador animado en 3D isométrico de un centro de distribución que empieza
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 7 del encargo 2: Damián implementó (fb9570d a 39b050d); Violeta prueba |
-| Vuelta | — |
-| «Va» pendiente | Ninguno hasta el resultado de Damián y Violeta |
-| Último agente lanzado | Violeta |
+| Paso actual | Fase 7 del encargo 2: Violeta probó (informe en `docs/pruebas/`); Damián corrige E-001, E-002, E-003 y ejecuta la alteración de bandas pendiente |
+| Vuelta | 1 |
+| «Va» pendiente | E-004: código 2 en lugar de 1 para `>` por `>=` en cortes (30.10) |
+| Último agente lanzado | Damián (vuelta 1) |
 | Fecha | 2026-12-07 |
 
 ## 3. Pendiente del titular
