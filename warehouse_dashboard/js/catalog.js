@@ -51,34 +51,194 @@ const DEFAULT_CATEGORIES = [
 
 const DEFAULT_PRODUCTS_BY_CATEGORY = [
   [
-    { key: "dolls", name: "Muñeca Barbie Fashionista", color: "#f97316", units: 12, size: [0.5, 0.42, 0.5], cost: 31709, price: 62890 },
-    { key: "toy_cars", name: "Hot Wheels pack x5 autos", color: "#fb923c", units: 24, size: [0.58, 0.34, 0.46], cost: 26164, price: 47900 },
-    { key: "building_blocks", name: "LEGO Classic caja mediana 10696", color: "#c2410c", units: 6, size: [0.42, 0.42, 0.42], cost: 147000, price: 249900 },
-    { key: "plush", name: "Peluche Squishmallows 6,5 pulgadas", color: "#fdba74", units: 24, size: [0.6, 0.5, 0.5], cost: 48483, price: 104900 },
+    {
+      key: "dolls",
+      name: "Muñeca Barbie Fashionista",
+      color: "#f97316",
+      units: 12,
+      size: [0.5, 0.42, 0.5],
+      cost: 31709,
+      price: 62890,
+    },
+    {
+      key: "toy_cars",
+      name: "Hot Wheels pack x5 autos",
+      color: "#fb923c",
+      units: 24,
+      size: [0.58, 0.34, 0.46],
+      cost: 26164,
+      price: 47900,
+    },
+    {
+      key: "building_blocks",
+      name: "LEGO Classic caja mediana 10696",
+      color: "#c2410c",
+      units: 6,
+      size: [0.42, 0.42, 0.42],
+      cost: 147000,
+      price: 249900,
+    },
+    {
+      key: "plush",
+      name: "Peluche Squishmallows 6,5 pulgadas",
+      color: "#fdba74",
+      units: 24,
+      size: [0.6, 0.5, 0.5],
+      cost: 48483,
+      price: 104900,
+    },
   ],
   [
-    { key: "blouses", name: "Blusa tank top bordada Studio F", color: "#ec4899", units: 30, size: [0.5, 0.28, 0.4], cost: 34564, price: 97930 },
-    { key: "jeans", name: "Jean skinny mujer Levi's 721", color: "#f472b6", units: 20, size: [0.52, 0.3, 0.4], cost: 73368, price: 167900 },
-    { key: "dresses", name: "Vestido midi casual Basement", color: "#be185d", units: 20, size: [0.56, 0.32, 0.44], cost: 33610, price: 99990 },
-    { key: "women_jackets", name: "Chaqueta mujer cuello alto Arturo Calle", color: "#f9a8d4", units: 12, size: [0.6, 0.36, 0.46], cost: 59965, price: 169900 },
+    {
+      key: "blouses",
+      name: "Blusa tank top bordada Studio F",
+      color: "#ec4899",
+      units: 30,
+      size: [0.5, 0.28, 0.4],
+      cost: 34564,
+      price: 97930,
+    },
+    {
+      key: "jeans",
+      name: "Jean skinny mujer Levi's 721",
+      color: "#f472b6",
+      units: 20,
+      size: [0.52, 0.3, 0.4],
+      cost: 73368,
+      price: 167900,
+    },
+    {
+      key: "dresses",
+      name: "Vestido midi casual Basement",
+      color: "#be185d",
+      units: 20,
+      size: [0.56, 0.32, 0.44],
+      cost: 33610,
+      price: 99990,
+    },
+    {
+      key: "women_jackets",
+      name: "Chaqueta mujer cuello alto Arturo Calle",
+      color: "#f9a8d4",
+      units: 12,
+      size: [0.6, 0.36, 0.46],
+      cost: 59965,
+      price: 169900,
+    },
   ],
   [
-    { key: "kids_t_shirts", name: "Camiseta niño algodón Ecko", color: "#14b8a6", units: 48, size: [0.44, 0.26, 0.36], cost: 17013, price: 44990 },
-    { key: "kids_pajamas", name: "Pijama niño algodón Federation", color: "#2dd4bf", units: 36, size: [0.46, 0.28, 0.38], cost: 20165, price: 59990 },
-    { key: "school_uniforms", name: "Sudadera escolar Urban Plus", color: "#0f766e", units: 24, size: [0.52, 0.3, 0.4], cost: 37773, price: 89900 },
-    { key: "kids_hoodies", name: "Buzo niño algodón Levi's", color: "#5eead4", units: 24, size: [0.5, 0.32, 0.42], cost: 40962, price: 97490 },
+    {
+      key: "kids_t_shirts",
+      name: "Camiseta niño algodón Ecko",
+      color: "#14b8a6",
+      units: 48,
+      size: [0.44, 0.26, 0.36],
+      cost: 17013,
+      price: 44990,
+    },
+    {
+      key: "kids_pajamas",
+      name: "Pijama niño algodón Federation",
+      color: "#2dd4bf",
+      units: 36,
+      size: [0.46, 0.28, 0.38],
+      cost: 20165,
+      price: 59990,
+    },
+    {
+      key: "school_uniforms",
+      name: "Sudadera escolar Urban Plus",
+      color: "#0f766e",
+      units: 24,
+      size: [0.52, 0.3, 0.4],
+      cost: 37773,
+      price: 89900,
+    },
+    {
+      key: "kids_hoodies",
+      name: "Buzo niño algodón Levi's",
+      color: "#5eead4",
+      units: 24,
+      size: [0.5, 0.32, 0.42],
+      cost: 40962,
+      price: 97490,
+    },
   ],
   [
-    { key: "shirts", name: "Camisa business Arturo Calle", color: "#3b82f6", units: 24, size: [0.52, 0.28, 0.4], cost: 47997, price: 135991 },
-    { key: "pants", name: "Pantalón casual slim Arturo Calle", color: "#60a5fa", units: 20, size: [0.54, 0.3, 0.42], cost: 67055, price: 189990 },
-    { key: "sport_t_shirts", name: "Camiseta Nike Dri-FIT running", color: "#1d4ed8", units: 48, size: [0.5, 0.3, 0.4], cost: 87726, price: 179990 },
-    { key: "men_jackets", name: "Chaqueta impermeable Arturo Calle", color: "#93c5fd", units: 10, size: [0.62, 0.36, 0.46], cost: 95259, price: 269900 },
+    {
+      key: "shirts",
+      name: "Camisa business Arturo Calle",
+      color: "#3b82f6",
+      units: 24,
+      size: [0.52, 0.28, 0.4],
+      cost: 47997,
+      price: 135991,
+    },
+    {
+      key: "pants",
+      name: "Pantalón casual slim Arturo Calle",
+      color: "#60a5fa",
+      units: 20,
+      size: [0.54, 0.3, 0.42],
+      cost: 67055,
+      price: 189990,
+    },
+    {
+      key: "sport_t_shirts",
+      name: "Camiseta Nike Dri-FIT running",
+      color: "#1d4ed8",
+      units: 48,
+      size: [0.5, 0.3, 0.4],
+      cost: 87726,
+      price: 179990,
+    },
+    {
+      key: "men_jackets",
+      name: "Chaqueta impermeable Arturo Calle",
+      color: "#93c5fd",
+      units: 10,
+      size: [0.62, 0.36, 0.46],
+      cost: 95259,
+      price: 269900,
+    },
   ],
   [
-    { key: "phones", name: "Celular Motorola Moto G06 128 GB", color: "#8b5cf6", units: 10, size: [0.34, 0.22, 0.34], cost: 393202, price: 519900 },
-    { key: "headphones", name: "Audífonos Sony WH-CH520", color: "#a78bfa", units: 10, size: [0.4, 0.24, 0.36], cost: 72545, price: 119900 },
-    { key: "tablets", name: "Tablet Samsung Galaxy Tab A11", color: "#6d28d9", units: 10, size: [0.48, 0.18, 0.38], cost: 443624, price: 599900 },
-    { key: "chargers", name: "Cargador USB-C 20 W Apple", color: "#c4b5fd", units: 50, size: [0.42, 0.3, 0.42], cost: 58765, price: 99900 },
+    {
+      key: "phones",
+      name: "Celular Motorola Moto G06 128 GB",
+      color: "#8b5cf6",
+      units: 10,
+      size: [0.34, 0.22, 0.34],
+      cost: 393202,
+      price: 519900,
+    },
+    {
+      key: "headphones",
+      name: "Audífonos Sony WH-CH520",
+      color: "#a78bfa",
+      units: 10,
+      size: [0.4, 0.24, 0.36],
+      cost: 72545,
+      price: 119900,
+    },
+    {
+      key: "tablets",
+      name: "Tablet Samsung Galaxy Tab A11",
+      color: "#6d28d9",
+      units: 10,
+      size: [0.48, 0.18, 0.38],
+      cost: 443624,
+      price: 599900,
+    },
+    {
+      key: "chargers",
+      name: "Cargador USB-C 20 W Apple",
+      color: "#c4b5fd",
+      units: 50,
+      size: [0.42, 0.3, 0.42],
+      cost: 58765,
+      price: 99900,
+    },
   ],
 ];
 
@@ -87,10 +247,24 @@ export function default_catalog() {
   const categories = DEFAULT_CATEGORIES.map((category) => ({ ...category }));
   const products = [];
   const per_category = DEFAULT_PRODUCTS_BY_CATEGORY[0].length;
-  for (let product_index = 0; product_index < per_category; product_index += 1) {
+  for (
+    let product_index = 0;
+    product_index < per_category;
+    product_index += 1
+  ) {
     DEFAULT_PRODUCTS_BY_CATEGORY.forEach((list, category_index) => {
       const product = list[product_index];
-      products.push({ key: product.key, name: product.name, category: categories[category_index].key, color: product.color, units: product.units, size: [...product.size], priority: 1, cost: product.cost, price: product.price });
+      products.push({
+        key: product.key,
+        name: product.name,
+        category: categories[category_index].key,
+        color: product.color,
+        units: product.units,
+        size: [...product.size],
+        priority: 1,
+        cost: product.cost,
+        price: product.price,
+      });
     });
   }
   return { categories, products };
@@ -100,7 +274,9 @@ const COLOR_PATTERN = /^#[0-9a-f]{6}$/i;
 const KEY_PATTERN = /^[a-z][a-z0-9_]{0,39}$/;
 
 function clean_name(value) {
-  return typeof value === "string" ? value.trim().replace(/\s+/g, " ").slice(0, MAX_NAME_LENGTH) : "";
+  return typeof value === "string"
+    ? value.trim().replace(/\s+/g, " ").slice(0, MAX_NAME_LENGTH)
+    : "";
 }
 
 function valid_money(value) {
@@ -109,43 +285,93 @@ function valid_money(value) {
 
 // Los precios de fábrica de un producto por su clave (para completar un catálogo guardado antes de que hubiera precios)
 function default_prices(key) {
-  const found = DEFAULT_PRODUCTS_BY_CATEGORY.flat().find((product) => product.key === key);
-  return found && valid_money(found.cost) && valid_money(found.price) ? { cost: found.cost, price: found.price } : null;
+  const found = DEFAULT_PRODUCTS_BY_CATEGORY.flat().find((product) =>
+    product.key === key
+  );
+  return found && valid_money(found.cost) && valid_money(found.price)
+    ? { cost: found.cost, price: found.price }
+    : null;
 }
 
 function valid_size(size) {
-  return Array.isArray(size) && size.length === 3 && size.every((value) => Number.isFinite(value) && value >= 0.15 && value <= 0.8);
+  return Array.isArray(size) && size.length === 3 &&
+    size.every((value) =>
+      Number.isFinite(value) && value >= 0.15 && value <= 0.8
+    );
 }
 
 // Revisa un catálogo (por ejemplo el que estaba guardado) y devuelve uno bien formado, o null si no sirve. Lo que no se reconoce
 // se descarta: un producto con datos malos se quita y una categoría sin nombre bueno se descarta con sus productos.
 export function normalize_catalog(data) {
-  if (!data || typeof data !== "object" || !Array.isArray(data.categories) || !Array.isArray(data.products)) return null;
+  if (
+    !data || typeof data !== "object" || !Array.isArray(data.categories) ||
+    !Array.isArray(data.products)
+  ) return null;
   const categories = [];
   const category_keys = new Set();
   data.categories.slice(0, MAX_CATEGORIES).forEach((category) => {
-    if (!category || !KEY_PATTERN.test(category.key) || category_keys.has(category.key)) return;
+    if (
+      !category || !KEY_PATTERN.test(category.key) ||
+      category_keys.has(category.key)
+    ) return;
     const name = clean_name(category.name);
     if (!name || !COLOR_PATTERN.test(category.color)) return;
     category_keys.add(category.key);
-    categories.push({ key: category.key, name, color: category.color.toLowerCase() });
+    categories.push({
+      key: category.key,
+      name,
+      color: category.color.toLowerCase(),
+    });
   });
   const products = [];
   const product_keys = new Set();
   data.products.slice(0, MAX_PRODUCTS).forEach((product) => {
-    if (!product || !KEY_PATTERN.test(product.key) || product_keys.has(product.key) || !category_keys.has(product.category)) return;
+    if (
+      !product || !KEY_PATTERN.test(product.key) ||
+      product_keys.has(product.key) || !category_keys.has(product.category)
+    ) return;
     const name = clean_name(product.name);
     const units = Number(product.units);
-    if (!name || !COLOR_PATTERN.test(product.color) || !Number.isInteger(units) || units < 1 || units > 500 || !valid_size(product.size)) return;
-    const priority = PRIORITY_LEVELS.some((level) => level.value === product.priority) ? product.priority : 1;
+    if (
+      !name || !COLOR_PATTERN.test(product.color) || !Number.isInteger(units) ||
+      units < 1 || units > 500 || !valid_size(product.size)
+    ) return;
+    const priority = PRIORITY_LEVELS.some((level) =>
+        level.value === product.priority
+      )
+      ? product.priority
+      : 1;
     // Los precios: si faltan o no sirven se usan los de fábrica del producto (o uno genérico), y el de venta siempre es mayor al de compra
     const fallback = default_prices(product.key);
-    let cost = valid_money(product.cost) ? product.cost : fallback ? fallback.cost : FALLBACK_COST;
-    let price = valid_money(product.price) ? product.price : fallback ? fallback.price : Math.round(cost * FALLBACK_MARKUP);
-    if (price <= cost) price = Math.min(MAX_PRICE, Math.max(cost + 1, Math.round(cost * FALLBACK_MARKUP)));
+    let cost = valid_money(product.cost)
+      ? product.cost
+      : fallback
+      ? fallback.cost
+      : FALLBACK_COST;
+    let price = valid_money(product.price)
+      ? product.price
+      : fallback
+      ? fallback.price
+      : Math.round(cost * FALLBACK_MARKUP);
+    if (price <= cost) {
+      price = Math.min(
+        MAX_PRICE,
+        Math.max(cost + 1, Math.round(cost * FALLBACK_MARKUP)),
+      );
+    }
     if (price <= cost) cost = price - 1;
     product_keys.add(product.key);
-    products.push({ key: product.key, name, category: product.category, color: product.color.toLowerCase(), units, size: [...product.size], priority, cost, price });
+    products.push({
+      key: product.key,
+      name,
+      category: product.category,
+      color: product.color.toLowerCase(),
+      units,
+      size: [...product.size],
+      priority,
+      cost,
+      price,
+    });
   });
   if (categories.length === 0 || products.length === 0) return null;
   return { categories, products };
@@ -161,7 +387,9 @@ export function apply_catalog(data) {
   catalog.categories.forEach((category) => CATEGORIES.push({ ...category }));
   SKUS.length = 0;
   catalog.products.forEach((product, sku_id) => {
-    const category_index = CATEGORIES.findIndex((category) => category.key === product.category);
+    const category_index = CATEGORIES.findIndex((category) =>
+      category.key === product.category
+    );
     SKUS.push({
       id: sku_id,
       key: product.key,
@@ -181,7 +409,17 @@ export function apply_catalog(data) {
 export function catalog_to_json() {
   return {
     categories: CATEGORIES.map((category) => ({ ...category })),
-    products: SKUS.map((sku) => ({ key: sku.key, name: sku.name, category: CATEGORIES[sku.category_index].key, color: sku.color, units: sku.units_per_box, size: [...sku.size], priority: sku.priority, cost: sku.cost, price: sku.price })),
+    products: SKUS.map((sku) => ({
+      key: sku.key,
+      name: sku.name,
+      category: CATEGORIES[sku.category_index].key,
+      color: sku.color,
+      units: sku.units_per_box,
+      size: [...sku.size],
+      priority: sku.priority,
+      cost: sku.cost,
+      price: sku.price,
+    })),
   };
 }
 
@@ -206,7 +444,9 @@ export function sku_category(sku_id) {
 
 // Los productos de una categoría
 export function category_sku_ids(category_index) {
-  return SKUS.filter((sku) => sku.category_index === category_index).map((sku) => sku.id);
+  return SKUS.filter((sku) => sku.category_index === category_index).map((
+    sku,
+  ) => sku.id);
 }
 
 // Las regiones naturales de Colombia a las que se llega por carretera (sin la insular ni las ciudades sin vía), con sus ciudades,
@@ -217,22 +457,58 @@ export const REGIONS = [
     key: "caribe",
     name: "Caribe",
     color: "#f59e0b",
-    cities: [["Barranquilla", 1000, 8], ["Cartagena", 1050, 6], ["Santa Marta", 960, 4], ["Valledupar", 840, 3], ["Montería", 780, 3], ["Sincelejo", 800, 2], ["Riohacha", 1050, 2]],
+    cities: [
+      ["Barranquilla", 1000, 8],
+      ["Cartagena", 1050, 6],
+      ["Santa Marta", 960, 4],
+      ["Valledupar", 840, 3],
+      ["Montería", 780, 3],
+      ["Sincelejo", 800, 2],
+      ["Riohacha", 1050, 2],
+    ],
   },
   {
     key: "andina",
     name: "Andina",
     color: "#10b981",
-    cities: [["Medellín", 415, 9], ["Bucaramanga", 400, 5], ["Cúcuta", 560, 4], ["Pereira", 320, 4], ["Manizales", 300, 3], ["Armenia", 290, 3], ["Tunja", 150, 3], ["Ibagué", 195, 3], ["Neiva", 300, 3]],
+    cities: [
+      ["Medellín", 415, 9],
+      ["Bucaramanga", 400, 5],
+      ["Cúcuta", 560, 4],
+      ["Pereira", 320, 4],
+      ["Manizales", 300, 3],
+      ["Armenia", 290, 3],
+      ["Tunja", 150, 3],
+      ["Ibagué", 195, 3],
+      ["Neiva", 300, 3],
+    ],
   },
   {
     key: "pacifica",
     name: "Pacífica",
     color: "#3b82f6",
-    cities: [["Cali", 460, 9], ["Pasto", 830, 3], ["Popayán", 560, 2], ["Buenaventura", 520, 2], ["Quibdó", 650, 1]],
+    cities: [["Cali", 460, 9], ["Pasto", 830, 3], ["Popayán", 560, 2], [
+      "Buenaventura",
+      520,
+      2,
+    ], ["Quibdó", 650, 1]],
   },
-  { key: "orinoquia", name: "Orinoquía", color: "#ef4444", cities: [["Villavicencio", 90, 4], ["Yopal", 330, 2], ["Arauca", 760, 1]] },
-  { key: "amazonia", name: "Amazonía", color: "#8b5cf6", cities: [["Florencia", 560, 1], ["Mocoa", 760, 1], ["San José del Guaviare", 390, 1]] },
+  {
+    key: "orinoquia",
+    name: "Orinoquía",
+    color: "#ef4444",
+    cities: [["Villavicencio", 90, 4], ["Yopal", 330, 2], ["Arauca", 760, 1]],
+  },
+  {
+    key: "amazonia",
+    name: "Amazonía",
+    color: "#8b5cf6",
+    cities: [["Florencia", 560, 1], ["Mocoa", 760, 1], [
+      "San José del Guaviare",
+      390,
+      1,
+    ]],
+  },
 ];
 
 // Los destinos posibles de un pedido: todas las ciudades de arriba, en un solo arreglo
@@ -247,10 +523,13 @@ export const DESTINATIONS = REGIONS.flatMap((region, region_index) =>
     city_index,
     color: region.color,
     text: `${city} (Región ${region.name})`,
-  })),
+  }))
 ).map((destination, index) => ({ ...destination, index }));
 
-export const DESTINATION_WEIGHT_TOTAL = DESTINATIONS.reduce((sum, destination) => sum + destination.weight, 0);
+export const DESTINATION_WEIGHT_TOTAL = DESTINATIONS.reduce(
+  (sum, destination) => sum + destination.weight,
+  0,
+);
 
 // Una ruta de región: de dónde viene (o a dónde va) un camión
 export function make_route(region_index, city_index, inbound) {

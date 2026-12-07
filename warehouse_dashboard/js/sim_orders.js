@@ -7,7 +7,7 @@
 
 import { ORDER_SPIKE_FACTOR, WALL_JAM_SECONDS } from "./config.js";
 import { Belt } from "./belts.js";
-import { DESTINATIONS, DESTINATION_WEIGHT_TOTAL, SKUS } from "./catalog.js";
+import { DESTINATION_WEIGHT_TOTAL, DESTINATIONS, SKUS } from "./catalog.js";
 import { assigned_cutoff, next_cutoff_after } from "./cutoffs.js";
 import { Order, Wall, Worker } from "./entities.js";
 import { ACTIVE, floor_y } from "./layout.js";
@@ -51,9 +51,19 @@ export class OrdersSystem {
     this.ecommerce_enabled = false;
 
     // Bandas de piso y banda principal (la espiral va incluida)
-    this.main = new Belt("main_belt", "main", paths.main_chain, () => sim.belt_speed());
+    this.main = new Belt(
+      "main_belt",
+      "main",
+      paths.main_chain,
+      () => sim.belt_speed(),
+    );
     this.floor_belts = paths.floor_belts.map((path, floor) => {
-      const belt = new Belt(`floor_belt_${floor + 1}`, "floor", path, () => sim.belt_speed());
+      const belt = new Belt(
+        `floor_belt_${floor + 1}`,
+        "floor",
+        path,
+        () => sim.belt_speed(),
+      );
       // La banda de cada piso entra a la principal en el punto de la espiral que queda a su altura
       const entry_index = (ACTIVE.floors - 1 - floor) * 16;
       belt.entry_s = paths.main_chain.cumulative[entry_index];
@@ -70,12 +80,21 @@ export class OrdersSystem {
       return wall;
     });
     this.wall_zone_s = project_on_path(paths.main_chain, 30, WALL_ZONE_Z);
-    this.main.add_gate({ s: this.wall_zone_s, name: "wall_zone", handle: (box, _belt, now) => this.zone_gate(box, now) });
+    this.main.add_gate({
+      s: this.wall_zone_s,
+      name: "wall_zone",
+      handle: (box, _belt, now) => this.zone_gate(box, now),
+    });
     const rows = new Map();
     this.walls.forEach((wall) => rows.set(wall.row, wall.layout.center_z));
     this.row_count = rows.size;
     rows.forEach((center_z, row) => {
-      this.main.add_gate({ s: project_on_path(paths.main_chain, 30, center_z), name: `wall_row_${row}`, row, handle: (box) => this.row_gate(box, row) });
+      this.main.add_gate({
+        s: project_on_path(paths.main_chain, 30, center_z),
+        name: `wall_row_${row}`,
+        row,
+        handle: (box) => this.row_gate(box, row),
+      });
     });
     // Cuándo empezó el atasco de muros (la primera caja que espera sin casilla) y si algún cuadro la vio esperando
     this.jam_started_at = null;
@@ -86,7 +105,8 @@ export class OrdersSystem {
   // ---------- Creación de pedidos ----------
   order_rate_per_second() {
     const { config, disruptions } = this.sim;
-    return (config.get("orders_per_minute") / 60) * (disruptions.spike_active ? ORDER_SPIKE_FACTOR : 1);
+    return (config.get("orders_per_minute") / 60) *
+      (disruptions.spike_active ? ORDER_SPIKE_FACTOR : 1);
   }
 
   schedule_next_order(now) {
@@ -95,12 +115,17 @@ export class OrdersSystem {
     if (!this.ecommerce_enabled) return;
     const rate = this.order_rate_per_second();
     const interval = -Math.log(1 - sim.rng_orders.next()) / rate;
-    this.pending_order_event = { time: now + interval, id: sim.events.schedule(now + interval, "order_created") };
+    this.pending_order_event = {
+      time: now + interval,
+      id: sim.events.schedule(now + interval, "order_created"),
+    };
   }
 
   // Cuando cambia la tasa (slider o pico de pedidos) se vuelve a sortear el próximo pedido
   reschedule(now) {
-    if (this.pending_order_event) this.sim.events.cancel(this.pending_order_event.id);
+    if (this.pending_order_event) {
+      this.sim.events.cancel(this.pending_order_event.id);
+    }
     this.schedule_next_order(now);
   }
 
@@ -126,7 +151,8 @@ export class OrdersSystem {
   // reserva sí, el pedido espera y se pide el reabasto de ese producto.
   orderable_boxes(sku_id) {
     const { storage } = this.sim;
-    return storage.available(sku_id) + storage.reserve_boxes(sku_id) + storage.inbound[sku_id] - this.unpicked_by_sku[sku_id];
+    return storage.available(sku_id) + storage.reserve_boxes(sku_id) +
+      storage.inbound[sku_id] - this.unpicked_by_sku[sku_id];
   }
 
   // Saca un pedido de la lista cambiándolo de lugar con el último (recorrer la lista en cada pedido que sale no aguanta con miles)
@@ -140,7 +166,15 @@ export class OrdersSystem {
 
   // Cuántos lugares de muro hay en servicio
   wall_slot_total() {
-    return this.walls.reduce((sum, wall) => (wall.enabled ? sum + wall.slots.filter((slot) => slot.enabled).length : sum), 0);
+    return this.walls.reduce(
+      (
+        sum,
+        wall,
+      ) => (wall.enabled
+        ? sum + wall.slots.filter((slot) => slot.enabled).length
+        : sum),
+      0,
+    );
   }
 
   // Cuántos pedidos ya soltados siguen ocupando o van a ocupar una casilla de muro: los que están en picking, en consolidación o
@@ -148,7 +182,8 @@ export class OrdersSystem {
   released_count() {
     this.released_orders = this.released_orders.filter((order) => {
       const state = order.machine.state;
-      return state === "CREATED" || state === "PICKING" || state === "CONSOLIDATING" || (state === "COMPLETE" && order.slot);
+      return state === "CREATED" || state === "PICKING" ||
+        state === "CONSOLIDATING" || (state === "COMPLETE" && order.slot);
     });
     return this.released_orders.length;
   }
@@ -174,20 +209,29 @@ export class OrdersSystem {
     for (let index = 0; index < this.pending.length; index += 1) {
       const order = this.pending[index];
       if (scanned >= RELEASE_SCAN_LIMIT) {
-        for (let rest = index; rest < this.pending.length; rest += 1) kept.push(this.pending[rest]);
+        for (let rest = index; rest < this.pending.length; rest += 1) {
+          kept.push(this.pending[rest]);
+        }
         break;
       }
       scanned += 1;
       const needed = new Map();
-      order.lines.forEach((line) => needed.set(line.sku_id, (needed.get(line.sku_id) || 0) + 1));
+      order.lines.forEach((line) =>
+        needed.set(line.sku_id, (needed.get(line.sku_id) || 0) + 1)
+      );
       let in_stock = true;
       needed.forEach((count, sku_id) => {
-        if (storage.available(sku_id) - this.queued_by_sku[sku_id] < count) in_stock = false;
+        if (storage.available(sku_id) - this.queued_by_sku[sku_id] < count) {
+          in_stock = false;
+        }
       });
       if (!in_stock) {
         // Las líneas que no tienen existencias en el activo esperan (y de ahí se pide el reabasto)
         order.lines.forEach((line) => {
-          if (storage.available(line.sku_id) - this.queued_by_sku[line.sku_id] >= 1) return;
+          if (
+            storage.available(line.sku_id) - this.queued_by_sku[line.sku_id] >=
+              1
+          ) return;
           this.waiting_by_sku[line.sku_id] += 1;
           if (line.machine.state === "PENDING") {
             line.machine.go_to("WAITING_STOCK", now);
@@ -226,7 +270,10 @@ export class OrdersSystem {
         if (sim.storage.sku_capacity(sku) > 0) wanted.push(sku);
       }
       if (wanted.length === 0) return null;
-      const count = Math.min(wanted.length, sim.rng_orders.int(1, sim.config.get("max_order_lines")));
+      const count = Math.min(
+        wanted.length,
+        sim.rng_orders.int(1, sim.config.get("max_order_lines")),
+      );
       const chosen = sim.rng_orders.shuffle(wanted).slice(0, count);
       chosen.forEach((sku) => sim.coordinator.register_demand(sku, now));
       skus = chosen.filter((sku) => this.orderable_boxes(sku) > 0);
@@ -251,7 +298,10 @@ export class OrdersSystem {
   // ---------- Destino y corte ----------
   // Una ciudad de Colombia con acceso por carretera, al azar y con más peso para las ciudades grandes
   pick_destination() {
-    let pick = this.sim.rng_order_destinations.float(0, DESTINATION_WEIGHT_TOTAL);
+    let pick = this.sim.rng_order_destinations.float(
+      0,
+      DESTINATION_WEIGHT_TOTAL,
+    );
     for (const destination of DESTINATIONS) {
       pick -= destination.weight;
       if (pick < 0) return destination;
@@ -306,14 +356,23 @@ export class OrdersSystem {
   sync_pickers(now) {
     const wanted = this.sim.config.get("pickers_per_floor");
     // Con muchos operarios, revisar las listas en cada paso cuesta: solo se revisan si cambió la cantidad o si alguno se está retirando
-    if (wanted === this.wanted_pickers && !this.pickers.some((list) => list.some((worker) => worker.retiring))) return;
+    if (
+      wanted === this.wanted_pickers &&
+      !this.pickers.some((list) => list.some((worker) => worker.retiring))
+    ) return;
     this.wanted_pickers = wanted;
     for (let floor = 0; floor < ACTIVE.floors; floor += 1) {
       const list = this.pickers[floor];
       const active = list.filter((worker) => !worker.retiring);
-      for (let index = active.length; index < wanted; index += 1) this.add_picker(floor, list.length, now);
-      for (let index = active.length - 1; index >= wanted; index -= 1) active[index].retiring = true;
-      this.pickers[floor] = list.filter((worker) => !(worker.retiring && !worker.is_busy && worker.machine.state === "IDLE"));
+      for (let index = active.length; index < wanted; index += 1) {
+        this.add_picker(floor, list.length, now);
+      }
+      for (let index = active.length - 1; index >= wanted; index -= 1) {
+        active[index].retiring = true;
+      }
+      this.pickers[floor] = list.filter((worker) =>
+        !(worker.retiring && !worker.is_busy && worker.machine.state === "IDLE")
+      );
     }
   }
 
@@ -322,7 +381,11 @@ export class OrdersSystem {
     const picker = new Worker(sim.next_id("worker"), "picker", now);
     picker.floor = floor;
     const y = floor_y(floor) + ACTIVE.slab_thickness;
-    picker.home = { x: ACTIVE.x0 + 1.2 + (slot % 3) * 1.1, y, z: ACTIVE.belt_z + PICKER_HOME_OFFSET_Z };
+    picker.home = {
+      x: ACTIVE.x0 + 1.2 + (slot % 3) * 1.1,
+      y,
+      z: ACTIVE.belt_z + PICKER_HOME_OFFSET_Z,
+    };
     picker.teleport(picker.home.x, y, picker.home.z, 0);
     this.pickers[floor].push(picker);
   }
@@ -334,7 +397,10 @@ export class OrdersSystem {
     if (queue.length === 0) return;
     // Las líneas sin stock en ningún piso pasan a esperar (y de ahí se pide el reabasto)
     queue.forEach((line) => {
-      if (line.machine.state === "PENDING" && sim.storage.available(line.sku_id) <= 0) {
+      if (
+        line.machine.state === "PENDING" &&
+        sim.storage.available(line.sku_id) <= 0
+      ) {
         line.machine.go_to("WAITING_STOCK", now);
         line.waiting_since = now;
       }
@@ -342,7 +408,9 @@ export class OrdersSystem {
     for (let floor = 0; floor < ACTIVE.floors; floor += 1) {
       for (const picker of this.pickers[floor]) {
         if (picker.is_busy || picker.retiring || queue.length === 0) continue;
-        const position = queue.findIndex((line) => sim.storage.available_on_floor(line.sku_id, floor) > 0);
+        const position = queue.findIndex((line) =>
+          sim.storage.available_on_floor(line.sku_id, floor) > 0
+        );
         if (position < 0) break;
         const line = queue.splice(position, 1)[0];
         this.queued_by_sku[line.sku_id] -= 1;
@@ -371,7 +439,11 @@ export class OrdersSystem {
     const belt_s = belt_x - ACTIVE.x0;
     const y = floor_y(picker.floor) + ACTIVE.slab_thickness;
     picker.start_script([
-      { do: "drive", points: [{ x: box.x, y, z: box.aisle_z }], speed: WALK_SPEED },
+      {
+        do: "drive",
+        points: [{ x: box.x, y, z: box.aisle_z }],
+        speed: WALK_SPEED,
+      },
       { do: "call", fn: (time) => picker.machine.go_to("PICKING", time) },
       { do: "wait", seconds: PICK_SECONDS },
       {
@@ -383,7 +455,11 @@ export class OrdersSystem {
           picker.machine.go_to("PLACING_ON_BELT", time);
         },
       },
-      { do: "drive", points: [{ x: belt_x, y, z: ACTIVE.belt_z + 0.8 }], speed: WALK_SPEED },
+      {
+        do: "drive",
+        points: [{ x: belt_x, y, z: ACTIVE.belt_z + 0.8 }],
+        speed: WALK_SPEED,
+      },
       { do: "until", test: () => belt.has_space_at(belt_s, box.belt_length) },
       {
         do: "call",
@@ -398,7 +474,11 @@ export class OrdersSystem {
           picker.machine.go_to("IDLE", time);
         },
       },
-      { do: "drive", points: [{ x: picker.home.x, y, z: picker.home.z }], speed: WALK_SPEED },
+      {
+        do: "drive",
+        points: [{ x: picker.home.x, y, z: picker.home.z }],
+        speed: WALK_SPEED,
+      },
     ]);
   }
 
@@ -426,7 +506,9 @@ export class OrdersSystem {
     slot.machine.go_to("ASSIGNED", now);
     slot.order = order;
     order.slot = slot;
-    if (order.machine.state === "PICKING") order.machine.go_to("CONSOLIDATING", now);
+    if (order.machine.state === "PICKING") {
+      order.machine.go_to("CONSOLIDATING", now);
+    }
     this.mark_progress(order, now);
     return "pass";
   }
@@ -458,7 +540,12 @@ export class OrdersSystem {
     this.mark_progress(order, now);
     // Las cajas de una casilla se apilan una al lado de la otra
     const index = slot.boxes.length - 1;
-    box.set_position(slot.position.x, slot.position.y + 0.3, slot.position.z + (index % 3 - 1) * 0.2, 0);
+    box.set_position(
+      slot.position.x,
+      slot.position.y + 0.3,
+      slot.position.z + (index % 3 - 1) * 0.2,
+      0,
+    );
     if (slot.boxes.length === order.lines.length) {
       slot.machine.go_to("COMPLETE", now);
       order.machine.go_to("COMPLETE", now);
@@ -510,7 +597,9 @@ export class OrdersSystem {
             picker.carried = [];
             picker.order = null;
             picker.current_line = null;
-            if (picker.machine.state !== "IDLE") picker.machine.go_to("IDLE", now);
+            if (picker.machine.state !== "IDLE") {
+              picker.machine.go_to("IDLE", now);
+            }
           }
         });
         // Apartada pero todavía en su sitio: se libera el apartado; en la mano: vuelve al activo
@@ -521,7 +610,9 @@ export class OrdersSystem {
         this.return_box(box, now);
       } else if (state === "IN_WALL_SLOT") {
         const slot = box.container;
-        if (slot) slot.boxes = slot.boxes.filter((candidate) => candidate !== box);
+        if (slot) {
+          slot.boxes = slot.boxes.filter((candidate) => candidate !== box);
+        }
         this.return_box(box, now);
       }
       line.box = null;
@@ -553,7 +644,13 @@ export class OrdersSystem {
   // Una caja deja el pedido: desaparece con un destello y vuelve al stock del activo
   return_box(box, now) {
     const { sim } = this;
-    sim.effects.push({ type: "flash", x: box.x, y: box.y, z: box.z, born: now });
+    sim.effects.push({
+      type: "flash",
+      x: box.x,
+      y: box.y,
+      z: box.z,
+      born: now,
+    });
     sim.storage.add_to_active(box, now, box.home_floor, true);
   }
 
@@ -571,7 +668,9 @@ export class OrdersSystem {
     this.saw_waiting_box = false;
     this.main.update(dt, now);
     const count = this.floor_belts.length;
-    for (let offset = 0; offset < count; offset += 1) this.floor_belts[(this.merge_start + offset) % count].update(dt, now);
+    for (let offset = 0; offset < count; offset += 1) {
+      this.floor_belts[(this.merge_start + offset) % count].update(dt, now);
+    }
     this.merge_start = (this.merge_start + 1) % count;
     if (!this.saw_waiting_box) {
       this.jam_started_at = null;
@@ -580,6 +679,7 @@ export class OrdersSystem {
   }
 
   get wall_jam_active() {
-    return this.jam_started_at !== null && this.sim.now - this.jam_started_at >= WALL_JAM_SECONDS;
+    return this.jam_started_at !== null &&
+      this.sim.now - this.jam_started_at >= WALL_JAM_SECONDS;
   }
 }

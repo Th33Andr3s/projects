@@ -25,15 +25,31 @@ const SIGN_MAX_SHIFTS = 2;
 const NARROW_VIEWPORT_PIXELS = 600;
 const NARROW_SIGN_SCALE = 0.85;
 
-export function build_renderer(THREE, { canvas, container, layout, reduced_motion }) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, MAX_PIXEL_RATIO));
+export function build_renderer(
+  THREE,
+  { canvas, container, layout, reduced_motion },
+) {
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true,
+    powerPreference: "high-performance",
+  });
+  renderer.setPixelRatio(
+    Math.min(globalThis.devicePixelRatio || 1, MAX_PIXEL_RATIO),
+  );
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(BACKGROUND_COLOR);
 
-  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -CAMERA_DISTANCE * 2, CAMERA_DISTANCE * 4);
+  const camera = new THREE.OrthographicCamera(
+    -1,
+    1,
+    1,
+    -1,
+    -CAMERA_DISTANCE * 2,
+    CAMERA_DISTANCE * 4,
+  );
   const rig = new CameraRig(SITE, SCENE_HEIGHT, reduced_motion);
 
   // Luces: un hemisferio suave para que nada quede negro y un sol que da las sombras
@@ -70,24 +86,33 @@ export function build_renderer(THREE, { canvas, container, layout, reduced_motio
   // mayor prioridad se queda y el otro sube lo justo para no taparlo; si no hay sitio, se oculta.
   const sign_up = new THREE.Vector3();
   const sign_point = new THREE.Vector3();
-  const sign_order = [...static_scene.signs].sort((first, second) => second.priority - first.priority);
+  const sign_order = [...static_scene.signs].sort((first, second) =>
+    second.priority - first.priority
+  );
 
   function place_signs(meters_per_pixel) {
     // Los números de los muelles son círculos pequeños que se ven del mismo tamaño en pantalla
-    const dock_label_size = (width < NARROW_VIEWPORT_PIXELS ? 18 : 24) * meters_per_pixel;
-    static_scene.dock_labels.forEach((label) => label.sprite.scale.set(dock_label_size, dock_label_size, 1));
+    const dock_label_size = (width < NARROW_VIEWPORT_PIXELS ? 18 : 24) *
+      meters_per_pixel;
+    static_scene.dock_labels.forEach((label) =>
+      label.sprite.scale.set(dock_label_size, dock_label_size, 1)
+    );
     camera.updateMatrixWorld(true);
     sign_up.setFromMatrixColumn(camera.matrixWorld, 1);
     const placed = [];
     const size_scale = width < NARROW_VIEWPORT_PIXELS ? NARROW_SIGN_SCALE : 1;
     sign_order.forEach((sign) => {
-      const height_pixels = (SIGN_BASE_PIXELS + SIGN_LINE_PIXELS * sign.lines) * size_scale;
+      const height_pixels = (SIGN_BASE_PIXELS + SIGN_LINE_PIXELS * sign.lines) *
+        size_scale;
       const width_pixels = height_pixels * sign.aspect;
       const world_height = height_pixels * meters_per_pixel;
       sign.sprite.scale.set(world_height * sign.aspect, world_height, 1);
       let chosen = null;
       for (let shift = 0; shift <= SIGN_MAX_SHIFTS && !chosen; shift += 1) {
-        sign_point.copy(sign.base_position).addScaledVector(sign_up, shift * (height_pixels + SIGN_GAP_PIXELS) * meters_per_pixel);
+        sign_point.copy(sign.base_position).addScaledVector(
+          sign_up,
+          shift * (height_pixels + SIGN_GAP_PIXELS) * meters_per_pixel,
+        );
         const projected = sign_point.clone().project(camera);
         const box = {
           x: (projected.x * 0.5 + 0.5) * width,
@@ -95,7 +120,10 @@ export function build_renderer(THREE, { canvas, container, layout, reduced_motio
           half_width: width_pixels / 2 + SIGN_GAP_PIXELS / 2,
           half_height: height_pixels / 2 + SIGN_GAP_PIXELS / 2,
         };
-        const overlaps = placed.some((other) => Math.abs(other.x - box.x) < other.half_width + box.half_width && Math.abs(other.y - box.y) < other.half_height + box.half_height);
+        const overlaps = placed.some((other) =>
+          Math.abs(other.x - box.x) < other.half_width + box.half_width &&
+          Math.abs(other.y - box.y) < other.half_height + box.half_height
+        );
         if (!overlaps) chosen = { box, position: sign_point.clone() };
       }
       sign.sprite.visible = Boolean(chosen);
@@ -122,7 +150,9 @@ export function build_renderer(THREE, { canvas, container, layout, reduced_motio
   function resize() {
     width = Math.max(1, container.clientWidth);
     height = Math.max(1, container.clientHeight);
-    renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, MAX_PIXEL_RATIO));
+    renderer.setPixelRatio(
+      Math.min(globalThis.devicePixelRatio || 1, MAX_PIXEL_RATIO),
+    );
     renderer.setSize(width, height, false);
     apply_camera();
     mark_dirty();
@@ -182,7 +212,12 @@ export function build_renderer(THREE, { canvas, container, layout, reduced_motio
   // Un cuadro de lo que se mueve: `step_alpha` (0 a 1) es cuánto va del paso actual de la simulación, para interpolar
   function sync(sim, step_alpha, time) {
     const { half_height } = rig.half_extents(width / height);
-    entities.sync(sim, step_alpha, { meters_per_pixel: (half_height * 2) / height, zoom: rig.zoom, camera, reduced_motion: rig.reduced_motion }, time);
+    entities.sync(sim, step_alpha, {
+      meters_per_pixel: (half_height * 2) / height,
+      zoom: rig.zoom,
+      camera,
+      reduced_motion: rig.reduced_motion,
+    }, time);
     mark_dirty();
   }
 
@@ -228,7 +263,12 @@ export function build_renderer(THREE, { canvas, container, layout, reduced_motio
       return shadows_on;
     },
     get stats() {
-      return { draw_calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, vertices: static_scene.vertex_count, instances: entities.stats() };
+      return {
+        draw_calls: renderer.info.render.calls,
+        triangles: renderer.info.render.triangles,
+        vertices: static_scene.vertex_count,
+        instances: entities.stats(),
+      };
     },
     entities,
     resize,

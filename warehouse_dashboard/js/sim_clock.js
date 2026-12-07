@@ -2,7 +2,13 @@
 // (1×, 2×, 5×, 10×) y una pausa, y convierte el tiempo real que pasó entre dos cuadros en cuántos pasos de simulación hay
 // que avanzar. A 1× pasan BASE_TIME_SCALE segundos simulados por segundo real.
 
-import { BASE_TIME_SCALE, SIM_STEP_SECONDS, SIM_START_HOUR, MAX_STEPS_PER_FRAME, SPEED_FACTORS } from "./config.js";
+import {
+  BASE_TIME_SCALE,
+  MAX_STEPS_PER_FRAME,
+  SIM_START_HOUR,
+  SIM_STEP_SECONDS,
+  SPEED_FACTORS,
+} from "./config.js";
 
 export class SimClock {
   constructor() {
@@ -54,11 +60,15 @@ export class SimClock {
     const total_minutes = Math.floor(this.elapsed / 60) + SIM_START_HOUR * 60;
     const minutes_of_day = total_minutes % 1440;
     const hours = Math.floor(minutes_of_day / 60);
-    return `${String(hours).padStart(2, "0")}:${String(minutes_of_day % 60).padStart(2, "0")}`;
+    return `${String(hours).padStart(2, "0")}:${
+      String(minutes_of_day % 60).padStart(2, "0")
+    }`;
   }
 
   // Día simulado, empezando en 1
   get day() {
-    return Math.floor((Math.floor(this.elapsed / 60) + SIM_START_HOUR * 60) / 1440) + 1;
+    return Math.floor(
+      (Math.floor(this.elapsed / 60) + SIM_START_HOUR * 60) / 1440,
+    ) + 1;
   }
 }

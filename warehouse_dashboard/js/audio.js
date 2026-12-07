@@ -63,7 +63,8 @@ export function create_audio() {
       if (context.state === "suspended") context.resume();
       return;
     }
-    const AudioContextClass = globalThis.AudioContext || globalThis.webkitAudioContext;
+    const AudioContextClass = globalThis.AudioContext ||
+      globalThis.webkitAudioContext;
     if (!AudioContextClass) return;
     try {
       context = new AudioContextClass();
@@ -75,7 +76,13 @@ export function create_audio() {
 
   function set_muted(value) {
     muted = value;
-    if (master) master.gain.setTargetAtTime(muted ? 0 : MASTER_VOLUME, context.currentTime, 0.05);
+    if (master) {
+      master.gain.setTargetAtTime(
+        muted ? 0 : MASTER_VOLUME,
+        context.currentTime,
+        0.05,
+      );
+    }
   }
 
   // Con la pestaña oculta se suspende el contexto para no gastar batería
@@ -96,7 +103,10 @@ export function create_audio() {
   function envelope(gain_node, start, peak, attack, release) {
     gain_node.gain.setValueAtTime(0.0001, start);
     gain_node.gain.exponentialRampToValueAtTime(peak, start + attack);
-    gain_node.gain.exponentialRampToValueAtTime(0.0001, start + attack + release);
+    gain_node.gain.exponentialRampToValueAtTime(
+      0.0001,
+      start + attack + release,
+    );
   }
 
   function tone(frequency, start, seconds, type, peak) {
@@ -111,13 +121,24 @@ export function create_audio() {
     oscillator.stop(start + seconds + 0.05);
   }
 
-  function noise_burst(start, seconds, filter_type, from_frequency, to_frequency, peak, attack) {
+  function noise_burst(
+    start,
+    seconds,
+    filter_type,
+    from_frequency,
+    to_frequency,
+    peak,
+    attack,
+  ) {
     const source = context.createBufferSource();
     source.buffer = noise_buffer;
     const filter = context.createBiquadFilter();
     filter.type = filter_type;
     filter.frequency.setValueAtTime(from_frequency, start);
-    filter.frequency.exponentialRampToValueAtTime(to_frequency, start + seconds);
+    filter.frequency.exponentialRampToValueAtTime(
+      to_frequency,
+      start + seconds,
+    );
     const gain_node = context.createGain();
     source.connect(filter);
     filter.connect(gain_node);
@@ -167,8 +188,9 @@ export function create_audio() {
   // Convierte los eventos de la simulación en sonidos
   function handle_events(events) {
     events.forEach((event) => {
-      if (event.type === "truck_arrived" || event.type === "truck_departing") play("truck");
-      else if (event.type === "order_complete") play("ding");
+      if (event.type === "truck_arrived" || event.type === "truck_departing") {
+        play("truck");
+      } else if (event.type === "order_complete") play("ding");
       else if (event.type === "parcel_packed") play("zip");
     });
   }
@@ -176,7 +198,9 @@ export function create_audio() {
   // Lo continuo: zumbido de bandas y pitido de reversa. `state`: { running_belts_ratio, reversing, paused }
   function update(state) {
     if (!context || context.state !== "running") return;
-    const target = state.paused ? 0 : HUM_MAX_GAIN * Math.min(1, state.running_belts_ratio);
+    const target = state.paused
+      ? 0
+      : HUM_MAX_GAIN * Math.min(1, state.running_belts_ratio);
     hum_gain.gain.setTargetAtTime(target, context.currentTime, 0.4);
     if (state.reversing && !state.paused && !muted) {
       const now = context.currentTime;

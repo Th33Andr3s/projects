@@ -24,14 +24,69 @@ export function unproject(x, y) {
 // El contorno (longitud, latitud), siguiendo la costa del Caribe, la frontera con Venezuela, Brasil, Perú y Ecuador, y la costa del
 // Pacífico
 const OUTLINE = [
-  [-77.37, 8.67], [-77.28, 8.5], [-77.1, 8.15], [-76.85, 8.05], [-76.74, 8.45], [-76.43, 8.87], [-75.9, 9.35], [-75.6, 9.45], [-75.6, 10.1],
-  [-75.5, 10.45], [-74.85, 10.95], [-74.25, 11.3], [-73.4, 11.3], [-72.9, 11.6], [-72.2, 12.15], [-71.65, 12.45], [-71.3, 11.85],
-  [-71.95, 11.35], [-72.15, 10.7], [-72.8, 10.1], [-72.55, 9.4], [-72.4, 8.1], [-72.45, 7.4], [-71.85, 7.0], [-70.75, 7.05], [-70.1, 6.95],
-  [-69.45, 6.15], [-67.8, 6.2], [-67.45, 5.4], [-67.6, 4.3], [-67.7, 2.85], [-67.35, 1.85], [-66.9, 1.25], [-68.2, 1.75], [-69.8, 1.1],
-  [-70.05, 0.55], [-69.5, -0.3], [-69.55, -1.15], [-69.95, -1.75], [-69.75, -2.8], [-69.95, -4.2], [-70.5, -3.55], [-71.4, -2.35],
-  [-72.4, -2.4], [-73.4, -1.9], [-74.3, -0.95], [-75.3, -0.15], [-76.4, 0.2], [-77.0, 0.4], [-77.65, 0.85], [-78.85, 1.45], [-78.75, 1.8],
-  [-78.15, 2.3], [-77.9, 2.75], [-77.4, 3.4], [-77.25, 3.95], [-77.3, 4.6], [-77.5, 5.45], [-77.35, 6.15], [-77.7, 6.95], [-77.9, 7.2],
-  [-77.6, 7.6], [-77.45, 8.05],
+  [-77.37, 8.67],
+  [-77.28, 8.5],
+  [-77.1, 8.15],
+  [-76.85, 8.05],
+  [-76.74, 8.45],
+  [-76.43, 8.87],
+  [-75.9, 9.35],
+  [-75.6, 9.45],
+  [-75.6, 10.1],
+  [-75.5, 10.45],
+  [-74.85, 10.95],
+  [-74.25, 11.3],
+  [-73.4, 11.3],
+  [-72.9, 11.6],
+  [-72.2, 12.15],
+  [-71.65, 12.45],
+  [-71.3, 11.85],
+  [-71.95, 11.35],
+  [-72.15, 10.7],
+  [-72.8, 10.1],
+  [-72.55, 9.4],
+  [-72.4, 8.1],
+  [-72.45, 7.4],
+  [-71.85, 7.0],
+  [-70.75, 7.05],
+  [-70.1, 6.95],
+  [-69.45, 6.15],
+  [-67.8, 6.2],
+  [-67.45, 5.4],
+  [-67.6, 4.3],
+  [-67.7, 2.85],
+  [-67.35, 1.85],
+  [-66.9, 1.25],
+  [-68.2, 1.75],
+  [-69.8, 1.1],
+  [-70.05, 0.55],
+  [-69.5, -0.3],
+  [-69.55, -1.15],
+  [-69.95, -1.75],
+  [-69.75, -2.8],
+  [-69.95, -4.2],
+  [-70.5, -3.55],
+  [-71.4, -2.35],
+  [-72.4, -2.4],
+  [-73.4, -1.9],
+  [-74.3, -0.95],
+  [-75.3, -0.15],
+  [-76.4, 0.2],
+  [-77.0, 0.4],
+  [-77.65, 0.85],
+  [-78.85, 1.45],
+  [-78.75, 1.8],
+  [-78.15, 2.3],
+  [-77.9, 2.75],
+  [-77.4, 3.4],
+  [-77.25, 3.95],
+  [-77.3, 4.6],
+  [-77.5, 5.45],
+  [-77.35, 6.15],
+  [-77.7, 6.95],
+  [-77.9, 7.2],
+  [-77.6, 7.6],
+  [-77.45, 8.05],
 ];
 
 // Dónde queda cada ciudad (latitud, longitud)
@@ -68,9 +123,22 @@ const CITY_COORDINATES = {
 
 // Por qué ciudades pasa la ruta de cada destino (siempre empieza en Bogotá y termina en la ciudad)
 const ROUTE_CITIES = {
-  Barranquilla: ["Bogotá", "Tunja", "Bucaramanga", "Valledupar", "Santa Marta", "Barranquilla"],
+  Barranquilla: [
+    "Bogotá",
+    "Tunja",
+    "Bucaramanga",
+    "Valledupar",
+    "Santa Marta",
+    "Barranquilla",
+  ],
   Cartagena: ["Bogotá", "Medellín", "Montería", "Sincelejo", "Cartagena"],
-  "Santa Marta": ["Bogotá", "Tunja", "Bucaramanga", "Valledupar", "Santa Marta"],
+  "Santa Marta": [
+    "Bogotá",
+    "Tunja",
+    "Bucaramanga",
+    "Valledupar",
+    "Santa Marta",
+  ],
   Valledupar: ["Bogotá", "Tunja", "Bucaramanga", "Valledupar"],
   Montería: ["Bogotá", "Medellín", "Montería"],
   Sincelejo: ["Bogotá", "Medellín", "Montería", "Sincelejo"],
@@ -120,9 +188,21 @@ export function route_of(city) {
   const points = names.map((name) => city_point(name));
   const cumulative = [0];
   for (let index = 1; index < points.length; index += 1) {
-    cumulative.push(cumulative[index - 1] + Math.hypot(points[index].x - points[index - 1].x, points[index].y - points[index - 1].y));
+    cumulative.push(
+      cumulative[index - 1] +
+        Math.hypot(
+          points[index].x - points[index - 1].x,
+          points[index].y - points[index - 1].y,
+        ),
+    );
   }
-  const route = { city, names, points, cumulative, length: cumulative[cumulative.length - 1] };
+  const route = {
+    city,
+    names,
+    points,
+    cumulative,
+    length: cumulative[cumulative.length - 1],
+  };
   route_cache.set(city, route);
   return route;
 }
@@ -136,11 +216,15 @@ export function geo_position_at(city, fraction) {
 // Dónde está un camión que ha recorrido `fraction` (de 0 a 1) del viaje: un punto sobre la línea de su ruta
 export function position_at(city, fraction) {
   const route = route_of(city);
-  if (!route || route.points.length === 1) return route ? route.points[0] : null;
+  if (!route || route.points.length === 1) {
+    return route ? route.points[0] : null;
+  }
   const clamped = Math.min(1, Math.max(0, fraction));
   const target = clamped * route.length;
   let index = 1;
-  while (index < route.points.length - 1 && route.cumulative[index] < target) index += 1;
+  while (index < route.points.length - 1 && route.cumulative[index] < target) {
+    index += 1;
+  }
   const from = route.points[index - 1];
   const to = route.points[index];
   const span = route.cumulative[index] - route.cumulative[index - 1];
@@ -157,7 +241,11 @@ const TRACK_ROWS_LIMIT = 600000;
 export function track_interval(trips, now) {
   for (const interval of TRACK_INTERVALS) {
     let rows = 0;
-    for (const trip of trips) rows += Math.ceil((Math.min(trip.arrival_at, now) - trip.departed_at) / interval) + 1;
+    for (const trip of trips) {
+      rows += Math.ceil(
+        (Math.min(trip.arrival_at, now) - trip.departed_at) / interval,
+      ) + 1;
+    }
     if (rows <= TRACK_ROWS_LIMIT) return interval;
   }
   return TRACK_INTERVALS[TRACK_INTERVALS.length - 1];
@@ -171,8 +259,16 @@ export function* trip_track(trip, now, interval) {
   const sample = (time) => {
     const fraction = Math.min(1, Math.max(0, (time - trip.departed_at) / span));
     const geo = geo_position_at(trip.destination.city, fraction);
-    return { time, longitude: geo.longitude, latitude: geo.latitude, traveled: trip.kilometers * fraction, remaining: trip.kilometers * (1 - fraction) };
+    return {
+      time,
+      longitude: geo.longitude,
+      latitude: geo.latitude,
+      traveled: trip.kilometers * fraction,
+      remaining: trip.kilometers * (1 - fraction),
+    };
   };
-  for (let time = trip.departed_at; time < end; time += interval) yield sample(time);
+  for (let time = trip.departed_at; time < end; time += interval) {
+    yield sample(time);
+  }
   yield sample(end);
 }

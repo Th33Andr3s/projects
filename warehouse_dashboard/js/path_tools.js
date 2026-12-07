@@ -10,14 +10,25 @@ export function heading_yaw(delta_x, delta_z) {
 
 // Un camino a partir de una lista de puntos {x, y, z} (y puede faltar)
 export function make_path(points) {
-  const normalized = points.map((point) => ({ x: point.x, y: point.y || 0, z: point.z }));
+  const normalized = points.map((point) => ({
+    x: point.x,
+    y: point.y || 0,
+    z: point.z,
+  }));
   const cumulative = [0];
   for (let index = 1; index < normalized.length; index += 1) {
     const from = normalized[index - 1];
     const to = normalized[index];
-    cumulative.push(cumulative[index - 1] + Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z));
+    cumulative.push(
+      cumulative[index - 1] +
+        Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z),
+    );
   }
-  return { points: normalized, cumulative, length: cumulative[cumulative.length - 1] };
+  return {
+    points: normalized,
+    cumulative,
+    length: cumulative[cumulative.length - 1],
+  };
 }
 
 // El segmento que contiene la distancia `s` (búsqueda binaria)
@@ -52,7 +63,9 @@ export function sample_path(path, s, out) {
   out.x = from.x + (to.x - from.x) * fraction;
   out.y = from.y + (to.y - from.y) * fraction;
   out.z = from.z + (to.z - from.z) * fraction;
-  if (Math.abs(to.x - from.x) > 1e-9 || Math.abs(to.z - from.z) > 1e-9) out.yaw = heading_yaw(to.x - from.x, to.z - from.z);
+  if (Math.abs(to.x - from.x) > 1e-9 || Math.abs(to.z - from.z) > 1e-9) {
+    out.yaw = heading_yaw(to.x - from.x, to.z - from.z);
+  }
   return out;
 }
 
@@ -66,12 +79,18 @@ export function project_on_path(path, x, z) {
     const delta_x = to.x - from.x;
     const delta_z = to.z - from.z;
     const squared = delta_x * delta_x + delta_z * delta_z;
-    let fraction = squared > 1e-12 ? ((x - from.x) * delta_x + (z - from.z) * delta_z) / squared : 0;
+    let fraction = squared > 1e-12
+      ? ((x - from.x) * delta_x + (z - from.z) * delta_z) / squared
+      : 0;
     fraction = Math.min(1, Math.max(0, fraction));
-    const distance = Math.hypot(from.x + delta_x * fraction - x, from.z + delta_z * fraction - z);
+    const distance = Math.hypot(
+      from.x + delta_x * fraction - x,
+      from.z + delta_z * fraction - z,
+    );
     if (distance < best_distance) {
       best_distance = distance;
-      best_s = path.cumulative[index] + (path.cumulative[index + 1] - path.cumulative[index]) * fraction;
+      best_s = path.cumulative[index] +
+        (path.cumulative[index + 1] - path.cumulative[index]) * fraction;
     }
   }
   return best_s;

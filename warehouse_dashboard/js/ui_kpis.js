@@ -8,20 +8,54 @@ const SECTIONS = [
   {
     title: "Recibo",
     rows: [
-      { key: "trucks_received", label: "Camiones recibidos", format: format_number },
-      { key: "trucks_requested", label: "Camiones pedidos por el coordinador", format: format_number },
-      { key: "trucks_requested_urgent", label: "De ellos, urgentes", format: format_number },
-      { key: "boxes_received", label: "Cajas recibidas", format: format_number },
-      { key: "staging_boxes", label: "Cajas en la bodega de stock", format: format_number },
-      { key: "trucks_parked", label: "Camiones en el parqueadero", format: format_number },
+      {
+        key: "trucks_received",
+        label: "Camiones recibidos",
+        format: format_number,
+      },
+      {
+        key: "trucks_requested",
+        label: "Camiones pedidos por el coordinador",
+        format: format_number,
+      },
+      {
+        key: "trucks_requested_urgent",
+        label: "De ellos, urgentes",
+        format: format_number,
+      },
+      {
+        key: "boxes_received",
+        label: "Cajas recibidas",
+        format: format_number,
+      },
+      {
+        key: "staging_boxes",
+        label: "Cajas en la bodega de stock",
+        format: format_number,
+      },
+      {
+        key: "trucks_parked",
+        label: "Camiones en el parqueadero",
+        format: format_number,
+      },
       { key: "docks_busy", label: "Muelles ocupados", format: format_number },
     ],
   },
   {
     title: "Ocupación",
     rows: [
-      { key: "staging_percent", label: "Bodega de stock", format: format_percent, bar: true },
-      { key: "reserve_percent", label: "Reserva", format: format_percent, bar: true },
+      {
+        key: "staging_percent",
+        label: "Bodega de stock",
+        format: format_percent,
+        bar: true,
+      },
+      {
+        key: "reserve_percent",
+        label: "Reserva",
+        format: format_percent,
+        bar: true,
+      },
     ],
     floors: true,
   },
@@ -29,28 +63,72 @@ const SECTIONS = [
     title: "Pedidos",
     rows: [
       { key: "orders_created", label: "Creados", format: format_number },
-      { key: "orders_waiting", label: "Esperando turno", format: format_number },
+      {
+        key: "orders_waiting",
+        label: "Esperando turno",
+        format: format_number,
+      },
       { key: "orders_picking", label: "En picking", format: format_number },
-      { key: "orders_consolidating", label: "En consolidación", format: format_number },
+      {
+        key: "orders_consolidating",
+        label: "En consolidación",
+        format: format_number,
+      },
       { key: "orders_packed", label: "Empacados", format: format_number },
       { key: "orders_dispatched", label: "Despachados", format: format_number },
-      { key: "orders_delivered", label: "Entregados al cliente", format: format_number },
+      {
+        key: "orders_delivered",
+        label: "Entregados al cliente",
+        format: format_number,
+      },
       { key: "orders_cancelled", label: "Cancelados", format: format_number },
-      { key: "orders_rejected", label: "Rechazados por cola llena", format: format_number },
-      { key: "lines_unfilled", label: "Líneas pedidas sin existencias", format: format_number },
-      { key: "cycle_average_seconds", label: "Tiempo de ciclo promedio", format: format_duration },
+      {
+        key: "orders_rejected",
+        label: "Rechazados por cola llena",
+        format: format_number,
+      },
+      {
+        key: "lines_unfilled",
+        label: "Líneas pedidas sin existencias",
+        format: format_number,
+      },
+      {
+        key: "cycle_average_seconds",
+        label: "Tiempo de ciclo promedio",
+        format: format_duration,
+      },
     ],
   },
   {
     title: "Operación",
     rows: [
-      { key: "boxes_on_belts", label: "Cajas en bandas", format: format_number },
-      { key: "forklift_utilization", label: "Uso de montacargas", format: format_percent },
-      { key: "packer_utilization", label: "Uso de empacadores", format: format_percent },
-      { key: "trucks_dispatched", label: "Camiones despachados", format: format_number },
+      {
+        key: "boxes_on_belts",
+        label: "Cajas en bandas",
+        format: format_number,
+      },
+      {
+        key: "forklift_utilization",
+        label: "Uso de montacargas",
+        format: format_percent,
+      },
+      {
+        key: "packer_utilization",
+        label: "Uso de empacadores",
+        format: format_percent,
+      },
+      {
+        key: "trucks_dispatched",
+        label: "Camiones despachados",
+        format: format_number,
+      },
       { key: "cutoffs_run", label: "Cortes cumplidos", format: format_number },
       { key: "late_shipments", label: "Envíos tardíos", format: format_number },
-      { key: "otd_percent", label: "OTD (entregas a tiempo)", format: format_percent },
+      {
+        key: "otd_percent",
+        label: "OTD (entregas a tiempo)",
+        format: format_percent,
+      },
     ],
   },
 ];
@@ -125,8 +203,9 @@ export function build_kpi_panel(body) {
   return {
     update(kpis) {
       cells.forEach((_cell, key) => {
-        if (key.startsWith("floor_")) write(key, kpis.floor_percent[Number(key.slice(6))]);
-        else write(key, kpis[key]);
+        if (key.startsWith("floor_")) {
+          write(key, kpis.floor_percent[Number(key.slice(6))]);
+        } else write(key, kpis[key]);
       });
     },
   };

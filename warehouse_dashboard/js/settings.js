@@ -15,10 +15,14 @@ export function load_settings() {
     const data = JSON.parse(raw);
     if (!data || typeof data !== "object") return {};
     const settings = {};
-    if (data.params && typeof data.params === "object") settings.params = data.params;
+    if (data.params && typeof data.params === "object") {
+      settings.params = data.params;
+    }
     if (data.yard && typeof data.yard === "object") settings.yard = data.yard;
     // El catálogo y la distribución del activo se revisan donde se usan (catalog.js y active_layout.js)
-    if (data.catalog && typeof data.catalog === "object") settings.catalog = data.catalog;
+    if (data.catalog && typeof data.catalog === "object") {
+      settings.catalog = data.catalog;
+    }
     if (Array.isArray(data.allocation)) settings.allocation = data.allocation;
     if (SPEED_FACTORS.includes(data.speed)) settings.speed = data.speed;
     if (typeof data.muted === "boolean") settings.muted = data.muted;

@@ -10,7 +10,7 @@ import { FLOOR_COUNT, SIM_STEP_SECONDS } from "./config.js";
 import { EventQueue } from "./event_queue.js";
 import { Rng } from "./rng.js";
 import { build_belt_paths } from "./layout.js";
-import { SKUS, sku_label, sku_name } from "./catalog.js";
+import { sku_label, sku_name, SKUS } from "./catalog.js";
 import { build_gate_lanes } from "./gates.js";
 import { Inventory } from "./inventory.js";
 import { format_sim_datetime } from "./format.js";
@@ -33,7 +33,14 @@ const FINISHED_ORDERS_KEPT = 300;
 export class Simulation {
   // `yard` es la configuración del patio (camiones por franja, muelles, restricciones) y `start_ms` el instante
   // real (UTC) que corresponde a las 6 de la mañana del primer día, para escribir fechas
-  constructor(config, yard, layout, seed, start_ms, allocation = default_allocation()) {
+  constructor(
+    config,
+    yard,
+    layout,
+    seed,
+    start_ms,
+    allocation = default_allocation(),
+  ) {
     this.config = config;
     this.yard = yard;
     this.layout = layout;
@@ -74,7 +81,12 @@ export class Simulation {
       cycle_time_total: 0,
       cycle_count: 0,
     };
-    this.utilization = { forklift_busy: 0, forklift_total: 0, packer_busy: 0, packer_total: 0 };
+    this.utilization = {
+      forklift_busy: 0,
+      forklift_total: 0,
+      packer_busy: 0,
+      packer_total: 0,
+    };
 
     this.boxes = [];
     this.pallets = [];
@@ -104,10 +116,14 @@ export class Simulation {
     // Si la persona cambia las horas de corte, el próximo paso reprograma el corte que viene
     this.reschedule_cutoffs = false;
     this.unsubscribe_yard = yard.subscribe((kind) => {
-      if (kind === "cutoffs" || kind === "reset") this.reschedule_cutoffs = true;
+      if (kind === "cutoffs" || kind === "reset") {
+        this.reschedule_cutoffs = true;
+      }
     });
     this.unsubscribe = config.subscribe((key) => {
-      if (key === "orders_per_minute" || key === "max_order_lines") this.reschedule_orders = true;
+      if (key === "orders_per_minute" || key === "max_order_lines") {
+        this.reschedule_orders = true;
+      }
     });
 
     this.orders.sync_walls();
@@ -144,7 +160,8 @@ export class Simulation {
 
   // La fecha y hora de un momento como AAAA-MM-DD HH:MM
   format_iso_datetime(seconds) {
-    return new Date(this.start_ms + seconds * 1000).toISOString().slice(0, 16).replace("T", " ");
+    return new Date(this.start_ms + seconds * 1000).toISOString().slice(0, 16)
+      .replace("T", " ");
   }
 
   // La fecha y hora (con el día) de un momento de la simulación, para los camiones y la programación
@@ -172,7 +189,9 @@ export class Simulation {
 
   emit(event) {
     this.pending_events.push(event);
-    if (this.pending_events.length > MAX_PENDING_EVENTS) this.pending_events.shift();
+    if (this.pending_events.length > MAX_PENDING_EVENTS) {
+      this.pending_events.shift();
+    }
   }
 
   // Los eventos desde la última vez que se pidieron
@@ -241,7 +260,9 @@ export class Simulation {
     this.orders.update_belts(dt, now);
     this.outbound.update_belts(dt, now);
 
-    this.effects = this.effects.filter((effect) => now - effect.born < FLASH_SECONDS);
+    this.effects = this.effects.filter((effect) =>
+      now - effect.born < FLASH_SECONDS
+    );
 
     this.slow_timer += dt;
     if (this.slow_timer >= SLOW_UPDATE_SECONDS) {
@@ -249,7 +270,12 @@ export class Simulation {
       this.slow_update(now);
     }
     // Los pedidos terminados que el panel ya no necesita se sueltan para no crecer sin límite
-    if (this.finished_orders.length > FINISHED_ORDERS_KEPT) this.finished_orders.splice(0, this.finished_orders.length - FINISHED_ORDERS_KEPT);
+    if (this.finished_orders.length > FINISHED_ORDERS_KEPT) {
+      this.finished_orders.splice(
+        0,
+        this.finished_orders.length - FINISHED_ORDERS_KEPT,
+      );
+    }
   }
 
   // Lo que no hace falta calcular en cada paso: utilizaciones y alertas
@@ -257,12 +283,16 @@ export class Simulation {
     const { outbound, utilization } = this;
     this.forklifts.forEach((forklift) => {
       utilization.forklift_total += SLOW_UPDATE_SECONDS;
-      if (forklift.is_busy && forklift.machine.state !== "MAINTENANCE") utilization.forklift_busy += SLOW_UPDATE_SECONDS;
+      if (forklift.is_busy && forklift.machine.state !== "MAINTENANCE") {
+        utilization.forklift_busy += SLOW_UPDATE_SECONDS;
+      }
     });
     outbound.stations.forEach((station) => {
       if (!station.enabled) return;
       utilization.packer_total += SLOW_UPDATE_SECONDS;
-      if (station.machine.state === "BUSY") utilization.packer_busy += SLOW_UPDATE_SECONDS;
+      if (station.machine.state === "BUSY") {
+        utilization.packer_busy += SLOW_UPDATE_SECONDS;
+      }
     });
     this.alerts = this.compute_alerts(now);
   }
@@ -272,16 +302,33 @@ export class Simulation {
     const alerts = [];
     const { storage, orders, config } = this;
 
-    if (storage.find_free_reserve_index() < 0 && (this.receiving.ready_pallets().length > 0 || this.receiving.forming_pallets.length > 0)) {
-      alerts.push({ key: "reserve_full", severity: "warn", text: "Reserva llena: los pallets esperan en recibo." });
+    if (
+      storage.find_free_reserve_index() < 0 &&
+      (this.receiving.ready_pallets().length > 0 ||
+        this.receiving.forming_pallets.length > 0)
+    ) {
+      alerts.push({
+        key: "reserve_full",
+        severity: "warn",
+        text: "Reserva llena: los pallets esperan en recibo.",
+      });
     }
 
     if (this.receiving.parked_count === this.receiving.bays.length) {
-      alerts.push({ key: "parking_full", severity: "warn", text: "Parqueadero lleno: los camiones esperan en la carretera." });
+      alerts.push({
+        key: "parking_full",
+        severity: "warn",
+        text: "Parqueadero lleno: los camiones esperan en la carretera.",
+      });
     }
 
     if (orders.backlog_full()) {
-      alerts.push({ key: "orders_backlog", severity: "warn", text: "Demasiados pedidos esperando: no entran pedidos nuevos hasta que se atienda la cola (suma operarios o muros)." });
+      alerts.push({
+        key: "orders_backlog",
+        severity: "warn",
+        text:
+          "Demasiados pedidos esperando: no entran pedidos nuevos hasta que se atienda la cola (suma operarios o muros).",
+      });
     }
 
     // Lo que se mueve por una banda que corre es avance para su pedido (se recorren las bandas, no todas las cajas de la bodega)
@@ -292,13 +339,16 @@ export class Simulation {
       });
     });
 
-    const jam_order = orders.wall_jam_active && orders.jam_box ? orders.jam_box.order : null;
+    const jam_order = orders.wall_jam_active && orders.jam_box
+      ? orders.jam_box.order
+      : null;
     if (jam_order) {
       alerts.push({
         key: "wall_jam",
         severity: "danger",
         order_id: jam_order.id,
-        text: `Muros llenos: la banda está atascada (pedido #${jam_order.id} espera casilla).`,
+        text:
+          `Muros llenos: la banda está atascada (pedido #${jam_order.id} espera casilla).`,
       });
     }
 
@@ -307,14 +357,32 @@ export class Simulation {
       if (!order.is_cancellable || order === jam_order) return;
       if (now - order.last_progress_at < limit) return;
       // Un pedido que espera su turno para soltarse a los operarios (muros ocupados) no está bloqueado: solo uno que espera existencias
-      if (order.machine.state === "CREATED" && !order.lines.some((line) => line.machine.state === "WAITING_STOCK")) return;
-      alerts.push({ key: `blocked_${order.id}`, severity: "danger", order_id: order.id, text: this.blocked_reason(order) });
+      if (
+        order.machine.state === "CREATED" &&
+        !order.lines.some((line) => line.machine.state === "WAITING_STOCK")
+      ) return;
+      alerts.push({
+        key: `blocked_${order.id}`,
+        severity: "danger",
+        order_id: order.id,
+        text: this.blocked_reason(order),
+      });
     });
 
     for (let sku = 0; sku < SKUS.length; sku += 1) {
       const waiting = orders.waiting_lines(sku);
-      if (waiting > 0 && storage.available(sku) <= 0 && storage.reserve_boxes(sku) === 0 && storage.inbound[sku] === 0 && this.receiving.staged_boxes_of(sku) === 0) {
-        alerts.push({ key: `no_stock_${sku}`, severity: "warn", text: `${sku_name(sku)} sin stock en ningún lado: ${waiting} ${waiting === 1 ? "línea espera" : "líneas esperan"} reposición.` });
+      if (
+        waiting > 0 && storage.available(sku) <= 0 &&
+        storage.reserve_boxes(sku) === 0 && storage.inbound[sku] === 0 &&
+        this.receiving.staged_boxes_of(sku) === 0
+      ) {
+        alerts.push({
+          key: `no_stock_${sku}`,
+          severity: "warn",
+          text: `${sku_name(sku)} sin stock en ningún lado: ${waiting} ${
+            waiting === 1 ? "línea espera" : "líneas esperan"
+          } reposición.`,
+        });
       }
     }
     return alerts;
@@ -322,19 +390,31 @@ export class Simulation {
 
   blocked_reason(order) {
     const { storage } = this;
-    const waiting = order.lines.find((line) => line.machine.state === "WAITING_STOCK");
+    const waiting = order.lines.find((line) =>
+      line.machine.state === "WAITING_STOCK"
+    );
     if (waiting) {
       const reserve = storage.reserve_boxes(waiting.sku_id);
-      const detail = reserve > 0 ? `sin stock en el activo; ${reserve} cajas en la reserva` : "sin stock en el activo ni en la reserva";
-      return `Pedido #${order.id} bloqueado: espera el ${sku_name(waiting.sku_id)} (${detail}).`;
+      const detail = reserve > 0
+        ? `sin stock en el activo; ${reserve} cajas en la reserva`
+        : "sin stock en el activo ni en la reserva";
+      return `Pedido #${order.id} bloqueado: espera el ${
+        sku_name(waiting.sku_id)
+      } (${detail}).`;
     }
-    if (this.orders.jam_box && this.orders.jam_box.order === order) return `Pedido #${order.id} bloqueado: espera casilla de muro.`;
+    if (this.orders.jam_box && this.orders.jam_box.order === order) {
+      return `Pedido #${order.id} bloqueado: espera casilla de muro.`;
+    }
     return `Pedido #${order.id} bloqueado: lleva mucho sin avanzar.`;
   }
 
   // Los pedidos que se pueden cancelar y están con problema (para la lista de la interfaz)
   problem_orders() {
-    const ids = new Set(this.alerts.filter((alert) => alert.order_id !== undefined).map((alert) => alert.order_id));
+    const ids = new Set(
+      this.alerts.filter((alert) => alert.order_id !== undefined).map((alert) =>
+        alert.order_id
+      ),
+    );
     return this.orders.orders.filter((order) => ids.has(order.id));
   }
 
@@ -344,7 +424,9 @@ export class Simulation {
 
   // Los pedidos que se pueden cancelar: todos, o solo los que están con problema (bloqueados o esperando casilla)
   cancellable_orders(scope) {
-    const source = scope === "problems" ? this.problem_orders() : this.orders.orders;
+    const source = scope === "problems"
+      ? this.problem_orders()
+      : this.orders.orders;
     return source.filter((order) => order.is_cancellable);
   }
 
@@ -373,7 +455,9 @@ export class Simulation {
     orders.orders.forEach((order) => {
       const state = order.machine.state;
       if (state === "CREATED" || state === "PICKING") picking += 1;
-      else if (state === "CONSOLIDATING" || state === "COMPLETE") consolidating += 1;
+      else if (state === "CONSOLIDATING" || state === "COMPLETE") {
+        consolidating += 1;
+      }
     });
     let on_belts = 0;
     this.belts.forEach((belt) => {
@@ -390,8 +474,14 @@ export class Simulation {
       boxes_received: counters.boxes_received,
       reserve_used: storage.reserve_used(),
       reserve_capacity: capacity,
-      reserve_percent: capacity > 0 ? Math.round((storage.reserve_used() / capacity) * 100) : 0,
-      floor_percent: Array.from({ length: FLOOR_COUNT }, (_, floor) => Math.round((storage.floor_count(floor) / floor_capacity) * 100)),
+      reserve_percent: capacity > 0
+        ? Math.round((storage.reserve_used() / capacity) * 100)
+        : 0,
+      floor_percent: Array.from(
+        { length: FLOOR_COUNT },
+        (_, floor) =>
+          Math.round((storage.floor_count(floor) / floor_capacity) * 100),
+      ),
       orders_created: counters.orders_created,
       orders_waiting: orders.pending.length,
       orders_picking: picking,
@@ -402,17 +492,32 @@ export class Simulation {
       orders_cancelled: counters.orders_cancelled,
       orders_rejected: counters.orders_rejected,
       lines_unfilled: counters.lines_unfilled,
-      cycle_average_seconds: counters.cycle_count > 0 ? counters.cycle_time_total / counters.cycle_count : null,
+      cycle_average_seconds: counters.cycle_count > 0
+        ? counters.cycle_time_total / counters.cycle_count
+        : null,
       boxes_on_belts: on_belts,
-      forklift_utilization: utilization.forklift_total > 0 ? Math.round((utilization.forklift_busy / utilization.forklift_total) * 100) : 0,
-      packer_utilization: utilization.packer_total > 0 ? Math.round((utilization.packer_busy / utilization.packer_total) * 100) : 0,
+      forklift_utilization: utilization.forklift_total > 0
+        ? Math.round(
+          (utilization.forklift_busy / utilization.forklift_total) * 100,
+        )
+        : 0,
+      packer_utilization: utilization.packer_total > 0
+        ? Math.round((utilization.packer_busy / utilization.packer_total) * 100)
+        : 0,
       trucks_dispatched: counters.trucks_dispatched,
       cutoffs_run: counters.cutoffs_run,
       late_shipments: counters.late_shipments,
       // El OTD mide solo entregas: pedidos a tiempo entre pedidos que ya llegaron al cliente
-      otd_percent: counters.orders_delivered > 0 ? Math.round((counters.orders_on_time / counters.orders_delivered) * 100) : null,
+      otd_percent: counters.orders_delivered > 0
+        ? Math.round(
+          (counters.orders_on_time / counters.orders_delivered) * 100,
+        )
+        : null,
       staging_boxes: this.receiving.staging.length,
-      staging_percent: Math.round((this.receiving.staging.length / Math.max(1, this.receiving.staging_capacity())) * 100),
+      staging_percent: Math.round(
+        (this.receiving.staging.length /
+          Math.max(1, this.receiving.staging_capacity())) * 100,
+      ),
       trucks_parked: this.receiving.parked_count,
       docks_busy: this.receiving.docks.filter((dock) => dock.truck).length,
     };
@@ -420,7 +525,10 @@ export class Simulation {
 
   // Resumen para el lienzo, que lo lee un lector de pantalla
   describe_scene() {
-    const docked = this.receiving.docks.filter((dock) => dock.truck && dock.truck.machine.state === "UNLOADING").length;
+    const docked =
+      this.receiving.docks.filter((dock) =>
+        dock.truck && dock.truck.machine.state === "UNLOADING"
+      ).length;
     return `Centro de distribución: ${docked} camiones descargando, ${this.orders.orders.length} pedidos en proceso, ${this.boxes.length} cajas.`;
   }
 }

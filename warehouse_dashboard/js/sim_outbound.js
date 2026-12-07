@@ -8,8 +8,16 @@
 import { Belt } from "./belts.js";
 import { DESTINATIONS, make_route } from "./catalog.js";
 import { day_index, day_start_time, next_cutoff_after } from "./cutoffs.js";
-import { DispatchBin, DispatchDoor, PackStation, Parcel, Tote, Truck, Worker } from "./entities.js";
-import { GATES, ROAD_SPAWN_X, dispatch_bin_slot } from "./layout.js";
+import {
+  DispatchBin,
+  DispatchDoor,
+  PackStation,
+  Parcel,
+  Tote,
+  Truck,
+  Worker,
+} from "./entities.js";
+import { dispatch_bin_slot, GATES, ROAD_SPAWN_X } from "./layout.js";
 import { project_on_path } from "./path_tools.js";
 
 const EMPTY_SLOT_SECONDS = 4;
@@ -44,9 +52,24 @@ export class OutboundSystem {
     this.sim = sim;
     const { layout, paths, config } = sim;
 
-    this.feed = new Belt("pack_feed", "pack", paths.wall_chain, () => sim.belt_speed());
-    this.east = new Belt("wall_out_east", "tote_out", paths.wall_east, () => sim.belt_speed());
-    this.out = new Belt("dispatch_belt", "dispatch", paths.dispatch_chain, () => sim.belt_speed());
+    this.feed = new Belt(
+      "pack_feed",
+      "pack",
+      paths.wall_chain,
+      () => sim.belt_speed(),
+    );
+    this.east = new Belt(
+      "wall_out_east",
+      "tote_out",
+      paths.wall_east,
+      () => sim.belt_speed(),
+    );
+    this.out = new Belt(
+      "dispatch_belt",
+      "dispatch",
+      paths.dispatch_chain,
+      () => sim.belt_speed(),
+    );
     sim.belts.push(this.feed, this.east, this.out);
 
     // La banda del lado este se junta con la principal de alimentación
@@ -59,9 +82,21 @@ export class OutboundSystem {
 
     this.stations = layout.pack_stations.map((layout_station, index) => {
       const station = new PackStation(index, layout_station, 0);
-      station.pickup_s = project_on_path(paths.wall_chain, 42, layout_station.z);
-      station.drop_s = project_on_path(paths.dispatch_chain, 50, layout_station.z);
-      this.feed.add_gate({ s: station.pickup_s, name: `station_${index + 1}`, handle: (tote, _belt, now) => this.station_gate(station, tote, now) });
+      station.pickup_s = project_on_path(
+        paths.wall_chain,
+        42,
+        layout_station.z,
+      );
+      station.drop_s = project_on_path(
+        paths.dispatch_chain,
+        50,
+        layout_station.z,
+      );
+      this.feed.add_gate({
+        s: station.pickup_s,
+        name: `station_${index + 1}`,
+        handle: (tote, _belt, now) => this.station_gate(station, tote, now),
+      });
       return station;
     });
     this.packers = [];
@@ -79,7 +114,9 @@ export class OutboundSystem {
     this.log = [];
     this.log_count = 0;
     // Una pila de paquetes listos por destino, los camiones que faltan por entrar en la ola del corte y las entregas registradas
-    this.bins = DESTINATIONS.map((destination) => new DispatchBin(destination, dispatch_bin_slot(destination.index)));
+    this.bins = DESTINATIONS.map((destination) =>
+      new DispatchBin(destination, dispatch_bin_slot(destination.index))
+    );
     this.jobs = [];
     this.deliveries = [];
     // El OTD sumado por día de entrega prometida, que no se pierde cuando el detalle por pedido llega a su tope
@@ -121,7 +158,9 @@ export class OutboundSystem {
 
   // La persona cambió las horas de corte: se cancela el corte que venía, se programa el que sigue y los pedidos toman su corte nuevo
   reschedule_cutoffs(now) {
-    if (this.cutoff_event_id !== null) this.sim.events.cancel(this.cutoff_event_id);
+    if (this.cutoff_event_id !== null) {
+      this.sim.events.cancel(this.cutoff_event_id);
+    }
     this.sim.orders.reassign_cutoffs(now);
     this.schedule_next_cutoff(now);
   }
@@ -138,7 +177,11 @@ export class OutboundSystem {
     const going_orders = new Set();
     const created = [];
     this.bins.forEach((bin) => {
-      const going = bin.parcels.filter((parcel) => parcel.order.cutoff_at <= now).sort((first, second) => first.order.created_at - second.order.created_at);
+      const going = bin.parcels.filter((parcel) =>
+        parcel.order.cutoff_at <= now
+      ).sort((first, second) =>
+        first.order.created_at - second.order.created_at
+      );
       if (going.length === 0) return;
       bin.parcels = bin.parcels.filter((parcel) => !going.includes(parcel));
       going.forEach((parcel) => going_orders.add(parcel.order));
@@ -146,8 +189,16 @@ export class OutboundSystem {
       let current = null;
       going.forEach((parcel) => {
         const boxes = parcel.boxes.length;
-        if (!current || (current.boxes > 0 && current.boxes + boxes > capacity)) {
-          current = { destination: bin.destination, parcels: [], boxes: 0, cutoff_at: now, cutoff_text: sim.format_time(now) };
+        if (
+          !current || (current.boxes > 0 && current.boxes + boxes > capacity)
+        ) {
+          current = {
+            destination: bin.destination,
+            parcels: [],
+            boxes: 0,
+            cutoff_at: now,
+            cutoff_text: sim.format_time(now),
+          };
           created.push(current);
         }
         current.parcels.push(parcel);
@@ -162,7 +213,9 @@ export class OutboundSystem {
       }
     });
     // Las rutas más largas salen primero
-    created.sort((first, second) => second.destination.kilometers - first.destination.kilometers);
+    created.sort((first, second) =>
+      second.destination.kilometers - first.destination.kilometers
+    );
     this.jobs.push(...created);
     sim.counters.cutoffs_run += 1;
     sim.emit({ type: "dispatch_cutoff", trucks: created.length, at: now });
@@ -171,10 +224,18 @@ export class OutboundSystem {
   // ---------- Camiones ----------
   new_dispatch_truck(door, job, now) {
     const { sim } = this;
-    const truck = new Truck(DISPATCH_FIRST_NUMBER - 1 + sim.next_id("truck_dispatch"), "dispatch", now);
+    const truck = new Truck(
+      DISPATCH_FIRST_NUMBER - 1 + sim.next_id("truck_dispatch"),
+      "dispatch",
+      now,
+    );
     truck.door = door;
     truck.destination = job.destination;
-    truck.route = make_route(job.destination.region_index, job.destination.city_index, false);
+    truck.route = make_route(
+      job.destination.region_index,
+      job.destination.city_index,
+      false,
+    );
     truck.docked = false;
     truck.job = job;
     truck.load_queue = [...job.parcels];
@@ -182,7 +243,13 @@ export class OutboundSystem {
     truck.cutoff_at = job.cutoff_at;
     truck.cutoff_text = job.cutoff_text;
     // A qué velocidad promedio hace el viaje (con paradas y tráfico): cambia de un camión a otro
-    truck.speed_kmh = Math.min(MAX_SPEED_KMH, Math.max(MIN_SPEED_KMH, sim.rng_routes.normal(NOMINAL_SPEED_KMH, SPEED_DEVIATION_KMH)));
+    truck.speed_kmh = Math.min(
+      MAX_SPEED_KMH,
+      Math.max(
+        MIN_SPEED_KMH,
+        sim.rng_routes.normal(NOMINAL_SPEED_KMH, SPEED_DEVIATION_KMH),
+      ),
+    );
     door.truck = truck;
     door.machine.go_to("OCCUPIED", now);
     this.trucks.push(truck);
@@ -197,12 +264,27 @@ export class OutboundSystem {
     truck.teleport(ROAD_SPAWN_X, 0, lane.z, Math.PI);
     truck.start_script([
       // Cada puerta espera en su propio lugar de la fila, así dos camiones detenidos por el bloqueo no quedan uno encima del otro
-      { do: "drive", points: [{ x: lane.stop_x + door.index * ROAD_QUEUE_SPACING, z: lane.z }], speed: ROAD_SPEED },
+      {
+        do: "drive",
+        points: [{
+          x: lane.stop_x + door.index * ROAD_QUEUE_SPACING,
+          z: lane.z,
+        }],
+        speed: ROAD_SPEED,
+      },
       { do: "until", test: () => !sim.yard.dispatch_blocked },
-      { do: "drive", points: [{ x: lane.stop_x, z: lane.z }], speed: ROAD_SPEED },
+      {
+        do: "drive",
+        points: [{ x: lane.stop_x, z: lane.z }],
+        speed: ROAD_SPEED,
+      },
       { do: "until", test: () => lane.try_claim(truck) },
       { do: "until", test: () => lane.is_open_for(truck) },
-      { do: "drive", points: [{ x: GATES.east.x - GATE_CLEARANCE, z: lane.z }], speed: GATE_CROSSING_SPEED },
+      {
+        do: "drive",
+        points: [{ x: GATES.east.x - GATE_CLEARANCE, z: lane.z }],
+        speed: GATE_CROSSING_SPEED,
+      },
       {
         do: "call",
         fn: (time) => {
@@ -210,9 +292,21 @@ export class OutboundSystem {
           truck.arrived_text = sim.format_time(time);
         },
       },
-      { do: "drive", points: [{ x: GATES.east.x - GATE_CLEARANCE - 1, z: lane.z }, { x: GATES.east.x - GATE_CLEARANCE - 1, z: door.z }, { x: door.layout.approach_x, z: door.z }], speed: YARD_SPEED },
+      {
+        do: "drive",
+        points: [{ x: GATES.east.x - GATE_CLEARANCE - 1, z: lane.z }, {
+          x: GATES.east.x - GATE_CLEARANCE - 1,
+          z: door.z,
+        }, { x: door.layout.approach_x, z: door.z }],
+        speed: YARD_SPEED,
+      },
       { do: "turn", yaw: 0, seconds: TURN_SECONDS },
-      { do: "drive", points: [{ x: door.layout.truck_x, z: door.z }], reverse: true, speed: 2.5 },
+      {
+        do: "drive",
+        points: [{ x: door.layout.truck_x, z: door.z }],
+        reverse: true,
+        speed: 2.5,
+      },
       {
         do: "call",
         fn: (time) => {
@@ -228,7 +322,9 @@ export class OutboundSystem {
   fill_doors(now) {
     if (this.sim.yard.dispatch_blocked || this.jobs.length === 0) return;
     for (const door of this.doors) {
-      if (this.jobs.length === 0 || now - this.last_spawn_at < SPAWN_GAP_SECONDS) break;
+      if (
+        this.jobs.length === 0 || now - this.last_spawn_at < SPAWN_GAP_SECONDS
+      ) break;
       if (!door.enabled || door.truck) continue;
       this.last_spawn_at = now;
       this.spawn_entering_truck(door, this.jobs.shift(), now);
@@ -246,12 +342,16 @@ export class OutboundSystem {
         truck.load_timer += LOAD_SECONDS;
       }
       // A la talanquera de salida va un camión a la vez; los demás esperan cargados en su puerta
-      if (truck.load_queue.length === 0 && this.exit_is_free()) this.depart(door, truck, now);
+      if (truck.load_queue.length === 0 && this.exit_is_free()) {
+        this.depart(door, truck, now);
+      }
     });
   }
 
   exit_is_free() {
-    return !this.trucks.some((truck) => truck.machine.state === "DEPARTING" && !truck.exit_claimed);
+    return !this.trucks.some((truck) =>
+      truck.machine.state === "DEPARTING" && !truck.exit_claimed
+    );
   }
 
   load_one(door, truck, now) {
@@ -275,7 +375,16 @@ export class OutboundSystem {
     door.machine.go_to("EMPTY", now);
     const lane = sim.gates.east_out;
     truck.start_script([
-      { do: "drive", points: [{ x: door.layout.approach_x, z: door.z }, { x: GATES.east.x - GATE_CLEARANCE - 1, z: door.z }, { x: GATES.east.x - GATE_CLEARANCE - 1, z: lane.z }, { x: lane.stop_x, z: lane.z }], speed: YARD_SPEED },
+      {
+        do: "drive",
+        points: [
+          { x: door.layout.approach_x, z: door.z },
+          { x: GATES.east.x - GATE_CLEARANCE - 1, z: door.z },
+          { x: GATES.east.x - GATE_CLEARANCE - 1, z: lane.z },
+          { x: lane.stop_x, z: lane.z },
+        ],
+        speed: YARD_SPEED,
+      },
       {
         do: "until",
         test: () => {
@@ -285,9 +394,17 @@ export class OutboundSystem {
         },
       },
       { do: "until", test: () => lane.is_open_for(truck) },
-      { do: "drive", points: [{ x: GATES.east.x + GATE_CLEARANCE, z: lane.z }], speed: GATE_CROSSING_SPEED },
+      {
+        do: "drive",
+        points: [{ x: GATES.east.x + GATE_CLEARANCE, z: lane.z }],
+        speed: GATE_CROSSING_SPEED,
+      },
       { do: "call", fn: () => lane.release(truck) },
-      { do: "drive", points: [{ x: ROAD_SPAWN_X + 10, z: lane.z }], speed: ROAD_SPEED },
+      {
+        do: "drive",
+        points: [{ x: ROAD_SPAWN_X + 10, z: lane.z }],
+        speed: ROAD_SPEED,
+      },
       {
         do: "call",
         fn: (time) => {
@@ -302,9 +419,15 @@ export class OutboundSystem {
   // El viaje de un camión que salió: a dónde va, a qué velocidad, qué lleva y cuándo llega al cliente. Las entregas de sus pedidos
   // acaban de quedar registradas (son las últimas de la lista).
   record_trip(truck, now) {
-    const delivered = this.deliveries.slice(this.deliveries.length - truck.cargo.length);
+    const delivered = this.deliveries.slice(
+      this.deliveries.length - truck.cargo.length,
+    );
     const products = new Map();
-    truck.cargo.forEach((parcel) => parcel.boxes.forEach((box) => products.set(box.sku_id, (products.get(box.sku_id) || 0) + 1)));
+    truck.cargo.forEach((parcel) =>
+      parcel.boxes.forEach((box) =>
+        products.set(box.sku_id, (products.get(box.sku_id) || 0) + 1)
+      )
+    );
     const { kilometers } = truck.destination;
     this.trips.push({
       id: this.log_count,
@@ -316,11 +439,17 @@ export class OutboundSystem {
       arrival_at: now + (kilometers / truck.speed_kmh) * 3600,
       cutoff_text: truck.cutoff_text,
       orders: truck.cargo.length,
-      late_shipments: delivered.filter((delivery) => delivery.late_shipment).length,
-      late_arrivals: delivered.filter((delivery) => delivery.late_arrival).length,
+      late_shipments: delivered.filter((delivery) =>
+        delivery.late_shipment
+      ).length,
+      late_arrivals:
+        delivered.filter((delivery) => delivery.late_arrival).length,
       boxes: delivered.reduce((sum, delivery) => sum + delivery.boxes, 0),
       units: delivered.reduce((sum, delivery) => sum + delivery.units, 0),
-      products: [...products.entries()].map(([sku_id, boxes]) => ({ sku_id, boxes })).sort((first, second) => second.boxes - first.boxes),
+      products: [...products.entries()].map(([sku_id, boxes]) => ({
+        sku_id,
+        boxes,
+      })).sort((first, second) => second.boxes - first.boxes),
     });
     if (this.trips.length > TRIPS_LIMIT) this.trips.shift();
   }
@@ -383,7 +512,8 @@ export class OutboundSystem {
   record_delivery(order, truck, now, boxes, units) {
     const { kilometers } = order.destination;
     const arrival_at = now + (kilometers / truck.speed_kmh) * 3600;
-    const promised_at = order.promised_cutoff + (kilometers / NOMINAL_SPEED_KMH) * 3600 + DELIVERY_TOLERANCE_SECONDS;
+    const promised_at = order.promised_cutoff +
+      (kilometers / NOMINAL_SPEED_KMH) * 3600 + DELIVERY_TOLERANCE_SECONDS;
     const late_shipment = order.late;
     const late_arrival = arrival_at > promised_at;
     const on_time = !late_shipment && !late_arrival;
@@ -406,7 +536,9 @@ export class OutboundSystem {
     };
     this.deliveries.push(delivery);
     // Al pasar el tope se sueltan de un golpe las más viejas (no una por una, que cuesta mover todo el arreglo cada vez)
-    if (this.deliveries.length > DELIVERIES_LIMIT * 1.1) this.deliveries.splice(0, this.deliveries.length - DELIVERIES_LIMIT);
+    if (this.deliveries.length > DELIVERIES_LIMIT * 1.1) {
+      this.deliveries.splice(0, this.deliveries.length - DELIVERIES_LIMIT);
+    }
     // Todavía no es una entrega: cuenta para el OTD cuando el camión llegue al cliente
     this.in_transit.push(delivery);
     this.next_arrival_at = Math.min(this.next_arrival_at, arrival_at);
@@ -427,7 +559,16 @@ export class OutboundSystem {
       sim.counters.orders_delivered += 1;
       if (delivery.on_time) sim.counters.orders_on_time += 1;
       const day = day_index(delivery.promised_at);
-      if (!this.otd_days.has(day)) this.otd_days.set(day, { key: day, orders: 0, on_time: 0, late_shipment: 0, late_arrival: 0, units: 0 });
+      if (!this.otd_days.has(day)) {
+        this.otd_days.set(day, {
+          key: day,
+          orders: 0,
+          on_time: 0,
+          late_shipment: 0,
+          late_arrival: 0,
+          units: 0,
+        });
+      }
       const row = this.otd_days.get(day);
       row.orders += 1;
       row.units += delivery.units;
@@ -446,11 +587,24 @@ export class OutboundSystem {
     const { sim } = this;
     const rows = [...this.otd_days.values()]
       .sort((first, second) => first.key - second.key)
-      .map((row) => ({ ...row, date: sim.format_iso_date(day_start_time(row.key)), otd: row.orders > 0 ? row.on_time / row.orders : null }));
+      .map((row) => ({
+        ...row,
+        date: sim.format_iso_date(day_start_time(row.key)),
+        otd: row.orders > 0 ? row.on_time / row.orders : null,
+      }));
     const { orders: total, on_time } = this.otd_totals;
     // Pedidos que ya perdieron su corte y todavía no salen: atrasados sin enviar
     const pending_late = sim.orders.orders.filter((order) => order.late).length;
-    return { days: rows, deliveries: this.deliveries, pending_late, totals: { orders: total, on_time, otd: total > 0 ? on_time / total : null } };
+    return {
+      days: rows,
+      deliveries: this.deliveries,
+      pending_late,
+      totals: {
+        orders: total,
+        on_time,
+        otd: total > 0 ? on_time / total : null,
+      },
+    };
   }
 
   // Puertas que se abren con el slider
@@ -474,19 +628,33 @@ export class OutboundSystem {
   step_operators(now) {
     const { sim } = this;
     this.sim.orders.walls.forEach((wall) => {
-      let operator = this.operators.find((candidate) => candidate.wall === wall);
-      const needs_operator = wall.enabled || wall.slots.some((slot) => slot.machine.state !== "FREE");
+      let operator = this.operators.find((candidate) =>
+        candidate.wall === wall
+      );
+      const needs_operator = wall.enabled ||
+        wall.slots.some((slot) => slot.machine.state !== "FREE");
       if (needs_operator && !operator) {
         operator = new Worker(sim.next_id("worker"), "wall", now);
         operator.wall = wall;
         const side = wall.layout.side === "west" ? 1 : -1;
-        operator.home = { x: wall.layout.out_x + side * 0.65, y: 0, z: wall.layout.center_z };
-        operator.teleport(operator.home.x, 0, operator.home.z, wall.layout.side === "west" ? 0 : Math.PI);
+        operator.home = {
+          x: wall.layout.out_x + side * 0.65,
+          y: 0,
+          z: wall.layout.center_z,
+        };
+        operator.teleport(
+          operator.home.x,
+          0,
+          operator.home.z,
+          wall.layout.side === "west" ? 0 : Math.PI,
+        );
         this.operators.push(operator);
         wall.operator = operator;
       }
       if (!operator || operator.is_busy) return;
-      const slot = wall.slots.filter((candidate) => candidate.machine.state === "COMPLETE").sort((first, second) => first.order.id - second.order.id)[0];
+      const slot = wall.slots.filter((candidate) =>
+        candidate.machine.state === "COMPLETE"
+      ).sort((first, second) => first.order.id - second.order.id)[0];
       if (slot) this.start_emptying(operator, wall, slot, now);
     });
   }
@@ -502,7 +670,10 @@ export class OutboundSystem {
     const side = wall.layout.side === "west" ? 1 : -1;
     let tote = null;
     operator.start_script([
-      { do: "drive", points: [{ x: wall.layout.out_x + side * 0.65, z: slot.position.z }] },
+      {
+        do: "drive",
+        points: [{ x: wall.layout.out_x + side * 0.65, z: slot.position.z }],
+      },
       { do: "wait", seconds: EMPTY_SLOT_SECONDS },
       {
         do: "call",
@@ -557,7 +728,10 @@ export class OutboundSystem {
     }
     // "Más adelante" es más lejos a lo largo de la banda, que no es el orden de los números de las estaciones
     const next = this.stations
-      .filter((other) => other.enabled && other.pickup_s > station.pickup_s && this.is_station_free(other))
+      .filter((other) =>
+        other.enabled && other.pickup_s > station.pickup_s &&
+        this.is_station_free(other)
+      )
       .sort((first, second) => first.pickup_s - second.pickup_s)[0];
     if (!next) return "hold";
     next.reserved_for = tote;
@@ -566,7 +740,8 @@ export class OutboundSystem {
   }
 
   is_station_free(station) {
-    return station.machine.state === "FREE" && !station.tote && !station.reserved_for;
+    return station.machine.state === "FREE" && !station.tote &&
+      !station.reserved_for;
   }
 
   take_tote(station, tote, now) {
@@ -597,14 +772,19 @@ export class OutboundSystem {
         packer.teleport(station.x, 0, station.z + 1.5, Math.PI / 2);
         station.worker = packer;
         this.packers.push(packer);
-      } else if (!station.enabled && packer && station.machine.state === "FREE") {
+      } else if (
+        !station.enabled && packer && station.machine.state === "FREE"
+      ) {
         this.packers = this.packers.filter((candidate) => candidate !== packer);
         station.worker = null;
         return;
       }
       if (!packer) return;
-      if (station.machine.state === "BUSY" && packer.machine.state === "IDLE") packer.machine.go_to("PACKING", now);
-      else if (station.machine.state !== "BUSY" && packer.machine.state === "PACKING") packer.machine.go_to("IDLE", now);
+      if (station.machine.state === "BUSY" && packer.machine.state === "IDLE") {
+        packer.machine.go_to("PACKING", now);
+      } else if (
+        station.machine.state !== "BUSY" && packer.machine.state === "PACKING"
+      ) packer.machine.go_to("IDLE", now);
     });
   }
 

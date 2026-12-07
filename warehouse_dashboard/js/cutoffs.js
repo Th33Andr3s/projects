@@ -26,7 +26,13 @@ export function day_start_time(day) {
 // Una lista de horas de corte válida: enteros entre 0 y 1439, sin repetir y de menor a mayor; si no queda ninguna, la de fábrica
 export function normalize_cutoffs(values) {
   const list = Array.isArray(values) ? values : [];
-  const valid = [...new Set(list.map((value) => Math.round(Number(value))).filter((value) => Number.isFinite(value) && value >= 0 && value < 1440))].sort((first, second) => first - second);
+  const valid = [
+    ...new Set(
+      list.map((value) => Math.round(Number(value))).filter((value) =>
+        Number.isFinite(value) && value >= 0 && value < 1440
+      ),
+    ),
+  ].sort((first, second) => first - second);
   return valid.length > 0 ? valid.slice(0, MAX_CUTOFFS) : [...DEFAULT_CUTOFFS];
 }
 
@@ -50,7 +56,9 @@ export function assigned_cutoff(time, cutoffs) {
 
 // "HH:MM" de una hora de corte en minutos del día
 export function format_cutoff(minutes) {
-  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${
+    String(minutes % 60).padStart(2, "0")
+  }`;
 }
 
 // De "HH:MM" a minutos del día, o null si no es una hora válida

@@ -6,7 +6,16 @@
 // bodega se arma de cero con el catálogo y la distribución nuevos.
 
 import { FLOOR_COUNT } from "./config.js";
-import { BOX_SIZES, MAX_CATEGORIES, MAX_NAME_LENGTH, MAX_PRICE, MAX_PRODUCTS, PRIORITY_LEVELS, VAT_RATE, normalize_catalog } from "./catalog.js";
+import {
+  BOX_SIZES,
+  MAX_CATEGORIES,
+  MAX_NAME_LENGTH,
+  MAX_PRICE,
+  MAX_PRODUCTS,
+  normalize_catalog,
+  PRIORITY_LEVELS,
+  VAT_RATE,
+} from "./catalog.js";
 import { default_allocation_json, equal_shares } from "./active_layout.js";
 import { format_currency, format_number } from "./format.js";
 
@@ -24,7 +33,10 @@ function make_icon(name) {
 }
 
 function make_button(label, icon_name, extra_class = "") {
-  const button = make("button", `text_button text_button_small ${extra_class}`.trim());
+  const button = make(
+    "button",
+    `text_button text_button_small ${extra_class}`.trim(),
+  );
   button.type = "button";
   if (icon_name) button.append(make_icon(icon_name));
   button.append(make("span", "", label));
@@ -108,19 +120,28 @@ function next_key(prefix, taken) {
 }
 
 function size_key_of(size) {
-  const preset = BOX_SIZES.find((candidate) => candidate.size.every((value, index) => Math.abs(value - size[index]) < 1e-9));
+  const preset = BOX_SIZES.find((candidate) =>
+    candidate.size.every((value, index) => Math.abs(value - size[index]) < 1e-9)
+  );
   return preset ? preset.key : "custom";
 }
 
 export function build_catalog_panel(body, config, initial) {
   // El borrador: se parte de lo que está guardado y se cambia sin tocar la simulación
-  const saved = { catalog: JSON.parse(JSON.stringify(initial.catalog)), allocation: JSON.parse(JSON.stringify(initial.allocation)) };
+  const saved = {
+    catalog: JSON.parse(JSON.stringify(initial.catalog)),
+    allocation: JSON.parse(JSON.stringify(initial.allocation)),
+  };
   let draft = JSON.parse(JSON.stringify(saved));
   let boxes_by_key = new Map();
 
   // ---------- Esqueleto ----------
   const actions = make("div", "catalog_actions");
-  const apply_button = make_button("Aplicar y reiniciar", "fa-rotate-right", "text_button_primary");
+  const apply_button = make_button(
+    "Aplicar y reiniciar",
+    "fa-rotate-right",
+    "text_button_primary",
+  );
   const discard_button = make_button("Descartar cambios", "fa-rotate-left");
   const factory_button = make_button("Catálogo de fábrica", "fa-box-open");
   const status = make("p", "catalog_status");
@@ -144,7 +165,19 @@ export function build_catalog_panel(body, config, initial) {
   const products_table = make("table", "data_table catalog_table");
   const products_head = make("thead");
   const products_head_row = make("tr");
-  ["Color", "Nombre", "Categoría", "Unidades por caja", "Tamaño de la caja", "Prioridad", "Precio de compra (u)", "Precio de venta (u)", "Margen", "En inventario", "Acciones"].forEach((text) => products_head_row.append(make("th", "", text)));
+  [
+    "Color",
+    "Nombre",
+    "Categoría",
+    "Unidades por caja",
+    "Tamaño de la caja",
+    "Prioridad",
+    "Precio de compra (u)",
+    "Precio de venta (u)",
+    "Margen",
+    "En inventario",
+    "Acciones",
+  ].forEach((text) => products_head_row.append(make("th", "", text)));
   products_head.append(products_head_row);
   const products_body = make("tbody");
   products_table.append(products_head, products_body);
@@ -164,19 +197,34 @@ export function build_catalog_panel(body, config, initial) {
   ].forEach((text) => steps.append(make("li", "", text)));
   distribution_card.append(steps);
   const distribution_actions = make("div", "catalog_actions");
-  const auto_button = make_button("Repartir todo automáticamente", "fa-wand-magic-sparkles");
+  const auto_button = make_button(
+    "Repartir todo automáticamente",
+    "fa-wand-magic-sparkles",
+  );
   distribution_actions.append(auto_button);
   const floors_grid = make("div", "catalog_floors");
   const unassigned_note = make("p", "note catalog_unassigned");
   distribution_card.append(distribution_actions, floors_grid, unassigned_note);
 
-  body.append(actions, problems, categories_card, products_card, distribution_card);
+  body.append(
+    actions,
+    problems,
+    categories_card,
+    products_card,
+    distribution_card,
+  );
 
   // ---------- Lo que se puede saber del borrador ----------
-  const category_of = (key) => draft.catalog.categories.find((category) => category.key === key);
-  const product_of = (key) => draft.catalog.products.find((product) => product.key === key);
-  const products_in = (category_key) => draft.catalog.products.filter((product) => product.category === category_key);
-  const floor_capacity = () => Math.round(config.get("active_capacity") / FLOOR_COUNT);
+  const category_of = (key) =>
+    draft.catalog.categories.find((category) => category.key === key);
+  const product_of = (key) =>
+    draft.catalog.products.find((product) => product.key === key);
+  const products_in = (category_key) =>
+    draft.catalog.products.filter((product) =>
+      product.category === category_key
+    );
+  const floor_capacity = () =>
+    Math.round(config.get("active_capacity") / FLOOR_COUNT);
 
   function is_changed() {
     return JSON.stringify(draft) !== JSON.stringify(saved);
@@ -187,12 +235,31 @@ export function build_catalog_panel(body, config, initial) {
     draft.allocation.forEach((entries, floor) => {
       if (entries.length === 0) return;
       const total = entries.reduce((sum, entry) => sum + entry.percent, 0);
-      if (total !== 100) list.push(`El piso ${floor + 1} suma ${total} %: tiene que sumar 100 %.`);
+      if (total !== 100) {
+        list.push(
+          `El piso ${floor + 1} suma ${total} %: tiene que sumar 100 %.`,
+        );
+      }
     });
-    if (draft.catalog.products.some((product) => product.name.trim() === "")) list.push("Todos los productos necesitan un nombre.");
-    draft.catalog.products.filter((product) => product.price <= product.cost).forEach((product) => list.push(`El precio de venta de «${product.name || "(sin nombre)"}» (${format_currency(product.price)}) tiene que ser mayor al de compra (${format_currency(product.cost)}).`));
-    if (draft.catalog.categories.some((category) => category.name.trim() === "")) list.push("Todas las categorías necesitan un nombre.");
-    if (!draft.allocation.some((entries) => entries.length > 0)) list.push("El activo necesita al menos un producto en algún piso.");
+    if (draft.catalog.products.some((product) => product.name.trim() === "")) {
+      list.push("Todos los productos necesitan un nombre.");
+    }
+    draft.catalog.products.filter((product) => product.price <= product.cost)
+      .forEach((product) =>
+        list.push(
+          `El precio de venta de «${product.name || "(sin nombre)"}» (${
+            format_currency(product.price)
+          }) tiene que ser mayor al de compra (${
+            format_currency(product.cost)
+          }).`,
+        )
+      );
+    if (
+      draft.catalog.categories.some((category) => category.name.trim() === "")
+    ) list.push("Todas las categorías necesitan un nombre.");
+    if (!draft.allocation.some((entries) => entries.length > 0)) {
+      list.push("El activo necesita al menos un producto en algún piso.");
+    }
     return list;
   }
 
@@ -201,23 +268,37 @@ export function build_catalog_panel(body, config, initial) {
     categories_list.replaceChildren();
     draft.catalog.categories.forEach((category, index) => {
       const row = make("div", "catalog_category");
-      const color = make_color(`Color de la categoría ${category.name}`, category.color);
+      const color = make_color(
+        `Color de la categoría ${category.name}`,
+        category.color,
+      );
       color.addEventListener("input", () => {
         category.color = color.value;
         refresh();
       });
-      const name = make_text(`Nombre de la categoría ${index + 1}`, category.name);
+      const name = make_text(
+        `Nombre de la categoría ${index + 1}`,
+        category.name,
+      );
       name.addEventListener("input", () => {
         category.name = name.value;
         refresh();
       });
       const count = products_in(category.key).length;
-      const info = make("span", "catalog_count", `${count} ${count === 1 ? "producto" : "productos"}`);
+      const info = make(
+        "span",
+        "catalog_count",
+        `${count} ${count === 1 ? "producto" : "productos"}`,
+      );
       const remove = make_button("Quitar", "fa-trash", "text_button_danger");
       remove.setAttribute("aria-label", `Quitar la categoría ${category.name}`);
       const blocked = count > 0 || draft.catalog.categories.length <= 1;
       remove.disabled = blocked;
-      remove.title = count > 0 ? "Tiene productos: quítalos o cámbialos de categoría primero" : draft.catalog.categories.length <= 1 ? "Tiene que quedar al menos una categoría" : "";
+      remove.title = count > 0
+        ? "Tiene productos: quítalos o cámbialos de categoría primero"
+        : draft.catalog.categories.length <= 1
+        ? "Tiene que quedar al menos una categoría"
+        : "";
       remove.addEventListener("click", () => {
         draft.catalog.categories.splice(index, 1);
         render_all();
@@ -226,12 +307,20 @@ export function build_catalog_panel(body, config, initial) {
       row.append(color, name, info, remove);
       categories_list.append(row);
     });
-    add_category_button.disabled = draft.catalog.categories.length >= MAX_CATEGORIES;
+    add_category_button.disabled =
+      draft.catalog.categories.length >= MAX_CATEGORIES;
   }
 
   add_category_button.addEventListener("click", () => {
-    const key = next_key("category", new Set(draft.catalog.categories.map((category) => category.key)));
-    draft.catalog.categories.push({ key, name: "Categoría nueva", color: "#0ea5e9" });
+    const key = next_key(
+      "category",
+      new Set(draft.catalog.categories.map((category) => category.key)),
+    );
+    draft.catalog.categories.push({
+      key,
+      name: "Categoría nueva",
+      color: "#0ea5e9",
+    });
     render_all();
     const rows = categories_list.querySelectorAll(".catalog_category");
     rows[rows.length - 1].querySelector(".text_input").focus();
@@ -257,33 +346,60 @@ export function build_catalog_panel(body, config, initial) {
       });
       name_cell.append(name);
       const category_cell = make("td");
-      const category = make_select(draft.catalog.categories.map((candidate) => [candidate.key, candidate.name || "(sin nombre)"]), `Categoría de ${product.name}`, product.category);
+      const category = make_select(
+        draft.catalog.categories.map((
+          candidate,
+        ) => [candidate.key, candidate.name || "(sin nombre)"]),
+        `Categoría de ${product.name}`,
+        product.category,
+      );
       category.addEventListener("change", () => {
         product.category = category.value;
         refresh();
       });
       category_cell.append(category);
       const units_cell = make("td");
-      const units = make_number(`Unidades por caja de ${product.name}`, product.units, 1, 500);
+      const units = make_number(
+        `Unidades por caja de ${product.name}`,
+        product.units,
+        1,
+        500,
+      );
       units.addEventListener("change", () => {
         const value = Math.round(Number(units.value));
-        product.units = Number.isFinite(value) ? Math.min(500, Math.max(1, value)) : product.units;
+        product.units = Number.isFinite(value)
+          ? Math.min(500, Math.max(1, value))
+          : product.units;
         units.value = String(product.units);
         refresh();
       });
       units_cell.append(units);
       const size_cell = make("td");
-      const size_options = BOX_SIZES.map((preset) => [preset.key, preset.label]);
-      if (size_key_of(product.size) === "custom") size_options.push(["custom", "Personalizada"]);
-      const size = make_select(size_options, `Tamaño de la caja de ${product.name}`, size_key_of(product.size));
+      const size_options = BOX_SIZES.map((
+        preset,
+      ) => [preset.key, preset.label]);
+      if (size_key_of(product.size) === "custom") {
+        size_options.push(["custom", "Personalizada"]);
+      }
+      const size = make_select(
+        size_options,
+        `Tamaño de la caja de ${product.name}`,
+        size_key_of(product.size),
+      );
       size.addEventListener("change", () => {
-        const preset = BOX_SIZES.find((candidate) => candidate.key === size.value);
+        const preset = BOX_SIZES.find((candidate) =>
+          candidate.key === size.value
+        );
         if (preset) product.size = [...preset.size];
         refresh();
       });
       size_cell.append(size);
       const priority_cell = make("td");
-      const priority = make_select(PRIORITY_LEVELS.map((level) => [String(level.value), level.label]), `Prioridad de ${product.name}`, String(product.priority));
+      const priority = make_select(
+        PRIORITY_LEVELS.map((level) => [String(level.value), level.label]),
+        `Prioridad de ${product.name}`,
+        String(product.priority),
+      );
       priority.addEventListener("change", () => {
         product.priority = Number(priority.value);
         refresh();
@@ -291,21 +407,31 @@ export function build_catalog_panel(body, config, initial) {
       priority_cell.append(priority);
       // Precios por unidad en pesos: lo que se paga al proveedor y lo que paga el cliente (con IVA)
       const cost_cell = make("td");
-      const cost = make_money(`Precio de compra por unidad de ${product.name}`, product.cost);
+      const cost = make_money(
+        `Precio de compra por unidad de ${product.name}`,
+        product.cost,
+      );
       cost.dataset.index = String(index);
       cost.addEventListener("change", () => {
         const value = Math.round(Number(cost.value));
-        product.cost = Number.isFinite(value) ? Math.min(MAX_PRICE, Math.max(1, value)) : product.cost;
+        product.cost = Number.isFinite(value)
+          ? Math.min(MAX_PRICE, Math.max(1, value))
+          : product.cost;
         cost.value = String(product.cost);
         refresh();
       });
       cost_cell.append(cost);
       const price_cell = make("td");
-      const price = make_money(`Precio de venta por unidad de ${product.name}`, product.price);
+      const price = make_money(
+        `Precio de venta por unidad de ${product.name}`,
+        product.price,
+      );
       price.dataset.index = String(index);
       price.addEventListener("change", () => {
         const value = Math.round(Number(price.value));
-        product.price = Number.isFinite(value) ? Math.min(MAX_PRICE, Math.max(1, value)) : product.price;
+        product.price = Number.isFinite(value)
+          ? Math.min(MAX_PRICE, Math.max(1, value))
+          : product.price;
         price.value = String(product.price);
         refresh();
       });
@@ -320,12 +446,26 @@ export function build_catalog_panel(body, config, initial) {
       remove.dataset.key = product.key;
       remove.addEventListener("click", () => {
         draft.catalog.products.splice(index, 1);
-        draft.allocation = draft.allocation.map((entries) => entries.filter((entry) => entry.key !== product.key));
+        draft.allocation = draft.allocation.map((entries) =>
+          entries.filter((entry) => entry.key !== product.key)
+        );
         render_all();
         add_product_button.focus();
       });
       remove_cell.append(remove);
-      row.append(color_cell, name_cell, category_cell, units_cell, size_cell, priority_cell, cost_cell, price_cell, margin_cell, stock_cell, remove_cell);
+      row.append(
+        color_cell,
+        name_cell,
+        category_cell,
+        units_cell,
+        size_cell,
+        priority_cell,
+        cost_cell,
+        price_cell,
+        margin_cell,
+        stock_cell,
+        remove_cell,
+      );
       products_body.append(row);
     });
     add_product_button.disabled = draft.catalog.products.length >= MAX_PRODUCTS;
@@ -333,8 +473,21 @@ export function build_catalog_panel(body, config, initial) {
 
   add_product_button.addEventListener("click", () => {
     const category = draft.catalog.categories[0];
-    const key = next_key("product", new Set(draft.catalog.products.map((product) => product.key)));
-    draft.catalog.products.push({ key, name: "Producto nuevo", category: category.key, color: category.color, units: 12, size: [...BOX_SIZES[1].size], priority: 1, cost: 10000, price: 15000 });
+    const key = next_key(
+      "product",
+      new Set(draft.catalog.products.map((product) => product.key)),
+    );
+    draft.catalog.products.push({
+      key,
+      name: "Producto nuevo",
+      category: category.key,
+      color: category.color,
+      units: 12,
+      size: [...BOX_SIZES[1].size],
+      priority: 1,
+      cost: 10000,
+      price: 15000,
+    });
     render_all();
     const rows = products_body.querySelectorAll("tr");
     rows[rows.length - 1].querySelector(".text_input").focus();
@@ -349,8 +502,12 @@ export function build_catalog_panel(body, config, initial) {
       entry.percent = Math.max(1, Math.round((entry.percent / total) * 100));
     });
     // El redondeo puede dejar 99 o 101: la diferencia se la lleva el producto más grande
-    const difference = 100 - entries.reduce((sum, entry) => sum + entry.percent, 0);
-    const largest = entries.reduce((best, entry) => (entry.percent > best.percent ? entry : best), entries[0]);
+    const difference = 100 -
+      entries.reduce((sum, entry) => sum + entry.percent, 0);
+    const largest = entries.reduce(
+      (best, entry) => (entry.percent > best.percent ? entry : best),
+      entries[0],
+    );
     largest.percent = Math.max(1, largest.percent + difference);
   }
 
@@ -362,7 +519,11 @@ export function build_catalog_panel(body, config, initial) {
       const header = make("div", "catalog_floor_header");
       const sum = make("span", "catalog_sum");
       header.append(make("h4", "", `Piso ${floor + 1}`), sum);
-      const capacity = make("p", "note", `Caben unas ${format_number(floor_capacity())} cajas`);
+      const capacity = make(
+        "p",
+        "note",
+        `Caben unas ${format_number(floor_capacity())} cajas`,
+      );
       // La barra de colores: un tramo por producto, tan ancho como su porcentaje
       const bar = make("div", "catalog_bar");
       bar.setAttribute("role", "img");
@@ -370,22 +531,38 @@ export function build_catalog_panel(body, config, initial) {
       entries.forEach((entry, entry_index) => {
         const row = make("div", "catalog_floor_row");
         const used = new Set(entries.map((candidate) => candidate.key));
-        const options = draft.catalog.products.filter((product) => product.key === entry.key || !used.has(product.key)).map((product) => [product.key, product.name || "(sin nombre)"]);
+        const options = draft.catalog.products.filter((product) =>
+          product.key === entry.key || !used.has(product.key)
+        ).map((product) => [product.key, product.name || "(sin nombre)"]);
         const dot = make("span", "swatch catalog_dot");
-        const select = make_select(options, `Producto ${entry_index + 1} del piso ${floor + 1}`, entry.key);
+        const select = make_select(
+          options,
+          `Producto ${entry_index + 1} del piso ${floor + 1}`,
+          entry.key,
+        );
         select.addEventListener("change", () => {
           entry.key = select.value;
           render_floors();
           refresh();
         });
-        const percent = make_number(`Porcentaje del producto ${entry_index + 1} del piso ${floor + 1}`, entry.percent, 1, 100);
+        const percent = make_number(
+          `Porcentaje del producto ${entry_index + 1} del piso ${floor + 1}`,
+          entry.percent,
+          1,
+          100,
+        );
         const slider = make("input", "param_slider catalog_slider");
         slider.type = "range";
         slider.min = "1";
         slider.max = "100";
         slider.step = "1";
         slider.value = String(entry.percent);
-        slider.setAttribute("aria-label", `Deslizador del porcentaje del producto ${entry_index + 1} del piso ${floor + 1}`);
+        slider.setAttribute(
+          "aria-label",
+          `Deslizador del porcentaje del producto ${entry_index + 1} del piso ${
+            floor + 1
+          }`,
+        );
         // El deslizador y el campo cambian juntos
         slider.addEventListener("input", () => {
           entry.percent = Number(slider.value);
@@ -394,14 +571,19 @@ export function build_catalog_panel(body, config, initial) {
         });
         percent.addEventListener("change", () => {
           const value = Math.round(Number(percent.value));
-          entry.percent = Number.isFinite(value) ? Math.min(100, Math.max(1, value)) : entry.percent;
+          entry.percent = Number.isFinite(value)
+            ? Math.min(100, Math.max(1, value))
+            : entry.percent;
           percent.value = String(entry.percent);
           slider.value = String(entry.percent);
           refresh();
         });
         const unit = make("span", "catalog_percent", "%");
         const remove = make_button("", "fa-xmark");
-        remove.setAttribute("aria-label", `Quitar el producto ${entry_index + 1} del piso ${floor + 1}`);
+        remove.setAttribute(
+          "aria-label",
+          `Quitar el producto ${entry_index + 1} del piso ${floor + 1}`,
+        );
         remove.addEventListener("click", () => {
           entries.splice(entry_index, 1);
           render_floors();
@@ -412,25 +594,38 @@ export function build_catalog_panel(body, config, initial) {
       });
       const buttons = make("div", "catalog_floor_buttons");
       const add = make_button("Agregar producto", "fa-plus");
-      const free = draft.catalog.products.filter((product) => !entries.some((entry) => entry.key === product.key));
+      const free = draft.catalog.products.filter((product) =>
+        !entries.some((entry) => entry.key === product.key)
+      );
       add.disabled = free.length === 0;
       add.addEventListener("click", () => {
         // Entra primero un producto que no esté en ningún piso, y el piso se reparte en partes iguales para que siga sumando 100 %
-        const assigned = new Set(draft.allocation.flat().map((entry) => entry.key));
-        const chosen = free.find((product) => !assigned.has(product.key)) || free[0];
-        draft.allocation[floor] = equal_shares([...entries.map((entry) => entry.key), chosen.key]);
+        const assigned = new Set(
+          draft.allocation.flat().map((entry) => entry.key),
+        );
+        const chosen = free.find((product) => !assigned.has(product.key)) ||
+          free[0];
+        draft.allocation[floor] = equal_shares([
+          ...entries.map((entry) => entry.key),
+          chosen.key,
+        ]);
         render_floors();
         refresh();
       });
       const share = make_button("Partes iguales", "fa-equals");
       share.disabled = entries.length === 0;
       share.addEventListener("click", () => {
-        draft.allocation[floor] = equal_shares(entries.map((entry) => entry.key));
+        draft.allocation[floor] = equal_shares(
+          entries.map((entry) => entry.key),
+        );
         render_floors();
         refresh();
       });
       // Si el piso no suma 100 %, un botón lo ajusta sin cambiar las proporciones
-      const fit = make_button("Ajustar a 100 %", "fa-arrows-left-right-to-line");
+      const fit = make_button(
+        "Ajustar a 100 %",
+        "fa-arrows-left-right-to-line",
+      );
       fit.dataset.action = "fit";
       fit.addEventListener("click", () => {
         normalize_percents(entries);
@@ -442,7 +637,9 @@ export function build_catalog_panel(body, config, initial) {
       copy.disabled = entries.length === 0;
       copy.addEventListener("click", () => {
         const model = entries.map((entry) => ({ ...entry }));
-        draft.allocation = draft.allocation.map(() => model.map((entry) => ({ ...entry })));
+        draft.allocation = draft.allocation.map(() =>
+          model.map((entry) => ({ ...entry }))
+        );
         render_floors();
         refresh();
       });
@@ -473,10 +670,17 @@ export function build_catalog_panel(body, config, initial) {
       const entries = draft.allocation[floor];
       const total = entries.reduce((value, entry) => value + entry.percent, 0);
       const sum = card.querySelector(".catalog_sum");
-      sum.textContent = entries.length === 0 ? "Piso vacío" : total === 100 ? "Suma 100 %" : total < 100 ? `Suma ${total} %: faltan ${100 - total} %` : `Suma ${total} %: sobran ${total - 100} %`;
+      sum.textContent = entries.length === 0
+        ? "Piso vacío"
+        : total === 100
+        ? "Suma 100 %"
+        : total < 100
+        ? `Suma ${total} %: faltan ${100 - total} %`
+        : `Suma ${total} %: sobran ${total - 100} %`;
       sum.classList.toggle("is_bad", entries.length > 0 && total !== 100);
       sum.classList.toggle("is_good", entries.length > 0 && total === 100);
-      card.querySelector("[data-action='fit']").disabled = entries.length === 0 || total === 100;
+      card.querySelector("[data-action='fit']").disabled =
+        entries.length === 0 || total === 100;
       // La barra: tramos de color con su porcentaje; si sobra, la barra se escala y se marca en rojo; si falta, queda un hueco rayado
       const bar = card.querySelector(".catalog_bar");
       bar.replaceChildren();
@@ -486,50 +690,87 @@ export function build_catalog_panel(body, config, initial) {
       entries.forEach((entry, index) => {
         const product = product_of(entry.key);
         const color = product ? product.color : "#98a2b3";
-        const segment = make("span", "catalog_segment", entry.percent >= 10 ? `${entry.percent} %` : "");
+        const segment = make(
+          "span",
+          "catalog_segment",
+          entry.percent >= 10 ? `${entry.percent} %` : "",
+        );
         segment.style.width = `${(entry.percent / scale) * 100}%`;
         segment.style.background = color;
         segment.classList.toggle("is_light", is_light_color(color));
-        segment.title = `${product ? product.name : entry.key}: ${entry.percent} %`;
+        segment.title = `${
+          product ? product.name : entry.key
+        }: ${entry.percent} %`;
         bar.append(segment);
         if (dots[index]) dots[index].style.background = color;
       });
-      const description = entries.map((entry) => `${product_of(entry.key) ? product_of(entry.key).name : entry.key} ${entry.percent} %`).join(", ");
-      bar.setAttribute("aria-label", entries.length === 0 ? `Piso ${floor + 1} vacío.` : `Piso ${floor + 1}: ${description}. Suma ${total} %.`);
+      const description = entries.map((entry) =>
+        `${
+          product_of(entry.key) ? product_of(entry.key).name : entry.key
+        } ${entry.percent} %`
+      ).join(", ");
+      bar.setAttribute(
+        "aria-label",
+        entries.length === 0
+          ? `Piso ${floor + 1} vacío.`
+          : `Piso ${floor + 1}: ${description}. Suma ${total} %.`,
+      );
     });
     const assigned = new Set(draft.allocation.flat().map((entry) => entry.key));
-    const missing = draft.catalog.products.filter((product) => !assigned.has(product.key));
-    unassigned_note.textContent = missing.length === 0 ? "" : `Sin piso (no entran al activo): ${missing.map((product) => product.name || "(sin nombre)").join(", ")}.`;
+    const missing = draft.catalog.products.filter((product) =>
+      !assigned.has(product.key)
+    );
+    unassigned_note.textContent = missing.length === 0
+      ? ""
+      : `Sin piso (no entran al activo): ${
+        missing.map((product) => product.name || "(sin nombre)").join(", ")
+      }.`;
     // Las listas que muestran nombres de producto o de categoría se actualizan en el lugar
-    products_body.querySelectorAll("select[aria-label^='Categoría de']").forEach((select) => {
-      [...select.options].forEach((option) => {
-        const category = category_of(option.value);
-        if (category) option.textContent = category.name || "(sin nombre)";
+    products_body.querySelectorAll("select[aria-label^='Categoría de']")
+      .forEach((select) => {
+        [...select.options].forEach((option) => {
+          const category = category_of(option.value);
+          if (category) option.textContent = category.name || "(sin nombre)";
+        });
       });
-    });
-    floors_grid.querySelectorAll(".catalog_floor_row select").forEach((select) => {
-      [...select.options].forEach((option) => {
-        const product = product_of(option.value);
-        if (product) option.textContent = product.name || "(sin nombre)";
-      });
-    });
-    categories_list.querySelectorAll(".catalog_category").forEach((row, index) => {
-      const count = products_in(draft.catalog.categories[index].key).length;
-      row.querySelector(".catalog_count").textContent = `${count} ${count === 1 ? "producto" : "productos"}`;
-    });
+    floors_grid.querySelectorAll(".catalog_floor_row select").forEach(
+      (select) => {
+        [...select.options].forEach((option) => {
+          const product = product_of(option.value);
+          if (product) option.textContent = product.name || "(sin nombre)";
+        });
+      },
+    );
+    categories_list.querySelectorAll(".catalog_category").forEach(
+      (row, index) => {
+        const count = products_in(draft.catalog.categories[index].key).length;
+        row.querySelector(".catalog_count").textContent = `${count} ${
+          count === 1 ? "producto" : "productos"
+        }`;
+      },
+    );
     // El margen de cada producto y el aviso si el precio de venta no supera al de compra
     products_body.querySelectorAll("td.cell_margin").forEach((cell) => {
       const product = draft.catalog.products[Number(cell.dataset.index)];
       if (!product) return;
       const margin = margin_of(product);
       cell.textContent = `${format_number(Math.round(margin))} %`;
-      cell.classList.toggle("is_bad", product.price <= product.cost || margin <= 0);
+      cell.classList.toggle(
+        "is_bad",
+        product.price <= product.cost || margin <= 0,
+      );
     });
     products_body.querySelectorAll(".money_input").forEach((input) => {
       const product = draft.catalog.products[Number(input.dataset.index)];
-      if (product) input.setAttribute("aria-invalid", String(product.price <= product.cost));
+      if (product) {
+        input.setAttribute(
+          "aria-invalid",
+          String(product.price <= product.cost),
+        );
+      }
     });
-    product_counter.textContent = `${draft.catalog.products.length} de ${MAX_PRODUCTS} productos. Los precios son por unidad, en pesos colombianos: el de compra es lo que se paga al proveedor (sin IVA) y el de venta lo que paga el cliente (con IVA incluido). El margen es lo que queda del precio sin IVA después de pagar el costo.`;
+    product_counter.textContent =
+      `${draft.catalog.products.length} de ${MAX_PRODUCTS} productos. Los precios son por unidad, en pesos colombianos: el de compra es lo que se paga al proveedor (sin IVA) y el de venta lo que paga el cliente (con IVA incluido). El margen es lo que queda del precio sin IVA después de pagar el costo.`;
     refresh_stock();
   }
 
@@ -537,14 +778,20 @@ export function build_catalog_panel(body, config, initial) {
   function refresh_stock() {
     products_body.querySelectorAll("td.cell_stock").forEach((cell) => {
       const boxes = boxes_by_key.get(cell.dataset.key);
-      const text = boxes === undefined ? "—" : `${format_number(boxes)} ${boxes === 1 ? "caja" : "cajas"}`;
+      const text = boxes === undefined
+        ? "—"
+        : `${format_number(boxes)} ${boxes === 1 ? "caja" : "cajas"}`;
       if (cell.textContent !== text) cell.textContent = text;
     });
     products_body.querySelectorAll("button[data-key]").forEach((button) => {
       const boxes = boxes_by_key.get(button.dataset.key) || 0;
       const last = draft.catalog.products.length <= 1;
       button.disabled = boxes > 0 || last;
-      button.title = boxes > 0 ? "Tiene inventario: no se puede quitar hasta que no quede mercancía" : last ? "Tiene que quedar al menos un producto" : "";
+      button.title = boxes > 0
+        ? "Tiene inventario: no se puede quitar hasta que no quede mercancía"
+        : last
+        ? "Tiene que quedar al menos un producto"
+        : "";
     });
   }
 
@@ -562,7 +809,10 @@ export function build_catalog_panel(body, config, initial) {
   });
   factory_button.addEventListener("click", () => {
     const factory = initial.factory();
-    draft = { catalog: JSON.parse(JSON.stringify(factory.catalog)), allocation: JSON.parse(JSON.stringify(factory.allocation)) };
+    draft = {
+      catalog: JSON.parse(JSON.stringify(factory.catalog)),
+      allocation: JSON.parse(JSON.stringify(factory.allocation)),
+    };
     render_all();
   });
   // Aplicar recarga la página y pierde la corrida: se pide confirmación
@@ -570,12 +820,23 @@ export function build_catalog_panel(body, config, initial) {
   apply_button.addEventListener("click", () => {
     if (find_problems().length === 0) dialog.showModal();
   });
-  document.getElementById("merch_cancel_button").addEventListener("click", () => dialog.close());
-  document.getElementById("merch_confirm_button").addEventListener("click", () => {
-    dialog.close();
-    const catalog = normalize_catalog(draft.catalog);
-    if (catalog && find_problems().length === 0) initial.on_apply(catalog, draft.allocation);
-  });
+  document.getElementById("merch_cancel_button").addEventListener(
+    "click",
+    () => dialog.close(),
+  );
+  document.getElementById("merch_confirm_button").addEventListener(
+    "click",
+    () => {
+      dialog.close();
+      const catalog = normalize_catalog(draft.catalog);
+      if (catalog && find_problems().length === 0) {
+        initial.on_apply(
+          catalog,
+          draft.allocation,
+        );
+      }
+    },
+  );
 
   render_all();
 
@@ -583,7 +844,11 @@ export function build_catalog_panel(body, config, initial) {
     // Se llama con la simulación actual: de ahí salen las cajas que hay de cada producto
     update(sim) {
       const snapshot = sim.inventory.snapshot();
-      boxes_by_key = new Map(snapshot.by_sku.map((entry) => [initial.keys[entry.sku_id], entry.boxes]));
+      boxes_by_key = new Map(
+        snapshot.by_sku.map((
+          entry,
+        ) => [initial.keys[entry.sku_id], entry.boxes]),
+      );
       refresh_stock();
     },
   };

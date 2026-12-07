@@ -13,8 +13,12 @@ import { create_ui } from "./ui.js";
 import { create_audio } from "./audio.js";
 import { clear_settings, load_settings, save_settings } from "./settings.js";
 import { format_clock_display, format_fps } from "./format.js";
-import { SKUS, catalog_to_json, default_catalog } from "./catalog.js";
-import { allocation_from_json, allocation_to_json, default_allocation_json } from "./active_layout.js";
+import { catalog_to_json, default_catalog, SKUS } from "./catalog.js";
+import {
+  allocation_from_json,
+  allocation_to_json,
+  default_allocation_json,
+} from "./active_layout.js";
 
 // Cada cuánto se calculan los cuadros por segundo y a partir de cuántos se considera que el equipo no da abasto
 const FPS_WINDOW_SECONDS = 0.5;
@@ -43,7 +47,14 @@ if (saved.yard) yard.load(saved.yard);
 // usa Date.UTC con las partes locales: así no hay saltos por zona horaria ni por cambio de hora.
 function today_start_ms() {
   const today = new Date();
-  return Date.UTC(today.getFullYear(), today.getMonth(), today.getDate(), SIM_START_HOUR, 0, 0);
+  return Date.UTC(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate(),
+    SIM_START_HOUR,
+    0,
+    0,
+  );
 }
 
 // Qué producto va en cada piso del activo: lo guardado o la distribución de fábrica. La escena estática lo lee de `layout`.
@@ -55,7 +66,14 @@ function random_seed() {
   return globalThis.crypto.getRandomValues(new Uint32Array(1))[0];
 }
 
-let sim = new Simulation(config, yard, layout, random_seed(), today_start_ms(), allocation);
+let sim = new Simulation(
+  config,
+  yard,
+  layout,
+  random_seed(),
+  today_start_ms(),
+  allocation,
+);
 let is_muted = saved.muted === true;
 let is_fps_visible = false;
 let scene = null;
@@ -80,7 +98,14 @@ function request_save() {
 }
 
 function current_settings() {
-  return { params: config.to_json(), yard: yard.to_json(), speed: clock.speed_factor, muted: is_muted, catalog: catalog_to_json(), allocation: allocation_to_json(allocation) };
+  return {
+    params: config.to_json(),
+    yard: yard.to_json(),
+    speed: clock.speed_factor,
+    muted: is_muted,
+    catalog: catalog_to_json(),
+    allocation: allocation_to_json(allocation),
+  };
 }
 
 function save_now() {
@@ -106,7 +131,9 @@ const ui = create_ui(config, yard, {
   on_toggle_play() {
     clock.paused = !clock.paused;
     ui.set_playing(!clock.paused);
-    ui.announce(clock.paused ? "Simulación en pausa." : "Simulación en marcha.");
+    ui.announce(
+      clock.paused ? "Simulación en pausa." : "Simulación en marcha.",
+    );
   },
   on_speed(factor) {
     clock.set_speed(factor);
@@ -117,14 +144,23 @@ const ui = create_ui(config, yard, {
   on_reset() {
     clock.reset();
     sim.dispose();
-    sim = new Simulation(config, yard, layout, random_seed(), today_start_ms(), allocation);
+    sim = new Simulation(
+      config,
+      yard,
+      layout,
+      random_seed(),
+      today_start_ms(),
+      allocation,
+    );
     if (scene) scene.attach_simulation(sim);
     ui.set_playing(true);
     ui.set_speed(1);
     ui.set_ecommerce(sim.ecommerce_enabled);
     ui.reset_panels(sim);
     ui.update(sim, real_time * 1000);
-    ui.announce("Simulación reiniciada. Inventario en cero y e-commerce apagado.");
+    ui.announce(
+      "Simulación reiniciada. Inventario en cero y e-commerce apagado.",
+    );
     request_save();
   },
   // Mercancía: el catálogo y la distribución del activo nuevos se guardan y la página se recarga, así toda la bodega se arma de cero
@@ -132,16 +168,27 @@ const ui = create_ui(config, yard, {
     catalog: catalog_to_json(),
     allocation: allocation_to_json(allocation),
     keys: SKUS.map((sku) => sku.key),
-    factory: () => ({ catalog: default_catalog(), allocation: default_allocation_json(default_catalog()) }),
+    factory: () => ({
+      catalog: default_catalog(),
+      allocation: default_allocation_json(default_catalog()),
+    }),
     on_apply(catalog, allocation_json) {
-      save_settings({ ...current_settings(), catalog, allocation: allocation_json });
+      save_settings({
+        ...current_settings(),
+        catalog,
+        allocation: allocation_json,
+      });
       globalThis.location.reload();
     },
   },
   on_toggle_ecommerce() {
     sim.set_ecommerce(!sim.ecommerce_enabled);
     ui.set_ecommerce(sim.ecommerce_enabled);
-    ui.announce(sim.ecommerce_enabled ? "E-commerce encendido: llegan pedidos de clientes." : "E-commerce apagado: no entran pedidos nuevos; los que están en proceso terminan.");
+    ui.announce(
+      sim.ecommerce_enabled
+        ? "E-commerce encendido: llegan pedidos de clientes."
+        : "E-commerce apagado: no entran pedidos nuevos; los que están en proceso terminan.",
+    );
   },
   on_factory_reset() {
     config.reset();
@@ -155,7 +202,11 @@ const ui = create_ui(config, yard, {
   on_rotate(step) {
     if (!scene) return;
     scene.rotate(step);
-    ui.announce(step > 0 ? "Vista girada 90° a la derecha." : "Vista girada 90° a la izquierda.");
+    ui.announce(
+      step > 0
+        ? "Vista girada 90° a la derecha."
+        : "Vista girada 90° a la izquierda.",
+    );
   },
   on_zoom(direction) {
     if (scene) scene.zoom(direction);
@@ -182,7 +233,11 @@ const ui = create_ui(config, yard, {
     const first = entries[0].id;
     const last = entries[entries.length - 1].id;
     ui.announce(
-      `${count === 1 ? "Llega 1 camión" : `Llegan ${count} camiones`} ahora (${count === 1 ? `el ${first}` : `del ${first} al ${last}`}).${clock.paused ? " La simulación está en pausa: salen al reanudar." : ""}`,
+      `${count === 1 ? "Llega 1 camión" : `Llegan ${count} camiones`} ahora (${
+        count === 1 ? `el ${first}` : `del ${first} al ${last}`
+      }).${
+        clock.paused ? " La simulación está en pausa: salen al reanudar." : ""
+      }`,
     );
     ui.update(sim, real_time * 1000);
     return count;
@@ -193,17 +248,29 @@ const ui = create_ui(config, yard, {
   },
   on_cancel_orders(scope) {
     const count = sim.cancel_orders(scope);
-    ui.announce(count === 0 ? "No había pedidos para cancelar." : `${count} ${count === 1 ? "pedido cancelado" : "pedidos cancelados"}. Sus cajas volvieron al stock.`);
+    ui.announce(
+      count === 0
+        ? "No había pedidos para cancelar."
+        : `${count} ${
+          count === 1 ? "pedido cancelado" : "pedidos cancelados"
+        }. Sus cajas volvieron al stock.`,
+    );
     ui.update(sim, real_time * 1000);
     ui.refresh_list(sim);
   },
   on_cancel_order(order_id, reprocess) {
     const result = sim.cancel_order(order_id, reprocess);
     if (!result.ok) {
-      ui.announce("No se pudo cancelar: el pedido ya está completo, empacado o despachado.");
+      ui.announce(
+        "No se pudo cancelar: el pedido ya está completo, empacado o despachado.",
+      );
       return;
     }
-    ui.announce(result.new_order ? `Pedido #${order_id} cancelado y reprocesado como el pedido #${result.new_order.id}.` : `Pedido #${order_id} cancelado. Sus cajas volvieron al stock.`);
+    ui.announce(
+      result.new_order
+        ? `Pedido #${order_id} cancelado y reprocesado como el pedido #${result.new_order.id}.`
+        : `Pedido #${order_id} cancelado. Sus cajas volvieron al stock.`,
+    );
     ui.update(sim, real_time * 1000);
     ui.refresh_list(sim);
   },
@@ -218,8 +285,13 @@ ui.update(sim, 0);
 ui.set_scene_summary(sim.describe_scene());
 
 // El navegador no deja sonar nada antes de una interacción: el audio se prepara con la primera
-["pointerdown", "keydown"].forEach((type) => globalThis.addEventListener(type, () => audio.unlock(), { once: true }));
-document.addEventListener("visibilitychange", () => audio.set_hidden(document.hidden));
+["pointerdown", "keydown"].forEach((type) =>
+  globalThis.addEventListener(type, () => audio.unlock(), { once: true })
+);
+document.addEventListener(
+  "visibilitychange",
+  () => audio.set_hidden(document.hidden),
+);
 
 // Cuadros por segundo: se promedian en ventanas cortas. Si bajan de LOW_FPS_LIMIT de forma sostenida, se apagan las sombras.
 function track_fps(dt) {
@@ -234,16 +306,23 @@ function track_fps(dt) {
   if (scene && scene.shadows_on && low_fps_time >= LOW_FPS_SECONDS) {
     shadows_dropped = true;
     scene.set_shadows(false);
-    ui.show_quality_notice("Se bajó la calidad de las sombras para mantener la fluidez.");
+    ui.show_quality_notice(
+      "Se bajó la calidad de las sombras para mantener la fluidez.",
+    );
   }
 }
 
 // Lo continuo del sonido: cuántas bandas trabajan y si algún montacarga va en reversa
 function update_audio() {
   const belts = sim.belts.filter((belt) => belt.kind !== "rail");
-  const working = belts.filter((belt) => belt.is_running && belt.count > 0).length;
+  const working =
+    belts.filter((belt) => belt.is_running && belt.count > 0).length;
   const reversing = sim.forklifts.some((forklift) => forklift.is_reversing);
-  audio.update({ running_belts_ratio: belts.length > 0 ? (working / belts.length) * 2.2 : 0, reversing, paused: clock.paused });
+  audio.update({
+    running_belts_ratio: belts.length > 0 ? (working / belts.length) * 2.2 : 0,
+    reversing,
+    paused: clock.paused,
+  });
 }
 
 function update(dt) {
@@ -292,13 +371,20 @@ function update(dt) {
 async function start() {
   const canvas = document.getElementById("scene_canvas");
   const container = document.getElementById("scene_container");
-  const reduced_motion_query = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
+  const reduced_motion_query = globalThis.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  );
   const wide_screen_query = globalThis.matchMedia(WIDE_SCREEN_QUERY);
 
   // El bucle arranca ya: el reloj, la simulación y la interfaz funcionan aunque el 3D tarde o no cargue
   start_animation_loop(update);
 
-  const controller = await start_scene({ canvas, container, layout, reduced_motion: reduced_motion_query.matches });
+  const controller = await start_scene({
+    canvas,
+    container,
+    layout,
+    reduced_motion: reduced_motion_query.matches,
+  });
   if (!controller) {
     ui.show_scene_message();
     return;
@@ -314,8 +400,14 @@ async function start() {
 
   new ResizeObserver(() => controller.resize()).observe(container);
   controller.set_shadows(wide_screen_query.matches && !shadows_dropped);
-  wide_screen_query.addEventListener("change", () => controller.set_shadows(wide_screen_query.matches && !shadows_dropped));
-  reduced_motion_query.addEventListener("change", () => controller.rig.set_reduced_motion(reduced_motion_query.matches));
+  wide_screen_query.addEventListener(
+    "change",
+    () => controller.set_shadows(wide_screen_query.matches && !shadows_dropped),
+  );
+  reduced_motion_query.addEventListener(
+    "change",
+    () => controller.rig.set_reduced_motion(reduced_motion_query.matches),
+  );
 }
 
 start();

@@ -64,7 +64,9 @@ export class Rng {
   normal(mean, deviation) {
     const first = Math.max(this.next(), 1e-12);
     const second = this.next();
-    return mean + deviation * Math.sqrt(-2 * Math.log(first)) * Math.cos(2 * Math.PI * second);
+    return mean +
+      deviation * Math.sqrt(-2 * Math.log(first)) *
+        Math.cos(2 * Math.PI * second);
   }
 
   // Un flujo nuevo, independiente de este, que depende solo de la semilla y del nombre

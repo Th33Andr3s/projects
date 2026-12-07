@@ -44,12 +44,51 @@ export class PartCollector {
     const uz = unit(half_z);
     const negate = (vector) => [-vector[0], -vector[1], -vector[2]];
     // Cada cara con sus cuatro esquinas en sentido antihorario visto desde afuera
-    this.push_face([corner(1, -1, 1), corner(1, -1, -1), corner(1, 1, -1), corner(1, 1, 1)], ux, color);
-    this.push_face([corner(-1, -1, -1), corner(-1, -1, 1), corner(-1, 1, 1), corner(-1, 1, -1)], negate(ux), color);
-    this.push_face([corner(-1, 1, 1), corner(1, 1, 1), corner(1, 1, -1), corner(-1, 1, -1)], uy, color);
-    this.push_face([corner(-1, -1, -1), corner(1, -1, -1), corner(1, -1, 1), corner(-1, -1, 1)], negate(uy), color);
-    this.push_face([corner(-1, -1, 1), corner(1, -1, 1), corner(1, 1, 1), corner(-1, 1, 1)], uz, color);
-    this.push_face([corner(1, -1, -1), corner(-1, -1, -1), corner(-1, 1, -1), corner(1, 1, -1)], negate(uz), color);
+    this.push_face(
+      [corner(1, -1, 1), corner(1, -1, -1), corner(1, 1, -1), corner(1, 1, 1)],
+      ux,
+      color,
+    );
+    this.push_face(
+      [
+        corner(-1, -1, -1),
+        corner(-1, -1, 1),
+        corner(-1, 1, 1),
+        corner(-1, 1, -1),
+      ],
+      negate(ux),
+      color,
+    );
+    this.push_face(
+      [corner(-1, 1, 1), corner(1, 1, 1), corner(1, 1, -1), corner(-1, 1, -1)],
+      uy,
+      color,
+    );
+    this.push_face(
+      [
+        corner(-1, -1, -1),
+        corner(1, -1, -1),
+        corner(1, -1, 1),
+        corner(-1, -1, 1),
+      ],
+      negate(uy),
+      color,
+    );
+    this.push_face(
+      [corner(-1, -1, 1), corner(1, -1, 1), corner(1, 1, 1), corner(-1, 1, 1)],
+      uz,
+      color,
+    );
+    this.push_face(
+      [
+        corner(1, -1, -1),
+        corner(-1, -1, -1),
+        corner(-1, 1, -1),
+        corner(1, 1, -1),
+      ],
+      negate(uz),
+      color,
+    );
   }
 
   // Una caja alineada con los ejes, centrada en (cx, cy, cz), con giro opcional alrededor de y
@@ -74,7 +113,9 @@ export class PartCollector {
     // El lado de la barra: perpendicular a la dirección sobre el plano horizontal (o x si la barra es vertical)
     let side = [-direction[2], 0, direction[0]];
     const side_length = Math.hypot(side[0], side[2]);
-    side = side_length < 1e-6 ? [1, 0, 0] : [side[0] / side_length, 0, side[2] / side_length];
+    side = side_length < 1e-6
+      ? [1, 0, 0]
+      : [side[0] / side_length, 0, side[2] / side_length];
     // El "arriba" de la barra: perpendicular a la dirección y al lado
     const up = [
       side[1] * direction[2] - side[2] * direction[1],
@@ -84,19 +125,49 @@ export class PartCollector {
     // Si el "arriba" calculado apunta hacia abajo se invierte, y el lado con él, para que la terna siga siendo directa
     // (si no, las caras quedarían al revés y desaparecerían por el recorte de caras traseras)
     const flip = up[1] < 0 ? -1 : 1;
-    const center = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2, (from[2] + to[2]) / 2];
+    const center = [
+      (from[0] + to[0]) / 2,
+      (from[1] + to[1]) / 2,
+      (from[2] + to[2]) / 2,
+    ];
     this.add_oriented_box(
       center,
-      [direction[0] * (length / 2), direction[1] * (length / 2), direction[2] * (length / 2)],
-      [up[0] * flip * (thickness / 2), up[1] * flip * (thickness / 2), up[2] * flip * (thickness / 2)],
-      [side[0] * flip * (width / 2), side[1] * flip * (width / 2), side[2] * flip * (width / 2)],
+      [
+        direction[0] * (length / 2),
+        direction[1] * (length / 2),
+        direction[2] * (length / 2),
+      ],
+      [
+        up[0] * flip * (thickness / 2),
+        up[1] * flip * (thickness / 2),
+        up[2] * flip * (thickness / 2),
+      ],
+      [
+        side[0] * flip * (width / 2),
+        side[1] * flip * (width / 2),
+        side[2] * flip * (width / 2),
+      ],
       color,
     );
   }
 
   // Un cilindro vertical (columnas, postes, tanques)
-  add_cylinder(cx, cy, cz, radius_top, radius_bottom, height, color, segments = 10) {
-    const geometry = new this.THREE.CylinderGeometry(radius_top, radius_bottom, height, segments);
+  add_cylinder(
+    cx,
+    cy,
+    cz,
+    radius_top,
+    radius_bottom,
+    height,
+    color,
+    segments = 10,
+  ) {
+    const geometry = new this.THREE.CylinderGeometry(
+      radius_top,
+      radius_bottom,
+      height,
+      segments,
+    );
     geometry.translate(cx, cy, cz);
     this.append_geometry(geometry, color);
     geometry.dispose();
@@ -104,7 +175,12 @@ export class PartCollector {
 
   // Un cilindro acostado cuyo eje va a lo largo de z (ruedas de camiones y montacargas)
   add_cylinder_z(cx, cy, cz, radius, length, color, segments = 12) {
-    const geometry = new this.THREE.CylinderGeometry(radius, radius, length, segments);
+    const geometry = new this.THREE.CylinderGeometry(
+      radius,
+      radius,
+      length,
+      segments,
+    );
     geometry.rotateX(Math.PI / 2);
     geometry.translate(cx, cy, cz);
     this.append_geometry(geometry, color);
@@ -118,20 +194,41 @@ export class PartCollector {
     const index = geometry.getIndex();
     this.color.set(color);
     for (let vertex = 0; vertex < position.count; vertex += 1) {
-      this.positions.push(position.getX(vertex), position.getY(vertex), position.getZ(vertex));
-      this.normals.push(normal.getX(vertex), normal.getY(vertex), normal.getZ(vertex));
+      this.positions.push(
+        position.getX(vertex),
+        position.getY(vertex),
+        position.getZ(vertex),
+      );
+      this.normals.push(
+        normal.getX(vertex),
+        normal.getY(vertex),
+        normal.getZ(vertex),
+      );
       this.colors.push(this.color.r, this.color.g, this.color.b);
     }
-    for (let position_index = 0; position_index < index.count; position_index += 1) {
+    for (
+      let position_index = 0;
+      position_index < index.count;
+      position_index += 1
+    ) {
       this.indices.push(base + index.getX(position_index));
     }
   }
 
   build() {
     const geometry = new this.THREE.BufferGeometry();
-    geometry.setAttribute("position", new this.THREE.Float32BufferAttribute(this.positions, 3));
-    geometry.setAttribute("normal", new this.THREE.Float32BufferAttribute(this.normals, 3));
-    geometry.setAttribute("color", new this.THREE.Float32BufferAttribute(this.colors, 3));
+    geometry.setAttribute(
+      "position",
+      new this.THREE.Float32BufferAttribute(this.positions, 3),
+    );
+    geometry.setAttribute(
+      "normal",
+      new this.THREE.Float32BufferAttribute(this.normals, 3),
+    );
+    geometry.setAttribute(
+      "color",
+      new this.THREE.Float32BufferAttribute(this.colors, 3),
+    );
     geometry.setIndex(this.indices);
     geometry.computeBoundingSphere();
     return geometry;

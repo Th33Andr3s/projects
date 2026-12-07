@@ -6,7 +6,12 @@
 // hacia el este hasta cada andén, a través de la pared de la bodega.
 
 import { Forklift } from "./entities.js";
-import { A_LANE_X, GARAGE_LANE_Z, PARK_SPOTS_DOCK, UNLOAD_BAYS } from "./layout.js";
+import {
+  A_LANE_X,
+  GARAGE_LANE_Z,
+  PARK_SPOTS_DOCK,
+  UNLOAD_BAYS,
+} from "./layout.js";
 
 const LIFT_SECONDS = 1.0;
 const TURN_SECONDS = 0.9;
@@ -27,7 +32,9 @@ export class DockFleet {
   sync_count(now) {
     const wanted = this.sim.config.get("dock_forklift_count");
     const active = this.forklifts.filter((forklift) => !forklift.retiring);
-    for (let index = active.length; index < wanted; index += 1) this.add_forklift(now);
+    for (let index = active.length; index < wanted; index += 1) {
+      this.add_forklift(now);
+    }
     let surplus = active.length - wanted;
     for (let index = active.length - 1; index >= 0 && surplus > 0; index -= 1) {
       active[index].retiring = true;
@@ -48,9 +55,16 @@ export class DockFleet {
 
   on_forklift_idle(forklift) {
     if (forklift.machine.state !== "IDLE") {
-      if (forklift.machine.state === "CARRYING") forklift.machine.go_to("UNLOADING", this.sim.now);
-      if (forklift.machine.state === "UNLOADING") forklift.machine.go_to("RETURNING", this.sim.now);
-      if (forklift.machine.state === "RETURNING" || forklift.machine.state === "GOING_TO_PICKUP") forklift.machine.go_to("IDLE", this.sim.now);
+      if (forklift.machine.state === "CARRYING") {
+        forklift.machine.go_to("UNLOADING", this.sim.now);
+      }
+      if (forklift.machine.state === "UNLOADING") {
+        forklift.machine.go_to("RETURNING", this.sim.now);
+      }
+      if (
+        forklift.machine.state === "RETURNING" ||
+        forklift.machine.state === "GOING_TO_PICKUP"
+      ) forklift.machine.go_to("IDLE", this.sim.now);
     }
     forklift.task = null;
   }
@@ -60,7 +74,10 @@ export class DockFleet {
   }
 
   free_park_slot(forklift) {
-    if (forklift.park_index >= 0 && this.park_slots[forklift.park_index] === forklift) this.park_slots[forklift.park_index] = null;
+    if (
+      forklift.park_index >= 0 &&
+      this.park_slots[forklift.park_index] === forklift
+    ) this.park_slots[forklift.park_index] = null;
     forklift.park_index = -1;
   }
 
@@ -70,7 +87,11 @@ export class DockFleet {
 
   // ---------- Tareas ----------
   assign_tasks(now) {
-    const idle = this.forklifts.filter((forklift) => forklift.machine.state === "IDLE" && (!forklift.is_busy || forklift.parking) && !forklift.retiring && !forklift.wants_maintenance);
+    const idle = this.forklifts.filter((forklift) =>
+      forklift.machine.state === "IDLE" &&
+      (!forklift.is_busy || forklift.parking) && !forklift.retiring &&
+      !forklift.wants_maintenance
+    );
     if (idle.length === 0) return;
     const pallets = this.sim.receiving.ready_dock_pallets();
     for (const forklift of idle) {
@@ -89,7 +110,13 @@ export class DockFleet {
     this.free_park_slot(forklift);
     pallet.claimed = true;
     this.bay_claims[bay_index] = forklift;
-    forklift.task = { type: "dock_pallet", pallet, description: `Llevar el pallet ${pallet.id} del muelle ${pallet.dock_index + 1} a la bodega de recibo` };
+    forklift.task = {
+      type: "dock_pallet",
+      pallet,
+      description: `Llevar el pallet ${pallet.id} del muelle ${
+        pallet.dock_index + 1
+      } a la bodega de recibo`,
+    };
     forklift.start_script(this.carry_script(forklift, pallet, bay_index));
     forklift.machine.go_to("GOING_TO_PICKUP", now);
   }
@@ -124,7 +151,11 @@ export class DockFleet {
       // Por el carril hasta la altura del pallet; ahí se gira hacia los rieles y se mete la horquilla
       { do: "drive", points: [{ x: A_LANE_X, z: pallet_z }] },
       { do: "turn", yaw: Math.PI, seconds: TURN_SECONDS },
-      { do: "drive", points: [{ x: pallet_x + FORKLIFT_LENGTH_HALF + 0.3, z: pallet_z }], speed: 1.5 },
+      {
+        do: "drive",
+        points: [{ x: pallet_x + FORKLIFT_LENGTH_HALF + 0.3, z: pallet_z }],
+        speed: 1.5,
+      },
       { do: "lift", to: 0.2, seconds: LIFT_SECONDS },
       {
         do: "call",
@@ -138,7 +169,11 @@ export class DockFleet {
       { do: "drive", points: [{ x: A_LANE_X, z: pallet_z }], reverse: true },
       // Por el carril hasta el andén y hacia adentro de la bodega
       { do: "drive", points: [{ x: A_LANE_X, z: bay.z }] },
-      { do: "drive", points: [{ x: bay.x - CARRY_FORWARD, z: bay.z }], speed: 1.5 },
+      {
+        do: "drive",
+        points: [{ x: bay.x - CARRY_FORWARD, z: bay.z }],
+        speed: 1.5,
+      },
       {
         do: "call",
         fn: (time) => {
@@ -180,11 +215,19 @@ export class DockFleet {
     this.assign_tasks(now);
     this.forklifts.forEach((forklift) => {
       forklift.update(dt, now);
-      if (forklift.moved_this_step) forklift.wheel_angle += (Math.hypot(forklift.x - forklift.prev_x, forklift.z - forklift.prev_z) / 0.3) * (forklift.is_reversing ? -1 : 1);
+      if (forklift.moved_this_step) {
+        forklift.wheel_angle += (Math.hypot(
+          forklift.x - forklift.prev_x,
+          forklift.z - forklift.prev_z,
+        ) / 0.3) * (forklift.is_reversing ? -1 : 1);
+      }
     });
     this.forklifts.forEach((forklift) => this.settle(forklift, now));
     this.forklifts = this.forklifts.filter((forklift) => {
-      if (forklift.retiring && forklift.machine.state === "IDLE" && this.in_garage(forklift) && !forklift.is_busy) {
+      if (
+        forklift.retiring && forklift.machine.state === "IDLE" &&
+        this.in_garage(forklift) && !forklift.is_busy
+      ) {
         this.free_park_slot(forklift);
         return false;
       }
@@ -201,7 +244,9 @@ export class DockFleet {
       this.send_to_park(forklift);
       return;
     }
-    if (state === "IDLE" && !this.in_garage(forklift) && !forklift.task) this.send_to_park(forklift);
+    if (state === "IDLE" && !this.in_garage(forklift) && !forklift.task) {
+      this.send_to_park(forklift);
+    }
   }
 
   send_to_workshop(forklift) {

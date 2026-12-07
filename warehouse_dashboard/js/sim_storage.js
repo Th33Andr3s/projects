@@ -10,22 +10,27 @@
 import { FLOOR_COUNT, TOTE_CAPACITY } from "./config.js";
 import { SKUS } from "./catalog.js";
 import { ActiveShelf, Elevator, Forklift, Tote } from "./entities.js";
-import { build_segments, segment_capacity, slot_position, visible_slots } from "./active_layout.js";
+import {
+  build_segments,
+  segment_capacity,
+  slot_position,
+  visible_slots,
+} from "./active_layout.js";
 import {
   BELT_HEIGHT,
   CROSS_LANE_Z,
   ELEVATOR,
   ELEVATOR_DOOR,
+  floor_y,
   FRONT_LANE_Z,
   GARAGE_LANE_Z,
   PALLET_SPOTS,
   PARK_SPOTS_REPLEN,
   PARK_SPOTS_STOCK,
   REPLEN_LANE_X,
+  reserve_positions,
   TRUNK_X,
   UNLOAD_POINT,
-  floor_y,
-  reserve_positions,
 } from "./layout.js";
 
 const ELEVATOR_SPEED = 4;
@@ -64,12 +69,19 @@ export class StorageSystem {
       segment.reserved = 0;
       segment.inbound = 0;
       const position = slot_position(segment, 0);
-      segment.shelf = new ActiveShelf(segment, { x: position.x, y: position.y, z: position.z });
+      segment.shelf = new ActiveShelf(segment, {
+        x: position.x,
+        y: position.y,
+        z: position.z,
+      });
       return segment;
     });
     this.segments_by_sku = Array.from({ length: SKUS.length }, () => []);
     // Un tramo por piso y producto, en una tabla (se consulta muchísimas veces por paso)
-    this.segment_grid = Array.from({ length: FLOOR_COUNT }, () => Array(SKUS.length).fill(null));
+    this.segment_grid = Array.from(
+      { length: FLOOR_COUNT },
+      () => Array(SKUS.length).fill(null),
+    );
     this.segments.forEach((segment) => {
       this.segments_by_sku[segment.sku_id].push(segment);
       this.segment_grid[segment.floor][segment.sku_id] = segment;
@@ -82,8 +94,22 @@ export class StorageSystem {
 
     // Las dos flotas: cada una con su cantidad (un parámetro), su fila de puestos en el taller y la tarea que le toca
     this.groups = {
-      stock: { fleet: "stock", forklifts: [], spots: PARK_SPOTS_STOCK, park_slots: PARK_SPOTS_STOCK.map(() => null), count_key: "forklift_count", max_in_flight: Infinity },
-      replen: { fleet: "replen", forklifts: [], spots: PARK_SPOTS_REPLEN, park_slots: PARK_SPOTS_REPLEN.map(() => null), count_key: "replen_forklift_count", max_in_flight: MAX_REPLEN_IN_FLIGHT },
+      stock: {
+        fleet: "stock",
+        forklifts: [],
+        spots: PARK_SPOTS_STOCK,
+        park_slots: PARK_SPOTS_STOCK.map(() => null),
+        count_key: "forklift_count",
+        max_in_flight: Infinity,
+      },
+      replen: {
+        fleet: "replen",
+        forklifts: [],
+        spots: PARK_SPOTS_REPLEN,
+        park_slots: PARK_SPOTS_REPLEN.map(() => null),
+        count_key: "replen_forklift_count",
+        max_in_flight: MAX_REPLEN_IN_FLIGHT,
+      },
     };
     this.aisle_locks = new Map();
     this.unpack_jobs = [];
@@ -115,16 +141,25 @@ export class StorageSystem {
 
   // Lo que cabe de un producto en todo el activo
   sku_capacity(sku_id) {
-    return this.segments_by_sku[sku_id].reduce((sum, segment) => sum + this.capacity_of(segment), 0);
+    return this.segments_by_sku[sku_id].reduce(
+      (sum, segment) => sum + this.capacity_of(segment),
+      0,
+    );
   }
 
   active_count(sku_id) {
-    return this.segments_by_sku[sku_id].reduce((sum, segment) => sum + segment.boxes.length, 0);
+    return this.segments_by_sku[sku_id].reduce(
+      (sum, segment) => sum + segment.boxes.length,
+      0,
+    );
   }
 
   // Cajas del producto que se pueden asignar a un pedido: las que hay en el activo sin las ya apartadas
   available(sku_id) {
-    return this.segments_by_sku[sku_id].reduce((sum, segment) => sum + segment.boxes.length - segment.reserved, 0);
+    return this.segments_by_sku[sku_id].reduce(
+      (sum, segment) => sum + segment.boxes.length - segment.reserved,
+      0,
+    );
   }
 
   available_on_floor(sku_id, floor) {
@@ -134,15 +169,28 @@ export class StorageSystem {
 
   // Cuántas cajas más de este producto caben en el activo, contando las que vienen en camino
   active_room(sku_id) {
-    return Math.max(0, this.sku_capacity(sku_id) - this.active_count(sku_id) - this.inbound[sku_id]);
+    return Math.max(
+      0,
+      this.sku_capacity(sku_id) - this.active_count(sku_id) -
+        this.inbound[sku_id],
+    );
   }
 
   floor_count(floor) {
-    return this.segments.reduce((sum, segment) => (segment.floor === floor ? sum + segment.boxes.length : sum), 0);
+    return this.segments.reduce(
+      (
+        sum,
+        segment,
+      ) => (segment.floor === floor ? sum + segment.boxes.length : sum),
+      0,
+    );
   }
 
   active_total() {
-    return this.segments.reduce((sum, segment) => sum + segment.boxes.length, 0);
+    return this.segments.reduce(
+      (sum, segment) => sum + segment.boxes.length,
+      0,
+    );
   }
 
   // Lo que queda libre en un tramo para las cubetas que van llegando
@@ -151,7 +199,8 @@ export class StorageSystem {
   }
 
   segment_limit(segment) {
-    return Math.ceil(this.capacity_of(segment) * OVERFLOW_FACTOR) + OVERFLOW_EXTRA;
+    return Math.ceil(this.capacity_of(segment) * OVERFLOW_FACTOR) +
+      OVERFLOW_EXTRA;
   }
 
   // El tramo del producto con más lugar libre (el piso al que le conviene la siguiente cubeta)
@@ -170,7 +219,9 @@ export class StorageSystem {
 
   // Una caja entra al activo, en el tramo dado. Devuelve false si el tramo ya llegó a su tope.
   add_to_segment(box, segment, now, teleport = true) {
-    if (!segment || segment.boxes.length >= this.segment_limit(segment)) return false;
+    if (!segment || segment.boxes.length >= this.segment_limit(segment)) {
+      return false;
+    }
     segment.boxes.push(box);
     box.segment = segment;
     box.container = null;
@@ -187,16 +238,28 @@ export class StorageSystem {
 
   // Una caja que vuelve al activo (un pedido cancelado): al piso del que salió si le queda lugar, y si no, al que más tenga
   add_to_active(box, now, preferred_floor = null, teleport = true) {
-    const preferred = preferred_floor === null ? null : this.segment_of(preferred_floor, box.sku_id);
-    if (preferred && this.add_to_segment(box, preferred, now, teleport)) return true;
-    const candidates = [...this.segments_by_sku[box.sku_id]].sort((first, second) => this.segment_room(second) - this.segment_room(first));
-    return candidates.some((segment) => this.add_to_segment(box, segment, now, teleport));
+    const preferred = preferred_floor === null
+      ? null
+      : this.segment_of(preferred_floor, box.sku_id);
+    if (preferred && this.add_to_segment(box, preferred, now, teleport)) {
+      return true;
+    }
+    const candidates = [...this.segments_by_sku[box.sku_id]].sort((
+      first,
+      second,
+    ) => this.segment_room(second) - this.segment_room(first));
+    return candidates.some((segment) =>
+      this.add_to_segment(box, segment, now, teleport)
+    );
   }
 
   // Dónde se ve la última casilla llena de un tramo: de ahí se recoge la caja que sigue
   top_position(segment, box) {
     const capacity = this.capacity_of(segment);
-    const slot = Math.max(0, visible_slots(segment, segment.boxes.length, capacity) - 1);
+    const slot = Math.max(
+      0,
+      visible_slots(segment, segment.boxes.length, capacity) - 1,
+    );
     const position = slot_position(segment, slot);
     return { ...position, y: position.y + box.size[1] / 2 };
   }
@@ -246,7 +309,10 @@ export class StorageSystem {
   // Cuántos pallets caben: la capacidad (en cajas) entre el tamaño del pallet, sin pasar de las ubicaciones que tienen los racks
   reserve_pallet_capacity() {
     const { config } = this.sim;
-    return Math.min(this.positions.length, Math.floor(config.get("reserve_capacity") / config.get("pallet_size")));
+    return Math.min(
+      this.positions.length,
+      Math.floor(config.get("reserve_capacity") / config.get("pallet_size")),
+    );
   }
 
   find_free_reserve_index() {
@@ -279,23 +345,32 @@ export class StorageSystem {
   release_reserve_pallet(pallet) {
     this.reserve_slots[pallet.reserve_index] = null;
     this.free_hint = Math.min(this.free_hint, pallet.reserve_index);
-    this.reserve_pallets = this.reserve_pallets.filter((candidate) => candidate !== pallet);
-    this.reserve_by_sku[pallet.sku_id] = this.reserve_by_sku[pallet.sku_id].filter((candidate) => candidate !== pallet);
+    this.reserve_pallets = this.reserve_pallets.filter((candidate) =>
+      candidate !== pallet
+    );
+    this.reserve_by_sku[pallet.sku_id] = this.reserve_by_sku[pallet.sku_id]
+      .filter((candidate) => candidate !== pallet);
     pallet.reserve_index = -1;
   }
 
   oldest_reserve_pallet(sku_id) {
-    return this.reserve_by_sku[sku_id].find((pallet) => !pallet.claimed) || null;
+    return this.reserve_by_sku[sku_id].find((pallet) => !pallet.claimed) ||
+      null;
   }
 
   reserve_boxes(sku_id) {
-    return this.reserve_by_sku[sku_id].reduce((total, pallet) => total + pallet.boxes.length, 0);
+    return this.reserve_by_sku[sku_id].reduce(
+      (total, pallet) => total + pallet.boxes.length,
+      0,
+    );
   }
 
   // ---------- Cubetas hacia el elevador ----------
   // Una cubeta queda en la puerta del elevador (nace ahí al desarmar un pallet de reabasto)
   place_at_door(tote, now) {
-    if (this.door_tote) throw new Error("La puerta del elevador ya tiene una cubeta");
+    if (this.door_tote) {
+      throw new Error("La puerta del elevador ya tiene una cubeta");
+    }
     this.door_tote = tote;
     tote.machine.go_to("AT_DOOR", now);
     tote.teleport(ELEVATOR_DOOR.x, 0.2, ELEVATOR_DOOR.z, 0);
@@ -347,7 +422,9 @@ export class StorageSystem {
       }
       if (tote.boxes.length === 0 && this.elevator_box_timer <= 0) {
         tote.machine.go_to("EMPTY", now);
-        this.sim.totes = this.sim.totes.filter((candidate) => candidate !== tote);
+        this.sim.totes = this.sim.totes.filter((candidate) =>
+          candidate !== tote
+        );
         elevator.tote = null;
         elevator.machine.go_to("DESCENDING", now);
       }
@@ -355,7 +432,9 @@ export class StorageSystem {
       elevator.y = Math.max(BELT_HEIGHT, elevator.y - ELEVATOR_SPEED * dt);
       if (elevator.y <= BELT_HEIGHT) elevator.machine.go_to("IDLE", now);
     }
-    if (elevator.tote) elevator.tote.set_position(elevator.x, elevator.y + 0.2, elevator.z, 0);
+    if (elevator.tote) {
+      elevator.tote.set_position(elevator.x, elevator.y + 0.2, elevator.z, 0);
+    }
   }
 
   // ---------- Desarmar un pallet de reabasto en cubetas ----------
@@ -386,8 +465,12 @@ export class StorageSystem {
       job.next_at = now + UNPACK_INTERVAL_SECONDS;
       if (pallet.boxes.length === 0) {
         pallet.machine.go_to("UNPACKED", now);
-        this.sim.pallets = this.sim.pallets.filter((candidate) => candidate !== pallet);
-        this.unpack_jobs = this.unpack_jobs.filter((candidate) => candidate !== job);
+        this.sim.pallets = this.sim.pallets.filter((candidate) =>
+          candidate !== pallet
+        );
+        this.unpack_jobs = this.unpack_jobs.filter((candidate) =>
+          candidate !== job
+        );
         this.replen_pending[pallet.sku_id] = false;
       }
     }
@@ -397,7 +480,9 @@ export class StorageSystem {
   sync_forklift_count(now, group) {
     const wanted = this.sim.config.get(group.count_key);
     const active = group.forklifts.filter((forklift) => !forklift.retiring);
-    for (let index = active.length; index < wanted; index += 1) this.add_forklift(now, group);
+    for (let index = active.length; index < wanted; index += 1) {
+      this.add_forklift(now, group);
+    }
     // Si sobran, las que están libres se retiran en cuanto estén en el taller
     let surplus = active.length - wanted;
     for (let index = active.length - 1; index >= 0 && surplus > 0; index -= 1) {
@@ -407,7 +492,11 @@ export class StorageSystem {
   }
 
   add_forklift(now, group) {
-    const forklift = new Forklift(this.sim.next_id("forklift"), now, group.fleet);
+    const forklift = new Forklift(
+      this.sim.next_id("forklift"),
+      now,
+      group.fleet,
+    );
     const slot = group.park_slots.findIndex((occupant) => occupant === null);
     forklift.park_index = slot;
     if (slot >= 0) group.park_slots[slot] = forklift;
@@ -419,9 +508,16 @@ export class StorageSystem {
 
   on_forklift_idle(forklift) {
     if (forklift.machine.state !== "IDLE") {
-      if (forklift.machine.state === "CARRYING") forklift.machine.go_to("UNLOADING", this.sim.now);
-      if (forklift.machine.state === "UNLOADING") forklift.machine.go_to("RETURNING", this.sim.now);
-      if (forklift.machine.state === "RETURNING" || forklift.machine.state === "GOING_TO_PICKUP") forklift.machine.go_to("IDLE", this.sim.now);
+      if (forklift.machine.state === "CARRYING") {
+        forklift.machine.go_to("UNLOADING", this.sim.now);
+      }
+      if (forklift.machine.state === "UNLOADING") {
+        forklift.machine.go_to("RETURNING", this.sim.now);
+      }
+      if (
+        forklift.machine.state === "RETURNING" ||
+        forklift.machine.state === "GOING_TO_PICKUP"
+      ) forklift.machine.go_to("IDLE", this.sim.now);
     }
     forklift.task = null;
   }
@@ -441,12 +537,17 @@ export class StorageSystem {
   }
 
   unlock_aisle(aisle_z, forklift) {
-    if (this.aisle_locks.get(aisle_z) === forklift) this.aisle_locks.delete(aisle_z);
+    if (this.aisle_locks.get(aisle_z) === forklift) {
+      this.aisle_locks.delete(aisle_z);
+    }
   }
 
   // Las tareas de las montacargas de stock a reserva: guardar los pallets que ya están listos en la franja de armado
   store_tasks() {
-    return this.sim.receiving.ready_pallets().map((pallet) => ({ type: "store", pallet }));
+    return this.sim.receiving.ready_pallets().map((pallet) => ({
+      type: "store",
+      pallet,
+    }));
   }
 
   // Las tareas de las montacargas de reserva a activo: traer un pallet de un producto cuyo activo se quedó corto. Un producto entra
@@ -466,11 +567,17 @@ export class StorageSystem {
       const stock = this.active_count(sku) + this.inbound[sku];
       if (stock <= threshold * capacity) this.replen_mode[sku] = true;
       else if (stock >= target * capacity) this.replen_mode[sku] = false;
-      const waiting = sim.orders.waiting_lines(sku) > 0 && this.available(sku) <= 0;
+      const waiting = sim.orders.waiting_lines(sku) > 0 &&
+        this.available(sku) <= 0;
       if (!waiting && !this.replen_mode[sku]) continue;
       const pallet = this.oldest_reserve_pallet(sku);
       if (!pallet || stock + pallet.boxes.length > capacity) continue;
-      (waiting ? urgent : normal).push({ type: "replen", sku, pallet, waiting });
+      (waiting ? urgent : normal).push({
+        type: "replen",
+        sku,
+        pallet,
+        waiting,
+      });
     }
     return [...urgent, ...normal];
   }
@@ -482,13 +589,20 @@ export class StorageSystem {
 
   assign_group_tasks(now, group, collect) {
     // Una montacarga que va de vuelta al taller puede tomar una tarea nueva en el camino
-    const idle = group.forklifts.filter((forklift) => forklift.machine.state === "IDLE" && (!forklift.is_busy || forklift.parking) && !forklift.retiring && !forklift.wants_maintenance);
-    let room = group.max_in_flight - group.forklifts.filter((forklift) => forklift.task).length;
+    const idle = group.forklifts.filter((forklift) =>
+      forklift.machine.state === "IDLE" &&
+      (!forklift.is_busy || forklift.parking) && !forklift.retiring &&
+      !forklift.wants_maintenance
+    );
+    let room = group.max_in_flight -
+      group.forklifts.filter((forklift) => forklift.task).length;
     if (idle.length === 0 || room <= 0) return;
     const tasks = collect();
     for (const forklift of idle) {
       if (room <= 0) break;
-      const task = tasks.find((candidate) => !candidate.taken && this.can_start(candidate));
+      const task = tasks.find((candidate) =>
+        !candidate.taken && this.can_start(candidate)
+      );
       if (!task) break;
       room -= 1;
       task.taken = true;
@@ -513,14 +627,18 @@ export class StorageSystem {
       task.pallet.claimed = true;
       task.index = this.find_free_reserve_index();
       this.reserve_claims[task.index] = true;
-      task.description = `Guardar pallet ${task.pallet.id} (${sim.sku_label(task.pallet.sku_id)}) en la reserva`;
+      task.description = `Guardar pallet ${task.pallet.id} (${
+        sim.sku_label(task.pallet.sku_id)
+      }) en la reserva`;
       forklift.task = task;
       forklift.start_script(this.store_script(forklift, task));
     } else {
       task.pallet.claimed = true;
       this.replen_pending[task.sku] = true;
       this.inbound[task.sku] += task.pallet.boxes.length;
-      task.description = `Reabastecer ${sim.sku_label(task.sku)} con el pallet ${task.pallet.id}`;
+      task.description = `Reabastecer ${
+        sim.sku_label(task.sku)
+      } con el pallet ${task.pallet.id}`;
       forklift.task = task;
       forklift.start_script(this.replen_script(forklift, task));
     }
@@ -534,37 +652,57 @@ export class StorageSystem {
     const steps = [];
     let x = forklift.x;
     let z = forklift.z;
-    const near = (value, goal, tolerance) => Math.abs(value - goal) <= tolerance;
+    const near = (value, goal, tolerance) =>
+      Math.abs(value - goal) <= tolerance;
     if (z >= GARAGE_LANE_Z + 1) {
       // En su puesto del taller: sale al carril del taller
       steps.push({ do: "drive", points: [{ x, z: GARAGE_LANE_Z }] });
       z = GARAGE_LANE_Z;
     }
     if (near(z, GARAGE_LANE_Z, 0.8) && !near(x, TRUNK_X, 1)) {
-      steps.push({ do: "drive", points: [{ x: TRUNK_X - 0.3, z: GARAGE_LANE_Z }] });
+      steps.push({
+        do: "drive",
+        points: [{ x: TRUNK_X - 0.3, z: GARAGE_LANE_Z }],
+      });
       x = TRUNK_X - 0.3;
       z = GARAGE_LANE_Z;
-    } else if (z > FRONT_LANE_Z + 0.8 && z < GARAGE_LANE_Z - 0.8 && !near(x, TRUNK_X, 1)) {
+    } else if (
+      z > FRONT_LANE_Z + 0.8 && z < GARAGE_LANE_Z - 0.8 && !near(x, TRUNK_X, 1)
+    ) {
       // Frente a un puesto de la franja de armado: vuelve al carril del frente
       steps.push({ do: "drive", points: [{ x, z: FRONT_LANE_Z }] });
       z = FRONT_LANE_Z;
     }
     if (near(z, FRONT_LANE_Z, 0.8) && !near(x, TRUNK_X, 1)) {
-      steps.push({ do: "drive", points: [{ x: TRUNK_X - 0.3, z: FRONT_LANE_Z }] });
+      steps.push({
+        do: "drive",
+        points: [{ x: TRUNK_X - 0.3, z: FRONT_LANE_Z }],
+      });
       x = TRUNK_X - 0.3;
       z = FRONT_LANE_Z;
-    } else if (x > TRUNK_X + 3 && z < FRONT_LANE_Z - 0.8 && near(x, REPLEN_LANE_X, 1)) {
+    } else if (
+      x > TRUNK_X + 3 && z < FRONT_LANE_Z - 0.8 && near(x, REPLEN_LANE_X, 1)
+    ) {
       // En el pasillo del elevador: baja al carril del frente y va al troncal
-      steps.push({ do: "drive", points: [{ x, z: FRONT_LANE_Z }, { x: TRUNK_X - 0.3, z: FRONT_LANE_Z }] });
+      steps.push({
+        do: "drive",
+        points: [{ x, z: FRONT_LANE_Z }, { x: TRUNK_X - 0.3, z: FRONT_LANE_Z }],
+      });
       x = TRUNK_X - 0.3;
       z = FRONT_LANE_Z;
     } else if (!near(x, TRUNK_X, 1)) {
       // En el carril cruzado o en un pasillo de rack: sale hacia el troncal a la misma altura
-      steps.push({ do: "drive", points: [{ x: target_z >= z ? TRUNK_X + 0.3 : TRUNK_X - 0.3, z }] });
+      steps.push({
+        do: "drive",
+        points: [{ x: target_z >= z ? TRUNK_X + 0.3 : TRUNK_X - 0.3, z }],
+      });
       x = TRUNK_X;
     }
     const lane = target_z >= z ? TRUNK_X + 0.3 : TRUNK_X - 0.3;
-    steps.push({ do: "drive", points: [{ x: lane, z }, { x: lane, z: target_z }] });
+    steps.push({
+      do: "drive",
+      points: [{ x: lane, z }, { x: lane, z: target_z }],
+    });
     return steps;
   }
 
@@ -575,7 +713,10 @@ export class StorageSystem {
 
   free_park_slot(forklift) {
     const group = this.group_of(forklift);
-    if (forklift.park_index >= 0 && group.park_slots[forklift.park_index] === forklift) group.park_slots[forklift.park_index] = null;
+    if (
+      forklift.park_index >= 0 &&
+      group.park_slots[forklift.park_index] === forklift
+    ) group.park_slots[forklift.park_index] = null;
     forklift.park_index = -1;
   }
 
@@ -591,13 +732,30 @@ export class StorageSystem {
       { do: "call", fn: () => this.lock_aisle(aisle_z, forklift) },
       { do: "drive", points: [{ x: position.x, z: aisle_z }] },
       { do: "turn", yaw: rack_yaw, seconds: TURN_SECONDS },
-      { do: "lift", to: level_height - (pallet_action.takes ? 0.15 : 0), seconds: LIFT_SECONDS },
-      { do: "drive", points: [{ x: position.x, z: aisle_z + direction * INSERT_DISTANCE }], speed: 0.8 },
+      {
+        do: "lift",
+        to: level_height - (pallet_action.takes ? 0.15 : 0),
+        seconds: LIFT_SECONDS,
+      },
+      {
+        do: "drive",
+        points: [{ x: position.x, z: aisle_z + direction * INSERT_DISTANCE }],
+        speed: 0.8,
+      },
       ...pallet_action.steps,
-      { do: "drive", points: [{ x: position.x, z: aisle_z }], reverse: true, speed: 0.8 },
+      {
+        do: "drive",
+        points: [{ x: position.x, z: aisle_z }],
+        reverse: true,
+        speed: 0.8,
+      },
       { do: "lift", to: 0.15, seconds: LIFT_SECONDS },
       { do: "turn", yaw: 0, seconds: TURN_SECONDS },
-      { do: "drive", points: [{ x: TRUNK_X + 0.3, z: aisle_z }], reverse: true },
+      {
+        do: "drive",
+        points: [{ x: TRUNK_X + 0.3, z: aisle_z }],
+        reverse: true,
+      },
       { do: "call", fn: () => this.unlock_aisle(aisle_z, forklift) },
     ];
   }
@@ -607,7 +765,11 @@ export class StorageSystem {
   armado_pickup_steps(_forklift, spot, pickup_action) {
     return [
       { do: "drive", points: [{ x: spot.x, z: FRONT_LANE_Z }] },
-      { do: "drive", points: [{ x: spot.x, z: spot.z - PICKUP_DISTANCE }], speed: 1.5 },
+      {
+        do: "drive",
+        points: [{ x: spot.x, z: spot.z - PICKUP_DISTANCE }],
+        speed: 1.5,
+      },
       { do: "lift", to: 0.2, seconds: 1.0 },
       { do: "call", fn: pickup_action },
       { do: "drive", points: [{ x: spot.x, z: FRONT_LANE_Z }], reverse: true },
@@ -671,9 +833,16 @@ export class StorageSystem {
       // Del troncal al carril cruzado y por el pasillo de reabasto hasta la mesa de desarme junto al elevador
       { do: "drive", points: [{ x: TRUNK_X + 0.3, z: CROSS_LANE_Z }] },
       { do: "drive", points: [{ x: REPLEN_LANE_X, z: CROSS_LANE_Z }] },
-      { do: "until", test: () => this.unpack_jobs.length === 0 && !this.replen_lane_busy },
+      {
+        do: "until",
+        test: () => this.unpack_jobs.length === 0 && !this.replen_lane_busy,
+      },
       { do: "call", fn: () => (this.replen_lane_busy = true) },
-      { do: "drive", points: [{ x: REPLEN_LANE_X, z: UNLOAD_POINT.z + PICKUP_DISTANCE }], speed: 1.0 },
+      {
+        do: "drive",
+        points: [{ x: REPLEN_LANE_X, z: UNLOAD_POINT.z + PICKUP_DISTANCE }],
+        speed: 1.0,
+      },
       {
         do: "call",
         fn: (time) => {
@@ -685,7 +854,12 @@ export class StorageSystem {
         },
       },
       { do: "lift", to: 0, seconds: 0.8 },
-      { do: "drive", points: [{ x: REPLEN_LANE_X, z: CROSS_LANE_Z }], reverse: true, speed: 1.0 },
+      {
+        do: "drive",
+        points: [{ x: REPLEN_LANE_X, z: CROSS_LANE_Z }],
+        reverse: true,
+        speed: 1.0,
+      },
       { do: "call", fn: () => (this.replen_lane_busy = false) },
       { do: "drive", points: [{ x: TRUNK_X + 0.3, z: CROSS_LANE_Z }] },
       { do: "call", fn: (time) => forklift.machine.go_to("RETURNING", time) },
@@ -712,17 +886,29 @@ export class StorageSystem {
 
   // ---------- Un paso ----------
   step(now, dt) {
-    Object.values(this.groups).forEach((group) => this.sync_forklift_count(now, group));
+    Object.values(this.groups).forEach((group) =>
+      this.sync_forklift_count(now, group)
+    );
     this.assign_tasks(now);
     Object.values(this.groups).forEach((group) => {
       group.forklifts.forEach((forklift) => {
         forklift.update(dt, now);
         // Rueda con lo que avanza
-        if (forklift.moved_this_step) forklift.wheel_angle += (Math.hypot(forklift.x - forklift.prev_x, forklift.z - forklift.prev_z) / 0.3) * (forklift.is_reversing ? -1 : 1);
+        if (forklift.moved_this_step) {
+          forklift.wheel_angle += (Math.hypot(
+            forklift.x - forklift.prev_x,
+            forklift.z - forklift.prev_z,
+          ) / 0.3) * (forklift.is_reversing ? -1 : 1);
+        }
       });
-      group.forklifts.forEach((forklift) => this.settle_forklift(forklift, now));
+      group.forklifts.forEach((forklift) =>
+        this.settle_forklift(forklift, now)
+      );
       group.forklifts = group.forklifts.filter((forklift) => {
-        if (forklift.retiring && forklift.machine.state === "IDLE" && this.in_garage(forklift) && !forklift.is_busy) {
+        if (
+          forklift.retiring && forklift.machine.state === "IDLE" &&
+          this.in_garage(forklift) && !forklift.is_busy
+        ) {
           this.free_park_slot(forklift);
           return false;
         }
@@ -743,6 +929,8 @@ export class StorageSystem {
       this.send_to_park(forklift);
       return;
     }
-    if (state === "IDLE" && !this.in_garage(forklift) && !forklift.task) this.send_to_park(forklift);
+    if (state === "IDLE" && !this.in_garage(forklift) && !forklift.task) {
+      this.send_to_park(forklift);
+    }
   }
 }

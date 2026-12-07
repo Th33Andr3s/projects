@@ -17,7 +17,9 @@ const KEY_PAN_SCREENS_PER_SECOND = 0.6;
 const KEY_ZOOM_FACTOR = 1.25;
 
 function ease_in_out(progress) {
-  return progress < 0.5 ? 2 * progress * progress : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+  return progress < 0.5
+    ? 2 * progress * progress
+    : 1 - Math.pow(-2 * progress + 2, 2) / 2;
 }
 
 export class CameraRig {
@@ -34,7 +36,10 @@ export class CameraRig {
   }
 
   reset() {
-    this.target = { x: (this.site.x0 + this.site.x1) / 2, z: (this.site.z0 + this.site.z1) / 2 };
+    this.target = {
+      x: (this.site.x0 + this.site.x1) / 2,
+      z: (this.site.z0 + this.site.z1) / 2,
+    };
     this.zoom = 1;
     this.yaw = INITIAL_YAW;
     this.yaw_from = INITIAL_YAW;
@@ -50,7 +55,8 @@ export class CameraRig {
     const width = this.site.x1 - this.site.x0;
     const depth = this.site.z1 - this.site.z0;
     const screen_width = (width + depth) * Math.SQRT1_2;
-    const screen_height = (width + depth) * Math.SQRT1_2 * SIN_ELEVATION + this.height * COS_ELEVATION;
+    const screen_height = (width + depth) * Math.SQRT1_2 * SIN_ELEVATION +
+      this.height * COS_ELEVATION;
     const margin = 1.06;
     return Math.max(screen_height, screen_width / aspect) * margin;
   }
@@ -81,8 +87,12 @@ export class CameraRig {
   // Avanza la transición del giro. Devuelve true si la vista cambió.
   update(dt) {
     if (this.rotate_progress >= 1) return false;
-    this.rotate_progress = Math.min(1, this.rotate_progress + dt / ROTATE_SECONDS);
-    this.yaw = this.yaw_from + (this.yaw_to - this.yaw_from) * ease_in_out(this.rotate_progress);
+    this.rotate_progress = Math.min(
+      1,
+      this.rotate_progress + dt / ROTATE_SECONDS,
+    );
+    this.yaw = this.yaw_from +
+      (this.yaw_to - this.yaw_from) * ease_in_out(this.rotate_progress);
     return true;
   }
 
@@ -94,7 +104,10 @@ export class CameraRig {
   ground_basis() {
     const forward_x = -Math.sin(this.yaw);
     const forward_z = -Math.cos(this.yaw);
-    return { right: { x: -forward_z, z: forward_x }, up: { x: forward_x, z: forward_z } };
+    return {
+      right: { x: -forward_z, z: forward_x },
+      up: { x: forward_x, z: forward_z },
+    };
   }
 
   // La posición de la cámara a `distance` metros del centro
@@ -109,7 +122,8 @@ export class CameraRig {
   // Arrastre de `dx`, `dy` píxeles: el mundo sigue al dedo, así que el centro se mueve al revés
   pan_pixels(dx, dy, viewport_height, aspect) {
     if (viewport_height <= 0) return;
-    const meters_per_pixel = (this.half_extents(aspect).half_height * 2) / viewport_height;
+    const meters_per_pixel = (this.half_extents(aspect).half_height * 2) /
+      viewport_height;
     const basis = this.ground_basis();
     // Un metro del suelo a lo largo de "arriba" solo ocupa sin(elevación) metros de pantalla; por eso se divide
     const vertical = (dy * meters_per_pixel) / SIN_ELEVATION;
@@ -123,8 +137,11 @@ export class CameraRig {
   pan_keys(x, y, dt, aspect) {
     const half = this.half_extents(aspect);
     const basis = this.ground_basis();
-    const horizontal = x * KEY_PAN_SCREENS_PER_SECOND * half.half_width * 2 * dt;
-    const vertical = (y * KEY_PAN_SCREENS_PER_SECOND * half.half_height * 2 * dt) / SIN_ELEVATION;
+    const horizontal = x * KEY_PAN_SCREENS_PER_SECOND * half.half_width * 2 *
+      dt;
+    const vertical =
+      (y * KEY_PAN_SCREENS_PER_SECOND * half.half_height * 2 * dt) /
+      SIN_ELEVATION;
     this.target.x += basis.right.x * horizontal + basis.up.x * vertical;
     this.target.z += basis.right.z * horizontal + basis.up.z * vertical;
     this.clamp_target();
@@ -136,7 +153,10 @@ export class CameraRig {
     const basis = this.ground_basis();
     const horizontal = ndc_x * half.half_width;
     const vertical = (ndc_y * half.half_height) / SIN_ELEVATION;
-    return { x: basis.right.x * horizontal + basis.up.x * vertical, z: basis.right.z * horizontal + basis.up.z * vertical };
+    return {
+      x: basis.right.x * horizontal + basis.up.x * vertical,
+      z: basis.right.z * horizontal + basis.up.z * vertical,
+    };
   }
 
   // Cambia el zoom multiplicándolo por `factor`. Con un punto (ndc_x, ndc_y) el zoom se hace hacia ese punto: lo que está bajo
@@ -165,7 +185,13 @@ export class CameraRig {
 
   // El centro nunca se sale del terreno
   clamp_target() {
-    this.target.x = Math.min(this.site.x1, Math.max(this.site.x0, this.target.x));
-    this.target.z = Math.min(this.site.z1, Math.max(this.site.z0, this.target.z));
+    this.target.x = Math.min(
+      this.site.x1,
+      Math.max(this.site.x0, this.target.x),
+    );
+    this.target.z = Math.min(
+      this.site.z1,
+      Math.max(this.site.z0, this.target.z),
+    );
   }
 }

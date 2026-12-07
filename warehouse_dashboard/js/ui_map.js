@@ -7,10 +7,27 @@
 // Las líneas son esquemáticas (pasan por ciudades intermedias, no son las carreteras reales); los kilómetros y los tiempos sí son los
 // de carretera. Todo se lee de la simulación.
 
-import { REGIONS, SKUS, CD_CITY } from "./catalog.js";
+import { CD_CITY, REGIONS, SKUS } from "./catalog.js";
 import { format_number } from "./format.js";
-import { MAP_HEIGHT, MAP_WIDTH, city_point, mapped_cities, outline_points, position_at, route_of, track_interval, trip_track } from "./colombia_map.js";
-import { download_csv, make, make_download_menu, make_filter_bar, make_table_header, matches_search } from "./table_tools.js";
+import {
+  city_point,
+  MAP_HEIGHT,
+  MAP_WIDTH,
+  mapped_cities,
+  outline_points,
+  position_at,
+  route_of,
+  track_interval,
+  trip_track,
+} from "./colombia_map.js";
+import {
+  download_csv,
+  make,
+  make_download_menu,
+  make_filter_bar,
+  make_table_header,
+  matches_search,
+} from "./table_tools.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 // Cuántos camiones se listan como máximo
@@ -30,7 +47,9 @@ const LABEL_SIZE = 11;
 
 function svg(tag, attributes = {}) {
   const element = document.createElementNS(SVG_NS, tag);
-  Object.entries(attributes).forEach(([name, value]) => element.setAttribute(name, String(value)));
+  Object.entries(attributes).forEach(([name, value]) =>
+    element.setAttribute(name, String(value))
+  );
   return element;
 }
 
@@ -38,7 +57,9 @@ function svg(tag, attributes = {}) {
 function format_travel(seconds) {
   const minutes = Math.max(0, Math.round(seconds / 60));
   if (minutes < 60) return `${minutes} min`;
-  return `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")} min`;
+  return `${Math.floor(minutes / 60)} h ${
+    String(minutes % 60).padStart(2, "0")
+  } min`;
 }
 
 function make_icon_button(label, icon_name) {
@@ -53,14 +74,19 @@ function make_icon_button(label, icon_name) {
 
 export function build_map_panel(body) {
   const region_color = (destination) => REGIONS[destination.region_index].color;
-  const weights = new Map(REGIONS.flatMap((region) => region.cities.map(([city, , weight]) => [city, weight])));
+  const weights = new Map(
+    REGIONS.flatMap((region) =>
+      region.cities.map(([city, , weight]) => [city, weight])
+    ),
+  );
   let current_sim = null;
 
   // ---------- Encabezado con la descarga ----------
   const downloads = make_download_menu([
     {
       label: "Histórico de posiciones completo (CSV)",
-      hint: "Todos los camiones de despacho que han salido: su posición (latitud y longitud) cada 15 a 60 minutos, de la salida a la llegada",
+      hint:
+        "Todos los camiones de despacho que han salido: su posición (latitud y longitud) cada 15 a 60 minutos, de la salida a la llegada",
       run: () => current_sim && download_gps_history(current_sim, false),
     },
     {
@@ -71,7 +97,11 @@ export function build_map_panel(body) {
   ]);
 
   // ---------- Esqueleto ----------
-  const filters = make_filter_bar([{ kind: "search", label: "Buscar camión", placeholder: "Ciudad, región o número" }]);
+  const filters = make_filter_bar([{
+    kind: "search",
+    label: "Buscar camión",
+    placeholder: "Ciudad, región o número",
+  }]);
   const count_note = make("p", "note filter_count");
   count_note.setAttribute("role", "status");
   const layout = make("div", "map_layout");
@@ -83,9 +113,15 @@ export function build_map_panel(body) {
     // "group" y no "img": los camiones que contiene son botones y un lector de pantalla debe poder llegar a ellos
     role: "group",
     tabindex: "0",
-    "aria-label": "Mapa esquemático de Colombia con los camiones de despacho en camino. Con el mapa enfocado, más y menos lo acercan y las flechas lo mueven; con Tab llegas a los camiones. La tabla de al lado tiene la misma información.",
+    "aria-label":
+      "Mapa esquemático de Colombia con los camiones de despacho en camino. Con el mapa enfocado, más y menos lo acercan y las flechas lo mueven; con Tab llegas a los camiones. La tabla de al lado tiene la misma información.",
   });
-  const land = svg("polygon", { class: "map_land", points: outline_points().map((point) => `${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(" ") });
+  const land = svg("polygon", {
+    class: "map_land",
+    points: outline_points().map((point) =>
+      `${point.x.toFixed(1)},${point.y.toFixed(1)}`
+    ).join(" "),
+  });
   const routes_layer = svg("g", { class: "map_routes" });
   const cities_layer = svg("g", { class: "map_cities" });
   const trucks_layer = svg("g", { class: "map_trucks" });
@@ -100,7 +136,14 @@ export function build_map_panel(body) {
   zoom_bar.append(zoom_in, zoom_out, zoom_reset);
   const stage = make("div", "map_stage");
   stage.append(canvas, zoom_bar);
-  map_card.append(stage, make("p", "note", "Las líneas son esquemáticas: pasan por ciudades intermedias, no son las carreteras reales. Los kilómetros y los tiempos sí son los de carretera. Ctrl + rueda acerca; arrastra para mover. Con el teclado: Tab llega a los camiones, las flechas pasan de uno a otro y Enter o Espacio lo elige."));
+  map_card.append(
+    stage,
+    make(
+      "p",
+      "note",
+      "Las líneas son esquemáticas: pasan por ciudades intermedias, no son las carreteras reales. Los kilómetros y los tiempos sí son los de carretera. Ctrl + rueda acerca; arrastra para mover. Con el teclado: Tab llega a los camiones, las flechas pasan de uno a otro y Enter o Espacio lo elige.",
+    ),
+  );
 
   // Las ciudades: un punto cada una, con nombre las grandes y la del destino elegido
   const city_labels = new Map();
@@ -108,7 +151,11 @@ export function build_map_panel(body) {
   mapped_cities().forEach((city) => {
     const point = city_point(city);
     const is_origin = city === CD_CITY;
-    const dot = svg("circle", { cx: point.x, cy: point.y, class: is_origin ? "map_origin" : "map_city" });
+    const dot = svg("circle", {
+      cx: point.x,
+      cy: point.y,
+      class: is_origin ? "map_origin" : "map_city",
+    });
     dot.dataset.radius = String(is_origin ? ORIGIN_RADIUS : CITY_RADIUS);
     city_dots.push(dot);
     cities_layer.append(dot);
@@ -128,7 +175,9 @@ export function build_map_panel(body) {
   const table = make("table", "data_table data_table_narrow");
   const head = make("thead");
   const head_row = make("tr");
-  ["Camión", "Destino", "Recorrido", "Llega"].forEach((text) => head_row.append(make("th", "", text)));
+  ["Camión", "Destino", "Recorrido", "Llega"].forEach((text) =>
+    head_row.append(make("th", "", text))
+  );
   head.append(head_row);
   const table_body = make("tbody");
   table.append(head, table_body);
@@ -137,14 +186,20 @@ export function build_map_panel(body) {
   detail.setAttribute("aria-live", "polite");
   side.append(scroll, detail);
   layout.append(map_card, side);
-  body.append(make_table_header("Camiones de despacho en camino", downloads), filters.bar, count_note, layout);
+  body.append(
+    make_table_header("Camiones de despacho en camino", downloads),
+    filters.bar,
+    count_note,
+    layout,
+  );
 
   // ---------- Zoom y arrastre ----------
   const view = { zoom: 1, cx: MAP_WIDTH / 2, cy: MAP_HEIGHT / 2 };
 
   function labels_visible() {
     city_labels.forEach((label, city) => {
-      const always = city === CD_CITY || (weights.get(city) || 0) >= LABELLED_WEIGHT || view.zoom >= 2.5;
+      const always = city === CD_CITY ||
+        (weights.get(city) || 0) >= LABELLED_WEIGHT || view.zoom >= 2.5;
       const chosen = selected_city === city;
       label.style.display = always || chosen ? "" : "none";
     });
@@ -156,15 +211,36 @@ export function build_map_panel(body) {
     const height = MAP_HEIGHT / view.zoom;
     view.cx = Math.min(MAP_WIDTH - width / 2, Math.max(width / 2, view.cx));
     view.cy = Math.min(MAP_HEIGHT - height / 2, Math.max(height / 2, view.cy));
-    canvas.setAttribute("viewBox", `${(view.cx - width / 2).toFixed(2)} ${(view.cy - height / 2).toFixed(2)} ${width.toFixed(2)} ${height.toFixed(2)}`);
-    city_dots.forEach((dot) => dot.setAttribute("r", (Number(dot.dataset.radius) / view.zoom).toFixed(2)));
+    canvas.setAttribute(
+      "viewBox",
+      `${(view.cx - width / 2).toFixed(2)} ${
+        (view.cy - height / 2).toFixed(2)
+      } ${width.toFixed(2)} ${height.toFixed(2)}`,
+    );
+    city_dots.forEach((dot) =>
+      dot.setAttribute("r", (Number(dot.dataset.radius) / view.zoom).toFixed(2))
+    );
     city_labels.forEach((label) => {
       const size = LABEL_SIZE / view.zoom;
       label.setAttribute("font-size", size.toFixed(2));
-      label.setAttribute("x", (city_point(label.textContent).x + Number(label.dataset.dx) / view.zoom).toFixed(2));
-      label.setAttribute("y", (city_point(label.textContent).y + Number(label.dataset.dy) / view.zoom).toFixed(2));
+      label.setAttribute(
+        "x",
+        (city_point(label.textContent).x + Number(label.dataset.dx) / view.zoom)
+          .toFixed(2),
+      );
+      label.setAttribute(
+        "y",
+        (city_point(label.textContent).y + Number(label.dataset.dy) / view.zoom)
+          .toFixed(2),
+      );
     });
-    markers.forEach((marker, id) => marker.dot.setAttribute("r", ((id === selected_id ? TRUCK_RADIUS_SELECTED : TRUCK_RADIUS) / view.zoom).toFixed(2)));
+    markers.forEach((marker, id) =>
+      marker.dot.setAttribute(
+        "r",
+        ((id === selected_id ? TRUCK_RADIUS_SELECTED : TRUCK_RADIUS) /
+          view.zoom).toFixed(2),
+      )
+    );
     labels_visible();
     zoom_in.disabled = view.zoom >= MAX_ZOOM - 1e-9;
     zoom_out.disabled = view.zoom <= MIN_ZOOM + 1e-9;
@@ -190,7 +266,11 @@ export function build_map_panel(body) {
     const scale = Math.min(rect.width / width, rect.height / height);
     const left = rect.left + (rect.width - width * scale) / 2;
     const top = rect.top + (rect.height - height * scale) / 2;
-    return { x: view.cx - width / 2 + (client_x - left) / scale, y: view.cy - height / 2 + (client_y - top) / scale, scale };
+    return {
+      x: view.cx - width / 2 + (client_x - left) / scale,
+      y: view.cy - height / 2 + (client_y - top) / scale,
+      scale,
+    };
   }
 
   zoom_in.addEventListener("click", () => zoom_to(view.zoom * ZOOM_STEP));
@@ -207,15 +287,20 @@ export function build_map_panel(body) {
       if (!event.ctrlKey && !event.metaKey) return;
       event.preventDefault();
       const point = to_drawing(event.clientX, event.clientY);
-      zoom_to(view.zoom * (event.deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP), point.x, point.y);
+      zoom_to(
+        view.zoom * (event.deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP),
+        point.x,
+        point.y,
+      );
     },
     { passive: false },
   );
   canvas.addEventListener("keydown", (event) => {
     const step = 40 / view.zoom;
     if (event.key === "+" || event.key === "=") zoom_to(view.zoom * ZOOM_STEP);
-    else if (event.key === "-" || event.key === "_") zoom_to(view.zoom / ZOOM_STEP);
-    else if (event.key === "0") zoom_reset.click();
+    else if (event.key === "-" || event.key === "_") {
+      zoom_to(view.zoom / ZOOM_STEP);
+    } else if (event.key === "0") zoom_reset.click();
     else if (event.key === "ArrowLeft") view.cx -= step;
     else if (event.key === "ArrowRight") view.cx += step;
     else if (event.key === "ArrowUp") view.cy -= step;
@@ -230,20 +315,30 @@ export function build_map_panel(body) {
   let suppress_click = false;
   canvas.addEventListener("pointerdown", (event) => {
     if (view.zoom <= 1 || event.button !== 0) return;
-    drag = { x: event.clientX, y: event.clientY, cx: view.cx, cy: view.cy, moved: false };
+    drag = {
+      x: event.clientX,
+      y: event.clientY,
+      cx: view.cx,
+      cy: view.cy,
+      moved: false,
+    };
     canvas.setPointerCapture(event.pointerId);
   });
   canvas.addEventListener("pointermove", (event) => {
     if (!drag) return;
     const scale = to_drawing(0, 0).scale;
-    if (Math.abs(event.clientX - drag.x) + Math.abs(event.clientY - drag.y) > 3) drag.moved = true;
+    if (
+      Math.abs(event.clientX - drag.x) + Math.abs(event.clientY - drag.y) > 3
+    ) drag.moved = true;
     view.cx = drag.cx - (event.clientX - drag.x) / scale;
     view.cy = drag.cy - (event.clientY - drag.y) / scale;
     apply_view();
   });
   const end_drag = (event) => {
     if (!drag) return;
-    if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+    if (canvas.hasPointerCapture(event.pointerId)) {
+      canvas.releasePointerCapture(event.pointerId);
+    }
     if (drag.moved) {
       suppress_click = true;
       globalThis.setTimeout(() => {
@@ -262,7 +357,10 @@ export function build_map_panel(body) {
     if (!marker || !marker.point || view.zoom <= 1) return;
     const half_width = MAP_WIDTH / view.zoom / 2;
     const half_height = MAP_HEIGHT / view.zoom / 2;
-    if (Math.abs(marker.point.x - view.cx) > half_width * 0.85 || Math.abs(marker.point.y - view.cy) > half_height * 0.85) {
+    if (
+      Math.abs(marker.point.x - view.cx) > half_width * 0.85 ||
+      Math.abs(marker.point.y - view.cy) > half_height * 0.85
+    ) {
       view.cx = marker.point.x;
       view.cy = marker.point.y;
       apply_view();
@@ -280,16 +378,20 @@ export function build_map_panel(body) {
       select(trip_id);
       return;
     }
-    if (event.key === "ArrowRight" || event.key === "ArrowDown") target = ids[Math.min(ids.length - 1, index + 1)];
-    else if (event.key === "ArrowLeft" || event.key === "ArrowUp") target = ids[Math.max(0, index - 1)];
-    else if (event.key === "Home") target = ids[0];
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      target = ids[Math.min(ids.length - 1, index + 1)];
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      target = ids[Math.max(0, index - 1)];
+    } else if (event.key === "Home") target = ids[0];
     else if (event.key === "End") target = ids[ids.length - 1];
     else return;
     // Con un camión enfocado las flechas lo recorren a él, no mueven el mapa
     event.preventDefault();
     event.stopPropagation();
     if (target === undefined || target === trip_id) return;
-    markers.forEach((marker, id) => marker.group.setAttribute("tabindex", id === target ? "0" : "-1"));
+    markers.forEach((marker, id) =>
+      marker.group.setAttribute("tabindex", id === target ? "0" : "-1")
+    );
     markers.get(target).group.focus({ preventScroll: true });
   }
 
@@ -311,20 +413,47 @@ export function build_map_panel(body) {
     const now = sim.now;
     const [query] = filters.values();
     return sim.outbound.trips
-      .filter((trip) => now < trip.arrival_at && matches_search(query, `${trip.truck_id} ${trip.destination.text} ${trip.destination.region}`))
+      .filter((trip) =>
+        now < trip.arrival_at &&
+        matches_search(
+          query,
+          `${trip.truck_id} ${trip.destination.text} ${trip.destination.region}`,
+        )
+      )
       .sort((first, second) => second.departed_at - first.departed_at);
   }
 
   function progress_of(trip, now) {
-    return Math.min(1, Math.max(0, (now - trip.departed_at) / Math.max(1, trip.arrival_at - trip.departed_at)));
+    return Math.min(
+      1,
+      Math.max(
+        0,
+        (now - trip.departed_at) /
+          Math.max(1, trip.arrival_at - trip.departed_at),
+      ),
+    );
   }
 
   // ---------- Histórico de posiciones ----------
   function download_gps_history(sim, only_in_route) {
     const now = sim.now;
-    const trips = only_in_route ? sim.outbound.trips.filter((trip) => now < trip.arrival_at) : sim.outbound.trips;
+    const trips = only_in_route
+      ? sim.outbound.trips.filter((trip) => now < trip.arrival_at)
+      : sim.outbound.trips;
     const interval = track_interval(trips, now);
-    const header = ["Viaje", "Camión", "Destino", "Región", "Momento simulado", "Latitud", "Longitud", "Km recorridos", "Km restantes", "Estado", "Velocidad (km/h)"];
+    const header = [
+      "Viaje",
+      "Camión",
+      "Destino",
+      "Región",
+      "Momento simulado",
+      "Latitud",
+      "Longitud",
+      "Km recorridos",
+      "Km restantes",
+      "Estado",
+      "Velocidad (km/h)",
+    ];
     function* rows_of() {
       yield header;
       for (const trip of trips) {
@@ -346,9 +475,18 @@ export function build_map_panel(body) {
         }
       }
       yield [];
-      yield [`Una posición cada ${interval / 60} minutos simulados desde la salida de cada camión hasta su llegada (o hasta ahora, si va en ruta). Posiciones esquemáticas: se reparten a lo largo de una línea que pasa por ciudades intermedias, no por las carreteras reales. Los kilómetros y las horas sí son los de carretera.`];
+      yield [
+        `Una posición cada ${
+          interval / 60
+        } minutos simulados desde la salida de cada camión hasta su llegada (o hasta ahora, si va en ruta). Posiciones esquemáticas: se reparten a lo largo de una línea que pasa por ciudades intermedias, no por las carreteras reales. Los kilómetros y las horas sí son los de carretera.`,
+      ];
     }
-    download_csv(`${only_in_route ? "gps_en_camino" : "gps_historico"}_${sim.format_iso_date(now)}.csv`, rows_of());
+    download_csv(
+      `${only_in_route ? "gps_en_camino" : "gps_historico"}_${
+        sim.format_iso_date(now)
+      }.csv`,
+      rows_of(),
+    );
   }
 
   // ---------- Tabla ----------
@@ -356,7 +494,11 @@ export function build_map_panel(body) {
     const row = make("tr");
     const cells = {};
     const button_cell = make("td");
-    const button = make("button", "list_button map_row_button", `Camión ${trip.truck_id}`);
+    const button = make(
+      "button",
+      "list_button map_row_button",
+      `Camión ${trip.truck_id}`,
+    );
     button.type = "button";
     button.addEventListener("click", () => select(trip.id));
     button_cell.append(button);
@@ -378,16 +520,26 @@ export function build_map_panel(body) {
 
   function trip_flag(trip) {
     const late = trip.late_shipments + trip.late_arrivals;
-    return late > 0 ? ` · ${late} ${late === 1 ? "pedido tardío" : "pedidos tardíos"}` : "";
+    return late > 0
+      ? ` · ${late} ${late === 1 ? "pedido tardío" : "pedidos tardíos"}`
+      : "";
   }
 
   // ---------- Detalle ----------
   function render_detail(sim) {
-    const trip = sim.outbound.trips.find((candidate) => candidate.id === selected_id);
+    const trip = sim.outbound.trips.find((candidate) =>
+      candidate.id === selected_id
+    );
     detail.replaceChildren();
     detail.append(make("h3", "", "Camión elegido"));
     if (!trip || sim.now >= trip.arrival_at) {
-      detail.append(make("p", "placeholder", "Elige un camión de la tabla o del mapa para ver sus datos."));
+      detail.append(
+        make(
+          "p",
+          "placeholder",
+          "Elige un camión de la tabla o del mapa para ver sus datos.",
+        ),
+      );
       return;
     }
     const now = sim.now;
@@ -395,13 +547,42 @@ export function build_map_panel(body) {
     const rows_data = [
       ["Camión", String(trip.truck_id)],
       ["Destino", trip.destination.text],
-      ["Salió", `${sim.format_time(trip.departed_at)} (corte de las ${trip.cutoff_text.split(", ").pop()})`],
+      [
+        "Salió",
+        `${sim.format_time(trip.departed_at)} (corte de las ${
+          trip.cutoff_text.split(", ").pop()
+        })`,
+      ],
       ["Velocidad", `${Math.round(trip.speed_kmh)} km/h`],
-      ["Kilómetros", `${format_number(Math.round(trip.kilometers * fraction))} recorridos de ${format_number(trip.kilometers)}; faltan ${format_number(Math.round(trip.kilometers * (1 - fraction)))}`],
-      ["Llega al cliente", `${sim.format_time(trip.arrival_at)} (en ${format_travel(trip.arrival_at - now)})`],
+      [
+        "Kilómetros",
+        `${
+          format_number(Math.round(trip.kilometers * fraction))
+        } recorridos de ${format_number(trip.kilometers)}; faltan ${
+          format_number(Math.round(trip.kilometers * (1 - fraction)))
+        }`,
+      ],
+      [
+        "Llega al cliente",
+        `${sim.format_time(trip.arrival_at)} (en ${
+          format_travel(trip.arrival_at - now)
+        })`,
+      ],
       ["Pedidos", `${format_number(trip.orders)}${trip_flag(trip)}`],
-      ["Cajas y unidades", `${format_number(trip.boxes)} cajas, ${format_number(trip.units)} unidades`],
-      ["Mercancía", trip.products.map((product) => `${SKUS[product.sku_id].name}: ${format_number(product.boxes)} ${product.boxes === 1 ? "caja" : "cajas"}`).join(" · ")],
+      [
+        "Cajas y unidades",
+        `${format_number(trip.boxes)} cajas, ${
+          format_number(trip.units)
+        } unidades`,
+      ],
+      [
+        "Mercancía",
+        trip.products.map((product) =>
+          `${SKUS[product.sku_id].name}: ${format_number(product.boxes)} ${
+            product.boxes === 1 ? "caja" : "cajas"
+          }`
+        ).join(" · "),
+      ],
     ];
     const list = make("dl", "detail_list");
     rows_data.forEach(([label, value]) => {
@@ -424,13 +605,22 @@ export function build_map_panel(body) {
     const now = sim.now;
     const all = in_route(sim);
     const trips = all.slice(0, ROWS_SHOWN);
-    if (selected_id !== null && !all.some((trip) => trip.id === selected_id)) selected_id = null;
-    selected_city = selected_id === null ? null : (all.find((trip) => trip.id === selected_id) || { destination: { city: null } }).destination.city;
-    const next_signature = `${trips.map((trip) => trip.id).join(",")}|${selected_id}`;
+    if (selected_id !== null && !all.some((trip) => trip.id === selected_id)) {
+      selected_id = null;
+    }
+    selected_city = selected_id === null
+      ? null
+      : (all.find((trip) => trip.id === selected_id) ||
+        { destination: { city: null } }).destination.city;
+    const next_signature = `${
+      trips.map((trip) => trip.id).join(",")
+    }|${selected_id}`;
     if (next_signature !== signature) {
       signature = next_signature;
       // Se redibujan la tabla, las rutas y los camiones del mapa; si la persona estaba en un camión del mapa con el teclado, el foco vuelve a él
-      const focused_entry = [...markers].find(([, marker]) => marker.group === document.activeElement);
+      const focused_entry = [...markers].find(([, marker]) =>
+        marker.group === document.activeElement
+      );
       const refocus_id = focused_entry ? focused_entry[0] : null;
       rows = new Map();
       table_body.replaceChildren();
@@ -441,14 +631,22 @@ export function build_map_panel(body) {
       trips.forEach((trip) => {
         const made = make_row(trip);
         made.row.classList.toggle("is_selected", trip.id === selected_id);
-        made.cells.button.setAttribute("aria-pressed", String(trip.id === selected_id));
+        made.cells.button.setAttribute(
+          "aria-pressed",
+          String(trip.id === selected_id),
+        );
         rows.set(trip.id, made);
         table_body.append(made.row);
         const city = trip.destination.city;
         if (!route_lines.has(city)) {
           const route = route_of(city);
           if (route) {
-            const line = svg("polyline", { class: "map_route", points: route.points.map((point) => `${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(" ") });
+            const line = svg("polyline", {
+              class: "map_route",
+              points: route.points.map((point) =>
+                `${point.x.toFixed(1)},${point.y.toFixed(1)}`
+              ).join(" "),
+            });
             route_lines.set(city, line);
             routes_layer.append(line);
           }
@@ -456,14 +654,24 @@ export function build_map_panel(body) {
       });
       if (trips.length === 0) {
         const row = make("tr");
-        const cell = make("td", "placeholder", sim.outbound.trips.length === 0 ? "Todavía no ha salido ningún camión de despacho. Salen en las horas de corte." : "No hay camiones en camino con ese filtro.");
+        const cell = make(
+          "td",
+          "placeholder",
+          sim.outbound.trips.length === 0
+            ? "Todavía no ha salido ningún camión de despacho. Salen en las horas de corte."
+            : "No hay camiones en camino con ese filtro.",
+        );
         cell.colSpan = 4;
         row.append(cell);
         table_body.append(row);
       }
       // Los camiones se dibujan de atrás hacia adelante: el elegido queda encima
       // Un solo camión del mapa entra en el orden de Tab (el elegido o el primero); entre los demás se pasa con las flechas
-      const tab_id = trips.some((trip) => trip.id === selected_id) ? selected_id : trips.length > 0 ? trips[0].id : null;
+      const tab_id = trips.some((trip) => trip.id === selected_id)
+        ? selected_id
+        : trips.length > 0
+        ? trips[0].id
+        : null;
       [...trips].reverse().forEach((trip) => {
         const group = svg("g", {
           class: "map_truck",
@@ -472,22 +680,32 @@ export function build_map_panel(body) {
           "aria-label": `Camión ${trip.truck_id} a ${trip.destination.text}`,
           "aria-pressed": String(trip.id === selected_id),
         });
-        const dot = svg("circle", { class: "map_truck_dot", r: ((trip.id === selected_id ? TRUCK_RADIUS_SELECTED : TRUCK_RADIUS) / view.zoom).toFixed(2) });
+        const dot = svg("circle", {
+          class: "map_truck_dot",
+          r: ((trip.id === selected_id ? TRUCK_RADIUS_SELECTED : TRUCK_RADIUS) /
+            view.zoom).toFixed(2),
+        });
         dot.setAttribute("fill", region_color(trip.destination));
         const title = svg("title");
-        title.textContent = `Camión ${trip.truck_id} a ${trip.destination.text}`;
+        title.textContent =
+          `Camión ${trip.truck_id} a ${trip.destination.text}`;
         group.append(dot, title);
         group.addEventListener("click", () => {
           if (!suppress_click) select(trip.id);
         });
-        group.addEventListener("keydown", (event) => handle_truck_key(event, trip.id));
+        group.addEventListener(
+          "keydown",
+          (event) => handle_truck_key(event, trip.id),
+        );
         group.addEventListener("focus", () => reveal_marker(trip.id));
         markers.set(trip.id, { group, dot, point: null });
         trucks_layer.append(group);
       });
       labels_visible();
       render_detail(sim);
-      if (refocus_id !== null && markers.has(refocus_id)) markers.get(refocus_id).group.focus({ preventScroll: true });
+      if (refocus_id !== null && markers.has(refocus_id)) {
+        markers.get(refocus_id).group.focus({ preventScroll: true });
+      }
     }
     // Lo que cambia con el tiempo: dónde va cada camión, cuánto lleva y cuándo llega
     trips.forEach((trip) => {
@@ -496,15 +714,38 @@ export function build_map_panel(body) {
       const point = position_at(trip.destination.city, fraction);
       if (marker && point) {
         marker.point = point;
-        marker.group.setAttribute("transform", `translate(${point.x.toFixed(1)} ${point.y.toFixed(1)})`);
-        marker.group.classList.toggle("is_late", trip.late_shipments + trip.late_arrivals > 0);
+        marker.group.setAttribute(
+          "transform",
+          `translate(${point.x.toFixed(1)} ${point.y.toFixed(1)})`,
+        );
+        marker.group.classList.toggle(
+          "is_late",
+          trip.late_shipments + trip.late_arrivals > 0,
+        );
       }
       const made = rows.get(trip.id);
       if (!made) return;
-      set_text(made.cells.progress, `${format_number(Math.round(trip.kilometers * fraction))} de ${format_number(trip.kilometers)} km`);
-      set_text(made.cells.arrival, `${sim.format_time(trip.arrival_at)} (en ${format_travel(trip.arrival_at - now)})`);
+      set_text(
+        made.cells.progress,
+        `${format_number(Math.round(trip.kilometers * fraction))} de ${
+          format_number(trip.kilometers)
+        } km`,
+      );
+      set_text(
+        made.cells.arrival,
+        `${sim.format_time(trip.arrival_at)} (en ${
+          format_travel(trip.arrival_at - now)
+        })`,
+      );
     });
-    set_text(count_note, all.length > trips.length ? `Mostrando ${trips.length} de ${all.length} camiones en camino.` : `${all.length} ${all.length === 1 ? "camión en camino" : "camiones en camino"}.`);
+    set_text(
+      count_note,
+      all.length > trips.length
+        ? `Mostrando ${trips.length} de ${all.length} camiones en camino.`
+        : `${all.length} ${
+          all.length === 1 ? "camión en camino" : "camiones en camino"
+        }.`,
+    );
     // El detalle del camión elegido sigue al tiempo
     if (selected_id !== null) render_detail(sim);
   }

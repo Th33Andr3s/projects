@@ -51,8 +51,10 @@ export class Inventory {
     this.received_boxes[box.sku_id] += 1;
     this.received_units[box.sku_id] += box.units;
     if (box.truck && box.truck.entry) {
-      box.truck.entry.unloaded_boxes = (box.truck.entry.unloaded_boxes || 0) + 1;
-      box.truck.entry.unloaded_units = (box.truck.entry.unloaded_units || 0) + box.units;
+      box.truck.entry.unloaded_boxes = (box.truck.entry.unloaded_boxes || 0) +
+        1;
+      box.truck.entry.unloaded_units = (box.truck.entry.unloaded_units || 0) +
+        box.units;
     }
   }
 
@@ -66,18 +68,32 @@ export class Inventory {
   // (la de la reserva no pasa de lo que dan sus ubicaciones) y se dan también en unidades con el promedio de unidades por caja.
   summary() {
     const { sim } = this;
-    const places = { staging: { boxes: 0, units: 0 }, reserve: { boxes: 0, units: 0 }, active: { boxes: 0, units: 0 }, other: { boxes: 0, units: 0 } };
+    const places = {
+      staging: { boxes: 0, units: 0 },
+      reserve: { boxes: 0, units: 0 },
+      active: { boxes: 0, units: 0 },
+      other: { boxes: 0, units: 0 },
+    };
     sim.boxes.forEach((box) => {
       const location = LOCATION_BY_STATE[box.machine.state];
       if (!location) return;
-      const place = places[location === "staging" || location === "reserve" || location === "active" ? location : "other"];
+      const place = places[
+        location === "staging" || location === "reserve" ||
+          location === "active"
+          ? location
+          : "other"
+      ];
       place.boxes += 1;
       place.units += box.units;
     });
-    const average_units = SKUS.reduce((sum, sku) => sum + sku.units_per_box, 0) / SKUS.length;
+    const average_units =
+      SKUS.reduce((sum, sku) => sum + sku.units_per_box, 0) / SKUS.length;
     const capacity = {
       staging: sim.config.get("staging_capacity"),
-      reserve: Math.min(sim.config.get("reserve_capacity"), sim.storage.positions.length * sim.config.get("pallet_size")),
+      reserve: Math.min(
+        sim.config.get("reserve_capacity"),
+        sim.storage.positions.length * sim.config.get("pallet_size"),
+      ),
       active: sim.config.get("active_capacity"),
     };
     const total = { boxes: 0, units: 0 };
@@ -88,8 +104,15 @@ export class Inventory {
     return {
       total,
       ...places,
-      shipped: { boxes: this.shipped_boxes.reduce((sum, value) => sum + value, 0), units: this.shipped_units.reduce((sum, value) => sum + value, 0) },
-      capacity: Object.fromEntries(Object.entries(capacity).map(([key, boxes]) => [key, { boxes, units: Math.round(boxes * average_units) }])),
+      shipped: {
+        boxes: this.shipped_boxes.reduce((sum, value) => sum + value, 0),
+        units: this.shipped_units.reduce((sum, value) => sum + value, 0),
+      },
+      capacity: Object.fromEntries(
+        Object.entries(capacity).map((
+          [key, boxes],
+        ) => [key, { boxes, units: Math.round(boxes * average_units) }]),
+      ),
     };
   }
 
@@ -105,8 +128,16 @@ export class Inventory {
     if (days === null) return null;
     const boxes = this.shipped_boxes.reduce((sum, value) => sum + value, 0);
     const units = this.shipped_units.reduce((sum, value) => sum + value, 0);
-    const value = SKUS.reduce((sum, sku) => sum + this.shipped_units[sku.id] * sku.price, 0);
-    return { days, boxes: boxes / days, units: units / days, value: value / days };
+    const value = SKUS.reduce(
+      (sum, sku) => sum + this.shipped_units[sku.id] * sku.price,
+      0,
+    );
+    return {
+      days,
+      boxes: boxes / days,
+      units: units / days,
+      value: value / days,
+    };
   }
 
   // La economía del centro de distribución: lo gastado en compras (cada caja que entra, a precio de compra), lo que vale hoy la
@@ -120,7 +151,12 @@ export class Inventory {
       const location = LOCATION_BY_STATE[box.machine.state];
       if (!location) return;
       const value = box.units * SKUS[box.sku_id].cost;
-      places[location === "staging" || location === "reserve" || location === "active" ? location : "other"] += value;
+      places[
+        location === "staging" || location === "reserve" ||
+          location === "active"
+          ? location
+          : "other"
+      ] += value;
       stock_units[box.sku_id] += box.units;
     });
     const by_sku = SKUS.map((sku) => {
@@ -145,7 +181,9 @@ export class Inventory {
     });
     const sum = (rows, key) => rows.reduce((total, row) => total + row[key], 0);
     const by_category = CATEGORIES.map((_category, index) => {
-      const rows = by_sku.filter((row) => SKUS[row.sku_id].category_index === index);
+      const rows = by_sku.filter((row) =>
+        SKUS[row.sku_id].category_index === index
+      );
       return {
         category_index: index,
         received_units: sum(rows, "received_units"),
@@ -166,7 +204,10 @@ export class Inventory {
     return {
       purchased: sum(by_sku, "purchased"),
       purchased_units: sum(by_sku, "received_units"),
-      inventory: Object.values(places).reduce((total, value) => total + value, 0),
+      inventory: Object.values(places).reduce(
+        (total, value) => total + value,
+        0,
+      ),
       inventory_units: sum(by_sku, "stock_units"),
       places,
       sold,
@@ -186,7 +227,13 @@ export class Inventory {
   // Lo que hay ahora, por producto, por categoría y en total
   snapshot() {
     const by_sku = SKUS.map((sku) => {
-      const entry = { sku_id: sku.id, boxes: 0, units: 0, received_units: this.received_units[sku.id], shipped_units: this.shipped_units[sku.id] };
+      const entry = {
+        sku_id: sku.id,
+        boxes: 0,
+        units: 0,
+        received_units: this.received_units[sku.id],
+        shipped_units: this.shipped_units[sku.id],
+      };
       LOCATIONS.forEach((location) => {
         entry[location.key] = 0;
       });
@@ -201,13 +248,21 @@ export class Inventory {
       entry[location] += 1;
     });
     const by_category = CATEGORIES.map((_category, index) => {
-      const rows = by_sku.filter((entry) => SKUS[entry.sku_id].category_index === index);
+      const rows = by_sku.filter((entry) =>
+        SKUS[entry.sku_id].category_index === index
+      );
       return {
         category_index: index,
         boxes: rows.reduce((sum, entry) => sum + entry.boxes, 0),
         units: rows.reduce((sum, entry) => sum + entry.units, 0),
-        received_units: rows.reduce((sum, entry) => sum + entry.received_units, 0),
-        shipped_units: rows.reduce((sum, entry) => sum + entry.shipped_units, 0),
+        received_units: rows.reduce(
+          (sum, entry) => sum + entry.received_units,
+          0,
+        ),
+        shipped_units: rows.reduce(
+          (sum, entry) => sum + entry.shipped_units,
+          0,
+        ),
       };
     });
     return {
@@ -215,8 +270,14 @@ export class Inventory {
       by_category,
       boxes: by_category.reduce((sum, entry) => sum + entry.boxes, 0),
       units: by_category.reduce((sum, entry) => sum + entry.units, 0),
-      received_units: by_category.reduce((sum, entry) => sum + entry.received_units, 0),
-      shipped_units: by_category.reduce((sum, entry) => sum + entry.shipped_units, 0),
+      received_units: by_category.reduce(
+        (sum, entry) => sum + entry.received_units,
+        0,
+      ),
+      shipped_units: by_category.reduce(
+        (sum, entry) => sum + entry.shipped_units,
+        0,
+      ),
     };
   }
 }

@@ -14,7 +14,12 @@ export const SLOTS = [
 
 // Cada franja en segundos desde las 6 de la mañana, que es la hora en que arranca el reloj simulado
 export const SLOT_OFFSETS = Object.fromEntries(
-  SLOTS.map((slot) => [slot.key, { start: (slot.start_hour - SIM_START_HOUR) * 3600, length: (slot.end_hour - slot.start_hour) * 3600 }]),
+  SLOTS.map((
+    slot,
+  ) => [slot.key, {
+    start: (slot.start_hour - SIM_START_HOUR) * 3600,
+    length: (slot.end_hour - slot.start_hour) * 3600,
+  }]),
 );
 
 export const MAX_TRUCKS_PER_SLOT = 60;
@@ -62,7 +67,10 @@ export class YardConfig {
   }
 
   set_count(slot_key, value) {
-    const number = Math.min(MAX_TRUCKS_PER_SLOT, Math.max(0, Math.round(Number(value))));
+    const number = Math.min(
+      MAX_TRUCKS_PER_SLOT,
+      Math.max(0, Math.round(Number(value))),
+    );
     if (!Number.isFinite(number) || this.counts[slot_key] === number) return;
     this.counts[slot_key] = number;
     this.notify("counts");
@@ -116,7 +124,10 @@ export class YardConfig {
   // Cambia las horas de corte (se ordenan y se quitan las repetidas o inválidas). Devuelve la lista que quedó.
   set_cutoffs(values) {
     const next = normalize_cutoffs(values);
-    if (next.length === this.cutoffs.length && next.every((value, index) => value === this.cutoffs[index])) return this.cutoffs;
+    if (
+      next.length === this.cutoffs.length &&
+      next.every((value, index) => value === this.cutoffs[index])
+    ) return this.cutoffs;
     this.cutoffs = next;
     this.notify("cutoffs");
     return this.cutoffs;
@@ -129,7 +140,14 @@ export class YardConfig {
   }
 
   to_json() {
-    return { arrivals_blocked: this.arrivals_blocked, dispatch_blocked: this.dispatch_blocked, cutoffs: [...this.cutoffs], counts: { ...this.counts }, blocked_docks: [...this.blocked_docks], rules: JSON.parse(JSON.stringify(this.rules)) };
+    return {
+      arrivals_blocked: this.arrivals_blocked,
+      dispatch_blocked: this.dispatch_blocked,
+      cutoffs: [...this.cutoffs],
+      counts: { ...this.counts },
+      blocked_docks: [...this.blocked_docks],
+      rules: JSON.parse(JSON.stringify(this.rules)),
+    };
   }
 
   // Carga lo guardado; lo que no se reconoce se ignora
@@ -138,19 +156,40 @@ export class YardConfig {
     if (data.counts && typeof data.counts === "object") {
       SLOTS.forEach((slot) => {
         const value = Number(data.counts[slot.key]);
-        if (Number.isFinite(value)) this.counts[slot.key] = Math.min(MAX_TRUCKS_PER_SLOT, Math.max(0, Math.round(value)));
+        if (Number.isFinite(value)) {
+          this.counts[slot.key] = Math.min(
+            MAX_TRUCKS_PER_SLOT,
+            Math.max(0, Math.round(value)),
+          );
+        }
       });
     }
-    if (Array.isArray(data.blocked_docks)) this.blocked_docks = Array.from({ length: DOCK_COUNT }, (_, index) => data.blocked_docks[index] === true);
+    if (Array.isArray(data.blocked_docks)) {
+      this.blocked_docks = Array.from(
+        { length: DOCK_COUNT },
+        (_, index) => data.blocked_docks[index] === true,
+      );
+    }
     this.dispatch_blocked = data.dispatch_blocked === true;
     this.arrivals_blocked = data.arrivals_blocked === true;
-    this.cutoffs = Array.isArray(data.cutoffs) ? normalize_cutoffs(data.cutoffs) : [...DEFAULT_CUTOFFS];
+    this.cutoffs = Array.isArray(data.cutoffs)
+      ? normalize_cutoffs(data.cutoffs)
+      : [...DEFAULT_CUTOFFS];
     if (data.rules && typeof data.rules === "object") {
       this.rules = {};
       Object.entries(data.rules).forEach(([truck_id, rule]) => {
-        const dock = Number.isInteger(rule && rule.dock) && rule.dock >= 0 && rule.dock < DOCK_COUNT ? rule.dock : null;
-        const from_slot = rule && SLOTS.some((slot) => slot.key === rule.from_slot) ? rule.from_slot : null;
-        if (dock !== null || from_slot !== null) this.rules[truck_id] = { dock, from_slot };
+        const dock = Number.isInteger(rule && rule.dock) && rule.dock >= 0 &&
+            rule.dock < DOCK_COUNT
+          ? rule.dock
+          : null;
+        const from_slot = rule && SLOTS.some((slot) =>
+            slot.key === rule.from_slot
+          )
+          ? rule.from_slot
+          : null;
+        if (dock !== null || from_slot !== null) {
+          this.rules[truck_id] = { dock, from_slot };
+        }
       });
     }
     this.notify("reset");

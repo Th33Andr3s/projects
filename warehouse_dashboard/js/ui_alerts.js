@@ -8,10 +8,13 @@ import { format_duration } from "./format.js";
 const MAX_BANNERS = 4;
 
 const DISRUPTION_TEXTS = {
-  belt_down: "Caída de banda principal: la banda está detenida y las cajas se acumulan.",
+  belt_down:
+    "Caída de banda principal: la banda está detenida y las cajas se acumulan.",
   forklift_maintenance: "Montacarga en mantenimiento: uno está en el taller.",
-  order_spike: "Pico de pedidos: cinco veces más pedidos durante 2 minutos simulados.",
-  delayed_truck: "Camión retrasado: el próximo camión de recibo tarda el triple en llegar.",
+  order_spike:
+    "Pico de pedidos: cinco veces más pedidos durante 2 minutos simulados.",
+  delayed_truck:
+    "Camión retrasado: el próximo camión de recibo tarda el triple en llegar.",
 };
 
 function make_button(text, on_click) {
@@ -50,14 +53,20 @@ export function build_alerts(container, handlers) {
     let banner = banners.get(key);
     if (!banner) banner = create_banner(key, severity, role);
     if (banner.text.textContent !== text) banner.text.textContent = text;
-    if (banner.countdown.textContent !== countdown_text) banner.countdown.textContent = countdown_text;
+    if (banner.countdown.textContent !== countdown_text) {
+      banner.countdown.textContent = countdown_text;
+    }
     const signature = order ? `order:${order.id}` : "";
     if (banner.signature !== signature) {
       banner.signature = signature;
       banner.actions.replaceChildren();
       if (order) {
-        banner.actions.append(make_button("Ver", () => handlers.on_select(order)));
-        banner.actions.append(make_button("Cancelar pedido", () => handlers.on_cancel(order)));
+        banner.actions.append(
+          make_button("Ver", () => handlers.on_select(order)),
+        );
+        banner.actions.append(
+          make_button("Cancelar pedido", () => handlers.on_cancel(order)),
+        );
       }
     }
     return banner;
@@ -78,19 +87,50 @@ export function build_alerts(container, handlers) {
       });
       const problems = sim.alerts;
       problems.slice(0, MAX_BANNERS).forEach((alert) => {
-        const order = alert.order_id === undefined ? null : sim.orders.orders.find((candidate) => candidate.id === alert.order_id) || null;
-        sync_banner(`alert:${alert.key}`, alert.severity, "alert", alert.text, "", order);
+        const order = alert.order_id === undefined
+          ? null
+          : sim.orders.orders.find((candidate) =>
+            candidate.id === alert.order_id
+          ) || null;
+        sync_banner(
+          `alert:${alert.key}`,
+          alert.severity,
+          "alert",
+          alert.text,
+          "",
+          order,
+        );
         wanted.add(`alert:${alert.key}`);
       });
       if (problems.length > MAX_BANNERS) {
         const extra = problems.length - MAX_BANNERS;
-        sync_banner("alert:more", "warn", "status", `Y ${extra} ${extra === 1 ? "aviso más" : "avisos más"}: mira la lista de Inspección.`, "", null);
+        sync_banner(
+          "alert:more",
+          "warn",
+          "status",
+          `Y ${extra} ${
+            extra === 1 ? "aviso más" : "avisos más"
+          }: mira la lista de Inspección.`,
+          "",
+          null,
+        );
         wanted.add("alert:more");
       }
       DISRUPTION_KINDS.forEach((kind) => {
         if (!sim.disruptions.is_active(kind)) return;
-        const remaining = kind === "order_spike" ? `Quedan ${format_duration(sim.disruptions.spike_remaining(sim.now))}` : "";
-        sync_banner(`disruption:${kind}`, "info", "status", DISRUPTION_TEXTS[kind], remaining, null);
+        const remaining = kind === "order_spike"
+          ? `Quedan ${
+            format_duration(sim.disruptions.spike_remaining(sim.now))
+          }`
+          : "";
+        sync_banner(
+          `disruption:${kind}`,
+          "info",
+          "status",
+          DISRUPTION_TEXTS[kind],
+          remaining,
+          null,
+        );
         wanted.add(`disruption:${kind}`);
       });
       banners.forEach((banner, key) => {
@@ -113,13 +153,18 @@ export function build_disruptions(container, handlers) {
   const buttons = new Map();
   container.querySelectorAll("[data-disruption]").forEach((button) => {
     buttons.set(button.dataset.disruption, button);
-    button.addEventListener("click", () => handlers.on_toggle(button.dataset.disruption));
+    button.addEventListener(
+      "click",
+      () => handlers.on_toggle(button.dataset.disruption),
+    );
   });
   return {
     update(sim) {
       buttons.forEach((button, kind) => {
         const active = sim.disruptions.is_active(kind);
-        if (button.getAttribute("aria-pressed") !== String(active)) button.setAttribute("aria-pressed", String(active));
+        if (button.getAttribute("aria-pressed") !== String(active)) {
+          button.setAttribute("aria-pressed", String(active));
+        }
       });
     },
   };

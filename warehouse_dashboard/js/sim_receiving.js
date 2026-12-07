@@ -11,9 +11,15 @@ import { PALLET_FLUSH_SECONDS, RAIL_SPEED } from "./config.js";
 import { CATEGORIES, SKUS } from "./catalog.js";
 import { Belt } from "./belts.js";
 import { Dock, Pallet, StockStack, Truck } from "./entities.js";
-import { GATES, PALLET_SPOTS, PARKING, ROAD_SPAWN_X, staging_slot } from "./layout.js";
+import {
+  GATES,
+  PALLET_SPOTS,
+  PARKING,
+  ROAD_SPAWN_X,
+  staging_slot,
+} from "./layout.js";
 import { heading_yaw } from "./path_tools.js";
-import { TruckSchedule, entry_priority } from "./truck_schedule.js";
+import { entry_priority, TruckSchedule } from "./truck_schedule.js";
 
 const DOOR_SECONDS = 1.5;
 const TURN_SECONDS = 2.5;
@@ -41,12 +47,21 @@ export class ReceivingSystem {
     const { layout, paths } = sim;
     this.docks = layout.docks.map((layout_dock, index) => {
       const dock = new Dock(index, layout_dock, 0);
-      dock.rail = new Belt(`rail_${index + 1}`, "rail", paths.rails[index], () => RAIL_SPEED);
+      dock.rail = new Belt(
+        `rail_${index + 1}`,
+        "rail",
+        paths.rails[index],
+        () => RAIL_SPEED,
+      );
       dock.rail.on_end = (box, _belt, now) => this.on_rail_end(dock, box, now);
       sim.belts.push(dock.rail);
       return dock;
     });
-    this.bays = layout.parking_bays.map((bay) => ({ ...bay, truck: null, kind: "parking_bay" }));
+    this.bays = layout.parking_bays.map((bay) => ({
+      ...bay,
+      truck: null,
+      kind: "parking_bay",
+    }));
     this.trucks = [];
     // Camiones que ya entraron al predio y todavía no tienen muelle: parqueados o yendo a su plaza
     this.waiting = [];
@@ -56,7 +71,9 @@ export class ReceivingSystem {
     // La bodega de stock: todo lo que baja de los camiones entra aquí (en orden de llegada) y de aquí se reparte a pallets. Así la
     // descarga no espera a que haya un pallet libre.
     this.staging = [];
-    this.stacks = SKUS.map((sku) => new StockStack(sku.id, staging_slot(sku.id)));
+    this.stacks = SKUS.map((sku) =>
+      new StockStack(sku.id, staging_slot(sku.id))
+    );
     // Cuánto reparto "acumulado" hay: se gasta de a una caja
     this.release_credit = 0;
     // Cajas que ya bajaron del camión y todavía no llegan a la bodega: en los rieles, en pallets de descarga o en camino
@@ -82,8 +99,16 @@ export class ReceivingSystem {
     }
     // Si la fila de la carretera ya llega hasta el borde de la pantalla, el camión espera unos segundos afuera para no aparecer
     // encima del último
-    if (this.trucks.some((truck) => truck.on_road && truck.x < -ROAD_SPAWN_X + ROAD_QUEUE_SPACING + 2)) {
-      entry.spawn_event_id = sim.events.schedule(now + ROAD_RETRY_SECONDS, "truck_spawn", { entry });
+    if (
+      this.trucks.some((truck) =>
+        truck.on_road && truck.x < -ROAD_SPAWN_X + ROAD_QUEUE_SPACING + 2
+      )
+    ) {
+      entry.spawn_event_id = sim.events.schedule(
+        now + ROAD_RETRY_SECONDS,
+        "truck_spawn",
+        { entry },
+      );
       return;
     }
     entry.spawned = true;
@@ -107,7 +132,11 @@ export class ReceivingSystem {
     this.trucks.push(truck);
     sim.emit({ type: "truck_arrived", truck });
     truck.start_script([
-      { do: "drive", points: [{ x: lane.stop_x, z: lane.z }], speed: ROAD_SPEED },
+      {
+        do: "drive",
+        points: [{ x: lane.stop_x, z: lane.z }],
+        speed: ROAD_SPEED,
+      },
       // Antes de pedir la talanquera hay que saber que adentro hay a dónde ir: un muelle libre o una plaza del parqueadero
       {
         do: "until",
@@ -119,7 +148,11 @@ export class ReceivingSystem {
         },
       },
       { do: "until", test: () => lane.is_open_for(truck) },
-      { do: "drive", points: [{ x: GATES.west.x + GATE_CLEARANCE, z: lane.z }], speed: GATE_CROSSING_SPEED },
+      {
+        do: "drive",
+        points: [{ x: GATES.west.x + GATE_CLEARANCE, z: lane.z }],
+        speed: GATE_CROSSING_SPEED,
+      },
       {
         do: "call",
         fn: (time) => {
@@ -131,7 +164,8 @@ export class ReceivingSystem {
   }
 
   has_room_for(truck) {
-    return this.find_dock_for(truck, this.sim.now) !== null || this.free_bay() !== null;
+    return this.find_dock_for(truck, this.sim.now) !== null ||
+      this.free_bay() !== null;
   }
 
   on_entered(truck, now) {
@@ -150,31 +184,45 @@ export class ReceivingSystem {
 
   // El primer muelle (por número) que este camión puede usar ahora: habilitado, libre y dentro de su restricción
   find_dock_for(truck, now) {
-    return this.docks.find((dock) => dock.enabled && !dock.truck && this.schedule.can_use_dock(truck.entry, dock.index, now)) || null;
+    return this.docks.find((dock) =>
+      dock.enabled && !dock.truck &&
+      this.schedule.can_use_dock(truck.entry, dock.index, now)
+    ) || null;
   }
 
   // Mayor prioridad de su mercancía primero; entre iguales, el que llegó antes
   rank(first, second) {
-    return entry_priority(second.entry) - entry_priority(first.entry) || first.entry.arrival_time - second.entry.arrival_time || first.id - second.id;
+    return entry_priority(second.entry) - entry_priority(first.entry) ||
+      first.entry.arrival_time - second.entry.arrival_time ||
+      first.id - second.id;
   }
 
   // Los camiones que vienen por la carretera hacia la talanquera hacen fila: cada uno se queda detrás del que va delante
   queue_road_trucks() {
-    const road = this.trucks.filter((truck) => truck.on_road).sort((first, second) => second.x - first.x);
+    const road = this.trucks.filter((truck) => truck.on_road).sort((
+      first,
+      second,
+    ) => second.x - first.x);
     road.forEach((truck, index) => {
       // El camino arranca en el borde de la pantalla y es recto, así que la distancia recorrida es x + ROAD_SPAWN_X
-      truck.s_limit = index === 0 ? null : road[index - 1].x - ROAD_QUEUE_SPACING + ROAD_SPAWN_X;
+      truck.s_limit = index === 0
+        ? null
+        : road[index - 1].x - ROAD_QUEUE_SPACING + ROAD_SPAWN_X;
     });
   }
 
   // A la talanquera de salida llega un camión a la vez; los demás esperan en su muelle con la puerta abierta
   exit_is_free() {
-    return !this.trucks.some((truck) => truck.machine.state === "LEAVING_EMPTY" && !truck.exit_claimed);
+    return !this.trucks.some((truck) =>
+      truck.machine.state === "LEAVING_EMPTY" && !truck.exit_claimed
+    );
   }
 
   // Cada paso: a los camiones que esperan se les da el muelle que les toque y a los que no, una plaza
   route_waiting_trucks(now) {
-    const candidates = this.waiting.filter((truck) => truck.needs_route || truck.machine.state === "QUEUED").sort((first, second) => this.rank(first, second));
+    const candidates = this.waiting.filter((truck) =>
+      truck.needs_route || truck.machine.state === "QUEUED"
+    ).sort((first, second) => this.rank(first, second));
     for (const truck of candidates) {
       const dock = this.find_dock_for(truck, now);
       if (dock) {
@@ -192,7 +240,14 @@ export class ReceivingSystem {
     bay.truck = truck;
     truck.bay = bay;
     truck.start_script([
-      { do: "drive", points: [{ x: PARKING.aisle_x, z: INNER_IN_LANE_Z }, { x: PARKING.aisle_x, z: bay.z }, { x: bay.x, z: bay.z }], speed: YARD_SPEED },
+      {
+        do: "drive",
+        points: [{ x: PARKING.aisle_x, z: INNER_IN_LANE_Z }, {
+          x: PARKING.aisle_x,
+          z: bay.z,
+        }, { x: bay.x, z: bay.z }],
+        speed: YARD_SPEED,
+      },
       { do: "turn", yaw: bay.yaw, seconds: 0.5 },
       { do: "call", fn: (time) => truck.machine.go_to("QUEUED", time) },
     ]);
@@ -211,7 +266,12 @@ export class ReceivingSystem {
       // Sale de su plaza en reversa hasta el pasillo y ahí gira hacia donde va
       const next_z = INNER_IN_LANE_Z;
       steps.push(
-        { do: "drive", points: [{ x: PARKING.aisle_x, z: bay.z }], reverse: true, speed: 2.5 },
+        {
+          do: "drive",
+          points: [{ x: PARKING.aisle_x, z: bay.z }],
+          reverse: true,
+          speed: 2.5,
+        },
         {
           do: "call",
           fn: () => {
@@ -226,9 +286,21 @@ export class ReceivingSystem {
       to_lane = [];
     }
     steps.push(
-      { do: "drive", points: [...to_lane, { x: PARKING.yard_lane_x, z: INNER_IN_LANE_Z }, { x: PARKING.yard_lane_x, z: dock.z }, { x: dock.layout.approach_x, z: dock.z }], speed: YARD_SPEED },
+      {
+        do: "drive",
+        points: [...to_lane, { x: PARKING.yard_lane_x, z: INNER_IN_LANE_Z }, {
+          x: PARKING.yard_lane_x,
+          z: dock.z,
+        }, { x: dock.layout.approach_x, z: dock.z }],
+        speed: YARD_SPEED,
+      },
       { do: "turn", yaw: Math.PI, seconds: TURN_SECONDS },
-      { do: "drive", points: [{ x: dock.layout.truck_x, z: dock.z }], reverse: true, speed: 2.5 },
+      {
+        do: "drive",
+        points: [{ x: dock.layout.truck_x, z: dock.z }],
+        reverse: true,
+        speed: 2.5,
+      },
       {
         do: "call",
         fn: (time) => {
@@ -250,7 +322,11 @@ export class ReceivingSystem {
     sim.emit({ type: "truck_leaving", truck });
     truck.start_script([
       { do: "until", test: () => truck.door_open <= 0 },
-      { do: "drive", points: [{ x: dock.layout.approach_x, z: dock.z }], speed: YARD_SPEED },
+      {
+        do: "drive",
+        points: [{ x: dock.layout.approach_x, z: dock.z }],
+        speed: YARD_SPEED,
+      },
       {
         do: "call",
         fn: (time) => {
@@ -259,7 +335,14 @@ export class ReceivingSystem {
           truck.dock = null;
         },
       },
-      { do: "drive", points: [{ x: PARKING.yard_lane_x, z: dock.z }, { x: PARKING.yard_lane_x, z: INNER_OUT_LANE_Z }, { x: lane.stop_x, z: lane.z }], speed: YARD_SPEED },
+      {
+        do: "drive",
+        points: [{ x: PARKING.yard_lane_x, z: dock.z }, {
+          x: PARKING.yard_lane_x,
+          z: INNER_OUT_LANE_Z,
+        }, { x: lane.stop_x, z: lane.z }],
+        speed: YARD_SPEED,
+      },
       {
         do: "until",
         test: () => {
@@ -269,9 +352,17 @@ export class ReceivingSystem {
         },
       },
       { do: "until", test: () => lane.is_open_for(truck) },
-      { do: "drive", points: [{ x: GATES.west.x - GATE_CLEARANCE, z: lane.z }], speed: GATE_CROSSING_SPEED },
+      {
+        do: "drive",
+        points: [{ x: GATES.west.x - GATE_CLEARANCE, z: lane.z }],
+        speed: GATE_CROSSING_SPEED,
+      },
       { do: "call", fn: () => lane.release(truck) },
-      { do: "drive", points: [{ x: -ROAD_SPAWN_X - 10, z: lane.z }], speed: ROAD_SPEED },
+      {
+        do: "drive",
+        points: [{ x: -ROAD_SPAWN_X - 10, z: lane.z }],
+        speed: ROAD_SPEED,
+      },
       {
         do: "call",
         fn: (time) => {
@@ -292,12 +383,22 @@ export class ReceivingSystem {
   // todavía no se lo lleva una montacarga, empieza el segundo; si los dos esperan, la caja espera en el riel.
   on_rail_end(dock, box, now) {
     const { sim } = this;
-    let pallet = dock.pallets.find((candidate) => candidate.machine.state === "FORMING" && candidate.boxes.length < candidate.capacity);
+    let pallet = dock.pallets.find((candidate) =>
+      candidate.machine.state === "FORMING" &&
+      candidate.boxes.length < candidate.capacity
+    );
     if (!pallet) {
-      const slot = dock.layout.pallet_spots.findIndex((_spot, index) => !dock.pallets.some((candidate) => candidate.spot_slot === index));
+      const slot = dock.layout.pallet_spots.findIndex((_spot, index) =>
+        !dock.pallets.some((candidate) => candidate.spot_slot === index)
+      );
       if (slot < 0) return false;
       const spot = dock.layout.pallet_spots[slot];
-      pallet = new Pallet(sim.next_id("pallet"), box.sku_id, DOCK_PALLET_SIZE, now);
+      pallet = new Pallet(
+        sim.next_id("pallet"),
+        box.sku_id,
+        DOCK_PALLET_SIZE,
+        now,
+      );
       pallet.mixed = true;
       pallet.dock_index = dock.index;
       pallet.spot_slot = slot;
@@ -310,7 +411,9 @@ export class ReceivingSystem {
     pallet.boxes.push(box);
     pallet.last_added_at = now;
     box.teleport(pallet.x, pallet.y, pallet.z, 0);
-    if (pallet.boxes.length >= pallet.capacity) pallet.machine.go_to("READY", now);
+    if (pallet.boxes.length >= pallet.capacity) {
+      pallet.machine.go_to("READY", now);
+    }
     return true;
   }
 
@@ -325,7 +428,9 @@ export class ReceivingSystem {
   // Una montacarga levantó el pallet de descarga: su puesto en el muelle queda libre para el siguiente
   release_dock_pallet(pallet) {
     const dock = this.docks[pallet.dock_index];
-    if (dock) dock.pallets = dock.pallets.filter((candidate) => candidate !== pallet);
+    if (dock) {
+      dock.pallets = dock.pallets.filter((candidate) => candidate !== pallet);
+    }
   }
 
   // La montacarga llegó al andén de la bodega: las cajas del pallet pasan a su pila
@@ -350,7 +455,10 @@ export class ReceivingSystem {
   flush_dock_pallets(now) {
     this.docks.forEach((dock) => {
       dock.pallets.forEach((pallet) => {
-        if (pallet.machine.state === "FORMING" && pallet.boxes.length > 0 && now - pallet.last_added_at >= DOCK_PALLET_FLUSH_SECONDS) pallet.machine.go_to("READY", now);
+        if (
+          pallet.machine.state === "FORMING" && pallet.boxes.length > 0 &&
+          now - pallet.last_added_at >= DOCK_PALLET_FLUSH_SECONDS
+        ) pallet.machine.go_to("READY", now);
       });
     });
   }
@@ -359,9 +467,17 @@ export class ReceivingSystem {
   // lugar (sin puesto de pallet), se pasa a la siguiente.
   release_staging(now, dt) {
     const rate = this.sim.config.get("staging_release_per_minute") / 60;
-    this.release_credit = Math.min(this.release_credit + rate * dt, MAX_RELEASE_CREDIT);
+    this.release_credit = Math.min(
+      this.release_credit + rate * dt,
+      MAX_RELEASE_CREDIT,
+    );
     let scanned = 0;
-    for (let index = 0; index < this.staging.length && this.release_credit >= 1 && scanned < RELEASE_SCAN_LIMIT; scanned += 1) {
+    for (
+      let index = 0;
+      index < this.staging.length && this.release_credit >= 1 &&
+      scanned < RELEASE_SCAN_LIMIT;
+      scanned += 1
+    ) {
       const box = this.staging[index];
       if (this.add_to_pallet(box, now)) {
         this.staging.splice(index, 1);
@@ -378,12 +494,20 @@ export class ReceivingSystem {
   // ---------- Pallets ----------
   add_to_pallet(box, now) {
     const { sim } = this;
-    let pallet = this.forming_pallets.find((candidate) => candidate.sku_id === box.sku_id && candidate.boxes.length < candidate.capacity);
+    let pallet = this.forming_pallets.find((candidate) =>
+      candidate.sku_id === box.sku_id &&
+      candidate.boxes.length < candidate.capacity
+    );
     if (!pallet) {
       const spot = this.pallet_spots.findIndex((occupant) => occupant === null);
       // Sin lugar para formar otro pallet: la caja espera en la mesa hasta que un montacarga se lleve alguno que ya esté listo
       if (spot < 0) return false;
-      pallet = new Pallet(sim.next_id("pallet"), box.sku_id, sim.config.get("pallet_size"), now);
+      pallet = new Pallet(
+        sim.next_id("pallet"),
+        box.sku_id,
+        sim.config.get("pallet_size"),
+        now,
+      );
       pallet.spot_index = spot;
       pallet.teleport(PALLET_SPOTS[spot].x, 0.07, PALLET_SPOTS[spot].z, 0);
       this.pallet_spots[spot] = pallet;
@@ -400,7 +524,9 @@ export class ReceivingSystem {
 
   close_pallet(pallet, now) {
     pallet.machine.go_to("READY", now);
-    this.forming_pallets = this.forming_pallets.filter((candidate) => candidate !== pallet);
+    this.forming_pallets = this.forming_pallets.filter((candidate) =>
+      candidate !== pallet
+    );
   }
 
   // ---------- Un paso ----------
@@ -421,8 +547,17 @@ export class ReceivingSystem {
       if (truck) {
         // La puerta trasera se abre y se cierra poco a poco
         const target = truck.door_target || 0;
-        truck.door_open = Math.min(1, Math.max(0, truck.door_open + Math.sign(target - truck.door_open) * (dt / DOOR_SECONDS)));
-        if (Math.abs(target - truck.door_open) < dt / DOOR_SECONDS) truck.door_open = target;
+        truck.door_open = Math.min(
+          1,
+          Math.max(
+            0,
+            truck.door_open +
+              Math.sign(target - truck.door_open) * (dt / DOOR_SECONDS),
+          ),
+        );
+        if (Math.abs(target - truck.door_open) < dt / DOOR_SECONDS) {
+          truck.door_open = target;
+        }
         if (truck.machine.state === "UNLOADING") this.unload(dock, truck, now);
       }
     });
@@ -431,7 +566,10 @@ export class ReceivingSystem {
 
     // Lo incompleto que lleva mucho esperando sale igual
     this.forming_pallets
-      .filter((pallet) => now - pallet.last_added_at >= PALLET_FLUSH_SECONDS && pallet.boxes.length > 0)
+      .filter((pallet) =>
+        now - pallet.last_added_at >= PALLET_FLUSH_SECONDS &&
+        pallet.boxes.length > 0
+      )
       .forEach((pallet) => this.close_pallet(pallet, now));
     this.flush_dock_pallets(now);
   }
@@ -442,7 +580,10 @@ export class ReceivingSystem {
     // Las cajas miden distinto: el espacio que se pide es el de la caja que sigue, no uno fijo, o el riel podría rechazarla
     // después de haberla anotado como recibida
     const next_box = truck.cargo[0];
-    if (this.staging.length + this.inbound_boxes < this.staging_capacity() && next_box && dock.rail.has_space_at(0, next_box.belt_length)) {
+    if (
+      this.staging.length + this.inbound_boxes < this.staging_capacity() &&
+      next_box && dock.rail.has_space_at(0, next_box.belt_length)
+    ) {
       const box = truck.cargo.shift();
       box.machine.go_to("ON_RAIL", now);
       box.teleport(dock.layout.rail_start.x - 1, 1.5, dock.z, 0);
@@ -451,12 +592,16 @@ export class ReceivingSystem {
       this.sim.inventory.receive(box);
       this.inbound_boxes += 1;
     }
-    if (truck.cargo.length === 0 && this.exit_is_free()) this.start_leaving(truck, now);
+    if (truck.cargo.length === 0 && this.exit_is_free()) {
+      this.start_leaving(truck, now);
+    }
   }
 
   // Los pallets cerrados que todavía no tiene un montacarga (los más viejos primero)
   ready_pallets() {
-    return this.pallet_spots.filter((pallet) => pallet && pallet.machine.state === "READY" && !pallet.claimed).sort((first, second) => first.id - second.id);
+    return this.pallet_spots.filter((pallet) =>
+      pallet && pallet.machine.state === "READY" && !pallet.claimed
+    ).sort((first, second) => first.id - second.id);
   }
 
   release_pallet_spot(pallet) {

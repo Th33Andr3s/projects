@@ -81,7 +81,9 @@ export class Belt {
   // ¿Cabe un elemento de largo `length` centrado en `s`, sin tocar a los demás?
   has_space_at(s, length) {
     for (const other of this.items) {
-      if (Math.abs(other.s - s) < (other.belt_length + length) / 2 + ITEM_GAP) return false;
+      if (Math.abs(other.s - s) < (other.belt_length + length) / 2 + ITEM_GAP) {
+        return false;
+      }
     }
     return true;
   }
@@ -94,7 +96,9 @@ export class Belt {
     item.gate_index = this.gates.findIndex((gate) => gate.s > s);
     if (item.gate_index < 0) item.gate_index = this.gates.length;
     let position = 0;
-    while (position < this.items.length && this.items[position].s > s) position += 1;
+    while (position < this.items.length && this.items[position].s > s) {
+      position += 1;
+    }
     this.items.splice(position, 0, item);
     this.place(item);
     // Una caja que entra no parte desde el punto anterior que tuviera en otra banda
@@ -113,7 +117,12 @@ export class Belt {
   // Escribe la posición del elemento según su `s`
   place(item) {
     sample_path(this.path, item.s, this.scratch);
-    item.set_position(this.scratch.x, this.scratch.y, this.scratch.z, this.scratch.yaw);
+    item.set_position(
+      this.scratch.x,
+      this.scratch.y,
+      this.scratch.z,
+      this.scratch.yaw,
+    );
   }
 
   update(dt, now) {
@@ -126,7 +135,10 @@ export class Belt {
       let limit = this.path.length;
       if (index > 0) {
         const ahead = items[index - 1];
-        limit = Math.min(limit, ahead.s - (ahead.belt_length + item.belt_length) / 2 - ITEM_GAP);
+        limit = Math.min(
+          limit,
+          ahead.s - (ahead.belt_length + item.belt_length) / 2 - ITEM_GAP,
+        );
       }
       let target = Math.max(item.s, Math.min(item.s + speed * dt, limit));
       let removed = false;
@@ -150,7 +162,10 @@ export class Belt {
         continue;
       }
       // Al final de la banda, el siguiente eslabón decide si lo recibe
-      if (speed > 0 && target >= this.path.length - 1e-9 && this.on_end && this.on_end(item, this, now)) {
+      if (
+        speed > 0 && target >= this.path.length - 1e-9 && this.on_end &&
+        this.on_end(item, this, now)
+      ) {
         taken.push(item);
         continue;
       }

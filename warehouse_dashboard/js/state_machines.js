@@ -235,7 +235,9 @@ export function can_transition(machine_type, from, to) {
 // Una máquina de estados concreta: guarda su estado y desde cuándo está en él
 export class StateMachine {
   constructor(machine_type, now = 0) {
-    if (!TRANSITIONS[machine_type]) throw new Error(`Máquina de estados desconocida: ${machine_type}`);
+    if (!TRANSITIONS[machine_type]) {
+      throw new Error(`Máquina de estados desconocida: ${machine_type}`);
+    }
     this.machine_type = machine_type;
     this.state = initial_state(machine_type);
     this.entered_at = now;
@@ -247,7 +249,11 @@ export class StateMachine {
 
   // Pasa a otro estado; si no está permitido, lanza un error que dice cuál fue la transición
   go_to(next_state, now) {
-    if (!this.can_go_to(next_state)) throw new Error(`Transición no permitida en ${this.machine_type}: ${this.state} → ${next_state}`);
+    if (!this.can_go_to(next_state)) {
+      throw new Error(
+        `Transición no permitida en ${this.machine_type}: ${this.state} → ${next_state}`,
+      );
+    }
     this.state = next_state;
     this.entered_at = now;
   }
@@ -259,6 +265,7 @@ export class StateMachine {
 
   get label() {
     const overrides = MACHINE_LABELS[this.machine_type];
-    return (overrides && overrides[this.state]) || STATE_LABELS[this.state] || this.state;
+    return (overrides && overrides[this.state]) || STATE_LABELS[this.state] ||
+      this.state;
   }
 }

@@ -37,8 +37,24 @@ export const ROAD_SPAWN_X = 400;
 
 // Cada garita: la talanquera está en `x` y cada carril tiene el punto donde el camión se detiene antes de la talanquera
 export const GATES = {
-  west: { id: "west", label: "Entrada de camiones", x: COMPOUND.x0, in_lane_z: 3.5, out_lane_z: -3.5, in_stop_x: COMPOUND.x0 - 7, out_stop_x: COMPOUND.x0 + 7 },
-  east: { id: "east", label: "Acceso de despacho", x: COMPOUND.x1, in_lane_z: -3.5, out_lane_z: 3.5, in_stop_x: COMPOUND.x1 + 7, out_stop_x: COMPOUND.x1 - 7 },
+  west: {
+    id: "west",
+    label: "Entrada de camiones",
+    x: COMPOUND.x0,
+    in_lane_z: 3.5,
+    out_lane_z: -3.5,
+    in_stop_x: COMPOUND.x0 - 7,
+    out_stop_x: COMPOUND.x0 + 7,
+  },
+  east: {
+    id: "east",
+    label: "Acceso de despacho",
+    x: COMPOUND.x1,
+    in_lane_z: -3.5,
+    out_lane_z: 3.5,
+    in_stop_x: COMPOUND.x1 + 7,
+    out_stop_x: COMPOUND.x1 - 7,
+  },
 };
 
 // ---- Zonas con letrero ----
@@ -46,20 +62,160 @@ export const GATES = {
 // sign: dónde queda el poste del letrero (x, z) y a qué altura (y) flota el rótulo. priority: si dos rótulos se pisan en
 // pantalla, el de mayor prioridad se queda donde está y el otro se corre hacia arriba.
 export const ZONES = [
-  { id: "gate_west", label: "Entrada de camiones", kind: "gate", priority: 3, x0: -138, x1: -118, z0: -8, z1: 8, sign: { x: -131, z: -9, y: 7 } },
-  { id: "parking", label: "Parqueadero de camiones", kind: "yard", priority: 8, x0: -124, x1: -86, z0: -24, z1: 24, sign: { x: -105, z: 25, y: 7 } },
-  { id: "yard", label: "Patio de recibo y muelles", kind: "yard", priority: 9, x0: -86, x1: -53, z0: -38, z1: 38, sign: { x: -70, z: -36, y: 8 } },
-  { id: "receiving", label: "Recibo (rieles)", kind: "indoor", priority: 9, x0: -53, x1: -39, z0: -30, z1: 25, sign: { x: -46, z: 0, y: 5 } },
-  { id: "reserve", label: "Racks de reserva", kind: "indoor", priority: 11, x0: -39, x1: -13, z0: -30, z1: 4, sign: { x: -26, z: -23, y: 18 } },
-  { id: "active", label: "Multinivel activo", kind: "indoor", priority: 12, x0: -9, x1: 19, z0: -23, z1: -9, sign: { x: 5, z: -25, y: 29 } },
-  { id: "staging", label: "Bodega de recibo (stock)", kind: "indoor", priority: 10, x0: -38, x1: -4, z0: 8, z1: 24.5, sign: { x: -21, z: 9, y: 7 } },
-  { id: "workshop", label: "Taller de montacargas", kind: "indoor", priority: 3, x0: -52, x1: -3, z0: 26, z1: 29.8, sign: { x: -27.5, z: 27.9, y: 4 } },
-  { id: "walls", label: "Muros de consolidación", kind: "indoor", priority: 10, x0: 24, x1: 40, z0: -30, z1: 30, sign: { x: 38, z: -26, y: 11 } },
-  { id: "packing", label: "Empaque", kind: "indoor", priority: 7, x0: 40, x1: 56, z0: -30, z1: 30, sign: { x: 53, z: -26, y: 5 } },
-  { id: "dispatch", label: "Despacho y puertas", kind: "indoor", priority: 6, x0: 56, x1: 78, z0: -30, z1: 30, sign: { x: 66, z: -26, y: 10 } },
-  { id: "exit_yard", label: "Patio de salida", kind: "yard", priority: 5, x0: 78, x1: 108, z0: -38, z1: 38, sign: { x: 92, z: 30, y: 6 } },
-  { id: "gate_east", label: "Acceso de despacho", kind: "gate", priority: 2, x0: 100, x1: 120, z0: -8, z1: 8, sign: { x: 114, z: 9, y: 7 } },
-  { id: "customers", label: "Clientes / e-commerce", kind: "customers", priority: 4, x0: 0, x1: 48, z0: -76, z1: -62, sign: { x: 24, z: -69, y: 7 } },
+  {
+    id: "gate_west",
+    label: "Entrada de camiones",
+    kind: "gate",
+    priority: 3,
+    x0: -138,
+    x1: -118,
+    z0: -8,
+    z1: 8,
+    sign: { x: -131, z: -9, y: 7 },
+  },
+  {
+    id: "parking",
+    label: "Parqueadero de camiones",
+    kind: "yard",
+    priority: 8,
+    x0: -124,
+    x1: -86,
+    z0: -24,
+    z1: 24,
+    sign: { x: -105, z: 25, y: 7 },
+  },
+  {
+    id: "yard",
+    label: "Patio de recibo y muelles",
+    kind: "yard",
+    priority: 9,
+    x0: -86,
+    x1: -53,
+    z0: -38,
+    z1: 38,
+    sign: { x: -70, z: -36, y: 8 },
+  },
+  {
+    id: "receiving",
+    label: "Recibo (rieles)",
+    kind: "indoor",
+    priority: 9,
+    x0: -53,
+    x1: -39,
+    z0: -30,
+    z1: 25,
+    sign: { x: -46, z: 0, y: 5 },
+  },
+  {
+    id: "reserve",
+    label: "Racks de reserva",
+    kind: "indoor",
+    priority: 11,
+    x0: -39,
+    x1: -13,
+    z0: -30,
+    z1: 4,
+    sign: { x: -26, z: -23, y: 18 },
+  },
+  {
+    id: "active",
+    label: "Multinivel activo",
+    kind: "indoor",
+    priority: 12,
+    x0: -9,
+    x1: 19,
+    z0: -23,
+    z1: -9,
+    sign: { x: 5, z: -25, y: 29 },
+  },
+  {
+    id: "staging",
+    label: "Bodega de recibo (stock)",
+    kind: "indoor",
+    priority: 10,
+    x0: -38,
+    x1: -4,
+    z0: 8,
+    z1: 24.5,
+    sign: { x: -21, z: 9, y: 7 },
+  },
+  {
+    id: "workshop",
+    label: "Taller de montacargas",
+    kind: "indoor",
+    priority: 3,
+    x0: -52,
+    x1: -3,
+    z0: 26,
+    z1: 29.8,
+    sign: { x: -27.5, z: 27.9, y: 4 },
+  },
+  {
+    id: "walls",
+    label: "Muros de consolidación",
+    kind: "indoor",
+    priority: 10,
+    x0: 24,
+    x1: 40,
+    z0: -30,
+    z1: 30,
+    sign: { x: 38, z: -26, y: 11 },
+  },
+  {
+    id: "packing",
+    label: "Empaque",
+    kind: "indoor",
+    priority: 7,
+    x0: 40,
+    x1: 56,
+    z0: -30,
+    z1: 30,
+    sign: { x: 53, z: -26, y: 5 },
+  },
+  {
+    id: "dispatch",
+    label: "Despacho y puertas",
+    kind: "indoor",
+    priority: 6,
+    x0: 56,
+    x1: 78,
+    z0: -30,
+    z1: 30,
+    sign: { x: 66, z: -26, y: 10 },
+  },
+  {
+    id: "exit_yard",
+    label: "Patio de salida",
+    kind: "yard",
+    priority: 5,
+    x0: 78,
+    x1: 108,
+    z0: -38,
+    z1: 38,
+    sign: { x: 92, z: 30, y: 6 },
+  },
+  {
+    id: "gate_east",
+    label: "Acceso de despacho",
+    kind: "gate",
+    priority: 2,
+    x0: 100,
+    x1: 120,
+    z0: -8,
+    z1: 8,
+    sign: { x: 114, z: 9, y: 7 },
+  },
+  {
+    id: "customers",
+    label: "Clientes / e-commerce",
+    kind: "customers",
+    priority: 4,
+    x0: 0,
+    x1: 48,
+    z0: -76,
+    z1: -62,
+    sign: { x: 24, z: -69, y: 7 },
+  },
 ];
 
 // ---- Bodega de recibo (stock) ----
@@ -67,36 +223,79 @@ export const ZONES = [
 // pallets de descarga (las montacargas de muelle a stock) y de aquí se arman los pallets que llevan las montacargas de stock a los
 // racks de la reserva. Una pila por producto: una fila por categoría y una columna por producto.
 // Al norte de las pilas hay una franja de armado con los puestos de pallets.
-export const STAGING = { x0: -38, x1: -4, z0: 8, z1: 24.5, columns: 4, rows: 5, pitch_x: 8.2, pitch_z: 2.4, pile_width: 3.4, pile_depth: 2.2, first_x: -33.4, first_z: 13.2 };
+export const STAGING = {
+  x0: -38,
+  x1: -4,
+  z0: 8,
+  z1: 24.5,
+  columns: 4,
+  rows: 5,
+  pitch_x: 8.2,
+  pitch_z: 2.4,
+  pile_width: 3.4,
+  pile_depth: 2.2,
+  first_x: -33.4,
+  first_z: 13.2,
+};
 
 // La cuadrícula de pilas según cuántos productos hay: con 20 o menos, las pilas grandes de siempre; con más, se achican para que
 // quepan hasta los 60 productos que admite el catálogo en la misma sala
 export function staging_grid(count = SKUS.length) {
   if (count <= 20) return STAGING;
-  if (count <= 40) return { ...STAGING, columns: 8, rows: 5, pitch_x: 3.8, pile_width: 3.0 };
-  return { ...STAGING, columns: 10, rows: 6, pitch_x: 3.0, pitch_z: 1.9, pile_width: 2.5, pile_depth: 1.6 };
+  if (count <= 40) {
+    return { ...STAGING, columns: 8, rows: 5, pitch_x: 3.8, pile_width: 3.0 };
+  }
+  return {
+    ...STAGING,
+    columns: 10,
+    rows: 6,
+    pitch_x: 3.0,
+    pitch_z: 1.9,
+    pile_width: 2.5,
+    pile_depth: 1.6,
+  };
 }
 
 export function staging_slot(sku_id, count = SKUS.length) {
   const grid = staging_grid(count);
   const row = sku_id % grid.rows;
   const column = Math.floor(sku_id / grid.rows);
-  return { x: grid.first_x + column * grid.pitch_x, z: grid.first_z + row * grid.pitch_z };
+  return {
+    x: grid.first_x + column * grid.pitch_x,
+    z: grid.first_z + row * grid.pitch_z,
+  };
 }
 // La franja de armado (norte de la bodega): diez puestos de pallet, en una sola fila
 export const ARMADO_Z = 9.4;
-export const PALLET_SPOTS = Array.from({ length: 10 }, (_, index) => ({ x: -36.6 + index * 2.1, z: ARMADO_Z }));
+export const PALLET_SPOTS = Array.from(
+  { length: 10 },
+  (_, index) => ({ x: -36.6 + index * 2.1, z: ARMADO_Z }),
+);
 // Los andenes donde las montacargas de muelle a stock descargan, sobre la pared oeste de la bodega
-export const UNLOAD_BAYS = [13.2, 15.6, 18, 20.4, 22.8].map((z) => ({ x: -36.8, z }));
+export const UNLOAD_BAYS = [13.2, 15.6, 18, 20.4, 22.8].map((z) => ({
+  x: -36.8,
+  z,
+}));
 
 // ---- Pilas de despacho por destino ----
 // Los paquetes empacados esperan su corte en una pila por ciudad de destino, en la zona de despacho entre la banda y las puertas:
 // tres columnas por nueve filas, con las ciudades en el orden del catálogo (por región).
-export const DISPATCH_BINS = { columns: 3, rows: 9, first_x: 62.5, pitch_x: 5, first_z: -24, pitch_z: 6, size: 3.6 };
+export const DISPATCH_BINS = {
+  columns: 3,
+  rows: 9,
+  first_x: 62.5,
+  pitch_x: 5,
+  first_z: -24,
+  pitch_z: 6,
+  size: 3.6,
+};
 export function dispatch_bin_slot(index) {
   const column = Math.floor(index / DISPATCH_BINS.rows);
   const row = index % DISPATCH_BINS.rows;
-  return { x: DISPATCH_BINS.first_x + column * DISPATCH_BINS.pitch_x, z: DISPATCH_BINS.first_z + row * DISPATCH_BINS.pitch_z };
+  return {
+    x: DISPATCH_BINS.first_x + column * DISPATCH_BINS.pitch_x,
+    z: DISPATCH_BINS.first_z + row * DISPATCH_BINS.pitch_z,
+  };
 }
 
 // ---- Reserva (racks de pallets) ----
@@ -115,7 +314,8 @@ export const RESERVE = {
   first_level_y: 0.3,
 };
 
-export const RESERVE_POSITION_COUNT = RESERVE.row_z.length * RESERVE.sides * RESERVE.bays_per_row * RESERVE.levels;
+export const RESERVE_POSITION_COUNT = RESERVE.row_z.length * RESERVE.sides *
+  RESERVE.bays_per_row * RESERVE.levels;
 
 // Las ubicaciones de la reserva, una por pallet, en el orden en que se van llenando: piso por piso, de abajo hacia arriba, y en cada
 // piso de recibo hacia el fondo; en cada hueco se pasa por las ocho caras de rack seguidas, así los pallets que llegan juntos van a
@@ -134,7 +334,8 @@ export function reserve_positions() {
             level,
             x: RESERVE.x0 + (bay + 0.5) * RESERVE.bay_width,
             y: RESERVE.first_level_y + level * RESERVE.level_height,
-            z: RESERVE.row_z[row] + (side === 0 ? -RESERVE.side_offset : RESERVE.side_offset),
+            z: RESERVE.row_z[row] +
+              (side === 0 ? -RESERVE.side_offset : RESERVE.side_offset),
             // Desde dónde se accede: el pasillo hacia el que mira esa cara
             aisle_z: RESERVE.row_z[row] + (side === 0 ? -3 : 3),
           });
@@ -169,7 +370,12 @@ export function floor_y(floor) {
 // Qué producto va en cada piso y en qué proporción lo decide la distribución del activo (active_layout.js).
 
 // ---- Elevador de cubetas y espiral ----
-export const ELEVATOR = { x: -11.5, z: -16, size: 2.2, height: ACTIVE.floors * ACTIVE.floor_height + 2.2 };
+export const ELEVATOR = {
+  x: -11.5,
+  z: -16,
+  size: 2.2,
+  height: ACTIVE.floors * ACTIVE.floor_height + 2.2,
+};
 
 export const SPIRAL = {
   center_x: 23.5,
@@ -214,32 +420,70 @@ export const UNLOAD_POINT = { x: REPLEN_LANE_X, z: -8 };
 // Los puestos de pallet de descarga, al final de cada riel
 export const DOCK_ZS = spread(DOCK_COUNT, -27, 27);
 // El taller: diez puestos para cada flota, en una fila: las de muelle a stock, las de stock a reserva y las de reserva a activo
-export const PARK_SPOTS_DOCK = Array.from({ length: 10 }, (_, index) => ({ x: -51 + index * 1.6, z: 27.9 }));
-export const PARK_SPOTS_STOCK = Array.from({ length: 10 }, (_, index) => ({ x: -34.8 + index * 1.6, z: 27.9 }));
-export const PARK_SPOTS_REPLEN = Array.from({ length: 10 }, (_, index) => ({ x: -18.6 + index * 1.6, z: 27.9 }));
+export const PARK_SPOTS_DOCK = Array.from(
+  { length: 10 },
+  (_, index) => ({ x: -51 + index * 1.6, z: 27.9 }),
+);
+export const PARK_SPOTS_STOCK = Array.from(
+  { length: 10 },
+  (_, index) => ({ x: -34.8 + index * 1.6, z: 27.9 }),
+);
+export const PARK_SPOTS_REPLEN = Array.from(
+  { length: 10 },
+  (_, index) => ({ x: -18.6 + index * 1.6, z: 27.9 }),
+);
 
 // ---- Parqueadero de camiones ----
 // Dos columnas de 10 plazas a los lados de un pasillo norte-sur, con un hueco al centro para el carril de entrada. Los camiones
 // entran de frente a su plaza; las plazas se numeran en el orden en que se llenan: primero la columna de la entrada, alternando
 // norte y sur desde el centro hacia afuera.
-export const PARKING = { aisle_x: -105, left_x: -117, right_x: -93, bay_width: 3.4, yard_lane_x: -83, pivot_x: -74 };
-const PARKING_ROWS_Z = [-6.6, 6.6, -10.2, 10.2, -13.8, 13.8, -17.4, 17.4, -21, 21];
+export const PARKING = {
+  aisle_x: -105,
+  left_x: -117,
+  right_x: -93,
+  bay_width: 3.4,
+  yard_lane_x: -83,
+  pivot_x: -74,
+};
+const PARKING_ROWS_Z = [
+  -6.6,
+  6.6,
+  -10.2,
+  10.2,
+  -13.8,
+  13.8,
+  -17.4,
+  17.4,
+  -21,
+  21,
+];
 
 export function parking_bays() {
   const bays = [];
-  [["left", PARKING.left_x, Math.PI], ["right", PARKING.right_x, 0]].forEach(([side, x, yaw]) => {
-    PARKING_ROWS_Z.forEach((z) => {
-      const number = bays.length + 1;
-      bays.push({ index: number - 1, id: `bay_${number}`, number, side, x, z, yaw });
-    });
-  });
+  [["left", PARKING.left_x, Math.PI], ["right", PARKING.right_x, 0]].forEach(
+    ([side, x, yaw]) => {
+      PARKING_ROWS_Z.forEach((z) => {
+        const number = bays.length + 1;
+        bays.push({
+          index: number - 1,
+          id: `bay_${number}`,
+          number,
+          side,
+          x,
+          z,
+          yaw,
+        });
+      });
+    },
+  );
   return bays;
 }
 
 // La cantidad máxima de cada estructura que se puede abrir con los sliders. La bodega se dibuja siempre con todas; la
 // simulación decide cuántas están en servicio y las demás se muestran cerradas.
 export function max_counts() {
-  const maximum = (key) => PARAMETERS.find((parameter) => parameter.key === key).max;
+  const maximum = (key) =>
+    PARAMETERS.find((parameter) => parameter.key === key).max;
   return {
     door_count: maximum("door_count"),
     wall_count: maximum("wall_count"),
@@ -252,7 +496,10 @@ export function max_counts() {
 // `count` posiciones repartidas parejo entre `from` y `to`, cada una en el centro de su tramo
 export function spread(count, from, to) {
   const pitch = (to - from) / count;
-  return Array.from({ length: count }, (_, index) => from + (index + 0.5) * pitch);
+  return Array.from(
+    { length: count },
+    (_, index) => from + (index + 0.5) * pitch,
+  );
 }
 
 function belt(id, kind, points) {
@@ -280,11 +527,17 @@ export function build_layout(counts = max_counts()) {
   }));
 
   // Bandas de piso: una por piso, por el pasillo central hasta el lado oeste de la espiral
-  const floor_belts = Array.from({ length: ACTIVE.floors }, (_, floor) =>
-    belt(`floor_belt_${floor + 1}`, "floor", [
-      { x: ACTIVE.x0, y: floor_y(floor) + BELT_HEIGHT, z: ACTIVE.belt_z },
-      { x: spiral_point(0).x, y: floor_y(floor) + BELT_HEIGHT, z: ACTIVE.belt_z },
-    ]),
+  const floor_belts = Array.from(
+    { length: ACTIVE.floors },
+    (_, floor) =>
+      belt(`floor_belt_${floor + 1}`, "floor", [
+        { x: ACTIVE.x0, y: floor_y(floor) + BELT_HEIGHT, z: ACTIVE.belt_z },
+        {
+          x: spiral_point(0).x,
+          y: floor_y(floor) + BELT_HEIGHT,
+          z: ACTIVE.belt_z,
+        },
+      ]),
   );
 
   // Banda principal: sale de la espiral, rodea la espiral por el norte y recorre los muros de arriba a abajo
@@ -381,7 +634,15 @@ export function build_layout(counts = max_counts()) {
     approach_x: 95,
   }));
 
-  const belts = [...floor_belts, main_belt, wall_out_west, wall_out_east, pack_feed, pack_out, dispatch_belt];
+  const belts = [
+    ...floor_belts,
+    main_belt,
+    wall_out_west,
+    wall_out_east,
+    pack_feed,
+    pack_out,
+    dispatch_belt,
+  ];
 
   return {
     site: SITE,
@@ -411,7 +672,10 @@ export function build_layout(counts = max_counts()) {
 // simulación: la espiral sigue como banda principal, y la salida de los muros sigue como alimentación de empaque.
 export function build_belt_paths(layout) {
   const spiral_total = SPIRAL.turns * SPIRAL.segments_per_turn;
-  const spiral_points = Array.from({ length: spiral_total + 1 }, (_, index) => spiral_point(index / spiral_total));
+  const spiral_points = Array.from(
+    { length: spiral_total + 1 },
+    (_, index) => spiral_point(index / spiral_total),
+  );
   const belt_by_id = new Map(layout.belts.map((item) => [item.id, item]));
   const joined = (...ids) => {
     const points = [];
@@ -422,10 +686,17 @@ export function build_belt_paths(layout) {
     return points;
   };
 
-  const main_points = [...spiral_points, ...belt_by_id.get("main_belt").points.slice(1)];
+  const main_points = [
+    ...spiral_points,
+    ...belt_by_id.get("main_belt").points.slice(1),
+  ];
   return {
-    rails: layout.docks.map((dock) => make_path([dock.rail_start, dock.rail_end])),
-    floor_belts: layout.belts.filter((item) => item.kind === "floor").map((item) => make_path(item.points)),
+    rails: layout.docks.map((dock) =>
+      make_path([dock.rail_start, dock.rail_end])
+    ),
+    floor_belts: layout.belts.filter((item) => item.kind === "floor").map((
+      item,
+    ) => make_path(item.points)),
     // El índice de cada vuelta de la espiral donde entra la banda de cada piso: de arriba hacia abajo
     main_chain: make_path(main_points),
     wall_chain: make_path(joined("wall_out_west", "pack_feed")),
@@ -445,16 +716,86 @@ export function road_segments() {
   const ring_z0 = COMPOUND.z0 - RING_OFFSET;
   const ring_z1 = COMPOUND.z1 + RING_OFFSET;
   return [
-    { id: "ring_north", axis: "x", x0: ring_x0 - half, x1: ring_x1 + half, z0: ring_z0 - half, z1: ring_z0 + half },
-    { id: "ring_south", axis: "x", x0: ring_x0 - half, x1: ring_x1 + half, z0: ring_z1 - half, z1: ring_z1 + half },
-    { id: "ring_west", axis: "z", x0: ring_x0 - half, x1: ring_x0 + half, z0: ring_z0 - half, z1: ring_z1 + half },
-    { id: "ring_east", axis: "z", x0: ring_x1 - half, x1: ring_x1 + half, z0: ring_z0 - half, z1: ring_z1 + half },
-    { id: "spur_west", axis: "x", x0: -ROAD_END, x1: ring_x0 - half, z0: -half, z1: half },
-    { id: "spur_east", axis: "x", x0: ring_x1 + half, x1: ROAD_END, z0: -half, z1: half },
-    { id: "spur_north", axis: "z", x0: ROAD_NORTH_SOUTH_X - half, x1: ROAD_NORTH_SOUTH_X + half, z0: -ROAD_END, z1: ring_z0 - half },
-    { id: "spur_south", axis: "z", x0: ROAD_NORTH_SOUTH_X - half, x1: ROAD_NORTH_SOUTH_X + half, z0: ring_z1 + half, z1: ROAD_END },
-    { id: "access_west", axis: "x", x0: ring_x0 + half, x1: COMPOUND.x0, z0: -half, z1: half },
-    { id: "access_east", axis: "x", x0: COMPOUND.x1, x1: ring_x1 - half, z0: -half, z1: half },
+    {
+      id: "ring_north",
+      axis: "x",
+      x0: ring_x0 - half,
+      x1: ring_x1 + half,
+      z0: ring_z0 - half,
+      z1: ring_z0 + half,
+    },
+    {
+      id: "ring_south",
+      axis: "x",
+      x0: ring_x0 - half,
+      x1: ring_x1 + half,
+      z0: ring_z1 - half,
+      z1: ring_z1 + half,
+    },
+    {
+      id: "ring_west",
+      axis: "z",
+      x0: ring_x0 - half,
+      x1: ring_x0 + half,
+      z0: ring_z0 - half,
+      z1: ring_z1 + half,
+    },
+    {
+      id: "ring_east",
+      axis: "z",
+      x0: ring_x1 - half,
+      x1: ring_x1 + half,
+      z0: ring_z0 - half,
+      z1: ring_z1 + half,
+    },
+    {
+      id: "spur_west",
+      axis: "x",
+      x0: -ROAD_END,
+      x1: ring_x0 - half,
+      z0: -half,
+      z1: half,
+    },
+    {
+      id: "spur_east",
+      axis: "x",
+      x0: ring_x1 + half,
+      x1: ROAD_END,
+      z0: -half,
+      z1: half,
+    },
+    {
+      id: "spur_north",
+      axis: "z",
+      x0: ROAD_NORTH_SOUTH_X - half,
+      x1: ROAD_NORTH_SOUTH_X + half,
+      z0: -ROAD_END,
+      z1: ring_z0 - half,
+    },
+    {
+      id: "spur_south",
+      axis: "z",
+      x0: ROAD_NORTH_SOUTH_X - half,
+      x1: ROAD_NORTH_SOUTH_X + half,
+      z0: ring_z1 + half,
+      z1: ROAD_END,
+    },
+    {
+      id: "access_west",
+      axis: "x",
+      x0: ring_x0 + half,
+      x1: COMPOUND.x0,
+      z0: -half,
+      z1: half,
+    },
+    {
+      id: "access_east",
+      axis: "x",
+      x0: COMPOUND.x1,
+      x1: ring_x1 - half,
+      z0: -half,
+      z1: half,
+    },
   ];
 }
 
@@ -464,15 +805,29 @@ export function build_trees(count = 520) {
   const margin = RING_OFFSET + ROAD_WIDTH / 2 + 5;
   const half = ROAD_WIDTH / 2 + 3;
   const trees = [];
-  for (let attempt = 0; attempt < count * 40 && trees.length < count; attempt += 1) {
+  for (
+    let attempt = 0;
+    attempt < count * 40 && trees.length < count;
+    attempt += 1
+  ) {
     const x = rng.float(-300, 300);
     const z = rng.float(-240, 240);
-    const near_compound = x > COMPOUND.x0 - margin && x < COMPOUND.x1 + margin && z > COMPOUND.z0 - margin && z < COMPOUND.z1 + margin;
+    const near_compound = x > COMPOUND.x0 - margin &&
+      x < COMPOUND.x1 + margin && z > COMPOUND.z0 - margin &&
+      z < COMPOUND.z1 + margin;
     const near_east_west_road = Math.abs(z) < half;
     const near_north_south_road = Math.abs(x - ROAD_NORTH_SOUTH_X) < half;
     const near_customers = x > -8 && x < 56 && z > -84 && z < -54;
-    if (near_compound || near_east_west_road || near_north_south_road || near_customers) continue;
-    trees.push({ x, z, scale: rng.float(0.8, 1.5), tint: rng.float(0.82, 1.12) });
+    if (
+      near_compound || near_east_west_road || near_north_south_road ||
+      near_customers
+    ) continue;
+    trees.push({
+      x,
+      z,
+      scale: rng.float(0.8, 1.5),
+      tint: rng.float(0.82, 1.12),
+    });
   }
   return trees;
 }

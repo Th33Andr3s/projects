@@ -7,8 +7,14 @@
 // una franja que todavía no ha empezado, esa franja se vuelve a sortear con números nuevos.
 
 import { FIRST_TRUCK_SECONDS } from "./config.js";
-import { CATEGORIES, REGIONS, SKUS, category_sku_ids, make_route } from "./catalog.js";
-import { SLOTS, SLOT_OFFSETS, slot_label } from "./yard_config.js";
+import {
+  CATEGORIES,
+  category_sku_ids,
+  make_route,
+  REGIONS,
+  SKUS,
+} from "./catalog.js";
+import { slot_label, SLOT_OFFSETS, SLOTS } from "./yard_config.js";
 
 export const DAY_SECONDS = 86400;
 
@@ -100,9 +106,12 @@ export class TruckSchedule {
     const created = [];
     for (let index = 0; index < count; index += 1) {
       const jitter = sim.rng_agenda.float(0.1, 0.9);
-      let arrival = window.start + ((index + jitter) * (window.end - window.start)) / count;
+      let arrival = window.start +
+        ((index + jitter) * (window.end - window.start)) / count;
       // El primer camión del primer día llega pronto: así no hay que esperar horas a que pase algo
-      if (day === 1 && slot.key === "morning" && index === 0) arrival = FIRST_TRUCK_SECONDS;
+      if (day === 1 && slot.key === "morning" && index === 0) {
+        arrival = FIRST_TRUCK_SECONDS;
+      }
       created.push(this.make_entry(day, slot.key, arrival, now));
     }
     created.sort((first, second) => first.arrival_time - second.arrival_time);
@@ -111,10 +120,16 @@ export class TruckSchedule {
       entry.id = this.next_id;
       this.next_id += 1;
       entry.spawn_time = Math.max(now, entry.arrival_time - TRUCK_LEAD_SECONDS);
-      entry.spawn_event_id = sim.events.schedule(entry.spawn_time, "truck_spawn", { entry });
+      entry.spawn_event_id = sim.events.schedule(
+        entry.spawn_time,
+        "truck_spawn",
+        { entry },
+      );
       this.entries.push(entry);
     });
-    this.entries.sort((first, second) => first.arrival_time - second.arrival_time || first.id - second.id);
+    this.entries.sort((first, second) =>
+      first.arrival_time - second.arrival_time || first.id - second.id
+    );
     this.generated.set(key, { count, entries: created });
   }
 
@@ -122,7 +137,12 @@ export class TruckSchedule {
   // productos de esa categoría, más seguido los de mayor prioridad)
   make_entry(day, slot_key, arrival, now) {
     const { sim } = this;
-    const weights = CATEGORIES.map((_, index) => category_sku_ids(index).reduce((sum, sku_id) => sum + SKUS[sku_id].priority, 0));
+    const weights = CATEGORIES.map((_, index) =>
+      category_sku_ids(index).reduce(
+        (sum, sku_id) => sum + SKUS[sku_id].priority,
+        0,
+      )
+    );
     const total = weights.reduce((sum, weight) => sum + weight, 0);
     let pick = sim.rng_agenda.float(0, total);
     let category_index = weights.findIndex((weight) => weight > 0);
@@ -134,10 +154,21 @@ export class TruckSchedule {
       }
     }
     const region_index = sim.rng_agenda.int(0, REGIONS.length - 1);
-    const city_index = sim.rng_agenda.int(0, REGIONS[region_index].cities.length - 1);
-    const box_count = Math.max(4, Math.round(sim.config.get("boxes_per_truck") * sim.rng_agenda.float(0.85, 1.15)));
+    const city_index = sim.rng_agenda.int(
+      0,
+      REGIONS[region_index].cities.length - 1,
+    );
+    const box_count = Math.max(
+      4,
+      Math.round(
+        sim.config.get("boxes_per_truck") * sim.rng_agenda.float(0.85, 1.15),
+      ),
+    );
     const category_skus = category_sku_ids(category_index);
-    const sku_weight = category_skus.reduce((sum, sku_id) => sum + SKUS[sku_id].priority, 0);
+    const sku_weight = category_skus.reduce(
+      (sum, sku_id) => sum + SKUS[sku_id].priority,
+      0,
+    );
     const sku_ids = [];
     while (sku_ids.length < box_count) {
       let box_pick = sim.rng_agenda.float(0, sku_weight);
@@ -164,7 +195,10 @@ export class TruckSchedule {
       product_ids: [...new Set(sku_ids)],
       sku_ids,
       box_count,
-      units: sku_ids.reduce((sum, sku_id) => sum + SKUS[sku_id].units_per_box, 0),
+      units: sku_ids.reduce(
+        (sum, sku_id) => sum + SKUS[sku_id].units_per_box,
+        0,
+      ),
       route: make_route(region_index, city_index, true),
       truck: null,
       finished: false,
@@ -176,7 +210,10 @@ export class TruckSchedule {
   pick_origin() {
     const { sim } = this;
     const region_index = sim.rng_coordinator.int(0, REGIONS.length - 1);
-    const city_index = sim.rng_coordinator.int(0, REGIONS[region_index].cities.length - 1);
+    const city_index = sim.rng_coordinator.int(
+      0,
+      REGIONS[region_index].cities.length - 1,
+    );
     return make_route(region_index, city_index, true);
   }
 
@@ -207,9 +244,15 @@ export class TruckSchedule {
       urgent,
     };
     this.next_id += 1;
-    entry.spawn_event_id = sim.events.schedule(entry.spawn_time, "truck_spawn", { entry });
+    entry.spawn_event_id = sim.events.schedule(
+      entry.spawn_time,
+      "truck_spawn",
+      { entry },
+    );
     this.entries.push(entry);
-    this.entries.sort((first, second) => first.arrival_time - second.arrival_time || first.id - second.id);
+    this.entries.sort((first, second) =>
+      first.arrival_time - second.arrival_time || first.id - second.id
+    );
     return entry;
   }
 
@@ -221,16 +264,25 @@ export class TruckSchedule {
     const created = [];
     for (let index = 0; index < count; index += 1) {
       const spawn_time = now + index * MANUAL_SPACING_SECONDS;
-      const entry = this.make_entry(day, "manual", spawn_time + TRUCK_LEAD_SECONDS, now);
+      const entry = this.make_entry(
+        day,
+        "manual",
+        spawn_time + TRUCK_LEAD_SECONDS,
+        now,
+      );
       entry.manual = true;
       entry.id = this.next_id;
       this.next_id += 1;
       entry.spawn_time = spawn_time;
-      entry.spawn_event_id = sim.events.schedule(spawn_time, "truck_spawn", { entry });
+      entry.spawn_event_id = sim.events.schedule(spawn_time, "truck_spawn", {
+        entry,
+      });
       this.entries.push(entry);
       created.push(entry);
     }
-    this.entries.sort((first, second) => first.arrival_time - second.arrival_time || first.id - second.id);
+    this.entries.sort((first, second) =>
+      first.arrival_time - second.arrival_time || first.id - second.id
+    );
     return created;
   }
 
@@ -239,7 +291,11 @@ export class TruckSchedule {
     const entry = this.entries.find((candidate) => !candidate.spawned);
     if (!entry) return null;
     entry.original_arrival_time = entry.arrival_time;
-    this.move_arrival(entry, now + Math.max(0, entry.arrival_time - now) * factor, now);
+    this.move_arrival(
+      entry,
+      now + Math.max(0, entry.arrival_time - now) * factor,
+      now,
+    );
     return entry;
   }
 
@@ -255,8 +311,14 @@ export class TruckSchedule {
     entry.arrival_time = arrival;
     entry.arrival_text = sim.format_time(arrival);
     entry.spawn_time = Math.max(now, arrival - TRUCK_LEAD_SECONDS);
-    entry.spawn_event_id = sim.events.schedule(entry.spawn_time, "truck_spawn", { entry });
-    this.entries.sort((first, second) => first.arrival_time - second.arrival_time || first.id - second.id);
+    entry.spawn_event_id = sim.events.schedule(
+      entry.spawn_time,
+      "truck_spawn",
+      { entry },
+    );
+    this.entries.sort((first, second) =>
+      first.arrival_time - second.arrival_time || first.id - second.id
+    );
   }
 
   find(id) {
@@ -268,7 +330,8 @@ export class TruckSchedule {
     const rule = this.sim.yard.get_rule(entry.id);
     if (!rule) return true;
     if (rule.dock !== null && rule.dock !== dock_index) return false;
-    return rule.from_slot === null || now >= slot_threshold(entry, rule.from_slot);
+    return rule.from_slot === null ||
+      now >= slot_threshold(entry, rule.from_slot);
   }
 
   restriction_text(entry) {
@@ -276,7 +339,9 @@ export class TruckSchedule {
     if (!rule) return "Ninguna";
     const parts = [];
     if (rule.dock !== null) parts.push(`muelle ${rule.dock + 1}`);
-    if (rule.from_slot !== null) parts.push(`desde la ${slot_label(rule.from_slot).toLowerCase()}`);
+    if (rule.from_slot !== null) {
+      parts.push(`desde la ${slot_label(rule.from_slot).toLowerCase()}`);
+    }
     return parts.join(", ");
   }
 
@@ -289,7 +354,9 @@ export class TruckSchedule {
       ARRIVING: "En la entrada",
       QUEUED: `Parqueado, plaza ${truck.bay ? truck.bay.number : "—"}`,
       DOCKING: `Yendo al muelle ${truck.dock ? truck.dock.index + 1 : "—"}`,
-      UNLOADING: `Descargando en el muelle ${truck.dock ? truck.dock.index + 1 : "—"}`,
+      UNLOADING: `Descargando en el muelle ${
+        truck.dock ? truck.dock.index + 1 : "—"
+      }`,
       LEAVING_EMPTY: "Saliendo",
       GONE: "Terminado",
     };

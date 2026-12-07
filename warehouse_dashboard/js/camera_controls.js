@@ -5,7 +5,12 @@
 const WHEEL_ZOOM_SPEED = 0.0016;
 // Lo que se mueve el puntero antes de contar como arrastre y no como un clic
 const DRAG_THRESHOLD_PIXELS = 4;
-const PAN_KEYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+const PAN_KEYS = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, 1],
+  ArrowDown: [0, -1],
+};
 
 export function attach_camera_controls(controller) {
   const { canvas, rig } = controller;
@@ -33,7 +38,9 @@ export function attach_camera_controls(controller) {
   }
 
   function on_pointer_down(event) {
-    if (event.pointerType === "mouse" && event.button !== 0 && event.button !== 1) return;
+    if (
+      event.pointerType === "mouse" && event.button !== 0 && event.button !== 1
+    ) return;
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     try {
       // Con el puntero capturado, el arrastre sigue aunque el dedo salga del lienzo
@@ -51,10 +58,16 @@ export function attach_camera_controls(controller) {
     if (!previous) return;
     const current = { x: event.clientX, y: event.clientY };
     if (pointers.size === 1) {
-      moved_pixels += Math.abs(current.x - previous.x) + Math.abs(current.y - previous.y);
+      moved_pixels += Math.abs(current.x - previous.x) +
+        Math.abs(current.y - previous.y);
       pointers.set(event.pointerId, current);
       if (moved_pixels > DRAG_THRESHOLD_PIXELS) {
-        rig.pan_pixels(current.x - previous.x, current.y - previous.y, controller.viewport_height, controller.aspect);
+        rig.pan_pixels(
+          current.x - previous.x,
+          current.y - previous.y,
+          controller.viewport_height,
+          controller.aspect,
+        );
         controller.camera_changed();
       }
       return;
@@ -66,10 +79,20 @@ export function attach_camera_controls(controller) {
     const distance = pointer_distance();
     if (pinch_distance > 0 && distance > 0) {
       const anchor = normalized(middle_after.x, middle_after.y);
-      rig.zoom_by(distance / pinch_distance, controller.aspect, anchor.x, anchor.y);
+      rig.zoom_by(
+        distance / pinch_distance,
+        controller.aspect,
+        anchor.x,
+        anchor.y,
+      );
     }
     pinch_distance = distance;
-    rig.pan_pixels(middle_after.x - middle_before.x, middle_after.y - middle_before.y, controller.viewport_height, controller.aspect);
+    rig.pan_pixels(
+      middle_after.x - middle_before.x,
+      middle_after.y - middle_before.y,
+      controller.viewport_height,
+      controller.aspect,
+    );
     controller.camera_changed();
   }
 
@@ -77,7 +100,10 @@ export function attach_camera_controls(controller) {
     const was_single = pointers.size === 1;
     if (!pointers.delete(event.pointerId)) return;
     // Un toque o clic sin arrastre elige lo que haya debajo
-    if (event.type === "pointerup" && was_single && moved_pixels <= DRAG_THRESHOLD_PIXELS && controller.on_click) {
+    if (
+      event.type === "pointerup" && was_single &&
+      moved_pixels <= DRAG_THRESHOLD_PIXELS && controller.on_click
+    ) {
       const point = normalized(event.clientX, event.clientY);
       controller.on_click(point.x, point.y);
     }
@@ -96,7 +122,12 @@ export function attach_camera_controls(controller) {
     const anchor = normalized(event.clientX, event.clientY);
     // deltaMode 1 son líneas en lugar de píxeles (algunos ratones en Firefox)
     const delta = event.deltaMode === 1 ? event.deltaY * 33 : event.deltaY;
-    rig.zoom_by(Math.exp(-delta * WHEEL_ZOOM_SPEED), controller.aspect, anchor.x, anchor.y);
+    rig.zoom_by(
+      Math.exp(-delta * WHEEL_ZOOM_SPEED),
+      controller.aspect,
+      anchor.x,
+      anchor.y,
+    );
     controller.camera_changed();
   }
 

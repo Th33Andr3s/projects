@@ -17,7 +17,9 @@ export class GateLane {
     this.id = `${gate_key}_${direction}`;
     this.gate_key = gate_key;
     this.direction = direction;
-    this.label = `${gate.label} · carril de ${direction === "in" ? "entrada" : "salida"}`;
+    this.label = `${gate.label} · carril de ${
+      direction === "in" ? "entrada" : "salida"
+    }`;
     this.x = gate.x;
     this.y = 1;
     this.z = direction === "in" ? gate.in_lane_z : gate.out_lane_z;
@@ -51,7 +53,9 @@ export class GateLane {
   update(dt) {
     if (this.occupant) {
       this.timer += dt;
-      if (this.timer >= REGISTER_SECONDS) this.progress = Math.min(1, this.progress + dt / MOVE_SECONDS);
+      if (this.timer >= REGISTER_SECONDS) {
+        this.progress = Math.min(1, this.progress + dt / MOVE_SECONDS);
+      }
     } else {
       this.timer = 0;
       this.progress = Math.max(0, this.progress - dt / MOVE_SECONDS);
@@ -60,7 +64,9 @@ export class GateLane {
 
   get state_label() {
     if (this.progress >= 1) return "Abierta";
-    if (this.progress <= 0) return this.occupant ? "Registrando el camión" : "Cerrada";
+    if (this.progress <= 0) {
+      return this.occupant ? "Registrando el camión" : "Cerrada";
+    }
     return this.occupant ? "Subiendo" : "Bajando";
   }
 
@@ -69,10 +75,15 @@ export class GateLane {
       type: "Talanquera",
       id_text: this.label,
       state: this.state_label,
-      destination: this.direction === "in" ? "Parqueadero y muelles" : "Carretera",
+      destination: this.direction === "in"
+        ? "Parqueadero y muelles"
+        : "Carretera",
       order: "—",
       time_in_state: "—",
-      extra: [["Camión en el carril", this.occupant ? `Camión ${this.occupant.id}` : "ninguno"]],
+      extra: [[
+        "Camión en el carril",
+        this.occupant ? `Camión ${this.occupant.id}` : "ninguno",
+      ]],
     };
   }
 }

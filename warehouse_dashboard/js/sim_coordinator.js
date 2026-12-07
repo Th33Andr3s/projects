@@ -50,7 +50,10 @@ export class Coordinator {
     const from = now - DEMAND_WINDOW_SECONDS;
     while (list.length > 0 && list[0] < from) list.shift();
     if (list.length === 0 || this.first_demand_at === null) return 0;
-    const window = Math.min(DEMAND_WINDOW_SECONDS, Math.max(MIN_WINDOW_SECONDS, now - this.first_demand_at));
+    const window = Math.min(
+      DEMAND_WINDOW_SECONDS,
+      Math.max(MIN_WINDOW_SECONDS, now - this.first_demand_at),
+    );
     return (list.length / window) * 3600;
   }
 
@@ -62,13 +65,20 @@ export class Coordinator {
       const counts = new Map();
       if (entry.truck) {
         // El camión ya está en el patio: solo cuenta lo que le falta por descargar
-        entry.truck.cargo.forEach((box) => counts.set(box.sku_id, (counts.get(box.sku_id) || 0) + 1));
+        entry.truck.cargo.forEach((box) =>
+          counts.set(box.sku_id, (counts.get(box.sku_id) || 0) + 1)
+        );
       } else {
-        entry.sku_ids.forEach((sku_id) => counts.set(sku_id, (counts.get(sku_id) || 0) + 1));
+        entry.sku_ids.forEach((sku_id) =>
+          counts.set(sku_id, (counts.get(sku_id) || 0) + 1)
+        );
       }
       counts.forEach((count, sku_id) => {
         boxes[sku_id].total += count;
-        boxes[sku_id].arrivals.push({ time: Math.max(now, entry.arrival_time), boxes: count });
+        boxes[sku_id].arrivals.push({
+          time: Math.max(now, entry.arrival_time),
+          boxes: count,
+        });
       });
     });
     return boxes;
@@ -96,18 +106,23 @@ export class Coordinator {
     const cover_hours = sim.config.get("coordinator_cover_hours");
     const max_urgent = sim.config.get("coordinator_max_urgent");
     const schedule = sim.receiving.schedule;
-    const requested_in_flight = () => schedule.entries.filter((entry) => entry.coordinated && !entry.finished);
+    const requested_in_flight = () =>
+      schedule.entries.filter((entry) => entry.coordinated && !entry.finished);
     const on_hand = this.on_hand();
     const incoming = this.incoming(now);
     // No se pide si la bodega de stock ya está casi llena
-    const staging_full = () => sim.receiving.staging.length + sim.receiving.inbound_boxes > sim.config.get("staging_capacity") * STAGING_LIMIT;
+    const staging_full = () =>
+      sim.receiving.staging.length + sim.receiving.inbound_boxes >
+        sim.config.get("staging_capacity") * STAGING_LIMIT;
 
     // Primero los productos que antes se quedan sin mercancía
     const needs = [];
     for (let sku_id = 0; sku_id < SKUS.length; sku_id += 1) {
       const rate = this.demand_rate(sku_id, now);
       if (rate < 0.5) continue;
-      const covered = incoming[sku_id].arrivals.filter((arrival) => arrival.time - now <= cover_hours * 3600).reduce((sum, arrival) => sum + arrival.boxes, 0);
+      const covered = incoming[sku_id].arrivals.filter((arrival) =>
+        arrival.time - now <= cover_hours * 3600
+      ).reduce((sum, arrival) => sum + arrival.boxes, 0);
       const deficit = rate * cover_hours - (on_hand[sku_id] + covered);
       if (deficit <= 0) continue;
       const hours_left = on_hand[sku_id] / rate;
@@ -118,9 +133,16 @@ export class Coordinator {
     for (const need of needs) {
       let flight = requested_in_flight();
       if (flight.length >= max_trucks) break;
-      const first_arrival_hours = incoming[need.sku_id].arrivals.length > 0 ? (Math.min(...incoming[need.sku_id].arrivals.map((arrival) => arrival.time)) - now) / 3600 : Infinity;
+      const first_arrival_hours = incoming[need.sku_id].arrivals.length > 0
+        ? (Math.min(
+          ...incoming[need.sku_id].arrivals.map((arrival) => arrival.time),
+        ) - now) / 3600
+        : Infinity;
       const truck_boxes = sim.config.get("boxes_per_truck");
-      const trucks = Math.min(MAX_TRUCKS_PER_PRODUCT, Math.ceil(need.deficit / truck_boxes));
+      const trucks = Math.min(
+        MAX_TRUCKS_PER_PRODUCT,
+        Math.ceil(need.deficit / truck_boxes),
+      );
       for (let index = 0; index < trucks; index += 1) {
         flight = requested_in_flight();
         if (flight.length >= max_trucks) break;
@@ -132,8 +154,18 @@ export class Coordinator {
         const urgent_now = flight.filter((entry) => entry.urgent).length;
         const urgent = need.hours_left < help_hours && urgent_now < max_urgent;
         const arrival = now + (urgent ? URGENT_SECONDS : normal_hours * 3600);
-        const entry = schedule.add_requested(need.sku_id, truck_boxes, arrival, urgent, route, now);
-        incoming[need.sku_id].arrivals.push({ time: entry.arrival_time, boxes: entry.box_count });
+        const entry = schedule.add_requested(
+          need.sku_id,
+          truck_boxes,
+          arrival,
+          urgent,
+          route,
+          now,
+        );
+        incoming[need.sku_id].arrivals.push({
+          time: entry.arrival_time,
+          boxes: entry.box_count,
+        });
         incoming[need.sku_id].total += entry.box_count;
         this.requested_trucks += 1;
         if (urgent) this.requested_urgent += 1;
@@ -144,11 +176,15 @@ export class Coordinator {
 
   record(now, need, entry, urgent) {
     const sku = SKUS[need.sku_id];
-    const left = need.hours_left < 1 ? `${Math.round(need.hours_left * 60)} min` : `${need.hours_left.toFixed(1).replace(".", ",")} h`;
+    const left = need.hours_left < 1
+      ? `${Math.round(need.hours_left * 60)} min`
+      : `${need.hours_left.toFixed(1).replace(".", ",")} h`;
     const arrives = this.sim.format_time(entry.arrival_time);
     this.log.unshift({
       time: now,
-      text: `${this.sim.format_time(now)} · ${sku.name}: pidió un camión ${urgent ? "urgente" : "normal"} (la mercancía alcanza para ${left}, llega ${arrives})`,
+      text: `${this.sim.format_time(now)} · ${sku.name}: pidió un camión ${
+        urgent ? "urgente" : "normal"
+      } (la mercancía alcanza para ${left}, llega ${arrives})`,
       urgent,
       truck_id: entry.id,
     });

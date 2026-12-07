@@ -1,8 +1,19 @@
 // Cómo se escriben los números, las horas y los tiempos en pantalla. Funciones puras, sin tocar la página.
 
-const number_formatter = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 1 });
+const number_formatter = new Intl.NumberFormat("es-CO", {
+  maximumFractionDigits: 1,
+});
 
-const datetime_formatter = new Intl.DateTimeFormat("es-CO", { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC" });
+const datetime_formatter = new Intl.DateTimeFormat("es-CO", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+  timeZone: "UTC",
+});
 
 // La fecha y hora de un momento de la simulación: `start_ms` es el instante (en milisegundos UTC, con la hora como si fuera
 // local) en que arranca el reloj simulado, y `seconds` lo que ha pasado desde entonces. Resultado: "lun, 12 oct 2026, 06:35".
@@ -33,7 +44,9 @@ export function format_currency(value) {
 export function format_currency_compact(value) {
   const amount = Math.round(value);
   if (Math.abs(amount) < 1e6) return `$ ${format_number(amount)}`;
-  if (Math.abs(amount) < 1e9) return `$ ${format_number(Math.round(amount / 1e5) / 10)} millones`;
+  if (Math.abs(amount) < 1e9) {
+    return `$ ${format_number(Math.round(amount / 1e5) / 10)} millones`;
+  }
   return `$ ${format_number(Math.round(amount / 1e8) / 10)} mil millones`;
 }
 
@@ -49,7 +62,9 @@ export function format_duration(seconds) {
   const minutes = Math.floor((total % 3600) / 60);
   const rest = total % 60;
   const pair = (value) => String(value).padStart(2, "0");
-  return hours > 0 ? `${hours}:${pair(minutes)}:${pair(rest)}` : `${pair(minutes)}:${pair(rest)}`;
+  return hours > 0
+    ? `${hours}:${pair(minutes)}:${pair(rest)}`
+    : `${pair(minutes)}:${pair(rest)}`;
 }
 
 // El valor de un parámetro con su unidad: "0,6 m/s", "540 s", "30 %"

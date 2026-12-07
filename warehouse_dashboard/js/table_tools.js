@@ -89,8 +89,15 @@ export function matches_search(normalized_query, text) {
 // `items`: [{ label, hint, run }]. Se cierra al elegir algo, con Escape o al tocar fuera.
 export function make_download_menu(items) {
   const details = make("details", "download_menu");
-  const summary = make("summary", "text_button text_button_small download_summary");
-  summary.append(make_icon("fa-file-arrow-down"), make("span", "", "Descargar"), make_icon("fa-chevron-down"));
+  const summary = make(
+    "summary",
+    "text_button text_button_small download_summary",
+  );
+  summary.append(
+    make_icon("fa-file-arrow-down"),
+    make("span", "", "Descargar"),
+    make_icon("fa-chevron-down"),
+  );
   const list = make("ul", "download_list");
   items.forEach((item) => {
     const entry = make("li");
@@ -150,7 +157,9 @@ export function download_csv(file_name, lines) {
     }
   }
   if (chunk.length > 0) parts.push(chunk.join("\r\n") + "\r\n");
-  const url = URL.createObjectURL(new Blob(parts, { type: "text/csv;charset=utf-8" }));
+  const url = URL.createObjectURL(
+    new Blob(parts, { type: "text/csv;charset=utf-8" }),
+  );
   const link = make("a");
   link.href = url;
   link.download = file_name;

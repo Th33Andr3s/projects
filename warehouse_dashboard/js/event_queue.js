@@ -24,7 +24,9 @@ export class EventQueue {
 
   // Quita un evento que todavía no se atendió. No hace nada si ya se atendió o no existe.
   cancel(event_id) {
-    if (this.heap.some((event) => event.id === event_id)) this.cancelled.add(event_id);
+    if (this.heap.some((event) => event.id === event_id)) {
+      this.cancelled.add(event_id);
+    }
   }
 
   // El tiempo del próximo evento, o Infinity si no hay
@@ -64,7 +66,8 @@ export class EventQueue {
 
   // ¿Va `first` antes que `second`? Por tiempo y, a igual tiempo, por orden de llegada
   is_before(first, second) {
-    return first.time < second.time || (first.time === second.time && first.id < second.id);
+    return first.time < second.time ||
+      (first.time === second.time && first.id < second.id);
   }
 
   sift_up(start) {
@@ -72,7 +75,10 @@ export class EventQueue {
     while (index > 0) {
       const parent = (index - 1) >> 1;
       if (!this.is_before(this.heap[index], this.heap[parent])) break;
-      [this.heap[index], this.heap[parent]] = [this.heap[parent], this.heap[index]];
+      [this.heap[index], this.heap[parent]] = [
+        this.heap[parent],
+        this.heap[index],
+      ];
       index = parent;
     }
   }
@@ -84,10 +90,17 @@ export class EventQueue {
       const left = index * 2 + 1;
       const right = left + 1;
       let smallest = index;
-      if (left < length && this.is_before(this.heap[left], this.heap[smallest])) smallest = left;
-      if (right < length && this.is_before(this.heap[right], this.heap[smallest])) smallest = right;
+      if (
+        left < length && this.is_before(this.heap[left], this.heap[smallest])
+      ) smallest = left;
+      if (
+        right < length && this.is_before(this.heap[right], this.heap[smallest])
+      ) smallest = right;
       if (smallest === index) break;
-      [this.heap[index], this.heap[smallest]] = [this.heap[smallest], this.heap[index]];
+      [this.heap[index], this.heap[smallest]] = [
+        this.heap[smallest],
+        this.heap[index],
+      ];
       index = smallest;
     }
   }

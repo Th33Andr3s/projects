@@ -8,7 +8,7 @@
 import { StateMachine } from "./state_machines.js";
 import { TOTE_CAPACITY } from "./config.js";
 import { make_path, sample_path } from "./path_tools.js";
-import { SKUS, sku_category, sku_label } from "./catalog.js";
+import { sku_category, sku_label, SKUS } from "./catalog.js";
 
 // El número del paso de simulación en curso (lo pone Simulation.step). Con él se sabe si algo se movió en este paso: lo que no se
 // movió se dibuja quieto en su lugar; si se interpolara con una posición anterior vieja, "bailaría" entre las dos al repetirse
@@ -73,7 +73,9 @@ function info(entity, type, destination, now, extra = []) {
     state: entity.machine ? entity.machine.label : "",
     destination: destination || "—",
     order: entity.order ? `#${entity.order.id}` : "—",
-    time_in_state: entity.machine ? describe_duration(entity.machine.time_in_state(now)) : "—",
+    time_in_state: entity.machine
+      ? describe_duration(entity.machine.time_in_state(now))
+      : "—",
     extra,
   };
 }
@@ -138,7 +140,12 @@ export class Box extends Renderable {
       ["Categoría", sku_category(this.sku_id).name],
       ["Piso del activo", this.segment ? String(this.segment.floor + 1) : "—"],
       ["Unidades en la caja", String(this.units)],
-      ["Lugar de procedencia", truck ? `${truck.route.city} · Región ${truck.route.region}` : "Inventario inicial"],
+      [
+        "Lugar de procedencia",
+        truck
+          ? `${truck.route.city} · Región ${truck.route.region}`
+          : "Inventario inicial",
+      ],
       ["Camión asociado", truck ? `Camión ${truck.id}` : "—"],
       ["Unidades que trae el camión", truck ? String(truck.units) : "—"],
     ]);
@@ -165,11 +172,22 @@ export class Pallet extends Renderable {
 
   get_info(now) {
     if (this.mixed) {
-      const destinations = { FORMING: "Esperando una montacarga de muelle a stock", READY: "Bodega de recibo", CARRIED: "Bodega de recibo", DELIVERED: "—" };
-      return info(this, "Pallet de descarga", destinations[this.machine.state] || "—", now, [
-        ["Muelle", this.dock_index >= 0 ? String(this.dock_index + 1) : "—"],
-        ["Cajas", `${this.boxes.length} de ${this.capacity}`],
-      ]);
+      const destinations = {
+        FORMING: "Esperando una montacarga de muelle a stock",
+        READY: "Bodega de recibo",
+        CARRIED: "Bodega de recibo",
+        DELIVERED: "—",
+      };
+      return info(
+        this,
+        "Pallet de descarga",
+        destinations[this.machine.state] || "—",
+        now,
+        [
+          ["Muelle", this.dock_index >= 0 ? String(this.dock_index + 1) : "—"],
+          ["Cajas", `${this.boxes.length} de ${this.capacity}`],
+        ],
+      );
     }
     const destinations = {
       FORMING: "Esperando una montacarga de stock a reserva",
@@ -191,7 +209,10 @@ export class Tote extends Renderable {
   constructor(id, variant, now) {
     super("tote", id);
     this.variant = variant;
-    this.machine = new StateMachine(variant === "in" ? "tote_in" : "tote_out", now);
+    this.machine = new StateMachine(
+      variant === "in" ? "tote_in" : "tote_out",
+      now,
+    );
     this.boxes = [];
     this.floor = -1;
     // El tramo del activo al que va una cubeta de entrada
@@ -206,8 +227,16 @@ export class Tote extends Renderable {
   }
 
   get_info(now) {
-    const destination = this.variant === "in" ? (this.floor >= 0 ? `Piso ${this.floor + 1} del activo` : "Activo") : "Empaque";
-    return info(this, this.variant === "in" ? "Cubeta de entrada" : "Cubeta de pedido", destination, now, [["Cajas", String(this.boxes.length)]]);
+    const destination = this.variant === "in"
+      ? (this.floor >= 0 ? `Piso ${this.floor + 1} del activo` : "Activo")
+      : "Empaque";
+    return info(
+      this,
+      this.variant === "in" ? "Cubeta de entrada" : "Cubeta de pedido",
+      destination,
+      now,
+      [["Cajas", String(this.boxes.length)]],
+    );
   }
 }
 
@@ -227,7 +256,13 @@ export class Parcel extends Renderable {
   }
 
   get_info(now) {
-    return info(this, "Paquete", this.door ? `Puerta ${this.door.index + 1}` : "Despacho", now, [["Cajas", String(this.boxes.length)]]);
+    return info(
+      this,
+      "Paquete",
+      this.door ? `Puerta ${this.door.index + 1}` : "Despacho",
+      now,
+      [["Cajas", String(this.boxes.length)]],
+    );
   }
 }
 
@@ -300,7 +335,14 @@ export class Actor extends Renderable {
   enter_step(step) {
     if (step.do === "drive") {
       const start = { x: this.x, y: this.y, z: this.z };
-      const points = [start, ...step.points.map((point) => ({ x: point.x, y: point.y === undefined ? this.y : point.y, z: point.z }))];
+      const points = [
+        start,
+        ...step.points.map((point) => ({
+          x: point.x,
+          y: point.y === undefined ? this.y : point.y,
+          z: point.z,
+        })),
+      ];
       this.drive_path = make_path(points);
       this.drive_s = 0;
       this.s_limit = null;
@@ -338,28 +380,45 @@ export class Actor extends Renderable {
         let difference = (step.yaw - this.turn_from) % (Math.PI * 2);
         if (difference > Math.PI) difference -= Math.PI * 2;
         else if (difference < -Math.PI) difference += Math.PI * 2;
-        this.set_position(this.x, this.y, this.z, this.turn_from + difference * eased);
+        this.set_position(
+          this.x,
+          this.y,
+          this.z,
+          this.turn_from + difference * eased,
+        );
         return fraction >= 1 ? this.timer - this.turn_total : -1;
       }
       case "lift": {
         this.timer += remaining;
         const fraction = Math.min(1, this.timer / this.lift_total);
-        this.fork_height = this.lift_from + (step.to - this.lift_from) * fraction;
+        this.fork_height = this.lift_from +
+          (step.to - this.lift_from) * fraction;
         return fraction >= 1 ? this.timer - this.lift_total : -1;
       }
       case "drive": {
         const speed = step.speed || this.speed;
         const path = this.drive_path;
         const distance = speed * remaining;
-        const reach = this.s_limit === null ? path.length : Math.min(path.length, Math.max(this.drive_s, this.s_limit));
-        const finished = reach >= path.length - 1e-9 && this.drive_s + distance >= path.length - 1e-9;
-        const next_s = finished ? path.length : Math.min(this.drive_s + distance, reach);
-        const used = finished ? (path.length - this.drive_s) / speed : remaining;
+        const reach = this.s_limit === null
+          ? path.length
+          : Math.min(path.length, Math.max(this.drive_s, this.s_limit));
+        const finished = reach >= path.length - 1e-9 &&
+          this.drive_s + distance >= path.length - 1e-9;
+        const next_s = finished
+          ? path.length
+          : Math.min(this.drive_s + distance, reach);
+        const used = finished
+          ? (path.length - this.drive_s) / speed
+          : remaining;
         this.drive_s = next_s;
         sample_path(path, next_s, this.scratch);
         // Mira hacia donde avanza (o al revés si va en reversa) y gira con suavidad en las esquinas
         const heading = this.scratch.yaw + (this.drive_reverse ? Math.PI : 0);
-        const yaw = approach_angle(this.yaw, heading, TURN_RATE * Math.max(used, 0.05));
+        const yaw = approach_angle(
+          this.yaw,
+          heading,
+          TURN_RATE * Math.max(used, 0.05),
+        );
         this.set_position(this.scratch.x, this.scratch.y, this.scratch.z, yaw);
         return finished ? remaining - used : -1;
       }
@@ -402,7 +461,12 @@ export class Actor extends Renderable {
     const forward_x = Math.cos(this.yaw) * this.carry_forward;
     const forward_z = -Math.sin(this.yaw) * this.carry_forward;
     this.carried.forEach((item, index) => {
-      item.set_position(this.x + forward_x, this.y + this.carry_up + this.fork_height + index * 0.0, this.z + forward_z, this.yaw);
+      item.set_position(
+        this.x + forward_x,
+        this.y + this.carry_up + this.fork_height + index * 0.0,
+        this.z + forward_z,
+        this.yaw,
+      );
     });
   }
 }
@@ -411,7 +475,13 @@ export class Actor extends Renderable {
 export class Truck extends Actor {
   // role: "receiving" (trae cajas) o "dispatch" (se las lleva). `id` es el número que lleva pintado en el contenedor.
   constructor(id, role, now) {
-    super("truck", id, role === "receiving" ? "truck_receiving" : "truck_dispatch", 5, now);
+    super(
+      "truck",
+      id,
+      role === "receiving" ? "truck_receiving" : "truck_dispatch",
+      5,
+      now,
+    );
     this.role = role;
     this.cargo = [];
     this.loaded_count = 0;
@@ -443,20 +513,46 @@ export class Truck extends Actor {
       ["Ruta", this.route ? this.route.text : "—"],
     ];
     if (this.role === "receiving") {
-      rows.push(["Mercancía", this.category ? this.category.name : "—"], ["Cajas", String(this.box_count)], ["Unidades", String(this.units)], ["Restricción", this.restriction_text], ["Cajas por descargar", String(this.cargo.length)]);
-      const place = this.dock ? `Muelle ${this.dock.index + 1}` : this.bay ? `Parqueadero, plaza ${this.bay.number}` : "Patio";
+      rows.push(
+        ["Mercancía", this.category ? this.category.name : "—"],
+        ["Cajas", String(this.box_count)],
+        ["Unidades", String(this.units)],
+        ["Restricción", this.restriction_text],
+        ["Cajas por descargar", String(this.cargo.length)],
+      );
+      const place = this.dock
+        ? `Muelle ${this.dock.index + 1}`
+        : this.bay
+        ? `Parqueadero, plaza ${this.bay.number}`
+        : "Patio";
       return info(this, "Camión de recibo", place, now, rows);
     }
     rows.push(["Destino", this.destination ? this.destination.text : "—"]);
-    rows.push(["Paquetes por cargar", String(this.load_queue ? this.load_queue.length : 0)], ["Paquetes cargados", String(this.loaded_count)]);
-    rows.push(["Pedidos tardíos a bordo", String(this.cargo.filter((parcel) => parcel.order.late).length)]);
+    rows.push([
+      "Paquetes por cargar",
+      String(this.load_queue ? this.load_queue.length : 0),
+    ], ["Paquetes cargados", String(this.loaded_count)]);
+    rows.push([
+      "Pedidos tardíos a bordo",
+      String(this.cargo.filter((parcel) => parcel.order.late).length),
+    ]);
     rows.push(["Hora de corte", this.cutoff_text || "—"]);
-    return info(this, "Camión de despacho", this.door ? `Puerta ${this.door.index + 1}` : "Salida", now, rows);
+    return info(
+      this,
+      "Camión de despacho",
+      this.door ? `Puerta ${this.door.index + 1}` : "Salida",
+      now,
+      rows,
+    );
   }
 }
 
 // ---------- Montacargas y personas ----------
-const FLEET_NAMES = { dock: "Montacarga de muelle a stock", stock: "Montacarga de stock a reserva", replen: "Montacarga de reserva a activo" };
+const FLEET_NAMES = {
+  dock: "Montacarga de muelle a stock",
+  stock: "Montacarga de stock a reserva",
+  replen: "Montacarga de reserva a activo",
+};
 
 export class Forklift extends Actor {
   // fleet: "dock" (lleva pallets de descarga del muelle a la bodega de stock), "stock" (lleva los pallets de la bodega de stock a los
@@ -476,14 +572,27 @@ export class Forklift extends Actor {
     const task = this.task;
     const destination = task ? task.description : "Taller de montacargas";
     const type = FLEET_NAMES[this.fleet];
-    return info(this, type, destination, now, [["Tarea", task ? task.description : "Ninguna"]]);
+    return info(this, type, destination, now, [[
+      "Tarea",
+      task ? task.description : "Ninguna",
+    ]]);
   }
 }
 
 export class Worker extends Actor {
   // role: "picker" (piso del activo), "wall" (operario de un muro) o "packer" (estación de empaque)
   constructor(id, role, now) {
-    super("worker", id, role === "picker" ? "worker_picker" : role === "wall" ? "worker_wall" : "worker_packer", 1.4, now);
+    super(
+      "worker",
+      id,
+      role === "picker"
+        ? "worker_picker"
+        : role === "wall"
+        ? "worker_wall"
+        : "worker_packer",
+      1.4,
+      now,
+    );
     this.role = role;
     this.floor = -1;
     this.home = { x: 0, y: 0, z: 0 };
@@ -495,8 +604,16 @@ export class Worker extends Actor {
   }
 
   get_info(now) {
-    const names = { picker: "Operario de picking", wall: "Operario de muro", packer: "Empacador" };
-    const place = this.role === "picker" ? `Piso ${this.floor + 1}` : this.role === "wall" ? "Muro de consolidación" : "Estación de empaque";
+    const names = {
+      picker: "Operario de picking",
+      wall: "Operario de muro",
+      packer: "Empacador",
+    };
+    const place = this.role === "picker"
+      ? `Piso ${this.floor + 1}`
+      : this.role === "wall"
+      ? "Muro de consolidación"
+      : "Estación de empaque";
     return info(this, names[this.role], place, now, []);
   }
 }
@@ -547,20 +664,29 @@ export class Order {
   }
 
   get_info(now) {
-    const lines = this.lines.map((line) => `${sku_label(line.sku_id)}: ${line.machine.label}`);
+    const lines = this.lines.map((line) =>
+      `${sku_label(line.sku_id)}: ${line.machine.label}`
+    );
     return {
       type: "Pedido",
       id_text: `Pedido #${this.id}`,
       state: this.machine.label,
-      destination: this.slot ? `Casilla ${this.slot.label}` : "Muros de consolidación",
+      destination: this.slot
+        ? `Casilla ${this.slot.label}`
+        : "Muros de consolidación",
       order: `#${this.id}`,
       time_in_state: describe_duration(this.machine.time_in_state(now)),
       extra: [
         ["Destino", this.destination ? this.destination.text : "—"],
         ["Corte en que sale", this.cutoff_text || "—"],
-        ["Envío", this.late ? "Tardío: perdió su corte" : "A tiempo hasta ahora"],
+        [
+          "Envío",
+          this.late ? "Tardío: perdió su corte" : "A tiempo hasta ahora",
+        ],
         ["Líneas", lines.join("; ")],
-        ...(this.replaces ? [["Reemplaza al pedido", `#${this.replaces}`]] : []),
+        ...(this.replaces
+          ? [["Reemplaza al pedido", `#${this.replaces}`]]
+          : []),
       ],
     };
   }
@@ -585,7 +711,9 @@ export class WallSlot {
   }
 
   get_info(now) {
-    const progress = this.order ? `${this.boxes.length} de ${this.order.lines.length}` : "—";
+    const progress = this.order
+      ? `${this.boxes.length} de ${this.order.lines.length}`
+      : "—";
     return {
       type: "Casilla de muro",
       id_text: `Casilla ${this.label}`,
@@ -604,7 +732,9 @@ export class Wall {
     this.index = index;
     this.id = layout_wall.id;
     this.layout = layout_wall;
-    this.slots = layout_wall.slots.map((position, slot_index) => new WallSlot(this, slot_index, position));
+    this.slots = layout_wall.slots.map((position, slot_index) =>
+      new WallSlot(this, slot_index, position)
+    );
     this.operator = null;
     this.enabled = true;
     this.x = layout_wall.face_x;
@@ -614,7 +744,9 @@ export class Wall {
   }
 
   get_info() {
-    const free = this.slots.filter((slot) => slot.enabled && slot.machine.state === "FREE").length;
+    const free =
+      this.slots.filter((slot) => slot.enabled && slot.machine.state === "FREE")
+        .length;
     const active = this.slots.filter((slot) => slot.enabled).length;
     return {
       type: "Muro de consolidación",
@@ -683,7 +815,19 @@ export class DispatchDoor {
       destination: "Patio de salida",
       order: "—",
       time_in_state: describe_duration(this.machine.time_in_state(now)),
-      extra: [["Camión", this.truck ? this.truck.id : "ninguno"], ["Destino", this.truck && this.truck.destination ? this.truck.destination.text : "—"], ["Paquetes por cargar", String(this.truck && this.truck.load_queue ? this.truck.load_queue.length : 0)]],
+      extra: [["Camión", this.truck ? this.truck.id : "ninguno"], [
+        "Destino",
+        this.truck && this.truck.destination
+          ? this.truck.destination.text
+          : "—",
+      ], [
+        "Paquetes por cargar",
+        String(
+          this.truck && this.truck.load_queue
+            ? this.truck.load_queue.length
+            : 0,
+        ),
+      ]],
     };
   }
 }
@@ -714,7 +858,10 @@ export class Dock {
       destination: "Rieles y bodega de recibo",
       order: "—",
       time_in_state: describe_duration(this.machine.time_in_state(now)),
-      extra: [["Camión", this.truck ? this.truck.id : "ninguno"], ["Cajas en el riel", String(this.rail ? this.rail.count : 0)]],
+      extra: [["Camión", this.truck ? this.truck.id : "ninguno"], [
+        "Cajas en el riel",
+        String(this.rail ? this.rail.count : 0),
+      ]],
     };
   }
 }
@@ -737,7 +884,9 @@ export class StockStack {
     return {
       type: "Pila de la bodega de recibo",
       id_text: sku_label(this.sku_id),
-      state: this.boxes > 0 ? `${this.boxes} ${this.boxes === 1 ? "caja" : "cajas"}` : "Vacía",
+      state: this.boxes > 0
+        ? `${this.boxes} ${this.boxes === 1 ? "caja" : "cajas"}`
+        : "Vacía",
       destination: "Pallets de la reserva",
       order: "—",
       time_in_state: "—",
@@ -769,7 +918,11 @@ export class DispatchBin {
   }
 
   get units() {
-    return this.parcels.reduce((sum, parcel) => sum + parcel.boxes.reduce((total, box) => total + box.units, 0), 0);
+    return this.parcels.reduce(
+      (sum, parcel) =>
+        sum + parcel.boxes.reduce((total, box) => total + box.units, 0),
+      0,
+    );
   }
 
   get_info() {
@@ -777,7 +930,11 @@ export class DispatchBin {
     return {
       type: "Pila de despacho por destino",
       id_text: this.destination.text,
-      state: this.parcels.length > 0 ? `${this.parcels.length} ${this.parcels.length === 1 ? "pedido listo" : "pedidos listos"}` : "Vacía",
+      state: this.parcels.length > 0
+        ? `${this.parcels.length} ${
+          this.parcels.length === 1 ? "pedido listo" : "pedidos listos"
+        }`
+        : "Vacía",
       destination: `Camión a ${this.destination.city}`,
       order: "—",
       time_in_state: "—",

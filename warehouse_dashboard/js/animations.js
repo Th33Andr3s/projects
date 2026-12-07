@@ -44,7 +44,10 @@ export function start_animation_loop(update) {
     frame_id = 0;
   }
 
-  document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
+  document.addEventListener(
+    "visibilitychange",
+    () => (document.hidden ? stop() : start()),
+  );
   start();
 }
 
@@ -62,7 +65,9 @@ function has_webgl() {
 export async function start_scene(options) {
   if (!has_webgl()) return null;
   try {
-    const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), LOAD_TIMEOUT_MILLISECONDS));
+    const timeout = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error("timeout")), LOAD_TIMEOUT_MILLISECONDS)
+    );
     const THREE = await Promise.race([import("three"), timeout]);
     const { build_renderer } = await import("./renderer.js");
     return build_renderer(THREE, options);
