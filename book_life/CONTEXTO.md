@@ -16,10 +16,10 @@ Un libro digital **privado** que cuenta la historia de una pareja, desde el día
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 6 del encargo 2: sección 10 escrita (29a346a); Damián implementa |
+| Paso actual | Fase 6 del encargo 2: Damián terminó (9135007, 9bf45c8, e0af810, 0a0b34e); Violeta prueba |
 | Vuelta | — |
 | «Va» pendiente | Ninguno hasta el cierre de la fase |
-| Último agente lanzado | Damián |
+| Último agente lanzado | Violeta |
 | Fecha | 2026-12-07 |
 
 ## 3. Pendiente del titular
