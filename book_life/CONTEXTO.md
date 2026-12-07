@@ -16,9 +16,9 @@ Un libro digital **privado** que cuenta la historia de una pareja, desde el día
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 6 del encargo 2: Damián terminó (9135007, 9bf45c8, e0af810, 0a0b34e); Violeta prueba |
+| Paso actual | Fase 6 del encargo 2: Violeta probó (informe en `docs/pruebas/2026-12-07-encargo-2-fase-6.md`); hallazgos E-001 y Reintentar presentados al titular |
 | Vuelta | — |
-| «Va» pendiente | Ninguno hasta el cierre de la fase |
+| «Va» pendiente | Si se corrigen E-001 y Reintentar en esta fase (el plan deja fuera cambiar el comportamiento) |
 | Último agente lanzado | Violeta |
 | Fecha | 2026-12-07 |
 
