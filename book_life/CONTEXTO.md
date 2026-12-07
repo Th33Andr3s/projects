@@ -16,7 +16,7 @@ Un libro digital **privado** que cuenta la historia de una pareja, desde el día
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 6 del encargo 2: plan aprobado («Aprobado»); Thiago prepara la propuesta técnica |
+| Paso actual | Fase 6 del encargo 2: propuesta técnica de Thiago presentada al titular |
 | Vuelta | — |
 | «Va» pendiente | Propuesta técnica de la fase 6 del encargo 2 |
 | Último agente lanzado | Thiago |
