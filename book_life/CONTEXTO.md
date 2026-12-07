@@ -16,10 +16,10 @@ Un libro digital **privado** que cuenta la historia de una pareja, desde el día
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 6 del encargo 2: documentos aprobados escritos (72fc821, 4d1497e); Thiago escribe los textos aprobados de 10.1 y 10.8 |
+| Paso actual | Fase 6 del encargo 2: documentos aprobados escritos (72fc821, 4d1497e); arquitectura completa (a0245aa); Violeta comprueba los documentos (criterios 8 a 10) |
 | Vuelta | 1 |
 | «Va» pendiente | Ninguno hasta el informe de cierre |
-| Último agente lanzado | Thiago |
+| Último agente lanzado | Violeta |
 | Fecha | 2026-12-07 |
 
 ## 3. Pendiente del titular
