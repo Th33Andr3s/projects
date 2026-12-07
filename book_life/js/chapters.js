@@ -1,7 +1,8 @@
-// Capítulos del libro: crear, cambiar de nombre o fecha, y borrar.
-// Un capítulo tiene un nombre y la fecha en que empieza. Dura hasta donde empiece el siguiente, así que
-// no hay que asignar cada página a mano: la base calcula cuántas páginas tiene cada uno (book_chapter_list).
-// Las páginas anteriores al primer capítulo quedan sin capítulo. Borrar un capítulo no borra páginas.
+// Chapters of the book: create, rename or change the date, and delete. A
+// chapter has a name and the date on which it starts. It lasts until the next
+// one starts, so there is no need to assign each page by hand: the database
+// counts how many pages each one has (book_chapter_list). The pages before the
+// first chapter belong to no chapter. Deleting a chapter does not delete pages.
 import { supabase_client } from "./auth.js";
 import { burst_hearts } from "./animations.js";
 import {
@@ -14,14 +15,16 @@ import {
 
 const MAX_TITLE_LENGTH = 100;
 const UNIQUE_VIOLATION_CODE = "23505";
-// Códigos de "la tabla o la función no existe": falta ejecutar el SQL de los capítulos en Supabase.
+// Codes for "the table or the function does not exist": the SQL of the chapters
+// has not been run in Supabase.
 const MISSING_SETUP_CODES = ["42P01", "42883", "PGRST202", "PGRST205"];
 const MISSING_SETUP_MESSAGE =
   "Falta crear los capítulos en Supabase. Ejecuta el SQL de la tabla book_chapters, en docs/03-arquitectura.md, y vuelve a intentar.";
 
 let dom = {};
 let chapters = [];
-// Si hay un capítulo aquí, el formulario lo está editando; si no, crea uno nuevo.
+// If there is a chapter here, the form is editing it; if not, it creates a new
+// one.
 let editing_chapter = null;
 let is_saving = false;
 
@@ -45,7 +48,7 @@ export function init_chapters() {
   dom.list.addEventListener("click", handle_list_click);
 }
 
-// Se llama al cerrar sesión: no debe quedar nada en pantalla.
+// Called on sign-out: nothing may remain on screen.
 export function reset_chapters() {
   chapters = [];
   editing_chapter = null;
@@ -64,7 +67,7 @@ export async function on_chapters_shown() {
 }
 
 // ---------------------------------------------------------------------------
-// Acceso a datos. Cada función devuelve { ok, ... } y nunca lanza.
+// Data access. Each function returns { ok, ... } and never throws.
 // ---------------------------------------------------------------------------
 
 function describe_chapter_error(error) {
@@ -129,7 +132,7 @@ async function delete_chapter(chapter_id) {
 }
 
 // ---------------------------------------------------------------------------
-// Lista
+// List
 // ---------------------------------------------------------------------------
 
 async function load_chapters(notice = "") {
@@ -176,7 +179,8 @@ function create_chapter_item(chapter) {
   item.append(meta);
 
   const entry_count = Number(chapter.entry_count);
-  // Un capítulo sin páginas no aparece en el libro: se avisa para que no parezca un error.
+  // A chapter without pages does not appear in the book: the person is told so
+  // it does not look like an error.
   const count_message = entry_count === 0
     ? "Sin páginas todavía: no aparece en el libro."
     : count_text(entry_count, "página", "páginas");
@@ -233,7 +237,7 @@ async function confirm_and_delete(chapter, trigger_button) {
 }
 
 // ---------------------------------------------------------------------------
-// Formulario
+// Form
 // ---------------------------------------------------------------------------
 
 function show_error(message) {
@@ -255,7 +259,8 @@ function show_form_mode() {
   dom.cancel.hidden = !is_editing;
 }
 
-// Con un capítulo, el formulario lo edita; con null vuelve a crear uno nuevo.
+// With a chapter, the form edits it; with null it goes back to creating a new
+// one.
 function start_editing(chapter) {
   editing_chapter = chapter;
   hide_error();
@@ -292,7 +297,8 @@ async function handle_submit(event) {
     return;
   }
 
-  // Se bloquea el botón mientras responde el servidor para evitar envíos dobles.
+  // The button is blocked while the server answers, to avoid double
+  // submissions.
   is_saving = true;
   dom.submit.disabled = true;
   const fields = { title, start_date };

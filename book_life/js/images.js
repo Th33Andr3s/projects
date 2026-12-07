@@ -1,10 +1,11 @@
-// Fotos de las páginas del libro.
-// Cada página puede tener una sola foto, siempre dentro de un marco fijo de proporción 4:3.
-// Por eso la foto se recorta al centro y se reduce en el navegador ANTES de subirla: lo que se ve
-// en la vista previa es exactamente lo que queda guardado, y todas las fotos miden lo mismo.
+// Photos of the pages of the book. Each page can have a single photo, always
+// inside a fixed frame with a 4:3 proportion. That is why the photo is cropped
+// at the centre and shrunk in the browser BEFORE uploading it: what is seen in
+// the preview is exactly what is saved, and all the photos have the same size.
 //
-// Las fotos viven en un contenedor privado de Supabase Storage. Nunca tienen una dirección pública:
-// para mostrarlas se pide un enlace temporal que se renueva cuando hace falta.
+// The photos live in a private Supabase Storage container. They never have a
+// public address: to show them a temporary link is requested, which is renewed
+// when needed.
 import { supabase_client } from "./auth.js";
 import { describe_error } from "./utils.js";
 
@@ -14,12 +15,14 @@ const PHOTO_HEIGHT = 900;
 const PHOTO_QUALITY = 0.85;
 const MAX_SOURCE_BYTES = 25 * 1024 * 1024;
 const SIGNED_URL_SECONDS = 3600;
-// Se reutiliza el enlace un poco menos que su duración, para no mostrar uno a punto de vencer.
+// The link is reused for a little less than its lifetime, so as not to show one
+// that is about to expire.
 const URL_REUSE_MILLISECONDS = 50 * 60 * 1000;
 
 const url_cache = new Map();
 
-// Recorta la foto al centro con la proporción del marco y la reduce. Devuelve { ok, blob } o { ok, message }.
+// Crops the photo at the centre with the proportion of the frame and shrinks
+// it. Returns { ok, blob } or { ok, message }.
 export async function prepare_photo(file) {
   if (!file.type.startsWith("image/")) {
     return { ok: false, message: "Ese archivo no es una imagen." };
@@ -33,7 +36,8 @@ export async function prepare_photo(file) {
 
   let bitmap;
   try {
-    // "from-image" respeta la orientación de la cámara, así las fotos de celular no salen giradas.
+    // "from-image" respects the camera orientation, so phone photos do not come
+    // out rotated.
     bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
   } catch {
     try {
@@ -56,7 +60,8 @@ export async function prepare_photo(file) {
   const crop_x = Math.round((bitmap.width - crop_width) / 2);
   const crop_y = Math.round((bitmap.height - crop_height) / 2);
 
-  // Una foto pequeña no se agranda: se conserva su resolución con la misma proporción.
+  // A small photo is not enlarged: its resolution is kept with the same
+  // proportion.
   const output_width = Math.min(PHOTO_WIDTH, crop_width);
   const output_height = Math.round(output_width / target_ratio);
 
@@ -64,7 +69,8 @@ export async function prepare_photo(file) {
   canvas.width = output_width;
   canvas.height = output_height;
   const context = canvas.getContext("2d");
-  // El JPEG no tiene transparencia: el fondo blanco evita zonas negras en imágenes PNG.
+  // JPEG has no transparency: the white background avoids black areas in PNG
+  // images.
   context.fillStyle = "#ffffff";
   context.fillRect(0, 0, output_width, output_height);
   context.drawImage(
@@ -92,12 +98,12 @@ export async function prepare_photo(file) {
   return { ok: true, blob };
 }
 
-// Cada subida usa un nombre nuevo para que un enlace antiguo nunca muestre una foto vieja.
+// Each upload uses a new name so that an old link never shows an old photo.
 export function build_photo_path(entry_id) {
   return `pages/${entry_id}-${Date.now()}.jpg`;
 }
 
-// La foto de la portada vive en su propia carpeta del mismo contenedor privado.
+// The cover photo lives in its own folder of the same private container.
 export function build_cover_photo_path() {
   return `cover/cover-${Date.now()}.jpg`;
 }
@@ -114,18 +120,20 @@ export async function upload_photo(path, blob) {
   }
 }
 
-// Borra una foto. Si falla no se avisa: el peor caso es un archivo sin usar, no un dato perdido.
+// Deletes a photo. If it fails nobody is told: the worst case is an unused
+// file, not lost data.
 export async function remove_photo(path) {
   if (!path) return;
   url_cache.delete(path);
   try {
     await supabase_client.storage.from(BUCKET_NAME).remove([path]);
   } catch {
-    // Sin conexión: el archivo queda sin usar y no afecta al libro.
+    // No connection: the file stays unused and does not affect the book.
   }
 }
 
-// Devuelve un enlace temporal para mostrar la foto, o null si no se pudo obtener.
+// Returns a temporary link to show the photo, or null if it could not be
+// obtained.
 export async function get_photo_url(path) {
   const cached = url_cache.get(path);
   if (cached && cached.expires_at > Date.now()) return cached.url;
@@ -144,12 +152,13 @@ export async function get_photo_url(path) {
   }
 }
 
-// Si un enlace dejó de funcionar (la pestaña estuvo abierta mucho tiempo), se descarta para pedir otro.
+// If a link stopped working (the tab was open for a long time), it is discarded
+// so as to ask for another.
 export function forget_photo_url(path) {
   url_cache.delete(path);
 }
 
-// Al cerrar sesión no debe quedar ningún enlace a las fotos.
+// On sign-out no link to the photos may remain.
 export function clear_photo_cache() {
   url_cache.clear();
 }

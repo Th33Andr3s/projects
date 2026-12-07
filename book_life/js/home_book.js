@@ -1,42 +1,54 @@
-// El libro 3D de la pantalla de inicio: tapas, lomo y hojas hechos con formas simples.
-// Flota sobre su sitio y se inclina hacia donde está el puntero. Tiene dos secuencias:
-// - mostrar la página ("peek"): al tocar el libro se gira hacia quien lo mira, abre la tapa, la deja
-//   abierta un rato (mientras la escena lanza fuegos artificiales) y la cierra. Sin cambiar de tamaño.
-// - abrir para leer ("open", "land", "release"): gira y abre la tapa; luego se desliza, crece y se estira hasta
-//   quedar exactamente sobre el libro de la pantalla de lectura (la hoja derecha del 3D es la hoja derecha
-//   del libro real); por último se desvanece. Así la lectura aparece sobre este mismo libro, sin cambio brusco.
+// The 3D book of the home screen: covers, spine and leaves made of simple
+// shapes. It floats over its place and tilts toward where the pointer is. It
+// has two sequences:
+// - show the page ("peek"): when the book is tapped it turns toward the person
+//   looking at it, opens the cover, leaves it open for a while (while the scene
+//   launches fireworks) and closes it. Without changing size.
+// - open to read ("open", "land", "release"): it turns and opens the cover;
+//   then it slides, grows and stretches until it sits exactly over the book of
+//   the reading screen (the right leaf of the 3D is the right leaf of the real
+//   book); finally it fades away. This way the reading appears over this same
+//   book, with no abrupt change.
 //
-// Este módulo no importa Three.js: la escena le pasa la librería. Así, si la CDN falla, no rompe nada.
+// This module does not import Three.js: the scene hands the library to it. This
+// way, if the CDN fails, nothing breaks.
 
 const BOOK_WIDTH = 100;
 const BOOK_HEIGHT = 135;
 const BOOK_THICKNESS = 20;
 const COVER_THICKNESS = 3;
-// Las hojas son un poco más pequeñas que las tapas: el borde de la tapa es el marco del libro real.
+// The leaves are a little smaller than the covers: the edge of the cover is the
+// frame of the real book.
 const PAGES_WIDTH = BOOK_WIDTH - 6;
 const PAGES_HEIGHT = BOOK_HEIGHT - 6;
-// El libro vive delante del cielo (corazones y pétalos están en z = 0), para que nunca los tape.
+// The book lives in front of the sky (hearts and petals are at z = 0), so that
+// it never covers them.
 const BOOK_DEPTH = 120;
 const OPEN_ANGLE = 2.85;
 const APPEAR_SPEED = 2.2;
-// Apertura para leer: pausa para girar antes de abrir la tapa, trayecto hasta el libro real y desvanecido final.
+// Opening to read: a pause to turn before opening the cover, the path to the
+// real book and the final fade.
 const OPEN_COVER_DELAY_SECONDS = 0.2;
 const LAND_SECONDS = 1.1;
 const RELEASE_SECONDS = 0.3;
-// Si la pestaña está dormida y la animación no avanza, no se deja a la persona esperando.
+// If the tab is asleep and the animation does not advance, the person is not
+// left waiting.
 const OPEN_SAFETY_SECONDS = 3;
 const LAND_SAFETY_SECONDS = 3;
 const RELEASE_SAFETY_SECONDS = 1;
-// Color del papel de las hojas del libro real (--paper en styles.css): el 3D y el libro real deben coincidir.
+// Paper colour of the leaves of the real book (--paper in styles.css): the 3D
+// and the real book must match.
 const PAPER_COLOR = "#fffdf8";
 const HOVER_SCALE = 1.07;
-// Velocidades con las que el libro se acerca a su postura final (por segundo): sin saltos entre secuencias.
+// Speeds at which the book approaches its final pose (per second): no jumps
+// between sequences.
 const FACING_SPEED = 5;
 const COVER_SPEED = 3.4;
-// Cuánto tiempo queda abierto el libro, contado desde que la tapa terminó de abrirse.
+// How long the book stays open, counted from when the cover finished opening.
 const PEEK_HOLD_SECONDS = 3.1;
 const PEEK_SAFETY_SECONDS = 10;
-// La tapa abierta ocupa casi dos anchos de libro: se centra el conjunto y, si no cabe, se reduce.
+// The open cover takes almost two book widths: the whole is centred and, if it
+// does not fit, it is shrunk.
 const OPEN_SPREAD_UNITS = BOOK_WIDTH * 1.96;
 const SCREEN_FIT_MARGIN = 0.94;
 
@@ -114,7 +126,7 @@ function trace_sparkle(context, center_x, center_y, radius) {
   context.closePath();
 }
 
-// Parte un texto en renglones que quepan en un ancho, sin cortar palabras.
+// Splits a text into lines that fit a width, without cutting words.
 function wrap_text(context, text, max_width) {
   const lines = [];
   let line = "";
@@ -131,8 +143,9 @@ function wrap_text(context, text, max_width) {
   return lines;
 }
 
-// Dibuja la portada del libro en un canvas: degradado rosa y lavanda, marco dorado, el título, la foto
-// (o un corazón si todavía no hay foto) y los nombres. content = { names, image }.
+// Draws the cover of the book on a canvas: pink and lavender gradient, golden
+// frame, the title, the photo (or a heart if there is no photo yet) and the
+// names. content = { names, image }.
 function draw_cover(canvas, content) {
   const width = canvas.width;
   const height = canvas.height;
@@ -145,7 +158,7 @@ function draw_cover(canvas, content) {
   context.fillStyle = background;
   context.fillRect(0, 0, width, height);
 
-  // Un brillo suave en una esquina, sin llegar a lavar los colores
+  // A soft shine in a corner, without washing out the colours
   const shine = context.createRadialGradient(
     width * 0.25,
     height * 0.18,
@@ -168,7 +181,7 @@ function draw_cover(canvas, content) {
   trace_rounded_rectangle(context, 50, 50, width - 100, height - 100, 18);
   context.stroke();
 
-  // Título
+  // Title
   context.textAlign = "center";
   context.textBaseline = "middle";
   context.fillStyle = "#fffaf0";
@@ -178,7 +191,7 @@ function draw_cover(canvas, content) {
   context.fillText("Libro de vida", width / 2, height * 0.17);
   context.shadowBlur = 0;
 
-  // Foto con marco blanco, en proporción 4:3 como las fotos del libro
+  // Photo with a white frame, in 4:3 proportion like the photos of the book
   const photo_width = 340;
   const photo_height = 255;
   const photo_x = (width - photo_width) / 2;
@@ -218,7 +231,8 @@ function draw_cover(canvas, content) {
       photo_height,
     );
     context.restore();
-    // Si el navegador marcó la imagen como ajena, no se puede usar como textura: se dibuja sin ella.
+    // If the browser marked the image as foreign, it cannot be used as a
+    // texture: it is drawn without it.
     try {
       context.getImageData(0, 0, 1, 1);
       is_photo_drawn = true;
@@ -227,7 +241,8 @@ function draw_cover(canvas, content) {
     }
   }
   if (!is_photo_drawn) {
-    // Corazón central: rosa con un reflejo discreto, sin el halo blanco que lo hacía brillar de más
+    // Central heart: pink with a discreet reflection, without the white halo
+    // that made it shine too much
     const heart_y = photo_y + photo_height / 2;
     context.save();
     context.shadowColor = "rgba(150, 50, 110, 0.35)";
@@ -251,7 +266,7 @@ function draw_cover(canvas, content) {
     context.fill();
   }
 
-  // Nombres, en los renglones que hagan falta
+  // Names, on as many lines as needed
   if (content.names) {
     context.fillStyle = "#fffaf0";
     context.shadowColor = "rgba(150, 70, 140, 0.55)";
@@ -265,7 +280,7 @@ function draw_cover(canvas, content) {
     context.shadowBlur = 0;
   }
 
-  // Destellos en las esquinas y adorno inferior
+  // Sparkles in the corners and a bottom ornament
   context.fillStyle = "#ffe29a";
   [
     [0.15, 0.1, 15],
@@ -281,7 +296,7 @@ function draw_cover(canvas, content) {
   context.fill();
 }
 
-// Canto de las hojas: rayitas finas, como el borde de un libro de verdad.
+// Edge of the leaves: thin little lines, like the edge of a real book.
 function draw_page_edge(canvas) {
   const context = canvas.getContext("2d");
   context.fillStyle = "#fff7e8";
@@ -294,8 +309,9 @@ function draw_page_edge(canvas) {
   }
 }
 
-// Hoja interior: papel liso con la sombra junto al lomo, igual que las hojas del libro real (.page_left y
-// .page_right en styles.css), para que al llegar a la lectura no se note dónde termina el 3D.
+// Inner leaf: plain paper with the shadow next to the spine, just like the
+// leaves of the real book (.page_left and .page_right in styles.css), so that
+// on reaching the reading it is not noticeable where the 3D ends.
 function draw_inside_page(canvas, shadow_on_left) {
   const width = canvas.width;
   const height = canvas.height;
@@ -317,8 +333,9 @@ function draw_inside_page(canvas, shadow_on_left) {
   context.fillRect(0, 0, width, height);
 }
 
-// Adorno de la hoja abierta (renglones tenues y un corazón pequeño). Va en una capa aparte que se desvanece
-// al pasar a la lectura, porque el libro real tiene la hoja lisa.
+// Ornament of the open leaf (faint lines and a small heart). It goes on a
+// separate layer that fades away when moving to the reading, because the real
+// book has a plain leaf.
 function draw_inside_decor(canvas) {
   const width = canvas.width;
   const height = canvas.height;
@@ -364,18 +381,20 @@ function make_texture(THREE, width, height, draw) {
 }
 
 export function create_home_book(THREE) {
-  const root = new THREE.Group(); // posición en pantalla y tamaño
-  const body = new THREE.Group(); // giro y flotación
+  const root = new THREE.Group(); // screen position and size
+  const body = new THREE.Group(); // turning and floating
   root.add(body);
   root.visible = false;
 
-  // Luz moderada: con más, los colores claros de la portada se queman y el corazón parece encendido.
+  // Moderate light: with more, the light colours of the cover burn out and the
+  // heart looks lit.
   root.add(new THREE.AmbientLight(0xffffff, 1.25));
   const key_light = new THREE.DirectionalLight(0xffffff, 1.6);
   key_light.position.set(-120, 160, 320);
   root.add(key_light);
 
-  // Lo que lleva la portada: se cambia con set_cover cuando llegan la foto y los nombres
+  // What the cover carries: it is changed with set_cover when the photo and the
+  // names arrive
   let cover_content = { names: "", image: null };
   const cover = make_texture(
     THREE,
@@ -412,7 +431,8 @@ export function create_home_book(THREE) {
       map: cover.texture,
       roughness: 0.5,
     }),
-    // Sin luces: el papel del 3D tiene que verse del mismo color que el del libro real
+    // No lights: the paper of the 3D must look the same colour as that of the
+    // real book
     inside_left: new THREE.MeshBasicMaterial({ map: inside_left.texture }),
     inside_right: new THREE.MeshBasicMaterial({ map: inside_right.texture }),
   };
@@ -423,7 +443,7 @@ export function create_home_book(THREE) {
     depthWrite: false,
   });
 
-  // Hojas
+  // Leaves
   const pages_depth = BOOK_THICKNESS - COVER_THICKNESS * 2;
   const pages = new THREE.Mesh(
     new THREE.BoxGeometry(PAGES_WIDTH, PAGES_HEIGHT, pages_depth),
@@ -438,7 +458,7 @@ export function create_home_book(THREE) {
   );
   body.add(pages);
 
-  // Tapa trasera
+  // Back cover
   const back_cover = new THREE.Mesh(
     new THREE.BoxGeometry(BOOK_WIDTH, BOOK_HEIGHT, COVER_THICKNESS),
     [
@@ -453,9 +473,10 @@ export function create_home_book(THREE) {
   back_cover.position.z = -(BOOK_THICKNESS / 2 - COVER_THICKNESS / 2);
   body.add(back_cover);
 
-  // Lomo. Sobresale un poco de las tapas por todos lados: si sus caras coincidieran exactamente con las
-  // de las tapas, la tarjeta gráfica elegiría una u otra al azar en cada cuadro y el borde parpadearía
-  // entre morado claro y oscuro.
+  // Spine. It sticks out a little from the covers on all sides: if its faces
+  // coincided exactly with those of the covers, the graphics card would pick
+  // one or the other at random on every frame and the edge would flicker
+  // between light and dark purple.
   const spine = new THREE.Mesh(
     new THREE.BoxGeometry(5, BOOK_HEIGHT + 1, BOOK_THICKNESS + 1.2),
     materials.spine,
@@ -463,7 +484,7 @@ export function create_home_book(THREE) {
   spine.position.x = -BOOK_WIDTH / 2 + 1.8;
   body.add(spine);
 
-  // Tapa delantera: gira sobre el lomo, que es su bisagra
+  // Front cover: it turns on the spine, which is its hinge
   const hinge = new THREE.Group();
   hinge.position.set(
     -BOOK_WIDTH / 2,
@@ -485,7 +506,8 @@ export function create_home_book(THREE) {
   hinge.add(front_cover);
   body.add(hinge);
 
-  // Adorno de las dos hojas abiertas, apenas delante del papel. El de la tapa es hijo de la tapa, así que la acompaña.
+  // Ornament of the two open leaves, just in front of the paper. The one on the
+  // cover is a child of the cover, so it goes along with it.
   const decor_right = new THREE.Mesh(
     new THREE.PlaneGeometry(PAGES_WIDTH, PAGES_HEIGHT),
     decor_material,
@@ -500,7 +522,7 @@ export function create_home_book(THREE) {
   decor_left.rotation.y = Math.PI;
   front_cover.add(decor_left);
 
-  // Resplandor detrás del libro
+  // Glow behind the book
   const glow_sprite = new THREE.Sprite(
     new THREE.SpriteMaterial({
       map: glow.texture,
@@ -513,7 +535,7 @@ export function create_home_book(THREE) {
   glow_sprite.position.z = -70;
   root.add(glow_sprite);
 
-  // Estado
+  // State
   let slot_x = 0;
   let slot_y = 0;
   let slot_scale = 1;
@@ -523,14 +545,14 @@ export function create_home_book(THREE) {
   let hover_current = 1;
   // idle | peeking | opening | open_hold | landing | landed | releasing | gone
   let state = "idle";
-  let timeline = 0; // segundos desde que empezó la secuencia actual
-  let facing = 0; // 0 de tres cuartos, 1 de frente
-  let cover_open = 0; // 0 cerrada, 1 abierta del todo
+  let timeline = 0; // seconds since the current sequence began
+  let facing = 0; // 0 three-quarter view, 1 face on
+  let cover_open = 0; // 0 closed, 1 fully open
   let held_open = 0;
-  let land_progress = 0; // 0 en su sitio del inicio, 1 sobre el libro real
+  let land_progress = 0; // 0 in its home-screen place, 1 over the real book
   let release_progress = 0;
   let applied_opacity = 1;
-  let target = null; // dónde está el libro real: { x, y, page_w, page_h }, en píxeles de pantalla
+  let target = null; // real book rect: { x, y, page_w, page_h }, in screen px
   let has_notified_open = false;
   let on_open_callback = null;
   let sequence_resolve = null;
@@ -552,7 +574,8 @@ export function create_home_book(THREE) {
   function finish_sequence(next_state) {
     clearTimeout(safety_timer);
     state = next_state;
-    // Si el aviso de seguridad cortó el trayecto, el libro queda donde debía llegar
+    // If the safety timeout cut the path short, the book ends up where it
+    // should have arrived
     if (next_state === "landed") land_progress = 1;
     if (next_state === "gone") root.visible = false;
     const resolve = sequence_resolve;
@@ -562,7 +585,8 @@ export function create_home_book(THREE) {
     if (resolve) resolve();
   }
 
-  // Corta la secuencia en curso (si la hay) avisando a quien la esperaba.
+  // Cuts the sequence in progress (if there is one), telling whoever was
+  // waiting for it.
   function cancel_sequence() {
     clearTimeout(safety_timer);
     const resolve = sequence_resolve;
@@ -587,7 +611,8 @@ export function create_home_book(THREE) {
     return sequence_promise;
   }
 
-  // Del libro cerrado del inicio al libro real de la lectura: se desliza, crece y se estira hasta cubrirlo.
+  // From the closed book of the home screen to the real book of the reading: it
+  // slides, grows and stretches until it covers it.
   function start_landing() {
     land_progress = 0;
     return begin_sequence("landing", LAND_SAFETY_SECONDS, "landed");
@@ -596,7 +621,8 @@ export function create_home_book(THREE) {
   return {
     group: root,
 
-    // Dónde y de qué tamaño se dibuja en el inicio, en píxeles de pantalla. Lo da la escena cada cuadro.
+    // Where and at what size it is drawn on the home screen, in screen pixels.
+    // The scene provides it on every frame.
     place(x, y, slot_width, slot_height, screen_width) {
       slot_x = x;
       slot_y = y;
@@ -607,8 +633,9 @@ export function create_home_book(THREE) {
       viewport_width = screen_width;
     },
 
-    // Dónde está el libro real de la lectura (o null si todavía no se ve). La hoja derecha del 3D se acomoda
-    // sobre su hoja derecha: x e y son el centro de esa hoja y page_w y page_h su tamaño.
+    // Where the real book of the reading is (or null if it is not visible yet).
+    // The right leaf of the 3D fits over its right leaf: x and y are the centre
+    // of that leaf and page_w and page_h its size.
     set_target(next_target) {
       target = next_target;
     },
@@ -621,7 +648,7 @@ export function create_home_book(THREE) {
       hover_target = is_hovering ? HOVER_SCALE : 1;
     },
 
-    // Vuelve al libro cerrado y lo hace aparecer suavemente.
+    // Goes back to the closed book and makes it appear softly.
     reset() {
       cancel_sequence();
       state = "idle";
@@ -636,13 +663,14 @@ export function create_home_book(THREE) {
       set_opacity(1);
     },
 
-    // Redibuja la portada, por ejemplo cuando la tipografía termina de cargar.
+    // Redraws the cover, for example when the typeface finishes loading.
     redraw_cover() {
       draw_cover(cover.canvas, cover_content);
       cover.texture.needsUpdate = true;
     },
 
-    // Cambia lo que lleva la portada: { names, image }, con image ya cargada o null.
+    // Changes what the cover carries: { names, image }, with image already
+    // loaded or null.
     set_cover(content) {
       cover_content = {
         names: content.names || "",
@@ -651,22 +679,25 @@ export function create_home_book(THREE) {
       this.redraw_cover();
     },
 
-    // Se gira, abre la tapa, la deja abierta y la cierra. No cambia de tamaño. Avisa cuando la tapa ya
-    // está abierta (para lanzar los fuegos artificiales) y devuelve una promesa que termina al cerrarse.
+    // It turns, opens the cover, leaves it open and closes it. It does not
+    // change size. It signals when the cover is already open (to launch the
+    // fireworks) and returns a promise that ends when it closes.
     peek(on_open) {
       if (state !== "idle") return sequence_promise || Promise.resolve();
       on_open_callback = on_open;
       return begin_sequence("peeking", PEEK_SAFETY_SECONDS, "idle");
     },
 
-    // Gira hacia quien lo mira y abre la tapa, que se queda abierta. La promesa termina cuando la tapa ya
-    // está abierta del todo; después hay que llamar a land().
+    // It turns toward the person looking at it and opens the cover, which stays
+    // open. The promise ends when the cover is fully open; after that land()
+    // has to be called.
     open() {
       if (state !== "idle" && state !== "peeking") {
         return sequence_promise || Promise.resolve();
       }
-      // Si estaba mostrando la página, esa secuencia se corta y la apertura sigue desde la postura actual:
-      // la postura se suaviza sola, así que no hay saltos ni se vuelve a cerrar la tapa.
+      // If it was showing the page, that sequence is cut and the opening goes
+      // on from the current pose: the pose smooths itself, so there are no
+      // jumps and the cover does not close again.
       const was_peeking = state === "peeking";
       cancel_sequence();
       const promise = begin_sequence(
@@ -678,15 +709,17 @@ export function create_home_book(THREE) {
       return promise;
     },
 
-    // Con la tapa abierta, lleva el libro hasta quedar sobre el libro real. Hay que dar antes el destino con
-    // set_target. La promesa termina cuando llegó: ahí la lectura puede aparecer encima.
+    // With the cover open, it takes the book until it sits over the real book.
+    // The target has to be given beforehand with set_target. The promise ends
+    // when it has arrived: there the reading can appear on top.
     land() {
       if (state === "opening") return sequence_promise.then(start_landing);
       if (state === "open_hold") return start_landing();
       return sequence_promise || Promise.resolve();
     },
 
-    // Desvanece el libro 3D, ya cubierto por el libro real. La promesa termina cuando desapareció.
+    // Fades out the 3D book, already covered by the real book. The promise ends
+    // when it has disappeared.
     release() {
       if (state === "gone" || state === "idle") return Promise.resolve();
       cancel_sequence();
@@ -701,7 +734,7 @@ export function create_home_book(THREE) {
       hover_current += (hover_target - hover_current) * Math.min(1, delta * 8);
       const float_offset = can_animate ? Math.sin(time * 1.4) * 3.5 : 0;
 
-      // Hacia dónde se dirigen la postura y la tapa en cada momento
+      // Where the pose and the cover are heading at each moment
       let facing_target = 0;
       let cover_target = 0;
 
@@ -739,19 +772,22 @@ export function create_home_book(THREE) {
         }
       }
 
-      // Cuando no hay animación (movimiento reducido), cada postura se alcanza de inmediato.
+      // When there is no animation (reduced motion), each pose is reached at
+      // once.
       const facing_step = can_animate ? 1 - Math.exp(-FACING_SPEED * delta) : 1;
       const cover_step = can_animate ? 1 - Math.exp(-COVER_SPEED * delta) : 1;
       facing += (facing_target - facing) * facing_step;
       cover_open += (cover_target - cover_open) * cover_step;
 
-      // Giro de reposo: de tres cuartos, para que se vea el lomo, y hacia donde esté el puntero
+      // Resting turn: three-quarters, so that the spine shows, and toward where
+      // the pointer is
       const idle_y = -0.42 + (can_animate ? pointer.x * 0.7 : 0);
       const idle_x = 0.1 + (can_animate ? pointer.y * 0.35 : 0);
       body.rotation.y = idle_y * (1 - facing);
       body.rotation.x = idle_x * (1 - facing);
 
-      // Avance hacia el libro real (m) y ajuste fino de la forma (alignment), que va en la segunda parte del trayecto
+      // Advance toward the real book (m) and fine adjustment of the shape
+      // (alignment), which goes in the second part of the path
       const m = target ? ease_in_out(clamp_unit(land_progress)) : 0;
       const alignment = ease_in_out(clamp_unit((m - 0.3) / 0.7));
 
@@ -760,7 +796,8 @@ export function create_home_book(THREE) {
       angle += (Math.PI - angle) * alignment;
       hinge.rotation.y = -angle;
 
-      // Al alinearse, la tapa abierta queda plana y del tamaño exacto de una hoja, junto al borde izquierdo de las hojas
+      // When aligned, the open cover ends up flat and exactly the size of a
+      // leaf, next to the left edge of the leaves
       hinge.position.x = -BOOK_WIDTH / 2 +
         ((BOOK_WIDTH - PAGES_WIDTH) / 2) * alignment;
       front_cover.scale.set(
@@ -769,12 +806,14 @@ export function create_home_book(THREE) {
         1,
       );
       front_cover.position.x = (BOOK_WIDTH / 2) * front_cover.scale.x;
-      // El lomo, visto de frente con el libro abierto, quedaría como una franja entre las hojas: se adelgaza
+      // The spine, seen from the front with the book open, would look like a
+      // strip between the leaves: it is made thinner
       const spine_hidden = Math.min(1, open_amount * 0.8 + alignment * 0.2);
       spine.visible = spine_hidden < 0.995;
       spine.scale.x = Math.max(0.01, 1 - spine_hidden);
 
-      // Con la tapa abierta el conjunto ocupa casi dos anchos: se centra para que no quede corrido a un lado
+      // With the cover open the whole takes almost two widths: it is centred so
+      // that it is not shifted to one side
       const left_extent = Math.min(
         -BOOK_WIDTH / 2 + BOOK_WIDTH * Math.cos(angle),
         -BOOK_WIDTH / 2,
@@ -783,7 +822,8 @@ export function create_home_book(THREE) {
       body.position.x = -spread_center * facing * (1 - m);
       body.position.y = float_offset * (1 - m);
 
-      // En pantallas estrechas el libro abierto se reduce lo justo para no salirse; con la tapa cerrada no cambia
+      // On narrow screens the open book shrinks just enough not to overflow;
+      // with the cover closed it does not change
       const fit_open = Math.min(
         1,
         (viewport_width * SCREEN_FIT_MARGIN) / (OPEN_SPREAD_UNITS * slot_scale),
@@ -793,7 +833,8 @@ export function create_home_book(THREE) {
         (0.6 + 0.4 * ease_out(appear));
 
       if (target) {
-        // Cada eje por separado: el libro real no tiene las mismas proporciones que el 3D
+        // Each axis separately: the real book does not have the same
+        // proportions as the 3D
         const target_x_scale = target.page_w / PAGES_WIDTH;
         const target_y_scale = target.page_h / PAGES_HEIGHT;
         root.position.set(
@@ -811,7 +852,8 @@ export function create_home_book(THREE) {
         root.scale.setScalar(base_scale);
       }
 
-      // Opacidad: el 3D solo se desvanece al final, cuando el libro real ya lo cubre
+      // Opacity: the 3D only fades at the end, when the real book already
+      // covers it
       const overall_opacity = state === "releasing"
         ? 1 - release_progress
         : state === "gone"
@@ -819,7 +861,8 @@ export function create_home_book(THREE) {
         : 1;
       if (overall_opacity !== applied_opacity) set_opacity(overall_opacity);
 
-      // El resplandor y el adorno de las hojas se apagan mientras el libro llega al libro real
+      // The glow and the ornament of the leaves go out while the book arrives
+      // at the real book
       const glow_pulse = 0.5 + (can_animate ? Math.sin(time * 2) * 0.12 : 0);
       glow_sprite.material.opacity = glow_pulse * (1 - m) * overall_opacity;
       decor_material.opacity = (1 - clamp_unit(m / 0.5)) * overall_opacity;

@@ -1,6 +1,7 @@
-// Escribir una página del libro (o editar una que ya existe).
-// Lo que se guarda aquí aparece directamente en el libro: no hay borradores ni pasos intermedios.
-// Regla de oro de esta pantalla: el texto de la persona nunca se pierde por un fallo.
+// Write a page of the book (or edit one that already exists). What is saved
+// here appears directly in the book: there are no drafts or intermediate steps.
+// Golden rule of this screen: the person's text is never lost because of a
+// failure.
 import { supabase_client } from "./auth.js";
 import {
   burst_hearts,
@@ -24,7 +25,8 @@ import {
 } from "./utils.js";
 
 const UNSENT_STORAGE_KEY = "book_life_unsent_page";
-// Clave de cuando existían los borradores: se borra para no dejar texto viejo en el equipo.
+// Key from when drafts existed: it is deleted so as not to leave old text on
+// the device.
 const LEGACY_UNSENT_STORAGE_KEY = "book_life_unsent_draft";
 const CELEBRATION_MILLISECONDS = 2600;
 
@@ -33,7 +35,8 @@ let current_user_id = null;
 let dom = {};
 let sync_date_inputs = () => {};
 
-// Si hay una página aquí, se está editando; si no, se está escribiendo una nueva.
+// If there is a page here, it is being edited; if not, a new one is being
+// written.
 let editing_entry = null;
 let photo = {
   existing_path: null,
@@ -44,7 +47,7 @@ let photo = {
 let save_unsent_timer = 0;
 
 // ---------------------------------------------------------------------------
-// Inicio y estado de sesión
+// Start and session state
 // ---------------------------------------------------------------------------
 
 export function init_write({ navigate }) {
@@ -75,7 +78,7 @@ export function init_write({ navigate }) {
   try {
     localStorage.removeItem(LEGACY_UNSENT_STORAGE_KEY);
   } catch {
-    // Sin almacenamiento disponible no hay nada que borrar.
+    // Without available storage there is nothing to delete.
   }
 
   dom.write_form.addEventListener("submit", handle_write_submit);
@@ -91,7 +94,8 @@ export function init_write({ navigate }) {
   dom.photo_remove.addEventListener("click", handle_photo_remove);
 }
 
-// Se llama al iniciar o cerrar sesión. Sin sesión se vacía todo lo que haya en pantalla.
+// Called when signing in or out. Without a session everything on screen is
+// emptied.
 export function set_current_user(user_id) {
   current_user_id = user_id;
   if (user_id) return;
@@ -107,17 +111,18 @@ export function set_current_user(user_id) {
   reset_photo_state(null);
 }
 
-// Borra la copia local del texto sin enviar. Se usa al cerrar sesión a propósito.
+// Deletes the local copy of the unsent text. It is used when signing out on
+// purpose.
 export function clear_unsent_text() {
   try {
     localStorage.removeItem(UNSENT_STORAGE_KEY);
   } catch {
-    // Sin almacenamiento disponible no hay nada que borrar.
+    // Without available storage there is nothing to delete.
   }
 }
 
 // ---------------------------------------------------------------------------
-// Acceso a datos. Cada función devuelve { ok, ... } y nunca lanza.
+// Data access. Each function returns { ok, ... } and never throws.
 // ---------------------------------------------------------------------------
 
 async function fetch_next_order_index() {
@@ -134,7 +139,8 @@ async function fetch_next_order_index() {
   }
 }
 
-// Se envían solo las columnas de la tabla, una por una. El autor lo pone la base con la sesión.
+// Only the columns of the table are sent, one by one. The author is set by the
+// database from the session.
 async function insert_entry(entry_id, fields) {
   const next = await fetch_next_order_index();
   if (!next.ok) return next;
@@ -179,7 +185,7 @@ async function update_entry(entry_id, fields) {
 }
 
 // ---------------------------------------------------------------------------
-// Copia local del texto sin enviar
+// Local copy of the unsent text
 // ---------------------------------------------------------------------------
 
 function schedule_save_unsent() {
@@ -206,25 +212,26 @@ function save_unsent() {
       }),
     );
   } catch {
-    // Si el almacenamiento está bloqueado, el texto igual sigue en pantalla.
+    // If storage is blocked, the text still stays on screen.
   }
 }
 
 function load_unsent() {
   try {
     const stored = JSON.parse(localStorage.getItem(UNSENT_STORAGE_KEY));
-    // Solo se recupera si es de la misma persona que tiene la sesión abierta.
+    // It is only recovered if it belongs to the same person who has the session
+    // open.
     if (stored && stored.user_id === current_user_id && stored.content) {
       return stored;
     }
   } catch {
-    // Dato dañado o sin almacenamiento: se ignora.
+    // Corrupted data or no storage: it is ignored.
   }
   return null;
 }
 
 // ---------------------------------------------------------------------------
-// Foto
+// Photo
 // ---------------------------------------------------------------------------
 
 function revoke_preview() {
@@ -243,7 +250,7 @@ function has_photo() {
     Boolean(photo.existing_path && !photo.is_removed);
 }
 
-// Muestra la foto elegida, la que ya tenía la página, o el marco vacío.
+// Shows the chosen photo, the one the page already had, or the empty frame.
 async function render_photo() {
   const visible = has_photo();
   dom.photo_preview.hidden = !visible;
@@ -262,7 +269,8 @@ async function render_photo() {
     return;
   }
 
-  // La foto guardada se pide con un enlace temporal. Si la persona cambió de foto mientras tanto, se descarta.
+  // The saved photo is requested with a temporary link. If the person changed
+  // the photo in the meantime, it is discarded.
   const requested_path = photo.existing_path;
   const url = await get_photo_url(requested_path);
   if (
@@ -274,12 +282,13 @@ async function render_photo() {
 
 async function handle_photo_chosen() {
   const file = dom.photo_input.files[0];
-  // Se limpia el campo para que elegir la misma foto otra vez también se detecte.
+  // The field is cleared so that choosing the same photo again is also
+  // detected.
   dom.photo_input.value = "";
   if (!file) return;
 
   dom.photo_error.hidden = true;
-  // Reducir una foto grande tarda un instante: el botón avisa mientras tanto.
+  // Shrinking a large photo takes a moment: the button says so in the meantime.
   dom.photo_choose.disabled = true;
   dom.photo_choose.lastChild.textContent = " Preparando foto...";
   const result = await prepare_photo(file);
@@ -302,7 +311,7 @@ function handle_photo_remove() {
   revoke_preview();
   photo.new_blob = null;
   photo.preview_url = "";
-  // Si la página ya tenía una foto guardada, se marca para borrarla al guardar.
+  // If the page already had a saved photo, it is marked to be deleted on save.
   photo.is_removed = Boolean(photo.existing_path);
   dom.photo_error.hidden = true;
   render_photo();
@@ -310,7 +319,7 @@ function handle_photo_remove() {
 }
 
 // ---------------------------------------------------------------------------
-// Pantalla de escribir
+// Write screen
 // ---------------------------------------------------------------------------
 
 function show_write_error(message) {
@@ -332,13 +341,14 @@ function hide_celebration() {
 function show_celebration() {
   dom.write_success.textContent = "Guardada. Ya está en el libro.";
   dom.write_success.hidden = false;
-  // Con movimiento reducido no hay celebración: el mensaje de texto ya avisó que se guardó.
+  // With reduced motion there is no celebration: the text message already said
+  // it was saved.
   if (play_celebration(dom.save_celebration, CELEBRATION_MILLISECONDS)) {
     burst_hearts();
   }
 }
 
-// Se llama cada vez que se abre la pantalla de escribir.
+// Called every time the write screen is opened.
 export function on_write_shown() {
   clear_write_messages();
   hide_celebration();
@@ -364,7 +374,8 @@ export function on_write_shown() {
     dom.write_submit.textContent = "Guardar en el libro";
     dom.write_cancel.hidden = true;
     const unsent = load_unsent();
-    // Lo recuperado se respeta tal cual, incluso si la persona había quitado las fechas.
+    // What was recovered is respected as it is, even if the person had removed
+    // the dates.
     dom.write_date.value = unsent ? unsent.entry_date || "" : get_today_iso();
     dom.write_date_end.value = unsent ? unsent.entry_date_end || "" : "";
     sync_date_inputs();
@@ -377,11 +388,12 @@ export function on_write_shown() {
     }
   }
 
-  // Listo para escribir al instante: en el celular se abre el teclado.
+  // Ready to write at once: on a phone the keyboard opens.
   dom.entry_content.focus({ preventScroll: true });
 }
 
-// Quita las dos fechas: la página queda "sin fecha", útil cuando no se sabe o no importa el día.
+// Removes both dates: the page stays "sin fecha", useful when the day is not
+// known or does not matter.
 function clear_date_fields() {
   dom.write_date.value = "";
   dom.write_date_end.value = "";
@@ -391,7 +403,7 @@ function clear_date_fields() {
 }
 
 function handle_content_input() {
-  // Al volver a escribir, el aviso de "guardado" ya no aplica.
+  // When writing again, the "saved" notice no longer applies.
   if (!dom.write_error.hidden || !dom.write_success.hidden) {
     clear_write_messages();
   }
@@ -424,7 +436,7 @@ async function handle_write_submit(event) {
     return;
   }
 
-  // Se bloquea el botón mientras responde el servidor para evitar guardar dos veces.
+  // The button is blocked while the server answers, to avoid saving twice.
   const idle_label = dom.write_submit.textContent;
   dom.write_submit.disabled = true;
   dom.write_submit.textContent = "Guardando...";
@@ -433,7 +445,8 @@ async function handle_write_submit(event) {
   const entry_id = is_editing ? editing_entry.id : crypto.randomUUID();
   const previous_path = is_editing ? editing_entry.image_path : null;
 
-  // La foto se sube primero; si después falla el guardado de la página, se borra para no dejar archivos sueltos.
+  // The photo is uploaded first; if saving the page fails afterwards, it is
+  // deleted so as not to leave loose files.
   let uploaded_path = null;
   let failure = "";
   if (photo.new_blob) {
@@ -471,12 +484,12 @@ async function handle_write_submit(event) {
   dom.write_submit.textContent = idle_label;
 
   if (failure) {
-    // El texto y la foto elegida se quedan en pantalla para reintentar.
+    // The text and the chosen photo stay on screen to try again.
     show_write_error(`${failure} Tu texto sigue aquí.`);
     return;
   }
 
-  // La foto anterior solo se borra cuando el cambio ya quedó guardado.
+  // The previous photo is deleted only when the change has already been saved.
   if (is_editing && previous_path && previous_path !== image_path) {
     await remove_photo(previous_path);
   }

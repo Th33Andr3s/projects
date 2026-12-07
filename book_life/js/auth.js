@@ -1,12 +1,13 @@
-// Sesión con Supabase Auth: entrar, salir y consultar quién está dentro.
+// Session with Supabase Auth: sign in, sign out and ask who is inside.
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "./config.js";
 
 const AUTH_STORAGE_KEY = "book_life_auth";
 
-// La sesión vive solo mientras la pestaña esté abierta. Al cerrarla hay que volver a entrar,
-// porque este libro es privado y puede abrirse en equipos compartidos.
-// Si sessionStorage está bloqueado, la sesión queda en memoria y se pierde al recargar.
+// The session lives only while the tab is open. After closing it the person has
+// to sign in again, because this book is private and may be opened on shared
+// computers. If sessionStorage is blocked, the session stays in memory and is
+// lost on reload.
 function create_session_only_storage() {
   const memory = new Map();
   return {
@@ -34,16 +35,17 @@ function create_session_only_storage() {
   };
 }
 
-// Antes la sesión se guardaba de forma permanente y sobrevivía al cierre del navegador.
-// Se borra ese rastro para que no quede ninguna sesión vieja en el equipo.
+// The session used to be stored permanently and survived closing the browser.
+// That trace is deleted so that no old session is left on the device.
 try {
   globalThis.localStorage.removeItem(AUTH_STORAGE_KEY);
 } catch {
-  // Sin almacenamiento disponible no hay nada que borrar.
+  // Without available storage there is nothing to delete.
 }
 
-// Cliente único para toda la aplicación. El resto de módulos lo importan de aquí.
-// La clave de almacenamiento lleva el prefijo del proyecto para no chocar con otros del mismo dominio.
+// Single client for the whole application. The other modules import it from
+// here. The storage key carries the project prefix so as not to clash with
+// other projects on the same domain.
 export const supabase_client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: {
     storageKey: AUTH_STORAGE_KEY,
@@ -53,7 +55,8 @@ export const supabase_client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   },
 });
 
-// Devuelve la sesión guardada o null. Nunca lanza: si algo falla, se trata como "sin sesión".
+// Returns the stored session or null. It never throws: if something fails, it
+// is treated as "no session".
 export async function get_current_session() {
   try {
     const { data, error } = await supabase_client.auth.getSession();
@@ -64,7 +67,8 @@ export async function get_current_session() {
   }
 }
 
-// Devuelve { ok: true } o { ok: false, message } con el mensaje ya listo para mostrar.
+// Returns { ok: true } or { ok: false, message } with the message ready to
+// show.
 export async function sign_in(email, password) {
   try {
     const { error } = await supabase_client.auth.signInWithPassword({
@@ -85,21 +89,25 @@ export async function sign_out() {
   try {
     await supabase_client.auth.signOut();
   } catch {
-    // Aunque falle la red, se borra la sesión local para que la pantalla vuelva al acceso.
+    // Even if the network fails, the local session is deleted so that the
+    // screen goes back to sign-in.
     await supabase_client.auth.signOut({ scope: "local" });
   }
 }
 
-// Avisa cuando la sesión cambia (entrar, salir, expirar). Devuelve la función para dejar de escuchar.
+// Tells when the session changes (sign in, sign out, expiry). It returns the
+// function to stop listening.
 export function on_session_change(callback) {
   const { data } = supabase_client.auth.onAuthStateChange((event, session) => {
-    // Se difiere para no llamar a Supabase dentro de su propio callback, lo que puede bloquearlo.
+    // It is deferred so as not to call Supabase inside its own callback, which
+    // can block it.
     setTimeout(() => callback(event, session), 0);
   });
   return () => data.subscription.unsubscribe();
 }
 
-// Nombre que se muestra en la aplicación. Si no se puede leer, devuelve null y la UI usa un saludo genérico.
+// Name shown in the application. If it cannot be read, it returns null and the
+// UI uses a generic greeting.
 export async function get_display_name(user_id) {
   try {
     const { data, error } = await supabase_client

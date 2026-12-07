@@ -1,4 +1,4 @@
-/* Atardecer romántico en tonos claros: lavanda, rosa y durazno. */
+/* Romantic sunset in light tones: lavender, pink and peach. */
 :root {
   --color_sky_top: #c3b2f3;
   --color_sky_middle: #f2b5d4;
@@ -28,7 +28,7 @@
   padding: 0;
 }
 
-/* El atributo hidden siempre gana, aunque otra regla defina display */
+/* The hidden attribute always wins, even if another rule defines display */
 [hidden] {
   display: none !important;
 }
@@ -45,7 +45,7 @@ body {
     linear-gradient(180deg, var(--color_sky_top) 0%, var(--color_sky_middle) 55%, var(--color_sky_bottom) 100%);
 }
 
-/* Lienzo 3D de fondo: decorativo, nunca recibe toques */
+/* 3D background canvas: decorative, it never receives touches */
 #scene_canvas {
   position: fixed;
   inset: 0;
@@ -76,11 +76,11 @@ main {
   z-index: 1;
   min-height: 100vh;
   min-height: 100dvh;
-  /* Los destellos pueden asomar fuera de la tarjeta; esto evita desplazamiento horizontal */
+  /* Sparkles may peek out of the card; this avoids horizontal scrolling */
   overflow-x: clip;
 }
 
-/* Nada puede asomar fuera de la pantalla y alargar la página: los destellos quedan dentro del margen. */
+/* Nothing may peek out of the screen and lengthen the page: the sparkles stay inside the margin. */
 .screen:not(.reader_screen) {
   overflow: clip;
 }
@@ -90,11 +90,11 @@ main {
   min-height: 100dvh;
   display: grid;
   place-items: center;
-  /* Margen lateral de 16px y espacio arriba y abajo para los destellos */
+  /* Side margin of 16px and space above and below for the sparkles */
   padding: 56px 16px;
 }
 
-/* Tarjeta con borde luminoso. Sin desenfoque de fondo: con el cielo animado detrás era demasiado costoso. */
+/* Card with a luminous border. No background blur: with the animated sky behind it was too costly. */
 .card {
   position: relative;
   width: 100%;
@@ -131,7 +131,7 @@ main {
   }
 }
 
-/* Destellos alrededor de la tarjeta: aparecen, brillan y desaparecen */
+/* Sparkles around the card: they appear, shine and disappear */
 .sparkle_layer {
   position: absolute;
   inset: 0;
@@ -166,7 +166,7 @@ main {
   }
 }
 
-/* Emblema: corazón o rosa dentro de órbitas con puntos que giran */
+/* Emblem: a heart or rose inside orbits with turning dots */
 .emblem {
   width: 132px;
   height: 132px;
@@ -177,7 +177,7 @@ main {
   position: relative;
 }
 
-/* Resplandor fijo detrás del emblema */
+/* Fixed glow behind the emblem */
 .emblem::before {
   content: "";
   position: absolute;
@@ -271,7 +271,7 @@ main {
   }
 }
 
-/* Títulos */
+/* Titles */
 .book_title,
 .screen_title {
   font-family: var(--font_title);
@@ -332,7 +332,7 @@ main {
   font-size: 1.2rem;
 }
 
-/* Formulario */
+/* Form */
 form {
   text-align: left;
 }
@@ -353,7 +353,7 @@ input {
   min-height: 48px;
   padding: 10px 14px;
   font: inherit;
-  /* 16px evita que iOS haga zoom al enfocar el campo */
+  /* 16px keeps iOS from zooming when the field is focused */
   font-size: 1rem;
   color: var(--color_text);
   background: rgba(255, 255, 255, 0.8);
@@ -391,7 +391,7 @@ input:focus-visible {
   border-radius: 10px;
 }
 
-/* Botones: área de toque mínima de 48px */
+/* Buttons: minimum touch area of 48px */
 .button,
 .icon_button {
   min-height: 48px;
@@ -425,7 +425,7 @@ input:focus-visible {
   box-shadow: 0 6px 20px rgba(194, 67, 127, 0.4);
 }
 
-/* Brillo que cruza el botón al pasar el cursor o enfocarlo */
+/* Shine that crosses the button on hover or focus */
 .button_primary::after {
   content: "";
   position: absolute;
@@ -492,14 +492,14 @@ input:focus-visible {
   transform: translateY(1px);
 }
 
-/* Menú principal */
+/* Main menu */
 .menu {
   display: grid;
   gap: 12px;
   margin-bottom: 16px;
 }
 
-/* Tarjetas anchas para escribir y leer listas */
+/* Wide cards for writing and reading lists */
 .card_wide {
   max-width: 640px;
 }
@@ -514,7 +514,7 @@ textarea {
   min-height: 240px;
   padding: 14px;
   font-family: var(--font_title);
-  /* 16px como mínimo evita el zoom automático de iOS */
+  /* 16px as a minimum avoids the automatic zoom of iOS */
   font-size: 1.05rem;
   line-height: 1.65;
   color: var(--color_text);
@@ -552,7 +552,7 @@ form .button + .button {
   margin-top: 10px;
 }
 
-/* Celebración Lottie al guardar: capa centrada sobre la pantalla, no empuja el formulario */
+/* Lottie celebration on save: a layer centred over the screen, it does not push the form */
 .celebration {
   position: fixed;
   inset: 0;
@@ -574,7 +574,7 @@ form .button + .button {
   filter: drop-shadow(0 0 18px rgba(255, 126, 179, 0.7));
 }
 
-/* Filtros de la lista */
+/* List filters */
 .list_status {
   min-height: 1.5em;
   margin-bottom: 12px;
@@ -582,7 +582,7 @@ form .button + .button {
   color: var(--color_text_muted);
 }
 
-/* Paginación de la lista */
+/* List pagination */
 .pager {
   display: flex;
   align-items: center;
@@ -609,7 +609,7 @@ form .button + .button {
   color: var(--color_text);
 }
 
-/* Lista de páginas */
+/* List of pages */
 .item_list {
   list-style: none;
   display: grid;
@@ -661,7 +661,7 @@ form .button + .button {
   font-size: 1rem;
   line-height: 1.65;
   color: var(--color_text);
-  /* Conserva saltos de línea y espacios tal como se escribieron */
+  /* Keeps line breaks and spaces as they were written */
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -702,7 +702,7 @@ form .button + .button {
   background: #8f1d17;
 }
 
-/* Diálogo de confirmación */
+/* Confirmation dialog */
 dialog {
   width: min(92vw, 400px);
   margin: auto;
@@ -738,7 +738,7 @@ dialog::backdrop {
   gap: 10px;
 }
 
-/* Paneles desplegables de la pantalla de páginas */
+/* Collapsible panels of the pages screen */
 .panel {
   margin-bottom: 12px;
   text-align: left;
@@ -767,7 +767,7 @@ dialog::backdrop {
   display: none;
 }
 
-/* Flecha que gira al abrir */
+/* Arrow that turns when opening */
 .panel > summary::after,
 .paste_box > summary::after {
   content: "";
@@ -829,7 +829,7 @@ dialog::backdrop {
   line-height: 1.5;
 }
 
-/* Selector de archivo y casillas: sobrescriben el estilo general de input */
+/* File picker and checkboxes: they override the general input style */
 input[type="file"] {
   padding: 10px;
   font-size: 0.95rem;
@@ -882,7 +882,7 @@ input[type="checkbox"] {
   margin-top: 4px;
 }
 
-/* Vista previa de la importación */
+/* Import preview */
 .import_preview {
   margin-top: 16px;
   padding-top: 16px;
@@ -932,7 +932,7 @@ input[type="checkbox"] {
   overflow-wrap: anywhere;
 }
 
-/* Fechas opcionales: una fecha o un periodo */
+/* Optional dates: a date or a period */
 .date_group {
   margin-bottom: 18px;
 }
@@ -960,14 +960,14 @@ input[type="checkbox"] {
 }
 
 /* ---------------------------------------------------------------------------
-   Lectura del libro
+   Reading the book
    --------------------------------------------------------------------------- */
 .reader_screen {
   place-items: start center;
   padding: 20px 12px 32px;
 }
 
-/* Medidas de las páginas. Primero se calculan con vh y, si el navegador lo soporta, con dvh. */
+/* Page measures. They are first calculated with vh and, if the browser supports it, with dvh. */
 .reader {
   --pages_visible: 1;
   --page_w: min(calc(100vw - 40px), 460px);
@@ -1031,7 +1031,7 @@ input[type="checkbox"] {
   gap: 16px;
 }
 
-/* El libro: dos páginas (o una) sobre una tapa de color */
+/* The book: two pages (or one) on a coloured cover */
 .book {
   position: relative;
   isolation: isolate;
@@ -1069,7 +1069,7 @@ input[type="checkbox"] {
   }
 }
 
-/* Página de papel */
+/* Paper page */
 .page {
   position: relative;
   flex: 0 0 var(--page_w);
@@ -1082,7 +1082,7 @@ input[type="checkbox"] {
   overflow: hidden;
 }
 
-/* La sombra del lomo se pinta del lado que toca el centro */
+/* The shadow of the spine is painted on the side that touches the centre */
 .page_left {
   border-radius: 6px 0 0 6px;
   background: linear-gradient(to left, rgba(120, 90, 60, 0.28) 0%, rgba(120, 90, 60, 0.07) 5%, transparent 14%), var(--paper);
@@ -1097,7 +1097,7 @@ input[type="checkbox"] {
   border-radius: 6px;
 }
 
-/* Grosor del bloque de hojas visible en los bordes exteriores */
+/* Thickness of the block of leaves visible on the outer edges */
 .spread > .page_left {
   box-shadow: -2px 0 0 #f3e9d6, -4px 0 0 #e9ddc5, -6px 0 0 #f1e6d1, -8px 0 0 #e2d5bb;
 }
@@ -1129,7 +1129,7 @@ input[type="checkbox"] {
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  /* El relleno inferior deja un margen para que el texto medido siempre quepa sin recortarse */
+  /* The bottom padding leaves a margin so that the measured text always fits without being cut off */
   padding: clamp(20px, 4.5vw, 38px) clamp(20px, 4.5vw, 40px) 10px;
 }
 
@@ -1178,14 +1178,14 @@ input[type="checkbox"] {
   font-family: var(--font_title);
   font-size: 1.02rem;
   line-height: 1.7;
-  /* Conserva los espacios y saltos de línea tal como se escribieron */
+  /* Keeps spaces and line breaks as they were written */
   white-space: pre-wrap;
   text-align: justify;
   hyphens: auto;
   overflow-wrap: anywhere;
 }
 
-/* En una columna estrecha, el texto justificado deja huecos grandes entre palabras */
+/* In a narrow column, justified text leaves large gaps between words */
 @media (max-width: 899px) {
   .page_paragraph {
     text-align: left;
@@ -1201,7 +1201,7 @@ input[type="checkbox"] {
   color: var(--color_pink);
 }
 
-/* Portada, hoja de capítulo y página final */
+/* Cover, chapter leaf and final page */
 .kind_cover .page_body,
 .kind_chapter .page_body,
 .kind_end .page_body {
@@ -1230,7 +1230,7 @@ input[type="checkbox"] {
   color: transparent;
 }
 
-/* La hoja de capítulo lleva una estrella dorada en lugar del corazón de la portada */
+/* The chapter leaf carries a golden star instead of the heart of the cover */
 .kind_chapter .cover_emblem {
   color: var(--color_gold);
   filter: drop-shadow(0 0 8px rgba(255, 200, 90, 0.5));
@@ -1250,7 +1250,7 @@ input[type="checkbox"] {
   overflow-wrap: anywhere;
 }
 
-/* En la portada el título va arriba del todo, sin separación de más */
+/* On the cover the title goes right at the top, without extra spacing */
 .kind_cover .cover_title {
   margin-top: 0;
 }
@@ -1276,7 +1276,7 @@ input[type="checkbox"] {
   justify-content: center;
 }
 
-/* Hoja que gira: tiene un frente y, en doble página, un reverso */
+/* Turning leaf: it has a front and, in double page, a back */
 .leaf_layer {
   position: absolute;
   inset: 0;
@@ -1341,7 +1341,7 @@ input[type="checkbox"] {
   background: linear-gradient(to right, rgba(60, 40, 20, 0.5), rgba(60, 40, 20, 0));
 }
 
-/* Formulario de capítulos: separado de la lista y alineado como el resto de formularios */
+/* Chapters form: separated from the list and aligned like the rest of the forms */
 .chapter_form {
   margin-bottom: 20px;
   padding-top: 18px;
@@ -1364,7 +1364,7 @@ input[type="checkbox"] {
   outline: none;
 }
 
-/* Medidor invisible: tiene el tamaño de una página real */
+/* Invisible gauge: it has the size of a real page */
 .page_ruler {
   position: absolute;
   top: 0;
@@ -1373,8 +1373,8 @@ input[type="checkbox"] {
   pointer-events: none;
 }
 
-/* Llegada desde el libro 3D: la lectura se prepara sin verse y, cuando el 3D ya está sobre el libro real,
-   aparece encima. Primero el libro y el título; los controles un poco después, para que todo surja con calma. */
+/* Arrival from the 3D book: the reading is prepared unseen and, when the 3D is already over the real book,
+   it appears on top. First the book and the title; the controls a little later, so that everything emerges calmly. */
 .reader_top,
 .reader_status,
 .book,
@@ -1405,7 +1405,7 @@ input[type="checkbox"] {
   transform: translateY(10px);
 }
 
-/* Controles de lectura */
+/* Reading controls */
 .reader_controls {
   display: flex;
   align-items: center;
@@ -1456,9 +1456,9 @@ input[type="range"].page_slider {
   text-shadow: 0 1px 8px rgba(255, 255, 255, 0.8);
 }
 
-/* Cómo funciona: explicación breve al inicio de la pantalla de armar el libro */
-/* Pasos numerados del formulario. Los números se cuentan solos y se saltan los pasos ocultos. */
-/* Foto de la página: marco fijo de proporción 4:3, siempre del mismo tamaño */
+/* How it works: a short explanation at the start of the screen for putting the book together */
+/* Numbered steps of the form. The numbers count themselves and skip the hidden steps. */
+/* Photo of the page: fixed frame with a 4:3 proportion, always the same size */
 .photo_group {
   margin-bottom: 18px;
 }
@@ -1500,7 +1500,7 @@ input[type="range"].page_slider {
   inset: 0;
   width: 100%;
   height: 100%;
-  /* La foto ya viene recortada a 4:3, así que llena el marco sin deformarse */
+  /* The photo already comes cropped to 4:3, so it fills the frame without distortion */
   object-fit: cover;
   display: block;
 }
@@ -1513,13 +1513,13 @@ input[type="range"].page_slider {
   margin-bottom: 10px;
 }
 
-/* En la página del libro el marco nunca es más alto que una parte de la página */
+/* On the book page the frame is never taller than a part of the page */
 .page_photo {
   width: min(100%, 340px, calc(var(--page_h) * 0.5));
   margin: 10px auto 14px;
 }
 
-/* Con foto centrada, el adorno de debajo también va centrado */
+/* With a centred photo, the ornament below is centred too */
 .page_photo + .page_ornament {
   justify-content: center;
 }
@@ -1538,23 +1538,23 @@ input[type="range"].page_slider {
   border-radius: 8px;
 }
 
-/* Filas de botones: el espacio entre ellos lo da "gap". El margen que se usa para apilar botones
-   (form .button + .button) los desnivelaba, así que aquí se anula. Va al final para ganar en especificidad. */
+/* Rows of buttons: the space between them is given by "gap". The margin used to stack buttons
+   (form .button + .button) made them uneven, so it is cancelled here. It goes last to win on specificity. */
 .photo_actions .button + .button,
 .list_item_actions .button + .button,
 .pager .button + .button {
   margin-top: 0;
 }
 
-/* Los dos botones de la foto miden lo mismo, aunque sus textos sean distintos */
+/* The two photo buttons have the same size, even if their texts differ */
 .photo_actions .button {
   flex: 1 1 150px;
   max-width: 220px;
   justify-content: center;
 }
 
-/* Inicio: sin tarjeta opaca, para que se vea el libro 3D que se dibuja en el cielo detrás.
-   El texto lleva un halo claro para leerse sobre el cielo. */
+/* Home: no opaque card, so that the 3D book drawn in the sky behind it can be seen.
+   The text carries a light halo so that it can be read over the sky. */
 .card_open {
   background: none;
   border: 0;
@@ -1582,7 +1582,7 @@ input[type="range"].page_slider {
   margin-bottom: 8px;
 }
 
-/* El espacio que ocupa el libro. El botón encima lo hace tocable y accesible. */
+/* The space the book takes up. The button on top makes it tappable and accessible. */
 .home_hero {
   position: relative;
   width: min(100%, 280px);
@@ -1590,8 +1590,8 @@ input[type="range"].page_slider {
   margin: 0 auto 18px;
 }
 
-/* El inicio debe caber en pantalla sin desplazarse: el libro ocupa lo que sobra después del título y el menú.
-   Primero con vh y, si el navegador lo soporta, con dvh. */
+/* The home screen must fit on the screen without scrolling: the book takes what is left after the title and the menu.
+   First with vh and, if the browser supports it, with dvh. */
 .home_hero {
   height: clamp(150px, calc(100vh - 544px), 300px);
   height: clamp(150px, calc(100dvh - 544px), 300px);
@@ -1601,7 +1601,7 @@ input[type="range"].page_slider {
   padding-block: 24px;
 }
 
-/* En pantallas bajas todo el inicio se compacta para seguir sin desplazamiento */
+/* On short screens the whole home screen is made compact so that it still needs no scrolling */
 @media (max-height: 700px) {
   #home_screen {
     padding-block: 12px;
@@ -1655,7 +1655,7 @@ input[type="range"].page_slider {
   outline-offset: 4px;
 }
 
-/* Al pulsar "Leer el libro" el inicio se desvanece (menos el libro) mientras el 3D abre la tapa */
+/* On pressing "Leer el libro" the home screen fades out (except the book) while the 3D opens the cover */
 #home_screen.is_leaving {
   pointer-events: none;
 }
@@ -1665,7 +1665,7 @@ input[type="range"].page_slider {
   transition: opacity 0.35s ease;
 }
 
-/* Dibujo de respaldo: solo se ve si el 3D no está disponible */
+/* Fallback drawing: only seen if the 3D is not available */
 .home_book_fallback {
   font-size: 6.5rem;
   color: var(--color_pink);
@@ -1676,7 +1676,7 @@ input[type="range"].page_slider {
   display: none;
 }
 
-/* Movimiento reducido: sin animaciones, todo queda visible y quieto */
+/* Reduced motion: no animations, everything stays visible and still */
 @media (prefers-reduced-motion: reduce) {
   .card,
   .card::before,
@@ -1710,7 +1710,7 @@ input[type="range"].page_slider {
 
 }
 
-/* Derechos de autor: una línea discreta al pie de la tarjeta */
+/* Copyright: a discreet line at the foot of the card */
 .copyright {
   margin-top: 12px;
   font-size: 0.8rem;

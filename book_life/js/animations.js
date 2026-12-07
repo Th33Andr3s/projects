@@ -1,13 +1,14 @@
-// Animaciones del libro de vida.
-// - Three.js: cielo de estrellas que titilan, estrellas fugaces ocasionales, corazones que suben,
-//   pétalos de rosa que caen, una ráfaga de corazones al entrar, el libro 3D del inicio y los fuegos
-//   artificiales que lanza al mostrar su primera página.
-// - DOM: destellos (estrellas y corazones) alrededor de las tarjetas, giro de las hojas del libro
-//   y celebraciones Lottie.
+// Animations of the life book.
+// - Three.js: a sky of twinkling stars, occasional shooting stars, rising
+//   hearts, falling rose petals, a burst of hearts on sign-in, the 3D book of
+//   the home screen and the fireworks it launches when it shows its first page.
+// - DOM: sparkles (stars and hearts) around the cards, the turning of the book
+//   leaves and Lottie celebrations.
 //
-// Reglas de CLAUDE.md 2.10: son decorativas, respetan prefers-reduced-motion, se pausan con la
-// pestaña oculta, usan requestAnimationFrame y limitan el pixelRatio a 2.
-// Three.js se importa de forma dinámica: si la CDN falla, la aplicación sigue funcionando.
+// Rules of CLAUDE.md 2.10: they are decorative, they respect
+// prefers-reduced-motion, they pause when the tab is hidden, they use
+// requestAnimationFrame and they cap pixelRatio at 2. Three.js is imported
+// dynamically: if the CDN fails, the application keeps working.
 
 import { create_home_book } from "./home_book.js";
 import { create_fireworks } from "./fireworks.js";
@@ -18,13 +19,15 @@ const reduced_motion_query = globalThis.matchMedia(
 const small_screen_query = globalThis.matchMedia("(max-width: 640px)");
 
 const MAX_PIXEL_RATIO = 2;
-// El cielo no necesita 60 cuadros por segundo: a 30 se ve igual de suave y gasta la mitad.
+// The sky does not need 60 frames per second: at 30 it looks just as smooth and
+// costs half as much.
 const MIN_FRAME_MILLISECONDS = 1000 / 30;
-// Si de cada 90 cuadros más de este porcentaje tarda más de SLOW_FRAME_MILLISECONDS, el equipo va justo.
+// If more than this share of every 90 frames takes longer than
+// SLOW_FRAME_MILLISECONDS, the device is struggling.
 const GOVERNOR_WINDOW_FRAMES = 90;
 const SLOW_FRAME_MILLISECONDS = 50;
 const SLOW_FRAME_RATIO_LIMIT = 0.4;
-// Una pausa más larga que esto es la pestaña dormida, no lentitud real.
+// A pause longer than this is a sleeping tab, not real slowness.
 const MAX_REAL_INTERVAL_MILLISECONDS = 1000;
 const TWO_PI = Math.PI * 2;
 
@@ -35,10 +38,11 @@ let pending_book_slot = null;
 let pending_book_cover = null;
 
 // ---------------------------------------------------------------------------
-// API pública
+// Public API
 // ---------------------------------------------------------------------------
 
-// Arranca la escena 3D sobre el canvas. Nunca lanza: si algo falla, simplemente no hay 3D.
+// Starts the 3D scene on the canvas. It never throws: if something fails, there
+// is simply no 3D.
 export async function start_scene(canvas_element) {
   if (scene_started) return;
   scene_started = true;
@@ -50,20 +54,23 @@ export async function start_scene(canvas_element) {
     scene_state.set_book_slot(pending_book_slot);
     if (pending_book_cover) scene_state.set_book_cover(pending_book_cover);
   } catch {
-    // Sin WebGL o sin red a la CDN: queda el fondo CSS y los destellos del DOM.
+    // Without WebGL or without a network path to the CDN, the CSS background
+    // and the DOM sparkles remain.
     scene_state = null;
   }
 }
 
-// "login": cielo y muchos corazones. "home": pétalos de rosa y menos corazones.
+// "login": sky and many hearts. "home": rose petals and fewer hearts.
 export function set_scene_mode(mode) {
   current_mode = mode;
   if (scene_state) scene_state.set_mode(mode);
 }
 
-// Indica dónde se dibuja el libro 3D: el elemento de la pantalla de inicio que lo ocupa, o null si no se ve.
-// Sin 3D no pasa nada: el elemento conserva su dibujo de respaldo.
-// Portada del libro 3D: { names, image }. image es una foto ya cargada o null. Se guarda por si la escena aún no existe.
+// Says where the 3D book is drawn: the home-screen element that holds it, or
+// null if it is not visible. Without 3D nothing happens: the element keeps its
+// fallback drawing.
+// Cover of the 3D book: { names, image }. image is an already loaded photo or
+// null. It is kept in case the scene does not exist yet.
 export function set_home_book_cover(content) {
   pending_book_cover = content;
   if (scene_state) scene_state.set_book_cover(content);
@@ -74,9 +81,11 @@ export function set_home_book_slot(slot_element) {
   if (scene_state) scene_state.set_book_slot(slot_element);
 }
 
-// Al tocar el libro: gira, abre la tapa para mostrar su primera página, lanza fuegos artificiales y se
-// cierra de nuevo, sin cambiar de tamaño. Devuelve true si se mostró la animación.
-// Con movimiento reducido, sin 3D o con la calidad al mínimo no hace nada y devuelve false.
+// When the book is tapped: it turns, opens the cover to show its first page,
+// launches fireworks and closes again, without changing size. It returns true
+// if the animation was shown.
+// With reduced motion, without 3D or with the quality at its minimum it does
+// nothing and returns false.
 export function peek_book_animation() {
   if (!scene_state || reduced_motion_query.matches) {
     return Promise.resolve(false);
@@ -84,12 +93,15 @@ export function peek_book_animation() {
   return scene_state.peek_book();
 }
 
-// Abrir el libro para leer, en tres pasos que la pantalla va encadenando:
-// 1. open_book_animation: el libro gira y abre la tapa. Devuelve una promesa que termina con la tapa abierta,
-//    o null si no hay animación (sin 3D, con movimiento reducido, pestaña oculta o calidad al mínimo).
-// 2. land_book_animation: con la tapa abierta, el libro se desliza, crece y se estira hasta quedar justo
-//    sobre el libro real de la lectura (el elemento que se le da). Termina cuando llegó.
-// 3. release_book_animation: el libro 3D se desvanece, ya cubierto por el real.
+// Opening the book to read, in three steps that the screen chains together:
+// 1. open_book_animation: the book turns and opens the cover. It returns a
+//    promise that ends with the cover open, or null if there is no animation
+//    (no 3D, reduced motion, hidden tab or minimum quality).
+// 2. land_book_animation: with the cover open, the book slides, grows and
+//    stretches until it sits exactly over the real reading book (the element it
+//    is given). It ends when it has arrived.
+// 3. release_book_animation: the 3D book fades away, already covered by the
+//    real one.
 export function open_book_animation() {
   if (!scene_state || reduced_motion_query.matches) return null;
   return scene_state.open_book();
@@ -107,15 +119,17 @@ export function release_book_animation() {
 
 const celebration_timers = new WeakMap();
 
-// Muestra una celebración Lottie (una capa que flota sobre la pantalla) durante unos instantes.
-// Devuelve true si se mostró; con movimiento reducido no se muestra y devuelve false.
+// Shows a Lottie celebration (a layer that floats over the screen) for a few
+// moments. It returns true if it was shown; with reduced motion it is not shown
+// and it returns false.
 export function play_celebration(overlay_element, milliseconds) {
   if (reduced_motion_query.matches) return false;
 
   clearTimeout(celebration_timers.get(overlay_element));
   overlay_element.hidden = false;
   const player = overlay_element.querySelector("lottie-player");
-  // Si la librería de Lottie no cargó, el resto de la pantalla ya comunicó lo que pasó.
+  // If the Lottie library did not load, the rest of the screen has already told
+  // the person what happened.
   if (player && typeof player.play === "function") {
     player.stop();
     player.play();
@@ -132,12 +146,12 @@ export function stop_celebration(overlay_element) {
   overlay_element.hidden = true;
 }
 
-// Ráfaga de corazones desde el centro, por ejemplo al entrar con éxito.
+// A burst of hearts from the centre, for example after a successful sign-in.
 export function burst_hearts() {
   if (scene_state && !reduced_motion_query.matches) scene_state.burst();
 }
 
-// Agrega destellos que aparecen, desaparecen y cambian de lugar alrededor de una tarjeta.
+// Adds sparkles that appear, disappear and change place around a card.
 export function add_card_sparkles(card_element, sparkle_count = 12) {
   const layer = document.createElement("div");
   layer.className = "sparkle_layer";
@@ -152,7 +166,8 @@ export function add_card_sparkles(card_element, sparkle_count = 12) {
     sparkle.style.setProperty("--duration", `${2.6 + Math.random() * 2.8}s`);
     sparkle.style.setProperty("--delay", `${(Math.random() * 5).toFixed(2)}s`);
     place_sparkle(sparkle);
-    // Al terminar cada ciclo (invisible) cambia de sitio, así nunca se repite el mismo patrón.
+    // At the end of each cycle (while invisible) it moves to another spot, so
+    // the same pattern never repeats.
     sparkle.addEventListener(
       "animationiteration",
       () => place_sparkle(sparkle),
@@ -163,9 +178,9 @@ export function add_card_sparkles(card_element, sparkle_count = 12) {
   card_element.prepend(layer);
 }
 
-// Anima el giro de una hoja del libro y avisa cuando termina.
-// En doble página la hoja gira 180 grados sobre el lomo; en página única se desliza y se desvanece.
-// Con movimiento reducido no hay animación: devuelve de inmediato.
+// Animates the turning of a book leaf and says when it ends. In double page the
+// leaf turns 180 degrees around the spine; in single page it slides and fades.
+// With reduced motion there is no animation: it returns at once.
 export async function play_page_turn(leaf, { two_page, direction }) {
   if (reduced_motion_query.matches || typeof leaf.animate !== "function") {
     return;
@@ -185,7 +200,8 @@ export async function play_page_turn(leaf, { two_page, direction }) {
         { duration, easing, fill: "forwards" },
       ),
     );
-    // Sombras que oscurecen la hoja a mitad del giro, para dar sensación de volumen.
+    // Shadows that darken the leaf halfway through the turn, to give a feeling
+    // of volume.
     const [front_shade, back_shade] = leaf.querySelectorAll(".leaf_shade");
     if (front_shade) {
       animations.push(
@@ -223,7 +239,8 @@ export async function play_page_turn(leaf, { two_page, direction }) {
     );
   }
 
-  // Tope de seguridad: si el navegador pausa las animaciones (pestaña oculta), no se queda esperando.
+  // Safety limit: if the browser pauses animations (hidden tab), it does not
+  // wait forever.
   const finished = Promise.all(
     animations.map((animation) => animation.finished.catch(() => {})),
   );
@@ -232,12 +249,13 @@ export async function play_page_turn(leaf, { two_page, direction }) {
 }
 
 // ---------------------------------------------------------------------------
-// Destellos del DOM
+// DOM sparkles
 // ---------------------------------------------------------------------------
 
-// Los coloca alrededor de la tarjeta, a poca distancia de su borde.
-// La distancia se da en píxeles y no en porcentaje de la altura: en una tarjeta muy alta (como la lista
-// de páginas) un porcentaje los mandaba cientos de píxeles fuera, estirando la página cada vez que cambiaban de lugar.
+// It places them around the card, a short distance from its edge. The distance
+// is given in pixels and not as a percentage of the height: on a very tall card
+// (such as the page list) a percentage sent them hundreds of pixels outside,
+// stretching the page every time they changed place.
 function place_sparkle(sparkle) {
   const side = Math.floor(Math.random() * 4);
   const outside_vertical = 6 + Math.random() * 26;
@@ -263,7 +281,7 @@ function place_sparkle(sparkle) {
 }
 
 // ---------------------------------------------------------------------------
-// Escena Three.js
+// Three.js scene
 // ---------------------------------------------------------------------------
 
 const STAR_VERTEX_SHADER = `
@@ -277,7 +295,8 @@ const STAR_VERTEX_SHADER = `
   varying vec3 v_color;
 
   void main() {
-    // La estrella pasa mucho tiempo casi apagada y luego brilla: "aparece y desaparece".
+    // The star spends a lot of time almost off and then shines: "it appears and
+    // disappears".
     float wave = sin(u_time * a_speed + a_phase);
     v_alpha = smoothstep(-0.25, 0.9, wave);
     v_color = a_color;
@@ -293,7 +312,7 @@ const STAR_FRAGMENT_SHADER = `
   void main() {
     vec2 p = gl_PointCoord - 0.5;
     float d = length(p);
-    // Halo suave más cuatro rayos finos: forma de destello.
+    // A soft halo plus four thin rays: a sparkle shape.
     float glow = exp(-d * 9.0);
     float ray_x = exp(-abs(p.x) * 42.0) * exp(-abs(p.y) * 5.0);
     float ray_y = exp(-abs(p.y) * 42.0) * exp(-abs(p.x) * 5.0);
@@ -338,8 +357,9 @@ function build_scene(THREE, canvas) {
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
-  // Cámara ortográfica en píxeles: 1 unidad = 1 píxel CSS, más fácil de razonar para 2D con profundidad de capas.
-  // La cámara está lejos para que el libro 3D, que tiene profundidad, quepa entero sin recortarse.
+  // Orthographic camera in pixels: 1 unit = 1 CSS pixel, easier to reason about
+  // for 2D with layer depth. The camera is far away so that the 3D book, which
+  // has depth, fits whole without being cut off.
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 3000);
   camera.position.z = 1000;
 
@@ -348,7 +368,8 @@ function build_scene(THREE, canvas) {
   let frame_id = 0;
   let last_time = 0;
   let mode = "login";
-  // Calidad adaptable: si el equipo va lento se baja la resolución, luego las partículas y, al final, se detiene.
+  // Adaptive quality: if the device is slow the resolution is lowered, then the
+  // particles and, finally, the scene is stopped.
   let quality_level = 0;
   let max_pixel_ratio = MAX_PIXEL_RATIO;
   let petal_limit = counts.petals;
@@ -359,7 +380,7 @@ function build_scene(THREE, canvas) {
   const pointer_target = { x: 0, y: 0 };
   const pointer_current = { x: 0, y: 0 };
 
-  // --- Estrellas ---
+  // --- Stars ---
   const star_positions = new Float32Array(counts.stars * 3);
   const star_sizes = new Float32Array(counts.stars);
   const star_phases = new Float32Array(counts.stars);
@@ -367,7 +388,8 @@ function build_scene(THREE, canvas) {
   const star_colors = new Float32Array(counts.stars * 3);
 
   for (let index = 0; index < counts.stars; index += 1) {
-    // Posición normalizada (-0.5 a 0.5): el objeto se escala al tamaño de la ventana.
+    // Normalized position (-0.5 to 0.5): the object is scaled to the size of
+    // the window.
     star_positions[index * 3] = Math.random() - 0.5;
     star_positions[index * 3 + 1] = Math.random() - 0.5;
     star_sizes[index] = 10 + Math.random() ** 2 * 28;
@@ -411,7 +433,7 @@ function build_scene(THREE, canvas) {
   stars.frustumCulled = false;
   scene.add(stars);
 
-  // --- Texturas dibujadas en canvas: sin archivos externos ---
+  // --- Textures drawn on a canvas: no external files ---
   const heart_textures = HEART_COLORS.map(([top, bottom]) =>
     make_heart_texture(THREE, top, bottom)
   );
@@ -431,7 +453,7 @@ function build_scene(THREE, canvas) {
     return sprite;
   }
 
-  // --- Corazones que suben ---
+  // --- Rising hearts ---
   const hearts_group = new THREE.Group();
   const hearts = Array.from({ length: counts.hearts }, () => {
     const sprite = make_sprite(
@@ -457,7 +479,7 @@ function build_scene(THREE, canvas) {
     item.max_opacity = 0.55 + Math.random() * 0.4;
   }
 
-  // --- Pétalos que caen ---
+  // --- Falling petals ---
   const petals_group = new THREE.Group();
   const petals = Array.from({ length: counts.petals }, () => {
     const sprite = make_sprite(
@@ -486,7 +508,7 @@ function build_scene(THREE, canvas) {
     item.max_opacity = 0.7 + Math.random() * 0.3;
   }
 
-  // --- Ráfaga de corazones ---
+  // --- Burst of hearts ---
   const burst_group = new THREE.Group();
   const burst_items = Array.from({ length: counts.burst }, () => {
     const sprite = make_sprite(
@@ -523,11 +545,12 @@ function build_scene(THREE, canvas) {
     start_loop();
   }
 
-  // --- Estrellas fugaces: una de vez en cuando, cruzando el cielo en diagonal ---
+  // --- Shooting stars: one now and then, crossing the sky diagonally ---
   const streak_texture = make_streak_texture(THREE);
   const shooting_stars = Array.from({ length: 2 }, () => {
     const sprite = make_sprite(streak_texture);
-    // La cabeza de la estela está a la derecha de la imagen: ahí se ancla para que avance con ella por delante.
+    // The head of the trail is on the right of the image: it is anchored there
+    // so that it moves with the head in front.
     sprite.center.set(1, 0.5);
     scene.add(sprite);
     return {
@@ -563,21 +586,22 @@ function build_scene(THREE, canvas) {
     star.direction = Math.atan2(star.vy, star.vx);
   }
 
-  // --- Libro 3D de la pantalla de inicio ---
+  // --- 3D book of the home screen ---
   const home_book = create_home_book(THREE);
   scene.add(home_book.group);
   let book_slot = null;
   const book_center = { x: 0, y: 0 };
-  // Mientras el libro se abre para leer, la pantalla de inicio se oculta: el libro sigue en el sitio donde estaba
-  // (frozen_rect) hasta que se desliza hacia el libro real (landing_element).
+  // While the book opens for reading, the home screen is hidden: the book stays
+  // where it was (frozen_rect) until it slides to the real book
+  // (landing_element).
   let frozen_rect = null;
   let landing_element = null;
 
-  // --- Fuegos artificiales: salen alrededor del libro cuando muestra su primera página ---
+  // --- Fireworks: they go off around the book when it shows its first page ---
   const fireworks = create_fireworks(THREE, { is_small });
   fireworks.points.renderOrder = 10;
   scene.add(fireworks.points);
-  // Momentos (en segundos desde que la tapa se abrió) en que sale cada ráfaga
+  // Moments (in seconds since the cover opened) at which each burst goes off
   const FIREWORK_TIMES = [0, 0.35, 0.7, 1.1, 1.55, 2.0, 2.45];
   let firework_queue = [];
   let firework_clock = 0;
@@ -586,7 +610,7 @@ function build_scene(THREE, canvas) {
     const angle = Math.random() * TWO_PI;
     const distance = 120 + Math.random() * 150;
     const margin = 50;
-    // Más arriba que abajo, y siempre dentro de la pantalla
+    // Higher than lower, and always inside the screen
     const x = Math.max(
       -width / 2 + margin,
       Math.min(width / 2 - margin, book_center.x + Math.cos(angle) * distance),
@@ -608,7 +632,8 @@ function build_scene(THREE, canvas) {
   const hover_on = () => home_book.set_hover(true);
   const hover_off = () => home_book.set_hover(false);
 
-  // Se vuelve a dibujar la portada cuando la tipografía ya cargó, para que el título salga con su letra.
+  // The cover is drawn again when the typeface has loaded, so that the title
+  // comes out in its own font.
   if (document.fonts) {
     document.fonts
       .load("700 64px Lora")
@@ -616,8 +641,9 @@ function build_scene(THREE, canvas) {
       .catch(() => {});
   }
 
-  // Centro y tamaño de la hoja derecha del libro real (la única hoja si se ve una sola), en coordenadas de la escena.
-  // En doble página el libro mide dos hojas de ancho.
+  // Centre and size of the right leaf of the real book (the only leaf if just
+  // one is shown), in scene coordinates. In double page the book is two leaves
+  // wide.
   function measure_landing_target() {
     const rect = landing_element.getBoundingClientRect();
     if (rect.width < 1 || rect.height < 1) return null;
@@ -633,7 +659,8 @@ function build_scene(THREE, canvas) {
   }
 
   function update_book(time, delta) {
-    // El libro sigue al elemento de la pantalla que lo ocupa, también mientras la pantalla se desplaza o aparece.
+    // The book follows the screen element that holds it, also while the screen
+    // scrolls or appears.
     const rect = frozen_rect ||
       (book_slot ? book_slot.getBoundingClientRect() : null);
     if (!rect) return;
@@ -646,8 +673,9 @@ function build_scene(THREE, canvas) {
       rect.height,
       width,
     );
-    // El destino se mide en cada cuadro: si el libro real cambia de sitio (por ejemplo, al aparecer la barra de
-    // desplazamiento), el 3D lo sigue y llega exacto.
+    // The target is measured on every frame: if the real book changes place
+    // (for example when the scroll bar appears), the 3D follows it and lands
+    // exactly.
     if (landing_element) home_book.set_target(measure_landing_target());
     home_book.update(
       time,
@@ -672,32 +700,35 @@ function build_scene(THREE, canvas) {
       book_slot.removeEventListener("blur", hover_off);
     }
     book_slot = slot_element;
-    // Si se está abriendo el libro para leer, el 3D sigue a la vista aunque la pantalla de inicio ya se haya ocultado.
+    // If the book is being opened for reading, the 3D stays in view even though
+    // the home screen is already hidden.
     const is_opening = Boolean(frozen_rect);
     if (slot_element || !is_opening) {
       end_opening();
       home_book.set_visible(Boolean(slot_element));
     }
     home_book.set_hover(false);
-    // Al irse del inicio no deben quedar chispas ni ráfagas pendientes.
+    // When leaving the home screen no sparks or bursts should be left pending.
     firework_queue = [];
     fireworks.clear();
     if (slot_element) {
       home_book.reset();
-      // Con esta clase la pantalla oculta su dibujo de respaldo.
+      // With this class the screen hides its fallback drawing.
       slot_element.classList.add("has_3d_book");
       slot_element.addEventListener("pointerenter", hover_on);
       slot_element.addEventListener("pointerleave", hover_off);
       slot_element.addEventListener("focus", hover_on);
       slot_element.addEventListener("blur", hover_off);
     }
-    // Si el bucle no está corriendo (movimiento reducido o calidad mínima), se dibuja el libro una vez.
+    // If the loop is not running (reduced motion or minimum quality), the book
+    // is drawn once.
     if (!frame_id) render_once();
   }
 
   function set_book_cover(content) {
     home_book.set_cover(content);
-    // Sin bucle de dibujo (movimiento reducido o calidad mínima) hay que dibujar el cambio a mano
+    // Without a drawing loop (reduced motion or minimum quality) the change has
+    // to be drawn by hand
     if (!frame_id) render_once();
   }
 
@@ -713,7 +744,8 @@ function build_scene(THREE, canvas) {
       height: rect.height,
     };
     home_book.set_hover(false);
-    // Los fuegos artificiales de un toque anterior no deben seguir mientras se abre para leer
+    // The fireworks of an earlier tap must not go on while the book opens for
+    // reading
     firework_queue = [];
     start_loop();
     return home_book.open();
@@ -739,11 +771,11 @@ function build_scene(THREE, canvas) {
     return home_book.peek(start_fireworks).then(() => true);
   }
 
-  // --- Actualización por cuadro ---
+  // --- Update per frame ---
   function update(time, delta) {
     star_material.uniforms.u_time.value = time;
 
-    // Parallax suave con el puntero: las capas cercanas se mueven más que el cielo.
+    // Soft parallax with the pointer: the near layers move more than the sky.
     pointer_current.x += (pointer_target.x - pointer_current.x) *
       Math.min(1, delta * 3);
     pointer_current.y += (pointer_target.y - pointer_current.y) *
@@ -797,7 +829,7 @@ function build_scene(THREE, canvas) {
         const progress = (item.y + height / 2) / height;
         const fade = Math.min(progress / 0.1, 1) *
           Math.min((1 - progress) / 0.1, 1);
-        // Al cambiar el ancho simula que el pétalo gira en el aire.
+        // When the width changes it simulates the petal spinning in the air.
         const flip = 0.35 +
           0.65 * Math.abs(Math.cos(time * item.flip_speed + item.phase));
 
@@ -814,7 +846,7 @@ function build_scene(THREE, canvas) {
       });
     }
 
-    // Estrellas fugaces: no con movimiento reducido.
+    // Shooting stars: not with reduced motion.
     if (
       !reduced_motion_query.matches && time >= next_shooting_star_time &&
       delta > 0
@@ -845,7 +877,7 @@ function build_scene(THREE, canvas) {
 
     update_book(time, delta);
 
-    // Ráfagas programadas y chispas en vuelo
+    // Scheduled bursts and sparks in flight
     if (firework_queue.length > 0 && delta > 0) {
       firework_clock += delta;
       while (firework_queue.length > 0 && firework_clock >= firework_queue[0]) {
@@ -887,23 +919,26 @@ function build_scene(THREE, canvas) {
     renderer.render(scene, camera);
   }
 
-  // --- Bucle ---
+  // --- Loop ---
   function frame(now) {
     frame_id = requestAnimationFrame(frame);
-    // Se salta el cuadro si todavía no toca: así el cielo corre a 30 cuadros por segundo como máximo.
+    // The frame is skipped if it is not time yet: this way the sky runs at 30
+    // frames per second at most.
     const interval = now - last_render_time;
     if (interval < MIN_FRAME_MILLISECONDS - 2) return;
     last_render_time = now;
 
     const time = now / 1000;
-    // El delta se limita para que al volver a la pestaña no haya un salto enorme.
+    // The delta is capped so that coming back to the tab does not cause a huge
+    // jump.
     const delta = Math.min(time - last_time, 0.05);
     last_time = time;
     render_frame(time, delta);
     watch_performance(interval);
   }
 
-  // Mide si el equipo aguanta el cielo animado y, si no, lo simplifica sin que la persona tenga que hacer nada.
+  // Measures whether the device can take the animated sky and, if not,
+  // simplifies it without the person having to do anything.
   function watch_performance(interval) {
     if (interval > MAX_REAL_INTERVAL_MILLISECONDS) return;
     measured_frames += 1;
@@ -925,7 +960,8 @@ function build_scene(THREE, canvas) {
       set_mode(mode);
       return;
     }
-    // Aun simplificado va lento: el cielo se queda quieto y la aplicación sigue funcionando igual.
+    // Even simplified it is slow: the sky stands still and the application
+    // keeps working just the same.
     is_disabled_for_performance = true;
     stop_loop();
     render_once();
@@ -948,7 +984,7 @@ function build_scene(THREE, canvas) {
     frame_id = 0;
   }
 
-  // Con movimiento reducido se dibuja un solo cuadro estático.
+  // With reduced motion a single static frame is drawn.
   function render_once() {
     render_frame(1.5, 0);
   }
@@ -970,13 +1006,14 @@ function build_scene(THREE, canvas) {
     camera.bottom = -height / 2;
     camera.updateProjectionMatrix();
     stars.scale.set(width, height, 1);
-    // Si el bucle no está corriendo (movimiento reducido o calidad mínima), se redibuja una vez.
+    // If the loop is not running (reduced motion or minimum quality), it is
+    // redrawn once.
     if (!frame_id) render_once();
   }
 
   function set_mode(new_mode) {
     mode = new_mode;
-    // Con calidad reducida se muestran la mitad de los corazones.
+    // With reduced quality half of the hearts are shown.
     const quality_scale = quality_level >= 1 ? 0.5 : 1;
     const visible_hearts = Math.ceil(
       hearts.length * (mode === "home" ? 0.4 : 1) * quality_scale,
@@ -991,7 +1028,8 @@ function build_scene(THREE, canvas) {
     if (reduced_motion_query.matches) render_once();
   }
 
-  // Si el navegador pierde el contexto gráfico (memoria, cambio de tarjeta), se pausa y se retoma al volver.
+  // If the browser loses the graphics context (memory, graphics card change),
+  // it pauses and resumes on return.
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
     stop_loop();
@@ -1011,7 +1049,7 @@ function build_scene(THREE, canvas) {
     { passive: true },
   );
 
-  // Pausa al ocultar la pestaña para no gastar batería.
+  // It pauses when the tab is hidden, to avoid wasting battery.
   document.addEventListener(
     "visibilitychange",
     () => (document.hidden ? stop_loop() : start_loop()),
@@ -1027,7 +1065,8 @@ function build_scene(THREE, canvas) {
   });
 
   resize();
-  // Primer reparto: ya con el tamaño real, se esparcen por toda la pantalla.
+  // First placement: now with the real size, they are spread over the whole
+  // screen.
   hearts.forEach((item) => reset_heart(item, true));
   petals.forEach((item) => reset_petal(item, true));
 
@@ -1046,7 +1085,8 @@ function build_scene(THREE, canvas) {
   };
 }
 
-// Estela de estrella fugaz: transparente a la izquierda y brillante en la cabeza, a la derecha.
+// Shooting star trail: transparent on the left and bright at the head, on the
+// right.
 function make_streak_texture(THREE) {
   const canvas = document.createElement("canvas");
   canvas.width = 256;
@@ -1075,7 +1115,7 @@ function make_streak_texture(THREE) {
   return finish_texture(THREE, canvas);
 }
 
-// Corazón dibujado en canvas con degradado y brillo.
+// Heart drawn on a canvas with a gradient and a shine.
 function make_heart_texture(THREE, top_color, bottom_color) {
   const canvas = document.createElement("canvas");
   canvas.width = 128;
@@ -1108,7 +1148,7 @@ function make_heart_texture(THREE, top_color, bottom_color) {
   return finish_texture(THREE, canvas);
 }
 
-// Pétalo de rosa dibujado en canvas con degradado y una nervadura suave.
+// Rose petal drawn on a canvas with a gradient and a soft vein.
 function make_petal_texture(THREE, top_color, bottom_color) {
   const canvas = document.createElement("canvas");
   canvas.width = 128;

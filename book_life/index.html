@@ -25,11 +25,11 @@
     <body>
         <a class="skip_link" href="#main_content">Ir al contenido</a>
 
-    <!-- Fondo animado en 3D: puramente decorativo, el contenido no depende de él -->
+    <!-- Animated 3D background: purely decorative, the content does not depend on it -->
     <canvas id="scene_canvas" aria-hidden="true"></canvas>
 
     <main id="main_content">
-    <!-- Estado inicial: mientras se comprueba la sesión no se muestra nada más -->
+    <!-- Initial state: while the session is being checked nothing else is shown -->
     <section id="loading_screen" class="screen" aria-live="polite">
         <div class="loading_block">
         <lottie-player class="loading_heart" src="./assets/lottie/loading_heart.json" background="transparent" speed="1" loop
@@ -38,7 +38,7 @@
         </div>
         </section>
 
-    <!-- Acceso: única pantalla visible sin sesión -->
+    <!-- Sign-in: the only screen visible without a session -->
     <section id="login_screen" class="screen" hidden>
         <div class="card">
             <div class="emblem" aria-hidden="true">
@@ -100,7 +100,7 @@
         </div>
         </section>
 
-    <!-- Las pantallas siguientes no tienen contenido propio hasta sus fases; todas exigen sesión -->
+    <!-- The following screens have no content of their own until their phases; all of them require a session -->
     <section id="home_screen" class="screen" hidden>
         <div class="card card_open">
             <h1 class="book_title" tabindex="-1">Libro de vida</h1>
@@ -109,8 +109,8 @@
             </div>
             <p id="home_greeting" class="screen_hint"></p>
 
-        <!-- El libro 3D se dibuja en el cielo, justo detrás de este botón. El botón lo hace accesible y tocable.
-             Sin 3D se ve el dibujo de respaldo. -->
+        <!-- The 3D book is drawn in the sky, right behind this button. The button makes it accessible and tappable.
+             Without 3D the fallback drawing is shown. -->
         <div class="home_hero">
             <button id="home_book_button" class="home_book_button" type="button" aria-label="Abrir la tapa del libro">
                 <span class="home_book_fallback" aria-hidden="true"><i class="fa-solid fa-book-open"></i></span>
@@ -182,7 +182,7 @@
             </p>
             </div>
 
-        <!-- Página invisible del mismo tamaño que las reales: sirve para medir cuánto texto cabe en cada una -->
+        <!-- Invisible page of the same size as the real ones: it is used to measure how much text fits on each -->
         <div id="page_ruler" class="page_ruler" aria-hidden="true">
             <article class="page page_single">
                 <div class="page_body"></div>
@@ -480,19 +480,19 @@
         </section>
     </main>
 
-    <!-- Celebración al guardar: va fuera de las tarjetas porque su desenfoque rompería el posicionamiento fijo.
-       Es decorativa; el mensaje de texto del formulario es lo que leen los lectores de pantalla. -->
+    <!-- Save celebration: it goes outside the cards because their blur would break the fixed positioning.
+       It is decorative; the text message of the form is what screen readers read. -->
     <div id="save_celebration" class="celebration" hidden aria-hidden="true">
     <lottie-player src="./assets/lottie/save_heart.json" background="transparent" speed="1"></lottie-player>
     </div>
 
-    <!-- Lluvia de corazones al llegar a la última página del libro. Va fuera de las tarjetas, igual que la de guardar. -->
+    <!-- Rain of hearts when the last page of the book is reached. It goes outside the cards, like the save one. -->
     <div id="end_celebration" class="celebration celebration_wide" hidden aria-hidden="true">
         <lottie-player src="./assets/lottie/end_hearts.json" background="transparent" speed="1"
             preserveAspectRatio="xMidYMid slice"></lottie-player>
     </div>
 
-    <!-- Confirmación para acciones que no se pueden deshacer. Escape la cierra de forma nativa -->
+    <!-- Confirmation for actions that cannot be undone. Escape closes it natively -->
     <dialog id="confirm_dialog" aria-labelledby="confirm_title">
         <form method="dialog">
             <h2 id="confirm_title" class="dialog_title">¿Borrar esta página?</h2>

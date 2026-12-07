@@ -1,14 +1,18 @@
-// Lectura del libro: reparte el texto en páginas reales, las muestra como un libro físico
-// (doble página en pantallas anchas, una sola en celular) y permite pasar de página.
+// Reading the book: it splits the text into real pages, shows them like a
+// physical book (double page on wide screens, a single one on a phone) and lets
+// the person turn pages.
 //
-// Cómo se reparte el texto: cada entrada empieza en una página nueva. Un texto largo se parte
-// en varias páginas midiendo, en una página invisible del mismo tamaño, cuánto cabe de verdad.
+// How the text is split: each entry starts on a new page. A long text is split
+// into several pages by measuring, on an invisible page of the same size, how
+// much really fits.
 //
-// Uso de recursos: el libro nunca se descarga completo. La base entrega las entradas en trozos
-// de 20, ya ordenadas. En memoria solo viven el trozo que se lee y sus vecinos; el trozo
-// siguiente se pide un poco antes de llegar al borde para que pasar de hoja no espere, y los
-// pedidos que dejan de servir se cancelan. Por eso las páginas se numeran por entrada ("Entrada
-// 37 de 1000") y no por hoja: contar las hojas de todo el libro exigiría descargarlo entero.
+// Use of resources: the book is never downloaded whole. The database hands over
+// the entries in chunks of 20, already sorted. In memory only the chunk being
+// read and its neighbours live; the next chunk is asked for a little before
+// reaching the edge so that turning the leaf does not wait, and requests that
+// no longer serve are cancelled. That is why pages are numbered by entry
+// ("Entrada 37 de 1000") and not by leaf: counting the leaves of the whole book
+// would require downloading it all.
 import { supabase_client } from "./auth.js";
 import {
   play_celebration,
@@ -29,13 +33,15 @@ const SWIPE_MIN_DISTANCE = 48;
 const SWIPE_DIRECTION_RATIO = 1.5;
 const RELAYOUT_DELAY_MILLISECONDS = 200;
 const JUMP_FADE_MILLISECONDS = 260;
-// Una página medida con menos que esto significa que la ventana aún no tiene su tamaño real.
+// A page measured with less than this means the window does not have its real
+// size yet.
 const MIN_MEASURABLE_PAGE_SIZE = 120;
 
 const CHUNK_SIZE = 20;
-// Trozos que se conservan a cada lado del actual. Con 1 hay como máximo 3 trozos (60 entradas) en memoria.
+// Chunks kept on each side of the current one. With 1 there are at most 3
+// chunks (60 entries) in memory.
 const CHUNKS_KEPT_EACH_SIDE = 1;
-// A cuántas entradas del borde de un trozo se pide el vecino.
+// How many entries from the edge of a chunk the neighbour is requested.
 const PREFETCH_DISTANCE = 5;
 const ENTRY_COLUMNS =
   "id, entry_date, entry_date_end, title, content, order_index, image_path";
@@ -47,10 +53,11 @@ let dom = {};
 
 let total_entries = 0;
 let cover_info = { names: "", photo_path: null };
-const loaded_chunks = new Map(); // número de trozo -> entradas
-const pending_chunks = new Map(); // número de trozo -> { promise, controller }
-const entry_pages_cache = new Map(); // posición de la entrada -> sus páginas ya repartidas
-// Entradas con las que empieza un capítulo: posición de la entrada -> { number, title }. Son pocas y se piden de una vez.
+const loaded_chunks = new Map(); // chunk number -> entries
+const pending_chunks = new Map(); // chunk number -> { promise, controller }
+const entry_pages_cache = new Map(); // entry position -> its split pages
+// Entries with which a chapter starts: entry position -> { number, title }.
+// They are few and are requested at once.
 const chapter_starts = new Map();
 
 let is_two_page = false;
@@ -62,7 +69,7 @@ let swipe_start = null;
 let is_end_celebrated = false;
 
 // ---------------------------------------------------------------------------
-// Inicio y estado
+// Start and state
 // ---------------------------------------------------------------------------
 
 export function init_book() {
@@ -85,7 +92,8 @@ export function init_book() {
   dom.reader_retry.addEventListener("click", on_read_shown);
   dom.page_prev.addEventListener("click", () => turn(-1));
   dom.page_next.addEventListener("click", () => turn(1));
-  // Mientras se arrastra la barra solo cambia el texto; el salto se hace al soltar, para no pedir datos de más.
+  // While the slider is dragged only the text changes; the jump is made on
+  // release, so as not to request more data than needed.
   dom.page_slider.addEventListener("input", handle_slider_input);
   dom.page_slider.addEventListener("change", handle_slider_change);
   document.addEventListener("keydown", handle_keydown);
@@ -97,7 +105,8 @@ export function init_book() {
 
   globalThis.addEventListener("resize", () => schedule_relayout(false));
   TWO_PAGE_QUERY.addEventListener("change", () => schedule_relayout(false));
-  // Si la tipografía termina de cargar después de medir, hay que volver a repartir el texto.
+  // If the typeface finishes loading after measuring, the text has to be split
+  // again.
   if (document.fonts) {
     document.fonts.addEventListener(
       "loadingdone",
@@ -122,7 +131,8 @@ function clear_book_data() {
   measured_size = "";
 }
 
-// Se llama al cerrar sesión: no debe quedar nada del libro en pantalla ni pedidos pendientes.
+// Called on sign-out: nothing of the book may remain on screen, nor any pending
+// requests.
 export function reset_book() {
   clear_book_data();
   is_busy = false;
@@ -137,10 +147,11 @@ export function reset_book() {
 }
 
 // ---------------------------------------------------------------------------
-// Carga de datos por trozos
+// Loading data in chunks
 // ---------------------------------------------------------------------------
 
-// Pide solo lo mínimo para empezar: cuántas entradas hay, los capítulos y la portada (foto y nombres).
+// Asks for only the minimum to start: how many entries there are, the chapters
+// and the cover (photo and names).
 async function fetch_book_summary() {
   try {
     const [count_result, chapters_result, cover] = await Promise.all([
@@ -159,7 +170,8 @@ async function fetch_book_summary() {
       ok: true,
       total: count_result.count ?? 0,
       cover: { names: cover.names, photo_path: cover.photo_path },
-      // Si los capítulos fallan, el libro se lee igual, solo que sin hojas de capítulo.
+      // If the chapters fail, the book is read just the same, only without
+      // chapter leaves.
       chapters: chapters_result.error ? [] : chapters_result.data,
     };
   } catch (error) {
@@ -171,7 +183,8 @@ function chunk_of(offset) {
   return Math.floor(offset / CHUNK_SIZE);
 }
 
-// Pide un trozo de 20 entradas. Si ya está cargado o ya se está pidiendo, no se repite el pedido.
+// Asks for a chunk of 20 entries. If it is already loaded or already being
+// requested, the request is not repeated.
 function load_chunk(chunk_index) {
   if (loaded_chunks.has(chunk_index)) return Promise.resolve(true);
   if (pending_chunks.has(chunk_index)) {
@@ -212,7 +225,8 @@ async function ensure_entry(offset) {
   return get_loaded_entry(offset);
 }
 
-// Suelta de memoria los trozos lejanos, cancela sus pedidos y adelanta el vecino si hace falta.
+// Releases the distant chunks from memory, cancels their requests and brings
+// the neighbour forward if needed.
 function housekeeping() {
   const offset = get_view_offset();
   const current_chunk = chunk_of(offset);
@@ -222,7 +236,7 @@ function housekeeping() {
       continue;
     }
     loaded_chunks.delete(chunk_index);
-    // Las páginas ya repartidas de esas entradas también se sueltan.
+    // The already split pages of those entries are released too.
     for (const cached_offset of [...entry_pages_cache.keys()]) {
       if (chunk_of(cached_offset) === chunk_index) {
         entry_pages_cache.delete(cached_offset);
@@ -237,7 +251,8 @@ function housekeeping() {
     pending_chunks.delete(chunk_index);
   }
 
-  // El trozo actual siempre se asegura: al volver a la portada, la primera hoja ya está lista.
+  // The current chunk is always ensured: when going back to the cover, the
+  // first leaf is already ready.
   load_chunk(current_chunk);
   const position_in_chunk = offset % CHUNK_SIZE;
   const last_chunk = chunk_of(Math.max(0, total_entries - 1));
@@ -250,7 +265,8 @@ function housekeeping() {
   }
 }
 
-// La tipografía debe estar cargada antes de medir, o el texto cambiaría de tamaño después.
+// The typeface must be loaded before measuring, or the text would change size
+// afterwards.
 async function load_fonts() {
   if (!document.fonts) return;
   try {
@@ -260,12 +276,13 @@ async function load_fonts() {
       document.fonts.load("700 1rem Lora"),
     ]);
   } catch {
-    // Sin la fuente se usa una de respaldo; el libro funciona igual.
+    // Without the font a fallback is used; the book works just the same.
   }
 }
 
-// Guarda con qué entrada empieza cada capítulo. La base ya calculó esa posición (first_offset). Un capítulo sin
-// páginas no aparece, y los capítulos se numeran en el orden en que aparecen.
+// Stores with which entry each chapter starts. The database already worked out
+// that position (first_offset). A chapter without pages does not appear, and
+// chapters are numbered in the order in which they appear.
 function register_chapters(chapters) {
   chapter_starts.clear();
   let number = 0;
@@ -289,7 +306,7 @@ export async function on_read_shown() {
   dom.reader_status.textContent = "Abriendo el libro...";
 
   const summary = await fetch_book_summary();
-  // Si la persona salió de la pantalla mientras cargaba, no se dibuja nada.
+  // If the person left the screen while it was loading, nothing is drawn.
   if (dom.reader_screen.hidden) return;
 
   if (!summary.ok) {
@@ -307,7 +324,8 @@ export async function on_read_shown() {
   register_chapters(summary.chapters);
   cover_info = summary.cover;
 
-  // El primer trozo se pide antes de mostrar nada: es lo único que hace falta para empezar a leer.
+  // The first chunk is requested before showing anything: it is the only thing
+  // needed to start reading.
   const first_chunk_loaded = await load_chunk(0);
   await load_fonts();
   if (dom.reader_screen.hidden) return;
@@ -323,7 +341,7 @@ export async function on_read_shown() {
 }
 
 // ---------------------------------------------------------------------------
-// Reparto del texto en páginas
+// Splitting the text into pages
 // ---------------------------------------------------------------------------
 
 function split_paragraphs(text) {
@@ -333,7 +351,7 @@ function split_paragraphs(text) {
     .filter(Boolean);
 }
 
-// Separa un texto en palabras conservando los espacios exactos entre ellas.
+// Splits a text into words, keeping the exact spaces between them.
 function tokenize(text) {
   return text.split(/(\s+)/);
 }
@@ -342,8 +360,9 @@ function take_words(tokens, word_count) {
   return tokens.slice(0, word_count * 2 - 1).join("");
 }
 
-// Marco fijo de la foto: siempre el mismo tamaño, centrado, justo después del título.
-// La foto real se pide después (hydrate_page_photos); el marco ya ocupa su lugar para poder medir la página.
+// Fixed photo frame: always the same size, centred, right after the title. The
+// real photo is requested later (hydrate_page_photos); the frame already takes
+// its place so that the page can be measured.
 function create_photo_frame(image_path) {
   const frame = create_element("div", "page_photo");
   const icon = create_element("i", "fa-regular fa-image page_photo_icon");
@@ -356,7 +375,8 @@ function create_photo_frame(image_path) {
   return frame;
 }
 
-// Carga las fotos de una página ya dibujada, con enlaces temporales. Si algo falla queda el marco con su icono.
+// Loads the photos of an already drawn page, with temporary links. If something
+// fails the frame stays with its icon.
 function hydrate_page_photos(article) {
   article.querySelectorAll("img[data-path]").forEach(async (image) => {
     const path = image.dataset.path;
@@ -364,7 +384,7 @@ function hydrate_page_photos(article) {
       image.hidden = false;
     });
     image.addEventListener("error", async () => {
-      // Un enlace vencido se reemplaza una sola vez por uno nuevo.
+      // An expired link is replaced only once by a new one.
       if (image.dataset.retried) return;
       image.dataset.retried = "true";
       forget_photo_url(path);
@@ -415,7 +435,8 @@ function create_block_nodes(block) {
     ];
   }
 
-  // Portada: el título, la foto y los nombres. Sin foto queda un corazón en su lugar.
+  // Cover: the title, the photo and the names. Without a photo a heart is shown
+  // in its place.
   if (block.type === "cover") {
     const nodes = [create_element("h3", "cover_title", "Libro de vida")];
     if (block.photo_path) {
@@ -444,7 +465,7 @@ function create_block_nodes(block) {
     ];
   }
 
-  // Página final
+  // Final page
   const emblem = create_element("div", "cover_emblem");
   emblem.setAttribute("aria-hidden", "true");
   emblem.innerHTML = '<i class="fa-solid fa-infinity"></i>';
@@ -459,16 +480,18 @@ function create_content_nodes(blocks) {
   return blocks.flatMap(create_block_nodes);
 }
 
-// Reparte UNA entrada en las páginas que ocupa, midiendo contra la página invisible.
+// Splits ONE entry into the pages it takes up, measuring against the invisible
+// page.
 function paginate_entry(entry, offset) {
   const ruler_body = dom.ruler.querySelector(".page_body");
-  // Cabe si el contenido no desborda la página. El relleno inferior de la página da un pequeño margen.
+  // It fits if the content does not overflow the page. The bottom padding of
+  // the page gives a small margin.
   const fits = (blocks) => {
     ruler_body.replaceChildren(...create_content_nodes(blocks));
     return ruler_body.scrollHeight <= ruler_body.clientHeight;
   };
 
-  // Cuántas palabras de un párrafo caben en la página actual, buscando por mitades.
+  // How many words of a paragraph fit on the current page, searching by halves.
   const count_fitting_words = (blocks, text, drop_cap) => {
     const tokens = tokenize(text);
     const total_words = Math.ceil(tokens.length / 2);
@@ -521,7 +544,8 @@ function paginate_entry(entry, offset) {
         is_first_paragraph,
       );
       const page_has_text = blocks.some((block) => block.type === "paragraph");
-      // Si el encabezado con foto llena la página, se deja sola y el texto sigue en la siguiente.
+      // If the header with a photo fills the page, it is left alone and the
+      // text continues on the next one.
       const header_has_photo = blocks.some((block) =>
         block.type === "header" && block.entry.image_path
       );
@@ -530,7 +554,8 @@ function paginate_entry(entry, offset) {
         continue;
       }
 
-      // Si no cabe ni una palabra en una página vacía, se fuerza una para no quedar en un ciclo.
+      // If not even one word fits on an empty page, one is forced so as not to
+      // loop forever.
       const words_to_take = Math.max(1, fitting_words);
       const tokens = tokenize(rest);
       blocks.push({
@@ -546,7 +571,8 @@ function paginate_entry(entry, offset) {
   if (blocks.length > 0) close_page();
   ruler_body.replaceChildren();
 
-  // Cada página sabe cuántas tiene su entrada, para el número al pie y para ubicarse al repartir de nuevo.
+  // Each page knows how many pages its entry has, for the number at the foot
+  // and to find its place when splitting again.
   entry_pages.forEach((page) => {
     page.entry_page_total = entry_pages.length;
     page.footer_text = entry_pages.length > 1
@@ -575,12 +601,14 @@ async function entry_page_count(offset) {
 }
 
 // ---------------------------------------------------------------------------
-// Posiciones: dónde está cada página dentro del libro
+// Positions: where each page is inside the book
 // ---------------------------------------------------------------------------
-// Una posición es { offset, index }. offset -1 es la portada (index 0) o la tapa en blanco (index -1);
-// offset igual al total es la página final (index 0) o la hoja en blanco que la acompaña (index 1);
-// cualquier otro offset es una entrada y index es su hoja. Si con esa entrada empieza un capítulo, la hoja
-// con el nombre del capítulo es index -1: va justo antes de la primera hoja de la entrada.
+// A position is { offset, index }. offset -1 is the cover (index 0) or the
+// blank inside of the cover (index -1); offset equal to the total is the final
+// page (index 0) or the blank leaf that goes with it (index 1); any other
+// offset is an entry and index is its leaf. If a chapter starts with that
+// entry, the leaf with the chapter name is index -1: it goes right before the
+// first leaf of the entry.
 
 function is_blank_tail(position) {
   return Boolean(position) && position.offset === total_entries &&
@@ -622,7 +650,7 @@ async function page_at(position) {
   return get_entry_pages(position.offset)[position.index] ?? null;
 }
 
-// Primera hoja de una entrada: la de su capítulo, si con ella empieza uno.
+// First leaf of an entry: that of its chapter, if one starts with it.
 function entry_start(offset) {
   return {
     offset,
@@ -642,7 +670,7 @@ async function next_position(position) {
   if (position.index + 1 < count) {
     return { offset: position.offset, index: position.index + 1 };
   }
-  // Puede ser la página final cuando era la última entrada.
+  // It can be the final page when it was the last entry.
   return entry_start(position.offset + 1);
 }
 
@@ -662,7 +690,8 @@ async function prev_position(position) {
   if (position.index > 0) {
     return { offset: position.offset, index: position.index - 1 };
   }
-  // En la primera hoja de la entrada: antes va la hoja de su capítulo, si empieza uno aquí
+  // On the first leaf of the entry: before it goes the leaf of its chapter, if
+  // one starts here
   if (position.index === 0 && chapter_starts.has(position.offset)) {
     return { offset: position.offset, index: -1 };
   }
@@ -673,7 +702,8 @@ async function prev_position(position) {
   };
 }
 
-// A dónde lleva "siguiente" o "anterior": una hoja en pantalla única, dos en doble página.
+// Where "next" or "previous" leads: one leaf on a single screen, two in double
+// page.
 async function next_cursor(cursor) {
   let target = await next_position(cursor);
   if (target && is_two_page) target = await next_position(target);
@@ -683,14 +713,15 @@ async function next_cursor(cursor) {
 async function prev_cursor(cursor) {
   let target = await prev_position(cursor);
   if (target && is_two_page) target = await prev_position(target);
-  // La tapa en blanco sola no es una vista válida en pantalla única.
+  // The blank inside of the cover alone is not a valid view on a single screen.
   if (target && !is_two_page && target.offset === -1 && target.index === -1) {
     return null;
   }
   return target;
 }
 
-// Ajusta una posición a las reglas del modo actual (tapa en blanco solo en doble página, etc.).
+// Adjusts a position to the rules of the current mode (blank cover only in
+// double page, etc.).
 function normalize_cursor(cursor) {
   if (cursor.offset === -1) {
     return is_two_page ? { offset: -1, index: -1 } : { offset: -1, index: 0 };
@@ -701,7 +732,8 @@ function normalize_cursor(cursor) {
   return cursor;
 }
 
-// Reúne las páginas de una vista, pidiendo a la base lo que falte. Falla si no se puede cargar.
+// Gathers the pages of a view, asking the database for whatever is missing. It
+// fails if it cannot be loaded.
 async function resolve_view(cursor) {
   const positions = is_two_page
     ? [cursor, await next_position(cursor)]
@@ -711,7 +743,7 @@ async function resolve_view(cursor) {
   return { cursor, positions, pages };
 }
 
-// Entrada que se está leyendo: sirve para saber qué trozos conservar.
+// Entry being read: it tells which chunks to keep.
 function get_view_offset() {
   const entry_position = view.positions.find((position) =>
     position && position.offset >= 0 && position.offset < total_entries
@@ -724,7 +756,7 @@ function get_view_offset() {
     : 0;
 }
 
-// Casilla de la barra: 0 portada, 1 a total las entradas, total + 1 la página final.
+// Slider slot: 0 the cover, 1 to total the entries, total + 1 the final page.
 function get_view_slot() {
   const entry_position = view.positions.find((position) =>
     position && position.offset >= 0 && position.offset < total_entries
@@ -738,7 +770,7 @@ function get_view_slot() {
 }
 
 // ---------------------------------------------------------------------------
-// Distribución y dibujo
+// Layout and drawing
 // ---------------------------------------------------------------------------
 
 function get_anchor() {
@@ -764,13 +796,15 @@ function set_busy(busy) {
   }
 }
 
-// Reparte de nuevo el texto con el tamaño actual y vuelve al mismo punto de lectura.
+// Splits the text again with the current size and goes back to the same reading
+// point.
 async function layout(anchor) {
   is_two_page = TWO_PAGE_QUERY.matches;
   dom.book.dataset.mode = is_two_page ? "double" : "single";
 
   const ruler_body = dom.ruler.querySelector(".page_body");
-  // Si la ventana todavía no tiene tamaño, medir daría cientos de páginas diminutas: se espera y se reintenta.
+  // If the window does not have a size yet, measuring would give hundreds of
+  // tiny pages: it waits and tries again.
   if (
     ruler_body.clientWidth < MIN_MEASURABLE_PAGE_SIZE ||
     ruler_body.clientHeight < MIN_MEASURABLE_PAGE_SIZE
@@ -809,7 +843,7 @@ async function layout(anchor) {
   }
 }
 
-// Se vuelve a repartir el texto cuando cambia el tamaño de la pantalla o la tipografía.
+// The text is split again when the screen size or the typeface changes.
 function schedule_relayout(force) {
   if (
     dom.reader_screen.hidden || dom.book_viewport.hidden || total_entries === 0
@@ -893,7 +927,8 @@ function render_view() {
   celebrate_the_end();
 }
 
-// Al llegar a la última página llueven corazones, una sola vez por llegada: si se queda ahí no se repite.
+// When the last page is reached hearts rain down, only once per arrival: if the
+// person stays there it is not repeated.
 function celebrate_the_end() {
   const is_end_visible = view.positions.some((position) =>
     position && position.offset === total_entries
@@ -922,7 +957,7 @@ function update_controls() {
 }
 
 // ---------------------------------------------------------------------------
-// Pasar de página
+// Turning pages
 // ---------------------------------------------------------------------------
 
 function create_leaf(kind, front_page, back_page) {
@@ -938,13 +973,14 @@ function create_leaf(kind, front_page, back_page) {
   return leaf;
 }
 
-// direction: 1 avanza, -1 retrocede.
+// direction: 1 goes forward, -1 goes back.
 async function turn(direction) {
   if (is_busy || !view.cursor) return;
   set_busy(true);
 
   try {
-    // Todo lo que pueda tardar (pedir datos) ocurre antes de tocar la pantalla: si falla, no se cambia nada.
+    // Everything that can take time (asking for data) happens before touching
+    // the screen: if it fails, nothing changes.
     const target_cursor = direction > 0
       ? await next_cursor(view.cursor)
       : await prev_cursor(view.cursor);
@@ -957,7 +993,7 @@ async function turn(direction) {
       const [old_left, old_right] = old_view.pages;
       const [new_left, new_right] = new_view.pages;
       if (direction > 0) {
-        // Debajo queda lo que se descubre: la hoja nueva de la derecha.
+        // Underneath stays what is uncovered: the new leaf on the right.
         render_spread(old_left, new_right);
         leaf = create_leaf(
           "forward",
@@ -1005,7 +1041,8 @@ async function turn(direction) {
   }
 }
 
-// Salto directo (barra o teclas Inicio y Fin): sin giro de hoja, con un suave desvanecimiento.
+// Direct jump (slider or the Home and End keys): no leaf turn, with a soft
+// fade.
 async function jump_to_slot(slot) {
   if (is_busy || !view.cursor) {
     update_controls();
@@ -1024,7 +1061,8 @@ async function jump_to_slot(slot) {
     render_view();
     dom.reader_status.textContent = "";
     dom.spread.classList.remove("is_jumping");
-    // Se fuerza un reflujo para que el desvanecimiento se reinicie si se salta varias veces seguidas.
+    // A reflow is forced so that the fade restarts if the person jumps several
+    // times in a row.
     void dom.spread.offsetWidth;
     dom.spread.classList.add("is_jumping");
     setTimeout(
@@ -1055,14 +1093,15 @@ function handle_slider_change() {
 }
 
 // ---------------------------------------------------------------------------
-// Teclado y deslizamiento
+// Keyboard and swipe
 // ---------------------------------------------------------------------------
 
 function handle_keydown(event) {
   if (dom.reader_screen.hidden || dom.book_viewport.hidden) return;
   if (event.altKey || event.ctrlKey || event.metaKey) return;
   if (document.querySelector("dialog[open]")) return;
-  // La barra se maneja sola con las flechas, y en campos de texto no se debe interferir.
+  // The slider handles the arrows by itself, and in text fields there must be
+  // no interference.
   if (event.target === dom.page_slider) return;
   if (
     event.target instanceof Element &&
@@ -1083,7 +1122,8 @@ function handle_keydown(event) {
   handler();
 }
 
-// El deslizamiento solo se atiende con el dedo o el lápiz: con el mouse se puede seleccionar texto.
+// Swipes are only handled with a finger or a pen: with the mouse the text can
+// be selected.
 function handle_pointer_down(event) {
   if (event.pointerType === "mouse") return;
   swipe_start = { x: event.clientX, y: event.clientY };

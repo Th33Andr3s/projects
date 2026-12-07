@@ -1,8 +1,11 @@
-// Portada del libro: la foto y los nombres que salen en ella, tanto en el libro 3D del inicio como en
-// la primera hoja de la lectura. Se editan desde "Páginas y respaldo, Portada del libro".
+// Cover of the book: the photo and the names that appear on it, both on the 3D
+// book of the home screen and on the first leaf of the reading. They are edited
+// from "Páginas y respaldo, Portada del libro".
 //
-// Todo vive en Supabase (tabla book_settings, una sola fila, y el contenedor privado de fotos): ni la foto ni los
-// nombres están en archivos del repositorio, que es público. La foto se recorta 4:3 como las de las páginas.
+// Everything lives in Supabase (the book_settings table, a single row, and the
+// private photo container): neither the photo nor the names are in files of the
+// repository, which is public. The photo is cropped 4:3 like those of the
+// pages.
 import { supabase_client } from "./auth.js";
 import { burst_hearts, set_home_book_cover } from "./animations.js";
 import {
@@ -15,13 +18,14 @@ import {
 import { describe_error } from "./utils.js";
 
 const MAX_NAMES_LENGTH = 120;
-// Códigos de "la tabla no existe": falta ejecutar el SQL de la portada en Supabase.
+// Codes for "the table does not exist": the SQL of the cover has not been run
+// in Supabase.
 const MISSING_SETUP_CODES = ["42P01", "PGRST205"];
 const MISSING_SETUP_MESSAGE =
   "Falta crear la portada en Supabase. Ejecuta el SQL de la tabla book_settings, en docs/03-arquitectura.md, y vuelve a intentar.";
 
 let dom = {};
-// Lo que hay guardado, y los cambios de foto que aún no se guardan
+// What is saved, and the photo changes that are not saved yet
 let saved = { names: "", photo_path: null };
 let photo = { new_blob: null, preview_url: "", is_removed: false };
 let is_saving = false;
@@ -48,7 +52,7 @@ export function init_cover() {
   dom.remove.addEventListener("click", handle_photo_remove);
 }
 
-// Se llama al cerrar sesión: no debe quedar ni la portada ni su foto en pantalla.
+// Called on sign-out: neither the cover nor its photo may remain on screen.
 export function reset_cover() {
   load_id += 1;
   saved = { names: "", photo_path: null };
@@ -61,7 +65,7 @@ export function reset_cover() {
 }
 
 // ---------------------------------------------------------------------------
-// Acceso a datos. Nunca lanzan.
+// Data access. They never throw.
 // ---------------------------------------------------------------------------
 
 function join_names(names) {
@@ -69,8 +73,10 @@ function join_names(names) {
   return `${names.slice(0, -1).join(", ")} y ${names[names.length - 1]}`;
 }
 
-// Devuelve { names, saved_names, photo_path }. Si todavía no se escribieron los nombres de la portada, se usan los de
-// las dos cuentas. Si algo falla, la portada simplemente sale sin foto y sin nombres: el libro se lee igual.
+// Returns { names, saved_names, photo_path }. If the cover names have not been
+// written yet, those of the two accounts are used. If something fails, the
+// cover simply comes out without a photo and without names: the book is read
+// just the same.
 export async function fetch_cover() {
   let saved_names = "";
   let photo_path = null;
@@ -85,7 +91,7 @@ export async function fetch_cover() {
       photo_path = data.cover_photo_path || null;
     }
   } catch {
-    // Sin conexión: se sigue con una portada vacía.
+    // No connection: it goes on with an empty cover.
   }
 
   let names = saved_names;
@@ -100,7 +106,7 @@ export async function fetch_cover() {
         );
       }
     } catch {
-      // Sin los nombres de las cuentas, la portada no muestra nombres.
+      // Without the account names, the cover shows no names.
     }
   }
   return { names, saved_names, photo_path, setup_error };
@@ -131,13 +137,13 @@ async function save_cover(names, photo_path) {
 }
 
 // ---------------------------------------------------------------------------
-// Libro 3D del inicio
+// 3D book of the home screen
 // ---------------------------------------------------------------------------
 
 function load_image(url) {
   return new Promise((resolve) => {
     const image = new Image();
-    // Sin esto el navegador no deja usar la foto como textura 3D
+    // Without this the browser does not allow using the photo as a 3D texture
     image.crossOrigin = "anonymous";
     image.onload = () => resolve(image);
     image.onerror = () => resolve(null);
@@ -145,7 +151,8 @@ function load_image(url) {
   });
 }
 
-// Trae la portada y se la da al libro 3D del inicio. Se llama al iniciar sesión y al guardar cambios.
+// Fetches the cover and hands it to the 3D book of the home screen. It is
+// called on sign-in and when saving changes.
 export async function refresh_home_book_cover() {
   const request = ++load_id;
   const cover = await fetch_cover();
@@ -154,7 +161,8 @@ export async function refresh_home_book_cover() {
     const url = await get_photo_url(cover.photo_path);
     if (url) image = await load_image(url);
   }
-  // Si mientras tanto se cerró sesión o hubo otro pedido más nuevo, este resultado ya no sirve.
+  // If in the meantime the person signed out or a newer request was made, this
+  // result is no longer useful.
   if (request !== load_id) return;
   set_home_book_cover({ names: cover.names, image });
 }
@@ -197,7 +205,8 @@ function has_photo() {
     Boolean(saved.photo_path && !photo.is_removed);
 }
 
-// Muestra en el marco la foto elegida o, si no hay cambios, la que está guardada.
+// Shows in the frame the chosen photo or, if there are no changes, the saved
+// one.
 async function show_photo() {
   dom.placeholder.hidden = has_photo();
   dom.preview.hidden = true;
@@ -215,7 +224,7 @@ async function show_photo() {
 
   const requested_path = saved.photo_path;
   const url = await get_photo_url(requested_path);
-  // La persona pudo elegir otra foto mientras llegaba el enlace
+  // The person may have chosen another photo while the link was arriving
   if (
     !url || saved.photo_path !== requested_path || photo.new_blob ||
     photo.is_removed
@@ -260,11 +269,13 @@ async function handle_submit(event) {
     return;
   }
 
-  // Se bloquea el botón mientras responde el servidor para evitar envíos dobles.
+  // The button is blocked while the server answers, to avoid double
+  // submissions.
   is_saving = true;
   dom.submit.disabled = true;
 
-  // Orden seguro: primero se sube la foto nueva, después se guarda la portada y solo entonces se borra la foto vieja.
+  // Safe order: first the new photo is uploaded, then the cover is saved and
+  // only then is the old photo deleted.
   let next_path = photo.is_removed ? null : saved.photo_path;
   let uploaded_path = null;
   if (photo.new_blob) {
@@ -280,7 +291,8 @@ async function handle_submit(event) {
 
   const result = await save_cover(names, next_path);
   if (!result.ok) {
-    // La foto subida no quedó en uso: se borra para no dejar archivos sueltos
+    // The uploaded photo was not put to use: it is deleted so as not to leave
+    // loose files
     await remove_photo(uploaded_path);
     finish_saving();
     show_error(result.message);

@@ -1,9 +1,11 @@
-// Páginas del libro: ver la lista, editar, borrar, descargar el libro para revisarlo y
-// aplicar correcciones (ortografía, tildes) preparadas fuera de la aplicación.
-// Los formatos JSON están documentados en docs/03-arquitectura.md, sección 5.1 "Formatos JSON de intercambio".
+// Pages of the book: see the list, edit, delete, download the book to review it
+// and apply corrections (spelling, accents) prepared outside the application.
+// The JSON formats are documented in docs/03-arquitectura.md, section 5.1
+// "Formatos JSON de intercambio".
 //
-// Uso de recursos: nunca se descarga el libro completo para mostrar la lista. La base entrega
-// solo las 10 páginas que se ven; la descarga completa y las correcciones trabajan por trozos.
+// Use of resources: the whole book is never downloaded to show the list. The
+// database hands over only the 10 pages that are seen; the full download and
+// the corrections work in chunks.
 import { supabase_client } from "./auth.js";
 import { burst_hearts } from "./animations.js";
 import { fetch_cover } from "./cover.js";
@@ -43,19 +45,21 @@ const ENTRY_COLUMNS =
 let navigate_to = () => {};
 let dom = {};
 
-// Solo las páginas de la hoja de la lista que se está viendo
+// Only the pages of the sheet of the list that is being seen
 let list_entries = [];
 let total_entries = 0;
 let current_page = 0;
 let author_names = new Map();
 let corrections_plan = null;
-// Pedido de lista en curso: si la persona cambia de hoja rápido, el anterior se cancela y no gasta recursos.
+// List request in progress: if the person changes sheets quickly, the previous
+// one is cancelled and does not waste resources.
 let list_request = null;
-// Hoja que la persona pidió por última vez: varios clics seguidos suman hojas aunque la anterior aún esté cargando.
+// Sheet the person asked for last: several clicks in a row add up to several
+// sheets even if the previous one is still loading.
 let requested_page = 0;
 
 // ---------------------------------------------------------------------------
-// Inicio
+// Start
 // ---------------------------------------------------------------------------
 
 export function init_pages({ navigate }) {
@@ -93,7 +97,8 @@ export function init_pages({ navigate }) {
   );
 }
 
-// Se llama al cerrar sesión: no debe quedar nada del libro en pantalla ni pedidos pendientes.
+// Called on sign-out: nothing of the book may remain on screen, nor any pending
+// requests.
 export function reset_pages() {
   if (list_request) list_request.abort();
   list_request = null;
@@ -111,7 +116,7 @@ export function reset_pages() {
 }
 
 // ---------------------------------------------------------------------------
-// Acceso a datos. Cada función devuelve { ok, ... } y nunca lanza.
+// Data access. Each function returns { ok, ... } and never throws.
 // ---------------------------------------------------------------------------
 
 function is_aborted(error) {
@@ -119,7 +124,8 @@ function is_aborted(error) {
     /abort/i.test(String(error?.message || ""));
 }
 
-// Pide solo una hoja de la lista (10 páginas) y cuántas hay en total.
+// Asks for only one sheet of the list (10 pages) and how many there are in
+// total.
 async function fetch_list_page(page_index, signal) {
   try {
     const first = page_index * PAGE_SIZE;
@@ -148,23 +154,25 @@ async function fetch_author_names() {
     const { data, error } = await supabase_client.from("profiles").select(
       "id, display_name",
     );
-    // Si los nombres fallan, todo sigue funcionando con un nombre genérico.
+    // If the names fail, everything keeps working with a generic name.
     if (!error) {
       author_names = new Map(
         data.map((profile) => [profile.id, profile.display_name]),
       );
     }
   } catch {
-    // Sin nombres se muestran las páginas igual.
+    // Without names the pages are shown just the same.
   }
 }
 
-// Descarga todas las páginas en trozos de 200, para no pedir mucho de una sola vez.
+// Downloads all the pages in chunks of 200, so as not to ask for too much at
+// once.
 async function fetch_all_entries(report_progress) {
   const entries = [];
   let total = Infinity;
   try {
-    // El primer trozo también informa cuántas páginas hay, para no pedir uno de más al final.
+    // The first chunk also reports how many pages there are, so as not to ask
+    // for one too many at the end.
     for (let first = 0; entries.length < total; first += EXPORT_BATCH_SIZE) {
       const query = supabase_client.from("book_entries").select(
         ENTRY_COLUMNS,
@@ -186,7 +194,7 @@ async function fetch_all_entries(report_progress) {
   }
 }
 
-// Trae solo las páginas que el archivo de correcciones menciona, de 100 en 100.
+// Fetches only the pages that the corrections file mentions, 100 at a time.
 async function fetch_entries_by_ids(ids) {
   const by_id = new Map();
   try {
@@ -218,7 +226,8 @@ async function delete_entry(entry_id) {
   }
 }
 
-// Solo se envían las columnas que cambian, y solo las que la corrección trae.
+// Only the columns that change are sent, and only those that the correction
+// brings.
 async function apply_entry_changes(entry_id, changes) {
   try {
     const { data, error } = await supabase_client.from("book_entries").update(
@@ -235,7 +244,7 @@ async function apply_entry_changes(entry_id, changes) {
 }
 
 // ---------------------------------------------------------------------------
-// Lista paginada
+// Paginated list
 // ---------------------------------------------------------------------------
 
 function get_author_name(author_id) {
@@ -256,7 +265,8 @@ export async function on_pages_shown() {
   await load_list_page(current_page, notice);
 }
 
-// Pide una hoja de la lista. Si ya había un pedido en curso, lo cancela.
+// Asks for a sheet of the list. If a request was already in progress, it
+// cancels it.
 async function load_list_page(page_index, notice = "") {
   if (list_request) list_request.abort();
   const request = new AbortController();
@@ -266,20 +276,23 @@ async function load_list_page(page_index, notice = "") {
   dom.pages_status.textContent = "Cargando...";
 
   const result = await fetch_list_page(page_index, request.signal);
-  // Un pedido cancelado o ya reemplazado por otro más reciente no debe tocar la pantalla.
+  // A cancelled request, or one already replaced by a newer one, must not touch
+  // the screen.
   if (result.aborted || list_request !== request) return;
   list_request = null;
 
   if (!result.ok) {
     dom.pages_status.textContent = result.message;
     dom.pages_retry.hidden = false;
-    // Si no se pudo cargar, la próxima hoja se cuenta desde la que sí se está viendo.
+    // If it could not be loaded, the next sheet is counted from the one that is
+    // actually being seen.
     requested_page = current_page;
     return;
   }
 
   total_entries = result.total;
-  // Si después de borrar la hoja pedida quedó fuera de rango, se pide la última que exista.
+  // If after deleting, the requested sheet ended up out of range, the last one
+  // that exists is requested.
   const last_page = get_total_list_pages() - 1;
   if (page_index > last_page) {
     await load_list_page(last_page, notice);
@@ -302,7 +315,7 @@ function render_pages(notice = "") {
   update_pagers();
 }
 
-// Muestra u oculta los botones de paginación y dice qué páginas se están viendo.
+// Shows or hides the pagination buttons and says which pages are being seen.
 function update_pagers() {
   const total_pages = get_total_list_pages();
   const needs_pager = total_entries > PAGE_SIZE;
@@ -332,12 +345,14 @@ async function handle_pager_click(event) {
     Math.min(requested_page + step, get_total_list_pages() - 1),
   );
   await load_list_page(requested_page);
-  // Al cambiar de página se vuelve al inicio de la lista, que es donde está lo nuevo.
+  // When changing page it goes back to the top of the list, which is where the
+  // new content is.
   dom.pages_summary.scrollIntoView({ block: "start" });
   dom.pages_summary.focus({ preventScroll: true });
 }
 
-// La miniatura se pide con un enlace temporal, sin bloquear el dibujo de la lista.
+// The thumbnail is requested with a temporary link, without blocking the
+// drawing of the list.
 async function load_thumbnail(image_element, image_path) {
   const url = await get_photo_url(image_path);
   if (url) image_element.src = url;
@@ -442,14 +457,15 @@ async function confirm_and_delete(entry, trigger_button) {
     return;
   }
 
-  // La foto se borra después de la página: si esto falla solo queda un archivo sin usar.
+  // The photo is deleted after the page: if this fails only an unused file is
+  // left.
   await remove_photo(entry.image_path);
   await load_list_page(current_page, "Página eliminada.");
   dom.pages_summary.focus();
 }
 
 // ---------------------------------------------------------------------------
-// Descargar el libro
+// Download the book
 // ---------------------------------------------------------------------------
 
 function download_json_file(file_name, data) {
@@ -463,12 +479,13 @@ function download_json_file(file_name, data) {
   document.body.append(link);
   link.click();
   link.remove();
-  // Se libera la URL un instante después para no dejar memoria ocupada.
+  // The URL is released a moment later so as not to leave memory occupied.
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-// Los capítulos van en la descarga como respaldo. Si no se pueden leer (por ejemplo, aún no se crearon en la base),
-// la descarga sale igual con la lista vacía: lo importante son las páginas.
+// The chapters go in the download as a backup. If they cannot be read (for
+// example, they have not been created in the database yet), the download is
+// made anyway with an empty list: the pages are what matters.
 async function fetch_chapters_for_export() {
   try {
     const { data, error } = await supabase_client.from("book_chapters").select(
@@ -541,14 +558,14 @@ async function handle_export() {
 }
 
 // ---------------------------------------------------------------------------
-// Aplicar correcciones
+// Apply corrections
 // ---------------------------------------------------------------------------
 
 function is_real_iso_date(value) {
   if (typeof value !== "string" || !ISO_DATE_PATTERN.test(value)) return false;
   const [year, month, day] = value.split("-").map(Number);
   const date = new Date(year, month - 1, day);
-  // Rechaza fechas que JavaScript "corrige", como el 31 de febrero.
+  // Rejects dates that JavaScript "corrects", such as 31 February.
   return date.getFullYear() === year && date.getMonth() === month - 1 &&
     date.getDate() === day;
 }
@@ -557,8 +574,9 @@ function has_field(object, name) {
   return Object.prototype.hasOwnProperty.call(object, name);
 }
 
-// Saca del archivo los ids de las páginas que menciona, para pedir solo esas a la base.
-// Si el archivo no se puede leer, devuelve una lista vacía y el error lo explica la validación.
+// Takes from the file the ids of the pages it mentions, to ask the database
+// only for those. If the file cannot be read, it returns an empty list and the
+// validation explains the error.
 function extract_entry_ids(text) {
   try {
     const data = JSON.parse(text);
@@ -573,7 +591,8 @@ function extract_entry_ids(text) {
   }
 }
 
-// Valida el archivo completo y calcula qué cambiaría. Si algo está mal, no se aplica nada: todo o nada.
+// Validates the whole file and works out what would change. If anything is
+// wrong, nothing is applied: all or nothing.
 function build_corrections_plan(text, current_by_id) {
   let data;
   try {
@@ -677,7 +696,8 @@ function build_corrections_plan(text, current_by_id) {
       return;
     }
 
-    // Reglas del periodo, calculadas con las fechas que quedarían después del cambio.
+    // Period rules, calculated with the dates that would remain after the
+    // change.
     const current = current_by_id.get(id);
     const final_start = has_field(wanted, "entry_date")
       ? wanted.entry_date
@@ -705,7 +725,7 @@ function build_corrections_plan(text, current_by_id) {
       wanted.entry_date_end = final_end;
     }
 
-    // Solo cuenta lo que de verdad cambia.
+    // Only what really changes counts.
     Object.entries(wanted).forEach(([field, value]) => {
       if ((current[field] ?? null) !== value) changes[field] = value;
     });
@@ -843,7 +863,8 @@ async function handle_import_review() {
     return;
   }
 
-  // Se piden a la base solo las páginas que el archivo menciona, para comparar con su texto real.
+  // Only the pages that the file mentions are requested from the database, to
+  // compare with their real text.
   dom.import_review.disabled = true;
   await fetch_author_names();
   const lookup = await fetch_entries_by_ids(extract_entry_ids(text));
@@ -869,7 +890,8 @@ async function handle_import_confirm() {
   dom.import_confirm.disabled = true;
   dom.import_confirm.textContent = "Aplicando...";
 
-  // Red de seguridad: el libro no guarda historial, así que antes de cambiar nada se descargan las páginas que cambiarán.
+  // Safety net: the book keeps no history, so before changing anything the
+  // pages that will change are downloaded.
   const affected_entries = plan.to_apply.map((item) => item.current);
   download_json_file(
     `libro_de_vida_antes_de_correcciones_${get_today_iso()}.json`,

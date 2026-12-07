@@ -1,20 +1,21 @@
-// Fuegos artificiales del inicio: ráfagas de chispas que salen en todas direcciones, se frenan,
-// caen un poco y se apagan. Todas las chispas son un solo conjunto de puntos que se dibuja de una vez,
-// así que cuestan muy poco aunque haya muchas a la vez.
+// Fireworks of the home screen: bursts of sparks that go out in every
+// direction, slow down, fall a little and fade out. All the sparks are a single
+// set of points drawn at once, so they cost very little even when there are
+// many at the same time.
 //
-// Este módulo no importa Three.js: la escena le pasa la librería.
+// This module does not import Three.js: the scene hands the library to it.
 
 const MAX_BURSTS = 8;
-const GRAVITY = 150; // píxeles por segundo al cuadrado
-const DRAG = 1.6; // fracción de velocidad que se pierde por segundo
+const GRAVITY = 150; // pixels per second squared
+const DRAG = 1.6; // share of speed lost per second
 
-// Colores saturados: sobre un cielo claro, los pálidos no se verían.
+// Saturated colours: on a light sky the pale ones would not be seen.
 const BURST_COLORS = [
-  [1.0, 0.72, 0.15], // dorado
-  [1.0, 0.3, 0.55], // rosa fuerte
-  [0.62, 0.38, 1.0], // violeta
+  [1.0, 0.72, 0.15], // gold
+  [1.0, 0.3, 0.55], // strong pink
+  [0.62, 0.38, 1.0], // violet
   [1.0, 0.45, 0.35], // coral
-  [1.0, 0.55, 0.8], // rosa claro
+  [1.0, 0.55, 0.8], // light pink
 ];
 
 const VERTEX_SHADER = `
@@ -39,7 +40,7 @@ const FRAGMENT_SHADER = `
 
   void main() {
     float d = length(gl_PointCoord - 0.5);
-    // Centro brillante y un halo suave alrededor
+    // Bright centre and a soft halo around it
     float core = smoothstep(0.5, 0.0, d);
     float alpha = (core * core * 0.95 + exp(-d * 9.0) * 0.4) * v_alpha;
     if (alpha < 0.01) discard;
@@ -102,7 +103,8 @@ export function create_fireworks(THREE, { is_small }) {
       return alive_count > 0;
     },
 
-    // Lanza una ráfaga en (x, y), en píxeles de la escena. Las ráfagas se reutilizan en círculo.
+    // Launches a burst at (x, y), in scene pixels. Bursts are reused in a
+    // circle.
     launch(x, y, depth) {
       const first = next_burst * particles_per_burst;
       next_burst = (next_burst + 1) % MAX_BURSTS;
@@ -115,7 +117,8 @@ export function create_fireworks(THREE, { is_small }) {
         is_alive[index] = 1;
 
         const angle = Math.random() * Math.PI * 2;
-        // Unas chispas salen más lejos que otras, para que la ráfaga no sea un círculo perfecto
+        // Some sparks go farther than others, so that the burst is not a
+        // perfect circle
         const speed = (110 + Math.random() * 230) * speed_scale;
         velocity_x[index] = Math.cos(angle) * speed;
         velocity_y[index] = Math.sin(angle) * speed;
@@ -127,7 +130,8 @@ export function create_fireworks(THREE, { is_small }) {
         base_sizes[index] = 9 + Math.random() * 11;
         phases[index] = Math.random() * Math.PI * 2;
 
-        // La mayoría del color de la ráfaga; algunas chispas doradas o blancas para dar vida
+        // Mostly the colour of the burst; a few golden or white sparks to give
+        // it life
         const accent = Math.random();
         const color = accent < 0.18
           ? [1.0, 0.85, 0.4]
@@ -163,7 +167,8 @@ export function create_fireworks(THREE, { is_small }) {
         positions[index * 3] += velocity_x[index] * delta;
         positions[index * 3 + 1] += velocity_y[index] * delta;
 
-        // Se apaga con suavidad y titila un poco al final, como una chispa de verdad
+        // It fades out softly and flickers a little at the end, like a real
+        // spark
         const twinkle = 0.75 +
           0.25 * Math.sin(ages[index] * 26 + phases[index]);
         alphas[index] = (1 - progress) ** 1.4 * twinkle;

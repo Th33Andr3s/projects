@@ -1,8 +1,8 @@
-// Utilidades compartidas por las pantallas de escribir y de páginas.
-// Aquí vive lo que no pertenece a ninguna pantalla en particular: fechas, mensajes de error,
-// elementos del DOM y el diálogo de confirmación.
+// Utilities shared by the write and pages screens. What lives here belongs to
+// no screen in particular: dates, error messages, DOM elements and the
+// confirmation dialog.
 
-// Convierte un error de Supabase o de red en un mensaje claro para la persona.
+// Turns a Supabase or network error into a clear message for the person.
 export function describe_error(error) {
   const text = String(error?.message || "").toLowerCase();
   if (
@@ -20,7 +20,8 @@ export function describe_error(error) {
   return "Algo salió mal. Inténtalo de nuevo en un momento.";
 }
 
-// Fecha de hoy en la zona horaria de la persona, con formato AAAA-MM-DD para el campo de fecha.
+// Today's date in the person's time zone, in YYYY-MM-DD format for the date
+// field.
 export function get_today_iso() {
   const today = new Date();
   const month = String(today.getMonth() + 1).padStart(2, "0");
@@ -28,7 +29,8 @@ export function get_today_iso() {
   return `${today.getFullYear()}-${month}-${day}`;
 }
 
-// Se arma la fecha con sus partes para que la zona horaria no la corra un día.
+// The date is built from its parts so that the time zone does not shift it by a
+// day.
 export function format_date(iso_date) {
   const [year, month, day] = iso_date.split("-").map(Number);
   return new Date(year, month - 1, day).toLocaleDateString("es", {
@@ -38,8 +40,9 @@ export function format_date(iso_date) {
   });
 }
 
-// Texto para mostrar una fecha, un periodo o la falta de fecha.
-// Ejemplos: "12 de marzo de 2025", "1 al 3 de octubre de 2026", "1 de septiembre al 3 de octubre de 2026".
+// Text to show a date, a period or the lack of a date. Examples: "12 de marzo
+// de 2025", "1 al 3 de octubre de 2026", "1 de septiembre al 3 de octubre de
+// 2026".
 export function format_date_range(start_iso, end_iso) {
   if (!start_iso) return "Sin fecha";
   if (!end_iso) return format_date(start_iso);
@@ -62,8 +65,9 @@ export function format_date_range(start_iso, end_iso) {
   return `${format_date(start_iso)} al ${format_date(end_iso)}`;
 }
 
-// Valida y normaliza las fechas opcionales de un texto: una fecha, un periodo o ninguna.
-// Un periodo que empieza y termina el mismo día se guarda como una sola fecha.
+// Validates and normalizes the optional dates of a text: a date, a period or
+// none. A period that starts and ends on the same day is saved as a single
+// date.
 export function normalize_date_range(start_iso, end_iso) {
   const entry_date = start_iso || null;
   let entry_date_end = end_iso || null;
@@ -71,7 +75,7 @@ export function normalize_date_range(start_iso, end_iso) {
   if (entry_date_end && !entry_date) {
     return { error: "Para un periodo, pon también la fecha de inicio." };
   }
-  // Las fechas ISO (AAAA-MM-DD) se ordenan bien al compararlas como texto.
+  // ISO dates (YYYY-MM-DD) sort correctly when compared as text.
   if (entry_date_end && entry_date_end < entry_date) {
     return { error: "La fecha final no puede ser anterior a la inicial." };
   }
@@ -80,18 +84,21 @@ export function normalize_date_range(start_iso, end_iso) {
   return { entry_date, entry_date_end, error: "" };
 }
 
-// Enlaza el campo "Hasta" con el campo de fecha principal:
-// - mientras no haya fecha principal, "Hasta" queda deshabilitado y vacío;
-// - el calendario de "Hasta" no deja elegir fechas anteriores a la principal (atributo min);
-// - si la fecha principal cambia y deja a "Hasta" por delante, "Hasta" se vacía.
-// Devuelve la función que sincroniza el estado; hay que llamarla después de cambiar valores por código.
+// Links the "Hasta" field with the main date field:
+// - while there is no main date, "Hasta" stays disabled and empty;
+// - the calendar of "Hasta" does not allow choosing dates before the main one
+//   (min attribute);
+// - if the main date changes and leaves "Hasta" ahead of it, "Hasta" is
+//   emptied.
+// Returns the function that synchronizes the state; it has to be called after
+// changing values from code.
 export function link_date_range_inputs(start_input, end_input) {
   const sync = () => {
     const start_value = start_input.value;
     end_input.disabled = !start_value;
     if (start_value) end_input.min = start_value;
     else end_input.removeAttribute("min");
-    // Las fechas ISO (AAAA-MM-DD) se ordenan bien al compararlas como texto.
+    // ISO dates (YYYY-MM-DD) sort correctly when compared as text.
     if (!start_value || (end_input.value && end_input.value < start_value)) {
       end_input.value = "";
     }
@@ -102,9 +109,11 @@ export function link_date_range_inputs(start_input, end_input) {
   return sync;
 }
 
-// Orden de lectura del libro, aplicado en la base de datos: por fecha de la página o, si no tiene fecha,
-// por el día en que se guardó (columna sort_date); en empate, por momento de guardado y luego order_index.
-// Ordenar en la base permite pedir solo un trozo del libro en vez de descargarlo todo.
+// Reading order of the book, applied in the database: by the date of the page
+// or, if it has no date, by the day it was saved (sort_date column); on a tie,
+// by the moment it was saved and then order_index. Sorting in the database
+// makes it possible to ask for only a chunk of the book instead of downloading
+// all of it.
 export function order_book(query, ascending) {
   return query
     .order("sort_date", { ascending })
@@ -112,8 +121,8 @@ export function order_book(query, ascending) {
     .order("order_index", { ascending });
 }
 
-// Mensajes y encargos que pasan de una pantalla a otra (por ejemplo, "editar esta página").
-// Se leen una sola vez: quien los toma los borra.
+// Messages and requests that pass from one screen to another (for example,
+// "edit this page"). They are read only once: whoever takes them deletes them.
 const handoff = { edit_entry: null, notice: "" };
 
 export function set_edit_request(entry) {
@@ -139,12 +148,14 @@ export function take_notice() {
 export function create_element(tag_name, class_name, text) {
   const element = document.createElement(tag_name);
   if (class_name) element.className = class_name;
-  // textContent y no innerHTML: el texto de la persona nunca se interpreta como HTML.
+  // textContent and not innerHTML: the person's text is never interpreted as
+  // HTML.
   if (text !== undefined) element.textContent = text;
   return element;
 }
 
-// Botón pequeño con icono. El id del elemento al que se refiere viaja en data-item_id.
+// Small button with an icon. The id of the element it refers to travels in
+// data-item_id.
 export function create_action_button(
   label,
   icon_class,
@@ -165,7 +176,7 @@ export function create_action_button(
   return button;
 }
 
-// Expande o recorta un texto largo y actualiza el botón que lo controla.
+// Expands or clamps a long text and updates the button that controls it.
 export function toggle_content(button) {
   const content = button.closest(".list_item").querySelector(
     ".list_item_content",
@@ -183,8 +194,9 @@ export function toggle_content(button) {
   );
 }
 
-// Diálogo de confirmación. Devuelve true solo si la persona confirma; Escape o Cancelar devuelven false.
-// Responde a los botones y a Escape de forma directa, sin depender del evento "close".
+// Confirmation dialog. It returns true only if the person confirms; Escape or
+// Cancel return false. It answers the buttons and Escape directly, without
+// depending on the "close" event.
 export function ask_confirmation({ title, text, confirm_label }) {
   const dialog = document.getElementById("confirm_dialog");
   const confirm_button = dialog.querySelector('[value="confirm"]');
@@ -211,9 +223,9 @@ export function ask_confirmation({ title, text, confirm_label }) {
       event.preventDefault();
       finish(false);
     }, options);
-    // Escape cierra el diálogo de forma nativa y avisa con "cancel".
+    // Escape closes the dialog natively and announces it with "cancel".
     dialog.addEventListener("cancel", () => finish(false), options);
-    // Por si se cierra de cualquier otra forma.
+    // In case it is closed in any other way.
     dialog.addEventListener("close", () => finish(false), options);
 
     dialog.showModal();
