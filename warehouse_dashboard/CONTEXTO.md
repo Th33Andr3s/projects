@@ -16,10 +16,10 @@ Un simulador animado en 3D isométrico de un centro de distribución que empieza
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 7 del encargo 2: plan presentado al titular |
+| Paso actual | Fase 7 del encargo 2: plan aprobado; Thiago prepara la propuesta técnica |
 | Vuelta | — |
-| «Va» pendiente | Plan de la fase 7 del encargo 2 |
-| Último agente lanzado | Ninguno en este proyecto (la migración la hizo Antonella) |
+| «Va» pendiente | Propuesta técnica de Thiago |
+| Último agente lanzado | Thiago |
 | Fecha | 2026-12-07 |
 
 ## 3. Pendiente del titular
