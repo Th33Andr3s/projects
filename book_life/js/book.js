@@ -144,6 +144,10 @@ export function reset_book() {
   dom.book_viewport.hidden = true;
   dom.reader_retry.hidden = true;
   dom.reader_status.textContent = "";
+  // The page description names the chapter of the sheet that was open, so it
+  // must go too.
+  dom.page_indicator.textContent = "";
+  dom.page_slider.removeAttribute("aria-valuetext");
 }
 
 // ---------------------------------------------------------------------------

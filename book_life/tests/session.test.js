@@ -17,6 +17,8 @@ import {
   BETO,
   data_calls,
   labels,
+  make_chapter,
+  make_entry,
   make_signed_in_state,
   make_state,
   with_page,
@@ -221,6 +223,53 @@ test("cerrar sesión: vuelve al acceso y no queda nada del libro en pantalla", a
       "text of the book is still on the page",
     );
     assert_equal(state.session, null);
+  });
+});
+
+// E-001 regression. The sheet of a chapter is the only view whose description
+// carries data of the book (the chapter name).
+test("cerrar sesión desde una hoja de capítulo: el indicador y el texto del deslizador quedan vacíos", async () => {
+  const state = make_signed_in_state();
+  state.tables.book_entries = [
+    make_entry(1, { title: "Título", content: "T" }),
+  ];
+  state.tables.book_chapters = [
+    make_chapter(1, "Capítulo secreto", "2025-01-01"),
+  ];
+  await with_page(state, async (page) => {
+    await page.wait_for(
+      () => page.text("home_greeting") === "Hola, Ana.",
+      "the greeting",
+    );
+    page.click("open_reading_button");
+    await page.wait_for(
+      () => !page.element("book_viewport").hidden,
+      "the open book",
+    );
+    page.type("page_slider", "1");
+    await page.wait_for(
+      () =>
+        page.text("page_indicator").startsWith("Capítulo") &&
+        page.element("book").getAttribute("aria-busy") !== "true",
+      `the chapter sheet (now "${page.text("page_indicator")}")`,
+    );
+    assert_true(
+      page.element("page_slider").getAttribute("aria-valuetext")
+        .includes("secreto"),
+      "the slider text names the chapter before signing out",
+    );
+    await page.go_to("home_screen");
+    page.click("logout_button");
+    await page.wait_for(
+      () => !page.element("login_screen").hidden,
+      "the access screen",
+    );
+    await page.settle();
+    assert_equal(page.text("page_indicator"), "");
+    assert_equal(
+      page.element("page_slider").hasAttribute("aria-valuetext"),
+      false,
+    );
   });
 });
 
