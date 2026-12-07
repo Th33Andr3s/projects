@@ -1,6 +1,6 @@
 # CONTEXTO — Libro de vida
 
-Última actualización: 2026-12-06
+Última actualización: 2026-12-07
 
 ## 1. Qué es
 
@@ -16,11 +16,11 @@ Un libro digital **privado** que cuenta la historia de una pareja, desde el día
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 6 del encargo 2: plan presentado al titular |
+| Paso actual | Fase 6 del encargo 2: plan aprobado («Aprobado»); Thiago prepara la propuesta técnica |
 | Vuelta | — |
-| «Va» pendiente | Plan de la fase 6 del encargo 2 |
-| Último agente lanzado | Sin registro en el PLAN.md original |
-| Fecha | 2026-12-06 |
+| «Va» pendiente | Propuesta técnica de la fase 6 del encargo 2 |
+| Último agente lanzado | Thiago |
+| Fecha | 2026-12-07 |
 
 ## 3. Pendiente del titular
 
