@@ -1,6 +1,6 @@
 # CONTEXTO — Libro de vida
 
-Última actualización: 2026-12-04
+Última actualización: 2026-12-06
 
 ## 1. Qué es
 
@@ -16,11 +16,11 @@ Un libro digital **privado** que cuenta la historia de una pareja, desde el día
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Ninguna fase en curso |
+| Paso actual | Fase 6 del encargo 2: plan presentado al titular |
 | Vuelta | — |
-| «Va» pendiente | Ninguno |
+| «Va» pendiente | Plan de la fase 6 del encargo 2 |
 | Último agente lanzado | Sin registro en el PLAN.md original |
-| Fecha | 2026-12-04: documentación migrada desde `PLAN.md` (D-16) |
+| Fecha | 2026-12-06 |
 
 ## 3. Pendiente del titular
 
