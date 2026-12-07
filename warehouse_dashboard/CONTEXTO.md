@@ -16,10 +16,10 @@ Un simulador animado en 3D isométrico de un centro de distribución que empieza
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 7 del encargo 2, vuelta 2 probada: 0 errores nuevos, E-006 corregido y flujo largo en 4 h. Siguen los textos exactos de cierre (informe en `docs/pruebas/2026-12-07-encargo-2-fase-7-vuelta-2.md`) |
+| Paso actual | Fase 7 del encargo 2: textos de cierre aprobados y escritos (a629d00 Antonella, cd59eda Thiago). Violeta comprueba que los documentos no se contradicen; después, informe de cierre |
 | Vuelta | 2 |
-| «Va» pendiente | Textos exactos de documentos del cierre de la fase 7 |
-| Último agente lanzado | Violeta (vuelta 2) |
+| «Va» pendiente | Ninguno hasta el informe de cierre de la fase 7 |
+| Último agente lanzado | Violeta (comprobación de documentos del cierre) |
 | Fecha | 2026-12-07 |
 
 ## 3. Pendiente del titular
