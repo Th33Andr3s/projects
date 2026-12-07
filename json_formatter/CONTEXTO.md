@@ -16,10 +16,10 @@ Página para pegar un JSON y dejarlo legible: lo formatea con sangría o lo mini
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 5 del encargo 2: Damián entregó la implementación; Violeta prueba |
-| Vuelta | — |
-| «Va» pendiente | Ninguno hasta el cierre de la fase |
-| Último agente lanzado | Violeta |
+| Paso actual | Fase 5 del encargo 2: informe de Violeta guardado; vuelta 1 automática, Damián corrige H-01 a H-03 |
+| Vuelta | 1 |
+| «Va» pendiente | Decisión sobre la cita de Thonky en `CREDITS.md` del generador (H-06) |
+| Último agente lanzado | Damián |
 | Fecha | 2026-12-06 |
 
 ## 3. Pendiente del titular
