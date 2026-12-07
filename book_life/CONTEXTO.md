@@ -16,9 +16,9 @@ Un libro digital **privado** que cuenta la historia de una pareja, desde el día
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 6 del encargo 2: documentos aprobados escritos (72fc821, 4d1497e); dos roces de la arquitectura presentados al titular |
+| Paso actual | Fase 6 del encargo 2: documentos aprobados escritos (72fc821, 4d1497e); Thiago escribe los textos aprobados de 10.1 y 10.8 |
 | Vuelta | 1 |
-| «Va» pendiente | Textos exactos para 10.1 y 10.8 de la arquitectura |
+| «Va» pendiente | Ninguno hasta el informe de cierre |
 | Último agente lanzado | Thiago |
 | Fecha | 2026-12-07 |
 
