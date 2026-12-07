@@ -16,10 +16,10 @@ Un libro digital **privado** que cuenta la historia de una pareja, desde el día
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 6 del encargo 2: texto de la sección 10 aprobado («Aprobado»); Thiago lo escribe en la arquitectura |
+| Paso actual | Fase 6 del encargo 2: sección 10 escrita (29a346a); Damián implementa |
 | Vuelta | — |
 | «Va» pendiente | Ninguno hasta el cierre de la fase |
-| Último agente lanzado | Thiago |
+| Último agente lanzado | Damián |
 | Fecha | 2026-12-07 |
 
 ## 3. Pendiente del titular
