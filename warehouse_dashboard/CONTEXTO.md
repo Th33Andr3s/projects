@@ -16,7 +16,7 @@ Un simulador animado en 3D isométrico de un centro de distribución que empieza
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 7 del encargo 2: plan aprobado; Thiago prepara la propuesta técnica |
+| Paso actual | Fase 7 del encargo 2: propuesta técnica de Thiago presentada al titular |
 | Vuelta | — |
 | «Va» pendiente | Propuesta técnica de Thiago |
 | Último agente lanzado | Thiago |
