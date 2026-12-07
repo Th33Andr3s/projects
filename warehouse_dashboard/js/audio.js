@@ -63,7 +63,7 @@ export function create_audio() {
       if (context.state === "suspended") context.resume();
       return;
     }
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    const AudioContextClass = globalThis.AudioContext || globalThis.webkitAudioContext;
     if (!AudioContextClass) return;
     try {
       context = new AudioContextClass();

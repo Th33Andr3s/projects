@@ -42,7 +42,7 @@ export class ReceivingSystem {
     this.docks = layout.docks.map((layout_dock, index) => {
       const dock = new Dock(index, layout_dock, 0);
       dock.rail = new Belt(`rail_${index + 1}`, "rail", paths.rails[index], () => RAIL_SPEED);
-      dock.rail.on_end = (box, belt, now) => this.on_rail_end(dock, box, now);
+      dock.rail.on_end = (box, _belt, now) => this.on_rail_end(dock, box, now);
       sim.belts.push(dock.rail);
       return dock;
     });
@@ -187,7 +187,7 @@ export class ReceivingSystem {
     }
   }
 
-  send_to_bay(truck, bay, now) {
+  send_to_bay(truck, bay, _now) {
     truck.needs_route = false;
     bay.truck = truck;
     truck.bay = bay;
@@ -294,7 +294,7 @@ export class ReceivingSystem {
     const { sim } = this;
     let pallet = dock.pallets.find((candidate) => candidate.machine.state === "FORMING" && candidate.boxes.length < candidate.capacity);
     if (!pallet) {
-      const slot = dock.layout.pallet_spots.findIndex((spot, index) => !dock.pallets.some((candidate) => candidate.spot_slot === index));
+      const slot = dock.layout.pallet_spots.findIndex((_spot, index) => !dock.pallets.some((candidate) => candidate.spot_slot === index));
       if (slot < 0) return false;
       const spot = dock.layout.pallet_spots[slot];
       pallet = new Pallet(sim.next_id("pallet"), box.sku_id, DOCK_PALLET_SIZE, now);

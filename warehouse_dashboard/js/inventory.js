@@ -144,7 +144,7 @@ export class Inventory {
       };
     });
     const sum = (rows, key) => rows.reduce((total, row) => total + row[key], 0);
-    const by_category = CATEGORIES.map((category, index) => {
+    const by_category = CATEGORIES.map((_category, index) => {
       const rows = by_sku.filter((row) => SKUS[row.sku_id].category_index === index);
       return {
         category_index: index,
@@ -200,7 +200,7 @@ export class Inventory {
       entry.units += box.units;
       entry[location] += 1;
     });
-    const by_category = CATEGORIES.map((category, index) => {
+    const by_category = CATEGORIES.map((_category, index) => {
       const rows = by_sku.filter((entry) => SKUS[entry.sku_id].category_index === index);
       return {
         category_index: index,

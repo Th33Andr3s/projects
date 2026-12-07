@@ -176,7 +176,6 @@ export const STATE_LABELS = {
   LOADED: "Cargada en el camión",
   SHIPPED: "Despachada",
   FORMING: "Formándose",
-  READY: "Lista para guardar",
   CARRIED: "Llevada por un montacarga",
   CARRIED_TO_REPLENISH: "Llevada a reabastecer",
   UNPACKED: "Desarmada en cubetas",

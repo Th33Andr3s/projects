@@ -157,7 +157,7 @@ export function download_csv(file_name, lines) {
   document.body.append(link);
   link.click();
   link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  globalThis.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 // Una barra con el título a la izquierda y, si hay, el menú de descargas a la derecha

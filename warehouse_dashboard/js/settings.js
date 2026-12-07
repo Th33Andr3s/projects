@@ -10,7 +10,7 @@ const STORAGE_KEY = "warehouse_dashboard_settings";
 // Devuelve lo guardado ya validado, o un objeto vacío si no hay nada o no sirve
 export function load_settings() {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = globalThis.localStorage.getItem(STORAGE_KEY);
     if (!raw) return {};
     const data = JSON.parse(raw);
     if (!data || typeof data !== "object") return {};
@@ -30,7 +30,7 @@ export function load_settings() {
 
 export function save_settings(settings) {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+    globalThis.localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
   } catch {
     // Sin almacenamiento la página funciona igual, solo que no recuerda
   }
@@ -38,7 +38,7 @@ export function save_settings(settings) {
 
 export function clear_settings() {
   try {
-    window.localStorage.removeItem(STORAGE_KEY);
+    globalThis.localStorage.removeItem(STORAGE_KEY);
   } catch {
     // Igual que arriba
   }

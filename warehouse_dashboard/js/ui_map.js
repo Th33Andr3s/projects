@@ -246,7 +246,7 @@ export function build_map_panel(body) {
     if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
     if (drag.moved) {
       suppress_click = true;
-      window.setTimeout(() => {
+      globalThis.setTimeout(() => {
         suppress_click = false;
       }, 0);
     }

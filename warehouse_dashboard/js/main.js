@@ -52,7 +52,7 @@ layout.allocation = allocation;
 
 // Cada corrida usa un azar distinto: la semilla sale del navegador y no se le pide a la persona
 function random_seed() {
-  return window.crypto.getRandomValues(new Uint32Array(1))[0];
+  return globalThis.crypto.getRandomValues(new Uint32Array(1))[0];
 }
 
 let sim = new Simulation(config, yard, layout, random_seed(), today_start_ms(), allocation);
@@ -135,7 +135,7 @@ const ui = create_ui(config, yard, {
     factory: () => ({ catalog: default_catalog(), allocation: default_allocation_json(default_catalog()) }),
     on_apply(catalog, allocation_json) {
       save_settings({ ...current_settings(), catalog, allocation: allocation_json });
-      window.location.reload();
+      globalThis.location.reload();
     },
   },
   on_toggle_ecommerce() {
@@ -218,7 +218,7 @@ ui.update(sim, 0);
 ui.set_scene_summary(sim.describe_scene());
 
 // El navegador no deja sonar nada antes de una interacción: el audio se prepara con la primera
-["pointerdown", "keydown"].forEach((type) => window.addEventListener(type, () => audio.unlock(), { once: true }));
+["pointerdown", "keydown"].forEach((type) => globalThis.addEventListener(type, () => audio.unlock(), { once: true }));
 document.addEventListener("visibilitychange", () => audio.set_hidden(document.hidden));
 
 // Cuadros por segundo: se promedian en ventanas cortas. Si bajan de LOW_FPS_LIMIT de forma sostenida, se apagan las sombras.
@@ -292,8 +292,8 @@ function update(dt) {
 async function start() {
   const canvas = document.getElementById("scene_canvas");
   const container = document.getElementById("scene_container");
-  const reduced_motion_query = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const wide_screen_query = window.matchMedia(WIDE_SCREEN_QUERY);
+  const reduced_motion_query = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
+  const wide_screen_query = globalThis.matchMedia(WIDE_SCREEN_QUERY);
 
   // El bucle arranca ya: el reloj, la simulación y la interfaz funcionan aunque el 3D tarde o no cargue
   start_animation_loop(update);

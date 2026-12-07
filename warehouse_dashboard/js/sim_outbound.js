@@ -51,7 +51,7 @@ export class OutboundSystem {
 
     // La banda del lado este se junta con la principal de alimentación
     const merge_s = project_on_path(paths.wall_chain, 34.6, 28.5);
-    this.east.on_end = (tote, belt, now) => {
+    this.east.on_end = (tote, _belt, now) => {
       if (!this.feed.has_space_at(merge_s, tote.belt_length)) return false;
       this.feed.try_insert(tote, merge_s, now);
       return true;
@@ -61,12 +61,12 @@ export class OutboundSystem {
       const station = new PackStation(index, layout_station, 0);
       station.pickup_s = project_on_path(paths.wall_chain, 42, layout_station.z);
       station.drop_s = project_on_path(paths.dispatch_chain, 50, layout_station.z);
-      this.feed.add_gate({ s: station.pickup_s, name: `station_${index + 1}`, handle: (tote, belt, now) => this.station_gate(station, tote, now) });
+      this.feed.add_gate({ s: station.pickup_s, name: `station_${index + 1}`, handle: (tote, _belt, now) => this.station_gate(station, tote, now) });
       return station;
     });
     this.packers = [];
 
-    this.out.on_end = (parcel, belt, now) => this.receive_parcel(parcel, now);
+    this.out.on_end = (parcel, _belt, now) => this.receive_parcel(parcel, now);
 
     this.doors = layout.doors.map((layout_door, index) => {
       const door = new DispatchDoor(index, layout_door, 0);
@@ -381,7 +381,6 @@ export class OutboundSystem {
   // Cuándo llega el pedido al cliente (salida más el viaje) contra cuándo se prometió (corte más el viaje a velocidad normal más una
   // tolerancia). Un pedido que perdió su corte nunca es a tiempo.
   record_delivery(order, truck, now, boxes, units) {
-    const { sim } = this;
     const { kilometers } = order.destination;
     const arrival_at = now + (kilometers / truck.speed_kmh) * 3600;
     const promised_at = order.promised_cutoff + (kilometers / NOMINAL_SPEED_KMH) * 3600 + DELIVERY_TOLERANCE_SECONDS;

@@ -87,7 +87,7 @@ export class Belt {
   }
 
   // Pone el elemento en la banda a `s` metros del inicio si hay lugar. Devuelve si lo logró.
-  try_insert(item, s, now) {
+  try_insert(item, s, _now) {
     if (!this.has_space_at(s, item.belt_length)) return false;
     item.s = s;
     item.belt = this;

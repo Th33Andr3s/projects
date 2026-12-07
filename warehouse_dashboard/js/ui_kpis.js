@@ -124,7 +124,7 @@ export function build_kpi_panel(body) {
 
   return {
     update(kpis) {
-      cells.forEach((cell, key) => {
+      cells.forEach((_cell, key) => {
         if (key.startsWith("floor_")) write(key, kpis.floor_percent[Number(key.slice(6))]);
         else write(key, kpis[key]);
       });

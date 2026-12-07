@@ -604,7 +604,7 @@ export class StorageSystem {
 
   // Recoge algo del puesto de la franja de armado: viene por el carril del frente, baja hasta quedar frente al puesto y vuelve a
   // subir en reversa con la carga
-  armado_pickup_steps(forklift, spot, pickup_action) {
+  armado_pickup_steps(_forklift, spot, pickup_action) {
     return [
       { do: "drive", points: [{ x: spot.x, z: FRONT_LANE_Z }] },
       { do: "drive", points: [{ x: spot.x, z: spot.z - PICKUP_DISTANCE }], speed: 1.5 },

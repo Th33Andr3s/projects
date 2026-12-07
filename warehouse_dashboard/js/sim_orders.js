@@ -57,7 +57,7 @@ export class OrdersSystem {
       // La banda de cada piso entra a la principal en el punto de la espiral que queda a su altura
       const entry_index = (ACTIVE.floors - 1 - floor) * 16;
       belt.entry_s = paths.main_chain.cumulative[entry_index];
-      belt.on_end = (box, from, now) => this.merge_into_main(belt, box, now);
+      belt.on_end = (box, _from, now) => this.merge_into_main(belt, box, now);
       return belt;
     });
     sim.belts.push(this.main, ...this.floor_belts);
@@ -70,7 +70,7 @@ export class OrdersSystem {
       return wall;
     });
     this.wall_zone_s = project_on_path(paths.main_chain, 30, WALL_ZONE_Z);
-    this.main.add_gate({ s: this.wall_zone_s, name: "wall_zone", handle: (box, belt, now) => this.zone_gate(box, now) });
+    this.main.add_gate({ s: this.wall_zone_s, name: "wall_zone", handle: (box, _belt, now) => this.zone_gate(box, now) });
     const rows = new Map();
     this.walls.forEach((wall) => rows.set(wall.row, wall.layout.center_z));
     this.row_count = rows.size;

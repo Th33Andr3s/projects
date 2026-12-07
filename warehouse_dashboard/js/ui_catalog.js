@@ -114,7 +114,7 @@ function size_key_of(size) {
 
 export function build_catalog_panel(body, config, initial) {
   // El borrador: se parte de lo que está guardado y se cambia sin tocar la simulación
-  let saved = { catalog: JSON.parse(JSON.stringify(initial.catalog)), allocation: JSON.parse(JSON.stringify(initial.allocation)) };
+  const saved = { catalog: JSON.parse(JSON.stringify(initial.catalog)), allocation: JSON.parse(JSON.stringify(initial.allocation)) };
   let draft = JSON.parse(JSON.stringify(saved));
   let boxes_by_key = new Map();
 

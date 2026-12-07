@@ -47,7 +47,7 @@ export function create_ui(config, yard, handlers) {
   let current_milliseconds = 0;
   let sections_were_visible = false;
   let hint_timer = 0;
-  const reduced_motion_query = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const reduced_motion_query = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
   const hero = by_id("hero");
   const play_button = by_id("play_button");
   const nav_play_button = by_id("nav_play_button");
@@ -88,7 +88,7 @@ export function create_ui(config, yard, handlers) {
   });
 
   function sections_visible() {
-    return window.scrollY + window.innerHeight > hero.offsetHeight + SECTIONS_VISIBLE_MARGIN;
+    return globalThis.scrollY + globalThis.innerHeight > hero.offsetHeight + SECTIONS_VISIBLE_MARGIN;
   }
 
   // ---- Sección activa en la barra de secciones ----
@@ -104,9 +104,9 @@ export function create_ui(config, yard, handlers) {
   function update_active_section() {
     nav_frame = 0;
     // En escritorio la barra es lateral (no tapa lo de arriba); en pantallas angostas es una banda arriba y hay que descontarla
-    const is_sidebar = window.getComputedStyle(section_nav).position === "fixed";
+    const is_sidebar = globalThis.getComputedStyle(section_nav).position === "fixed";
     const threshold = (is_sidebar ? 0 : section_nav.offsetHeight) + SECTIONS_VISIBLE_MARGIN * 2;
-    const at_bottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+    const at_bottom = globalThis.scrollY + globalThis.innerHeight >= document.documentElement.scrollHeight - 2;
     let active = nav_links[0];
     nav_links.forEach((entry) => {
       if (entry.target.getBoundingClientRect().top <= threshold) active = entry;
@@ -132,10 +132,10 @@ export function create_ui(config, yard, handlers) {
     }
   }
   function schedule_active_section() {
-    if (!nav_frame) nav_frame = window.requestAnimationFrame(update_active_section);
+    if (!nav_frame) nav_frame = globalThis.requestAnimationFrame(update_active_section);
   }
-  window.addEventListener("scroll", schedule_active_section, { passive: true });
-  window.addEventListener("resize", schedule_active_section);
+  globalThis.addEventListener("scroll", schedule_active_section, { passive: true });
+  globalThis.addEventListener("resize", schedule_active_section);
   update_active_section();
 
   // ---- Leyenda ----
@@ -292,7 +292,7 @@ export function create_ui(config, yard, handlers) {
   });
 
   // Al bajar hasta las secciones se ponen al día de una vez
-  window.addEventListener(
+  globalThis.addEventListener(
     "scroll",
     () => {
       const visible = sections_visible();
@@ -423,14 +423,14 @@ export function create_ui(config, yard, handlers) {
     // La rueda sola baja la página: se avisa un momento cómo acercar con el mouse
     show_wheel_hint() {
       scene_hint.hidden = false;
-      window.clearTimeout(hint_timer);
-      hint_timer = window.setTimeout(() => {
+      globalThis.clearTimeout(hint_timer);
+      hint_timer = globalThis.setTimeout(() => {
         scene_hint.hidden = true;
       }, WHEEL_HINT_MILLISECONDS);
     },
     // Si se eligió algo desde una lista o un aviso de más abajo, la página sube a la bodega para que se vea
     reveal_scene() {
-      if (window.scrollY > 4) hero.scrollIntoView(scroll_options());
+      if (globalThis.scrollY > 4) hero.scrollIntoView(scroll_options());
     },
     // Lo que elige la persona (con un clic o desde la lista): sale en la tarjeta sobre la bodega
     show_selection(entity, now) {
