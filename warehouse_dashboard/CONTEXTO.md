@@ -16,9 +16,9 @@ Un simulador animado en 3D isométrico de un centro de distribución que empieza
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 7 del encargo 2, vuelta 2: Damián devolvió el flujo largo a 4 h y corrigió E-006 (269c06b); Violeta vuelve a probar |
+| Paso actual | Fase 7 del encargo 2, vuelta 2 probada: 0 errores nuevos, E-006 corregido y flujo largo en 4 h. Siguen los textos exactos de cierre (informe en `docs/pruebas/2026-12-07-encargo-2-fase-7-vuelta-2.md`) |
 | Vuelta | 2 |
-| «Va» pendiente | Ninguno hasta el cierre de la fase 7 |
+| «Va» pendiente | Textos exactos de documentos del cierre de la fase 7 |
 | Último agente lanzado | Violeta (vuelta 2) |
 | Fecha | 2026-12-07 |
 
