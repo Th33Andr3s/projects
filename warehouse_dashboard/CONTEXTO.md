@@ -16,9 +16,9 @@ Un simulador animado en 3D isométrico de un centro de distribución que empieza
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 7 del encargo 2: propuesta de Thiago aprobada; texto de la sección 30 de la arquitectura presentado al titular |
+| Paso actual | Fase 7 del encargo 2: texto de la sección 30 aprobado; Thiago lo escribe |
 | Vuelta | — |
-| «Va» pendiente | Texto exacto de la sección 30 de la arquitectura |
+| «Va» pendiente | Ninguno hasta el resultado de Damián y Violeta |
 | Último agente lanzado | Thiago |
 | Fecha | 2026-12-07 |
 
