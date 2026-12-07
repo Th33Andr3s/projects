@@ -16,9 +16,9 @@ Un simulador animado en 3D isométrico de un centro de distribución que empieza
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 7 del encargo 2, vuelta 1: Damián corrigió E-001, E-002 y E-003 (97b5855, 120f05f, ab0d1eb); Violeta vuelve a probar |
+| Paso actual | Fase 7 del encargo 2, vuelta 1 probada: E-001, E-002 y E-003 corregidos; quedan el flujo largo en 3 h (contra 6a), E-005 y E-006 (Bajos). Informe en `docs/pruebas/2026-12-07-encargo-2-fase-7-vuelta-1.md` |
 | Vuelta | 1 |
-| «Va» pendiente | Flujo largo de 4 h a 3 h (6a); E-004 aprobado (opción 1) |
+| «Va» pendiente | Segunda vuelta de corrección de la fase 7 (flujo largo a 4 h, E-005 y E-006) |
 | Último agente lanzado | Violeta (vuelta 1) |
 | Fecha | 2026-12-07 |
 
