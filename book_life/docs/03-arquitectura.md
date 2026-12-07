@@ -516,6 +516,8 @@ Un cambio lógico por commit, para que cada uno se pueda revisar y comprobar por
 
 Después de cada uno se ejecutan las pruebas. En el 3 y en el 4 se hace además la comprobación de 10.11.
 
+Al probar la fase se añadieron, después del 4, la corrección de E-001 (e48dc3e) y la de Reintentar (9845d9c), cada una con su prueba en el mismo commit, y las pruebas de Violeta (7921d0e). El paso 5, los documentos, se hizo al final, con los textos aprobados por el titular.
+
 ### 10.14 Lo que esta vía no cubre y lo que se comprobó
 
 No cubre:
