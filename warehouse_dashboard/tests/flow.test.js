@@ -1,0 +1,245 @@
+// Tests of the whole flow of the simulation: the path of every box through its
+// states, the conservation of boxes, the exact repetition of a run with the
+// same seed, the absence of `Math.random`, and that the flow never stops for
+// good (docs/03-arquitectura.md, 30.4 and 30.7).
+//
+// Where the expected values come from: the conservation and the order of the
+// states are properties that must hold at every step, whatever the numbers;
+// they do not depend on a value worked out by hand. The seeds are fixed, so
+// every run is the same one each time.
+
+import { SIM_STEP_SECONDS } from "../js/config.js";
+import {
+  check_invariants,
+  make_sim,
+  run_seconds,
+  run_until,
+  start_trail,
+  step_once,
+  stock_up,
+  summarize,
+} from "./sim_harness.js";
+import { assert_deep_equal, assert_equal, test } from "./test_runner.js";
+
+const HOUR = 3600;
+
+// The states of a box, in the order of its journey. A box only goes forward,
+// except that a cancelled order sends its boxes back to the active.
+const BOX_JOURNEY = [
+  "IN_TRUCK",
+  "ON_RAIL",
+  "ON_DOCK_PALLET",
+  "IN_STAGING",
+  "ON_PALLET",
+  "IN_RESERVE",
+  "IN_TOTE",
+  "IN_ACTIVE",
+  "PICKED",
+  "ON_FLOOR_BELT",
+  "ON_MAIN_BELT",
+  "IN_WALL_SLOT",
+  "IN_ORDER_TOTE",
+  "PACKING",
+  "PACKED",
+  "ON_DISPATCH_BELT",
+  "IN_DISPATCH_BIN",
+  "LOADED",
+  "SHIPPED",
+];
+
+// A cancellable order with a box already picked up and on its way.
+function in_transit_order(sim) {
+  return sim.orders.orders.find(
+    (order) =>
+      order.is_cancellable &&
+      order.lines.some((line) =>
+        line.box &&
+        ["PICKED", "ON_FLOOR_BELT", "ON_MAIN_BELT", "IN_WALL_SLOT"].includes(
+          line.box.machine.state,
+        )
+      ),
+  );
+}
+
+function run_full_flow(seed, hours, hooks, stock_hours = 2) {
+  const { sim } = make_sim({ seed });
+  stock_up(sim, 6, stock_hours * HOUR, hooks);
+  sim.set_ecommerce(true);
+  run_seconds(sim, hours * HOUR, hooks);
+  return sim;
+}
+
+test("toda caja recorre sus estados en orden, y las del pedido cancelado vuelven al activo", () => {
+  const trail = start_trail();
+  try {
+    const { sim } = make_sim({ seed: 3 });
+    const hooks = { on_minute: check_invariants };
+    stock_up(sim, 6, HOUR, hooks);
+    sim.set_ecommerce(true);
+    // One order is cancelled while its boxes travel, so the way back is seen.
+    const in_transit = (current) => in_transit_order(current) !== undefined;
+    assert_equal(
+      run_until(sim, in_transit, 3 * HOUR, hooks),
+      true,
+      "hubo un pedido en camino",
+    );
+    const cancelled = sim.cancel_order(in_transit_order(sim).id, false);
+    assert_equal(cancelled.ok, true);
+    // Orders made from 07:00 on take the 09:00 cut-off, which sends boxes out.
+    run_seconds(sim, 2 * HOUR, hooks);
+
+    let judged = 0;
+    let went_back = 0;
+    for (const box of sim.boxes) {
+      const states = trail.states_of(box.machine);
+      assert_equal(
+        states[0],
+        "IN_TRUCK",
+        `caja ${box.id}: empieza en el camión`,
+      );
+      for (let index = 1; index < states.length; index += 1) {
+        const from = BOX_JOURNEY.indexOf(states[index - 1]);
+        const to = BOX_JOURNEY.indexOf(states[index]);
+        assert_equal(
+          from >= 0 && to >= 0,
+          true,
+          `caja ${box.id}: estado conocido`,
+        );
+        if (to <= from) {
+          // The only way back is to the active, after a cancellation.
+          assert_equal(
+            states[index],
+            "IN_ACTIVE",
+            `caja ${box.id}: vuelta ${states.join(">")}`,
+          );
+          went_back += 1;
+        }
+      }
+      judged += 1;
+    }
+    assert_equal(judged > 500, true, "se juzgaron muchas cajas");
+    assert_equal(went_back > 0, true, "se vio la vuelta al activo");
+    assert_equal(sim.counters.boxes_shipped > 0, true, "salieron cajas");
+  } finally {
+    trail.stop();
+  }
+});
+
+test("la misma semilla repite la corrida campo por campo, y otra semilla la cambia", () => {
+  const first = summarize(run_full_flow(11, 1, {}, 1));
+  const again = summarize(run_full_flow(11, 1, {}, 1));
+  const other = summarize(run_full_flow(12, 1, {}, 1));
+  assert_deep_equal(again, first);
+  assert_equal(first.counters.orders_created > 0, true);
+  assert_equal(JSON.stringify(other) !== JSON.stringify(first), true);
+});
+
+// ---------------------------------------------------------------------------
+// No Math.random
+// ---------------------------------------------------------------------------
+
+// The files the simulation imports, following the imports from simulation.js
+// (the simulation is the part that decides things: the page only draws it).
+async function simulation_sources() {
+  const found = new Map();
+  const pending = ["simulation.js"];
+  while (pending.length > 0) {
+    const name = pending.pop();
+    if (found.has(name)) continue;
+    const response = await fetch(new URL(`../js/${name}`, import.meta.url));
+    const text = await response.text();
+    found.set(name, text);
+    for (const match of text.matchAll(/from "\.\/([a-z_]+\.js)"/g)) {
+      pending.push(match[1]);
+    }
+  }
+  return found;
+}
+
+function without_comments(text) {
+  return text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+}
+
+test("ningún módulo de la simulación usa Math.random", async () => {
+  const sources = await simulation_sources();
+  assert_equal(sources.size > 10, true, "se siguieron los imports");
+  assert_equal(sources.has("rng.js"), true);
+  for (const [name, text] of sources) {
+    assert_equal(without_comments(text).includes("Math.random"), false, name);
+  }
+});
+
+test("una hora de corrida no llama a Math.random ni una vez", () => {
+  const original = Math.random;
+  let calls = 0;
+  Math.random = () => {
+    calls += 1;
+    return original();
+  };
+  try {
+    run_full_flow(5, 0.5, {}, 1);
+  } finally {
+    Math.random = original;
+  }
+  assert_equal(calls, 0);
+});
+
+// ---------------------------------------------------------------------------
+// The flow never stops for good
+// ---------------------------------------------------------------------------
+
+const LONGEST_STILL_SECONDS = 600;
+const WARM_UP_SECONDS = HOUR;
+
+// What moves when the flow moves: boxes in, orders packed and sent, trucks.
+function progress_of(sim) {
+  const { counters } = sim;
+  return (
+    counters.boxes_received +
+    counters.orders_packed +
+    counters.orders_dispatched +
+    counters.orders_delivered +
+    counters.trucks_dispatched +
+    counters.trucks_received
+  );
+}
+
+test("las cajas se conservan cada minuto y el flujo no se detiene del todo, en 4 horas con 3 semillas", () => {
+  const steps_per_minute = 60 / SIM_STEP_SECONDS;
+  for (const seed of [1, 2, 3]) {
+    let checks = 0;
+    const { sim } = make_sim({ seed });
+    sim.receiving.schedule.add_manual(6, sim.now);
+    sim.set_ecommerce(true);
+    let last_progress = progress_of(sim);
+    let still_since = sim.now;
+    let longest = 0;
+    const steps = Math.round((4 * HOUR) / SIM_STEP_SECONDS);
+    for (let count = 0; count < steps; count += 1) {
+      step_once(sim);
+      if (sim.steps % steps_per_minute === 0) {
+        check_invariants(sim);
+        checks += 1;
+      }
+      const now_progress = progress_of(sim);
+      if (now_progress !== last_progress) {
+        last_progress = now_progress;
+        still_since = sim.now;
+      }
+      // The first trucks need time to arrive and dock, so the count starts
+      // after the first hour.
+      if (sim.now >= WARM_UP_SECONDS) {
+        longest = Math.max(longest, sim.now - still_since);
+      }
+    }
+    assert_equal(
+      longest < LONGEST_STILL_SECONDS,
+      true,
+      `semilla ${seed}: la ventana quieta más larga fue de ${longest} s`,
+    );
+    assert_equal(progress_of(sim) > 100, true, `semilla ${seed}: avanzó`);
+    assert_equal(checks, 4 * 60, `semilla ${seed}: se revisó cada minuto`);
+    assert_equal(sim.counters.boxes_created > 0, true);
+    assert_equal(sim.counters.orders_created > 0, true);
+  }
+});

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RUNNING</title>
+    <link rel="icon" href="../assets/icons/favicon.ico" sizes="any">
+    <style>
+    body {
+      font-family: system-ui, sans-serif;
+      margin: 16px;
+    }
+    #verdict {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    .results {
+      padding-left: 0;
+      list-style: none;
+      font-family: monospace;
+    }
+    .pass {
+      color: #166534;
+    }
+    .fail {
+      color: #b91c1c;
+      font-weight: 600;
+    }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Pruebas del simulador de centro de distribución</h1>
+      <p>El resultado también queda en el título de la pestaña: PASS o FAIL.</p>
+      <p id="verdict">Ejecutando…</p>
+      <div id="results"></div>
+    </main>
+
+    <script type="module">
+    import { begin_file, report_fatal, run_all } from "./test_runner.js";
+
+    const TEST_FILES = [
+      "./rng.test.js",
+      "./event_queue.test.js",
+      "./sim_clock.test.js",
+      "./state_machines.test.js",
+      "./belts.test.js",
+      "./cutoffs.test.js",
+      "./catalog.test.js",
+      "./flow.test.js",
+      "./walls_and_cancel.test.js",
+      "./dispatch_and_otd.test.js",
+      "./economy.test.js",
+      "./orders_queue.test.js",
+      "./yard.test.js",
+      "./disruptions.test.js",
+      "./page.test.js",
+      "./storage_and_limits.test.js",
+      "./merchandise.test.js",
+      "./downloads.test.js",
+    ];
+
+    for (const file of TEST_FILES) {
+      begin_file(file);
+      try {
+        await import(file);
+      } catch (error) {
+        report_fatal(new Error(`${file}: ${error.message}`));
+      }
+    }
+    await run_all();
+    </script>
+  </body>
+</html>
