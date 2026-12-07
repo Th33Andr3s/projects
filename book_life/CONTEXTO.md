@@ -16,9 +16,9 @@ Un libro digital **privado** que cuenta la historia de una pareja, desde el día
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 6 del encargo 2, vuelta 1: Damián corrigió E-001 (e48dc3e) y Reintentar (9845d9c); Violeta prueba |
+| Paso actual | Fase 6 del encargo 2, vuelta 1: Violeta da por corregidos E-001 y Reintentar (246/246); quedan decisiones del titular antes de los documentos |
 | Vuelta | 1 |
-| «Va» pendiente | Ninguno hasta el resultado de la vuelta 1 |
+| «Va» pendiente | Qué se hace con las 4 pruebas de Violeta sin commit |
 | Último agente lanzado | Violeta |
 | Fecha | 2026-12-07 |
 
