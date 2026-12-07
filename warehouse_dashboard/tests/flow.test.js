@@ -145,6 +145,14 @@ test("la misma semilla repite la corrida campo por campo, y otra semilla la camb
 // followed as well, so a file that the listing missed is still read.
 const JS_FOLDER_URL = new URL("../js/", import.meta.url);
 const READ_BATCH_SIZE = 8;
+// A file name of js/: lowercase letters, digits and underscores (E-006: the
+// digit was left out, so a file such as `zz2_file.js` was never read).
+const JS_FILE_NAME = "[a-z0-9_]+\\.js";
+const LISTED_FILE_PATTERN = new RegExp(`href="(${JS_FILE_NAME})"`, "g");
+const IMPORTED_FILE_PATTERN = new RegExp(
+  `(?:from|import\\()\\s*"\\./(${JS_FILE_NAME})"`,
+  "g",
+);
 
 async function read_js(name) {
   const response = await fetch(new URL(name, JS_FOLDER_URL));
@@ -153,7 +161,7 @@ async function read_js(name) {
 
 async function all_js_sources() {
   const listing = await (await fetch(JS_FOLDER_URL)).text();
-  const listed = [...listing.matchAll(/href="([a-z_]+\.js)"/g)].map((match) =>
+  const listed = [...listing.matchAll(LISTED_FILE_PATTERN)].map((match) =>
     match[1]
   );
   // The listed files are read a few at a time (the local server drops
@@ -169,11 +177,7 @@ async function all_js_sources() {
   while (pending.length > 0) {
     const name = pending.pop();
     if (!found.has(name)) found.set(name, await read_js(name));
-    for (
-      const match of found.get(name).matchAll(
-        /(?:from|import\()\s*"\.\/([a-z_]+\.js)"/g,
-      )
-    ) {
+    for (const match of found.get(name).matchAll(IMPORTED_FILE_PATTERN)) {
       if (!found.has(match[1])) pending.push(match[1]);
     }
   }
@@ -231,6 +235,19 @@ test("la búsqueda de Math.random reconoce cada forma de escribirlo, y no se con
   );
 });
 
+test("la lista de archivos de js/ y los imports reconocen un nombre con dígito (E-006)", () => {
+  const listing = '<a href="zz2_file.js">zz2_file.js</a><a href="a_b.js">';
+  assert_deep_equal(
+    [...listing.matchAll(LISTED_FILE_PATTERN)].map((match) => match[1]),
+    ["zz2_file.js", "a_b.js"],
+  );
+  const code = 'import { a } from "./zz2_file.js"; import("./x9.js");';
+  assert_deep_equal(
+    [...code.matchAll(IMPORTED_FILE_PATTERN)].map((match) => match[1]),
+    ["zz2_file.js", "x9.js"],
+  );
+});
+
 test("ningún archivo de js/ usa Math.random", async () => {
   const { found, listed } = await all_js_sources();
   assert_equal(listed.length > 10, true, "se leyó la lista de archivos de js/");
@@ -265,10 +282,10 @@ test("una hora de corrida no llama a Math.random ni una vez", () => {
 
 const LONGEST_STILL_SECONDS = 600;
 const WARM_UP_SECONDS = HOUR;
-// Three hours: the warm-up plus two hours to watch. Four hours were used
-// before; they were cut to keep the whole suite well under the 60 s of the
-// launcher (docs/03-arquitectura.md, 30.9).
-const LONG_RUN_HOURS = 3;
+// Four hours: the warm-up plus three hours to watch (decision 6a). The other
+// long scenarios were shortened to keep the whole suite within the 30 s of
+// docs/03-arquitectura.md, 30.9.
+const LONG_RUN_HOURS = 4;
 
 // What moves when the flow moves: boxes in, orders packed and sent, trucks.
 function progress_of(sim) {
@@ -283,7 +300,7 @@ function progress_of(sim) {
   );
 }
 
-test("las cajas se conservan cada minuto y el flujo no se detiene del todo, en 3 horas con 3 semillas", () => {
+test("las cajas se conservan cada minuto y el flujo no se detiene del todo, en 4 horas con 3 semillas", () => {
   const steps_per_minute = 60 / SIM_STEP_SECONDS;
   for (const seed of [1, 2, 3]) {
     let checks = 0;
