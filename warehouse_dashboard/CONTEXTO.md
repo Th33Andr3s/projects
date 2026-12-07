@@ -16,10 +16,10 @@ Un simulador animado en 3D isométrico de un centro de distribución que empieza
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 7 del encargo 2, vuelta 1 probada: E-001, E-002 y E-003 corregidos; quedan el flujo largo en 3 h (contra 6a), E-005 y E-006 (Bajos). Informe en `docs/pruebas/2026-12-07-encargo-2-fase-7-vuelta-1.md` |
-| Vuelta | 1 |
-| «Va» pendiente | Segunda vuelta de corrección de la fase 7 (flujo largo a 4 h, E-005 y E-006) |
-| Último agente lanzado | Violeta (vuelta 1) |
+| Paso actual | Fase 7 del encargo 2, vuelta 2 (aprobada, opción 1): Damián devuelve el flujo largo a 4 h y corrige E-006; E-005 aceptado como límite conocido |
+| Vuelta | 2 |
+| «Va» pendiente | Ninguno hasta el cierre de la fase 7 |
+| Último agente lanzado | Damián (vuelta 2) |
 | Fecha | 2026-12-07 |
 
 ## 3. Pendiente del titular
