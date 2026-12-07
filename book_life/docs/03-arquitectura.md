@@ -293,10 +293,14 @@ book_life/tests/
 ├── pages.test.js               # Lista, descarga y correcciones
 ├── chapters.test.js            # Capítulos
 ├── reading.test.js             # Lectura: entradas, hojas y hojas de capítulo
-└── storage_and_limits.test.js  # Lo guardado en el equipo y los topes
+├── storage_and_limits.test.js  # Lo guardado en el equipo y los topes
+├── hostile_text.test.js        # Texto hostil se muestra como texto en cada pantalla y en la descarga
+├── signout_cleanup.test.js     # Al cerrar sesión no queda nada del libro, tampoco oculto
+├── dates_extra.test.js         # Periodos del mismo mes en años distintos y fechas inválidas en correcciones
+└── accessible_names.test.js    # Nombres accesibles de los controles de cada pantalla
 ```
 
-- La lista de archivos de prueba es la prevista. Al cerrar la fase se pone al día con la lista real de `tests/`.
+- La lista de archivos de prueba es la real al cerrar la fase 6 del encargo 2: 18 archivos, los 5 de apoyo y 13 de pruebas. Los cuatro últimos los escribió Violeta al probar la fase.
 - El ejecutor es propio y no usa ninguna librería de pruebas (CLAUDE.md 2.2). La página de pruebas no carga ninguna librería, así que `CREDITS.md` no cambia.
 - `test_runner.js` y `run_tests.py` son copias de los de la fase 2 del encargo, idénticas byte a byte a las de `financial_calculator`. El lanzador toma el nombre del proyecto de su carpeta, sin llevarlo escrito.
 - `index.html`, `js/` y `css/` no cambian para poder probarlos, y no se reorganiza código.
@@ -433,6 +437,7 @@ Además del cliente de Supabase, el ayudante sustituye estas piezas del navegado
 | El enlace de descarga | Se guarda el archivo que la página crea y se cancela el clic: se lee el JSON sin descargar nada |
 | Los campos de archivo | Se les pone un archivo con `DataTransfer` y se lanza `change`: la foto y el archivo de correcciones |
 | `Storage.prototype.setItem` | Lanza un error, para comprobar que el texto sigue en pantalla aunque no se pueda guardar la copia |
+| `matchMedia` de «movimiento reducido» | Responde «reducido» por defecto, para que las pruebas no dependan de la configuración del equipo y quepan en los 60 s del lanzador; una prueba puede pedir lo contrario |
 
 ### 10.9 Control negativo
 
@@ -460,7 +465,7 @@ Las reglas y los comandos están en CLAUDE.md 2.17 (Deno 2.9.8, solo como herram
 - `tests/run_tests.py` queda fuera de Deno, que no trata Python. Solo se comprueba que compila, con `python -m py_compile tests/run_tests.py`.
 - En el código se escribe `globalThis` en lugar de `window`. Eran 14 usos, en `animations.js`, `auth.js`, `book.js` y `main.js`, que el análisis marcaba con 17 avisos (14 de `no-window` y 3 de `no-window-prefix`). En una página los dos nombres son el mismo objeto.
 - El análisis marcaba un aviso más, `require-await`, en `peek_book_animation` de `js/animations.js`: la función era `async` sin ningún `await`. Se le quita `async` y devuelve una promesa explícita. Su único uso, en `js/main.js`, la espera con `await`, así que para la página es equivalente.
-- Antes de formatear, 12 de los 13 archivos de `js/` tenían diferencias de formato.
+- Antes de formatear, 12 de los 13 archivos de `js/` tenían diferencias de formato. Al implementar fueron los 13 (medido por Damián el 2026-12-07).
 
 Estas cifras se midieron el 2026-12-07 sobre una copia del proyecto, antes de implementar.
 
@@ -476,7 +481,7 @@ Los dos archivos deben ser idénticos byte a byte. El minificado quita los comen
 
 - El segundo `--external` es propio de este proyecto: sin él, Deno intentaría descargar la librería de Supabase.
 - El paquete contiene lo que hay en `js/config.js`. Vive solo en la carpeta temporal, se borra al terminar y no se copia a ningún informe ni documento.
-- Se usa en el commit de formato y en el de traducción de comentarios de `js/`.
+- Se usa en el commit de formato. En el de traducción de comentarios no basta: 3 comentarios `//` de `js/animations.js` están dentro de plantillas de texto GLSL, que el minificado conserva porque son parte de una cadena, así que al traducirlos el paquete cambia. Para un cambio que solo toca comentarios se comparan los paquetes sin `--minify`, tras quitar los comentarios, y deben ser idénticos. El control negativo es el mismo: cambiar una constante en la copia (decisión del titular del 2026-12-07).
 - No vale para el commit de `globalThis` y `require-await`, que sí altera el código: ese se revisa leyendo su diff, que debe tocar solo esos sitios, y con las pruebas y la página.
 - La comprobación tiene su control negativo: al cambiar una constante en la copia, el paquete deja de ser idéntico.
 - `deno bundle` solo se usa para esta comprobación. Nada de lo que genera entra al repositorio ni se publica (CLAUDE.md 2.7).
@@ -521,7 +526,7 @@ No cubre:
 - **La tipografía Lora.** En las pruebas no carga y se mide con la de respaldo. Por eso «hoja k de n» se comprueba por propiedades y no con un número.
 - **Otros navegadores y el celular.** Las pruebas solo se ejecutan en Chrome de escritorio. Las pruebas a mano siguen en la sección 3 de [CONTEXTO.md](../CONTEXTO.md).
 - **La cobertura.** No se mide; la suplen la lista de 10.7 y el control negativo de 10.9.
-- **Otra zona horaria.** Las pruebas solo se han ejecutado en la del equipo.
+- **La zona horaria en cada corrida.** El lanzador usa la del equipo. Al cerrar la fase 6 del encargo 2, Violeta ejecutó la suite en cinco zonas, de −11 a +14 horas, y pasó en todas.
 
 Comprobado el 2026-12-07, antes de implementar, con un prototipo temporal fuera del repositorio y con `js/config.js` sustituido por valores de mentira (Chrome 158, Python 3.14.7, Deno 2.9.8):
 
@@ -536,13 +541,14 @@ Comprobado el 2026-12-07, antes de implementar, con un prototipo temporal fuera 
 - Cuatro defectos de 10.9 hacen fallar una prueba, uno cada vez: la lista de 10 a 11, pedir datos antes de la sesión, no borrar la copia al cerrar sesión y `Math.max` en el recorte.
 - El paquete minificado se genera con los dos `--external` sin descargar nada.
 
-Falta comprobar al implementar:
+Comprobado al implementar y al probar, el 2026-12-07 (Chrome 158 sin ventana en Windows, Python 3.14, Deno 2.9.8; informes en [docs/pruebas/](./pruebas/)):
 
-- Las pruebas completas de 10.7: el prototipo cubrió una o dos por técnica.
-- Subir una foto por la página, la descarga, las correcciones, los capítulos y la doble página.
-- El resto de los controles negativos de 10.9.
-- Que la suite completa cabe en los 60 segundos del lanzador.
-- Que el formato y el análisis terminan sin diferencias ni advertencias, también con el `js/config.js` real, y que el paquete minificado es idéntico tras formatear y traducir.
-- La traducción de los comentarios, con las cinco comprobaciones de 10.12.
-- La comprobación independiente de 10.6 sobre la suite completa.
-- A quién pertenecen las cuatro direcciones de Google que aparecen en el registro de red. Salen igual en todas las corridas, también cuando la página no arranca, así que se atribuyen al propio Chrome; es una hipótesis.
+- Las pruebas completas: 246, con `PASS 246/246` y código 0, en unos 24 s de los 60 del lanzador. Son 222 de Damián, 23 de Violeta y 1 de la corrección de E-001.
+- La subida de fotos por la página, la descarga, las correcciones, los capítulos y la doble página.
+- El control negativo de 10.9: las 42 alteraciones de Damián salen con código 1. Violeta hizo 110 más; las que no detectaban las pruebas de Damián las detectan ahora las suyas o no cambian el resultado, salvo dos que quedan sin prueba: `MIN_MEASURABLE_PAGE_SIZE` ±1 en `js/book.js` y guardar la sesión en `localStorage` en lugar de `sessionStorage` (D-03).
+- El formato y el análisis terminan sin diferencias ni advertencias en `js/` y `tests/`, también con el `js/config.js` real.
+- El paquete minificado es idéntico tras formatear. Tras traducir los comentarios no lo es, por la causa de 10.11; la comparación sin minificar y sin comentarios dio idéntico en `js/`, `index.html` y `css/`.
+- La traducción, con las comprobaciones de 10.12: sin español en los comentarios, las 8 líneas `//` vacías antes y después, y ninguna línea de comentario de más de 80 caracteres.
+- La comprobación independiente de 10.6 sobre la suite completa: pasa, y ninguna petición de la página sale de `127.0.0.1`. Las peticiones a dominios de Google del registro (más de cuatro, sobre todo `content-autofill.googleapis.com`) no tienen origen de página, así que son del propio Chrome.
+
+Las pruebas encontraron dos fallos reales del código, que se corrigieron en la fase con aprobación del titular: al cerrar sesión desde una hoja de capítulo quedaba su nombre en `#page_indicator` y en `aria-valuetext` de `#page_slider` (E-001, e48dc3e), y el botón Reintentar de capítulos pasaba el evento del clic como aviso (9845d9c).
