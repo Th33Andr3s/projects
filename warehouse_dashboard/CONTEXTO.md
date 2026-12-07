@@ -9,7 +9,7 @@ Un simulador animado en 3D isométrico de un centro de distribución que empieza
 ## 2. Estado actual
 
 - Fase en curso: ninguna.
-- Último paso terminado: las fases 1 a 8 están hechas y después hubo rondas de ajustes; la última registrada es la sección original 29 (economía, productos reales, muelles y llegadas, OTD solo de entregas), del 2026-10-12 (commit da328f7). El 2026-12-04 la documentación se migró desde `PLAN.md` (D-36).
+- Último paso terminado: las fases 1 a 8 están hechas y después hubo rondas de ajustes; la última registrada es la sección original 29 (economía, productos reales, muelles y llegadas, OTD solo de entregas), del 2026-10-12 (commit da328f7). El 2026-12-04 la documentación se migró desde `PLAN.md` (D-36). El 2026-12-07, en la fase 7 del encargo 2, se añadieron las pruebas en `tests/`, `globalThis` en lugar de `window`, el formato y el análisis con Deno y los comentarios en inglés (sección 30 de [docs/03-arquitectura.md](./docs/03-arquitectura.md)).
 - Siguiente paso: sin registro en el PLAN.md original.
 
 ### Estado de la cadena
@@ -26,6 +26,8 @@ Un simulador animado en 3D isométrico de un centro de distribución que empieza
 
 Sin registro en el PLAN.md original como lista. Lo que cada ronda dejó sin comprobar está en su apartado «Qué no se pudo comprobar», en [docs/01-plan-de-trabajo.md](./docs/01-plan-de-trabajo.md), sección 7.
 
+Hallazgos de la fase 7 del encargo 2 que quedan para una fase futura (registro de cambios del plan, 2026-12-07): el pallet listo muestra el texto de la cubeta, «Lista para llevar» (3a); los CSV no neutralizan fórmulas (guía I.4) (4a); y mover `DOCK_PALLET_FLUSH_SECONDS` en 1 no hace caer ninguna prueba.
+
 ## 4. Decisiones abiertas
 
 A-01 a A-04 en [docs/02-decisiones-tecnicas.md](./docs/02-decisiones-tecnicas.md): interpretación del OTD, umbrales de reabasto del 40 % y el 75 %, política del coordinador de recibo, y costos de compra y unidades por caja estimados.
@@ -37,8 +39,9 @@ A-01 a A-04 en [docs/02-decisiones-tecnicas.md](./docs/02-decisiones-tecnicas.md
 | [README.md](./README.md) | Qué es y cómo se ejecuta en local |
 | `CONTEXTO.md` | Este archivo: estado y cómo retomar |
 | [docs/01-plan-de-trabajo.md](./docs/01-plan-de-trabajo.md) | Visión, pantalla, «Queda fuera», fases, riesgos, cierres y rondas de ajustes (secciones originales 11 a 29) y registro de cambios |
-| [docs/02-decisiones-tecnicas.md](./docs/02-decisiones-tecnicas.md) | Decisiones tomadas (D-01 a D-36) y abiertas (A-01 a A-04) |
+| [docs/02-decisiones-tecnicas.md](./docs/02-decisiones-tecnicas.md) | Decisiones tomadas (D-01 a D-37) y abiertas (A-01 a A-04) |
 | [docs/03-arquitectura.md](./docs/03-arquitectura.md) | Estructura de archivos, motor, entidades y máquinas de estados, flujo, configuración y diseño visual |
+| [docs/pruebas/](./docs/pruebas/) | Informes de prueba, uno por fecha |
 
 Los números de sección de esos documentos son los del `PLAN.md` original (ver la nota al inicio del plan).
 
@@ -46,7 +49,7 @@ Los números de sección de esos documentos son los del `PLAN.md` original (ver 
 
 Desde esta carpeta, `python ../dev_server.py` y abrir http://localhost:8080 (ver CLAUDE.md 2.8).
 
-Pruebas: el PLAN.md original registra pruebas de Node (203 en la sección 27, más las de `economy_tests.mjs` de la sección 29) ejecutadas «fuera del repositorio». El proyecto no tiene carpeta `tests/`: esas pruebas no están en el repositorio.
+Pruebas (no necesitan conexión): desde esta carpeta, `python tests/run_tests.py`. Termina con código 0 (todo en verde), 1 (alguna falla o no se ejecutó ninguna) o 2 (tiempo agotado a los 60 s, sin Chrome o un proceso que no terminó). Para ver el detalle: `python ../dev_server.py` y abrir http://localhost:8080/tests/. Formato y análisis (CLAUDE.md 2.17): Deno 2.9.8, solo como herramienta de desarrollo, en `C:/Users/ServidorTh3Andr3s/dev_tools/deno-2.9.8/deno.exe`: `deno fmt --no-config --check js tests` y `deno lint --no-config js tests`; `tests/run_tests.py` se comprueba con `python -m py_compile tests/run_tests.py`. Detalle en la sección 30 de `docs/03-arquitectura.md`. Las pruebas de Node que registra el PLAN.md original (203 en la sección 27, más las de `economy_tests.mjs` de la sección 29) se ejecutaron fuera del repositorio y no están en él.
 
 ## 7. Notas técnicas que no son obvias
 
