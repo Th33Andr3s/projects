@@ -10,11 +10,12 @@
 // code of the walls. The jam scenario was found by exploring the simulation
 // with a fixed seed: 12 orders released with 30 slots, then the walls are
 // lowered to 4 slots, so the orders that have no slot yet wait for ever. The
-// alert appears after WALL_JAM_SECONDS (120 s) of a box waiting, and cancelling
-// the order of the waiting box moves the jam to the next order until the
-// started orders fit in the slots again.
+// alert appears after 120 s of a box waiting (docs/03-arquitectura.md, 4.9:
+// "no se ha liberado ninguna en 120 s simulados"; the number is written here on
+// purpose, not read from js/config.js, so changing the constant breaks the
+// test), and cancelling the order of the waiting box moves the jam to the next
+// order until the started orders fit in the slots again.
 
-import { WALL_JAM_SECONDS } from "../js/config.js";
 import {
   check_complete_orders_only,
   check_invariants,
@@ -26,6 +27,8 @@ import {
 import { assert_deep_equal, assert_equal, test } from "./test_runner.js";
 
 const HOUR = 3600;
+// Seconds of waiting after which the jam alert appears (4.9).
+const JAM_ALERT_SECONDS = 120;
 const BUSY_ORDERS = { orders_per_minute: 6, pickers_per_floor: 3 };
 const JAM_SEED = 4;
 const STARTED_ORDERS = 12;
@@ -127,7 +130,7 @@ test("con los muros bajados el aviso 'muros llenos' sale a los 120 s de espera, 
   );
   assert_equal(became_active, true);
   assert_equal(sim.orders.wall_slot_total(), REDUCED_SLOTS);
-  assert_equal(sim.now - sim.orders.jam_started_at, WALL_JAM_SECONDS);
+  assert_equal(sim.now - sim.orders.jam_started_at, JAM_ALERT_SECONDS);
   assert_equal(jam_alert(sim) !== undefined, true);
   const alert = jam_alert(sim);
   assert_equal(alert.severity, "danger");
@@ -153,7 +156,7 @@ test("cancelar el pedido que espera casilla pasa el atasco al siguiente, hasta q
     assert_equal(sim.cancel_order(order_id, false).ok, true);
     cancelled_ids.push(order_id);
     // The jam may start again with the next order: wait for its alert.
-    run_seconds(sim, WALL_JAM_SECONDS + 10, hooks);
+    run_seconds(sim, JAM_ALERT_SECONDS + 10, hooks);
   }
   assert_equal(cancelled_ids.length >= 1, true);
   assert_equal(
