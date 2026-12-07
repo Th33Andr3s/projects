@@ -22,7 +22,7 @@ warehouse_dashboard/
 │   └── styles.css         # Interfaz oscura, paneles, cajones y responsive
 ├── js/
 │   ├── main.js            # Arranque y bucle: une reloj, simulación, escena, interfaz y audio; ajustes guardados
-│   ├── config.js          # Constantes fijas y los 21 parámetros con rangos de sliders (clase Config)
+│   ├── config.js          # Constantes fijas y los parámetros con rangos de sliders (clase Config)
 │   ├── rng.js             # Rng con semilla (mulberry32) y flujos derivados
 │   ├── sim_clock.js       # SimClock: tiempo simulado, velocidad y pausa
 │   ├── event_queue.js     # EventQueue: montículo de eventos discretos
