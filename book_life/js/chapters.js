@@ -4,13 +4,20 @@
 // Las páginas anteriores al primer capítulo quedan sin capítulo. Borrar un capítulo no borra páginas.
 import { supabase_client } from "./auth.js";
 import { burst_hearts } from "./animations.js";
-import { create_element, create_action_button, ask_confirmation, describe_error, format_date } from "./utils.js";
+import {
+  ask_confirmation,
+  create_action_button,
+  create_element,
+  describe_error,
+  format_date,
+} from "./utils.js";
 
 const MAX_TITLE_LENGTH = 100;
 const UNIQUE_VIOLATION_CODE = "23505";
 // Códigos de "la tabla o la función no existe": falta ejecutar el SQL de los capítulos en Supabase.
 const MISSING_SETUP_CODES = ["42P01", "42883", "PGRST202", "PGRST205"];
-const MISSING_SETUP_MESSAGE = "Falta crear los capítulos en Supabase. Ejecuta el SQL de la tabla book_chapters, en docs/03-arquitectura.md, y vuelve a intentar.";
+const MISSING_SETUP_MESSAGE =
+  "Falta crear los capítulos en Supabase. Ejecuta el SQL de la tabla book_chapters, en docs/03-arquitectura.md, y vuelve a intentar.";
 
 let dom = {};
 let chapters = [];
@@ -62,7 +69,9 @@ export async function on_chapters_shown() {
 
 function describe_chapter_error(error) {
   if (MISSING_SETUP_CODES.includes(error?.code)) return MISSING_SETUP_MESSAGE;
-  if (error?.code === UNIQUE_VIOLATION_CODE) return "Ya hay un capítulo que empieza ese día. Elige otra fecha.";
+  if (error?.code === UNIQUE_VIOLATION_CODE) {
+    return "Ya hay un capítulo que empieza ese día. Elige otra fecha.";
+  }
   return describe_error(error);
 }
 
@@ -78,7 +87,10 @@ async function fetch_chapters() {
 
 async function insert_chapter(fields) {
   try {
-    const { error } = await supabase_client.from("book_chapters").insert({ title: fields.title, start_date: fields.start_date });
+    const { error } = await supabase_client.from("book_chapters").insert({
+      title: fields.title,
+      start_date: fields.start_date,
+    });
     if (error) return { ok: false, message: describe_chapter_error(error) };
     return { ok: true };
   } catch (error) {
@@ -94,7 +106,9 @@ async function update_chapter(chapter_id, fields) {
       .eq("id", chapter_id)
       .select("id");
     if (error) return { ok: false, message: describe_chapter_error(error) };
-    if (!data || data.length === 0) return { ok: false, message: "Ese capítulo ya no existe." };
+    if (!data || data.length === 0) {
+      return { ok: false, message: "Ese capítulo ya no existe." };
+    }
     return { ok: true };
   } catch (error) {
     return { ok: false, message: describe_chapter_error(error) };
@@ -103,7 +117,10 @@ async function update_chapter(chapter_id, fields) {
 
 async function delete_chapter(chapter_id) {
   try {
-    const { error } = await supabase_client.from("book_chapters").delete().eq("id", chapter_id);
+    const { error } = await supabase_client.from("book_chapters").delete().eq(
+      "id",
+      chapter_id,
+    );
     if (error) return { ok: false, message: describe_chapter_error(error) };
     return { ok: true };
   } catch (error) {
@@ -135,10 +152,9 @@ function count_text(count, singular, plural) {
 }
 
 function render_chapters(notice = "") {
-  const hint =
-    chapters.length === 0
-      ? "Aún no hay capítulos. Crea el primero abajo: el libro seguirá igual hasta que lo hagas."
-      : "Un capítulo llega hasta donde empieza el siguiente. Las páginas anteriores al primero quedan sin capítulo.";
+  const hint = chapters.length === 0
+    ? "Aún no hay capítulos. Crea el primero abajo: el libro seguirá igual hasta que lo hagas."
+    : "Un capítulo llega hasta donde empieza el siguiente. Las páginas anteriores al primero quedan sin capítulo.";
   dom.status.textContent = `${notice} ${hint}`.trim();
   dom.list.replaceChildren(...chapters.map(create_chapter_item));
 }
@@ -147,19 +163,35 @@ function create_chapter_item(chapter) {
   const item = create_element("li", "list_item");
 
   const meta = create_element("div", "list_item_meta");
-  meta.append(create_element("span", "list_item_date chapter_name", chapter.title));
-  meta.append(create_element("span", "list_item_title", `Desde el ${format_date(chapter.start_date)}`));
+  meta.append(
+    create_element("span", "list_item_date chapter_name", chapter.title),
+  );
+  meta.append(
+    create_element(
+      "span",
+      "list_item_title",
+      `Desde el ${format_date(chapter.start_date)}`,
+    ),
+  );
   item.append(meta);
 
   const entry_count = Number(chapter.entry_count);
   // Un capítulo sin páginas no aparece en el libro: se avisa para que no parezca un error.
-  const count_message = entry_count === 0 ? "Sin páginas todavía: no aparece en el libro." : count_text(entry_count, "página", "páginas");
+  const count_message = entry_count === 0
+    ? "Sin páginas todavía: no aparece en el libro."
+    : count_text(entry_count, "página", "páginas");
   item.append(create_element("p", "list_item_content", count_message));
 
   const actions = create_element("div", "list_item_actions");
   actions.append(
     create_action_button("Editar", "fa-pen", "edit", chapter.id),
-    create_action_button("Borrar", "fa-trash", "delete", chapter.id, "button_danger_soft"),
+    create_action_button(
+      "Borrar",
+      "fa-trash",
+      "delete",
+      chapter.id,
+      "button_danger_soft",
+    ),
   );
   item.append(actions);
   return item;
@@ -168,7 +200,9 @@ function create_chapter_item(chapter) {
 function handle_list_click(event) {
   const button = event.target.closest("button[data-action]");
   if (!button) return;
-  const chapter = chapters.find((candidate) => candidate.id === button.dataset.item_id);
+  const chapter = chapters.find((candidate) =>
+    candidate.id === button.dataset.item_id
+  );
   if (!chapter) return;
 
   if (button.dataset.action === "edit") start_editing(chapter);
@@ -178,7 +212,8 @@ function handle_list_click(event) {
 async function confirm_and_delete(chapter, trigger_button) {
   const confirmed = await ask_confirmation({
     title: "¿Borrar este capítulo?",
-    text: `“${chapter.title}” dejará de aparecer en el libro. Sus páginas no se borran: pasan a formar parte del capítulo anterior.`,
+    text:
+      `“${chapter.title}” dejará de aparecer en el libro. Sus páginas no se borran: pasan a formar parte del capítulo anterior.`,
     confirm_label: "Sí, borrar",
   });
   if (!confirmed) {
@@ -213,7 +248,9 @@ function hide_error() {
 
 function show_form_mode() {
   const is_editing = Boolean(editing_chapter);
-  dom.form_title.textContent = is_editing ? "Editar capítulo" : "Nuevo capítulo";
+  dom.form_title.textContent = is_editing
+    ? "Editar capítulo"
+    : "Nuevo capítulo";
   dom.submit.textContent = is_editing ? "Guardar cambios" : "Crear capítulo";
   dom.cancel.hidden = !is_editing;
 }
@@ -259,7 +296,9 @@ async function handle_submit(event) {
   is_saving = true;
   dom.submit.disabled = true;
   const fields = { title, start_date };
-  const result = editing_chapter ? await update_chapter(editing_chapter.id, fields) : await insert_chapter(fields);
+  const result = editing_chapter
+    ? await update_chapter(editing_chapter.id, fields)
+    : await insert_chapter(fields);
   is_saving = false;
   dom.submit.disabled = false;
 

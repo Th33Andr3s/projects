@@ -21,8 +21,15 @@ const url_cache = new Map();
 
 // Recorta la foto al centro con la proporción del marco y la reduce. Devuelve { ok, blob } o { ok, message }.
 export async function prepare_photo(file) {
-  if (!file.type.startsWith("image/")) return { ok: false, message: "Ese archivo no es una imagen." };
-  if (file.size > MAX_SOURCE_BYTES) return { ok: false, message: "La foto es demasiado grande. El máximo es 25 MB." };
+  if (!file.type.startsWith("image/")) {
+    return { ok: false, message: "Ese archivo no es una imagen." };
+  }
+  if (file.size > MAX_SOURCE_BYTES) {
+    return {
+      ok: false,
+      message: "La foto es demasiado grande. El máximo es 25 MB.",
+    };
+  }
 
   let bitmap;
   try {
@@ -32,15 +39,20 @@ export async function prepare_photo(file) {
     try {
       bitmap = await createImageBitmap(file);
     } catch {
-      return { ok: false, message: "No pudimos leer esa foto. Prueba con otra, en formato JPG o PNG." };
+      return {
+        ok: false,
+        message:
+          "No pudimos leer esa foto. Prueba con otra, en formato JPG o PNG.",
+      };
     }
   }
 
   const target_ratio = PHOTO_WIDTH / PHOTO_HEIGHT;
   let crop_width = bitmap.width;
   let crop_height = bitmap.height;
-  if (crop_width / crop_height > target_ratio) crop_width = Math.round(crop_height * target_ratio);
-  else crop_height = Math.round(crop_width / target_ratio);
+  if (crop_width / crop_height > target_ratio) {
+    crop_width = Math.round(crop_height * target_ratio);
+  } else crop_height = Math.round(crop_width / target_ratio);
   const crop_x = Math.round((bitmap.width - crop_width) / 2);
   const crop_y = Math.round((bitmap.height - crop_height) / 2);
 
@@ -55,11 +67,28 @@ export async function prepare_photo(file) {
   // El JPEG no tiene transparencia: el fondo blanco evita zonas negras en imágenes PNG.
   context.fillStyle = "#ffffff";
   context.fillRect(0, 0, output_width, output_height);
-  context.drawImage(bitmap, crop_x, crop_y, crop_width, crop_height, 0, 0, output_width, output_height);
+  context.drawImage(
+    bitmap,
+    crop_x,
+    crop_y,
+    crop_width,
+    crop_height,
+    0,
+    0,
+    output_width,
+    output_height,
+  );
   if (typeof bitmap.close === "function") bitmap.close();
 
-  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", PHOTO_QUALITY));
-  if (!blob) return { ok: false, message: "No pudimos preparar esa foto. Prueba con otra." };
+  const blob = await new Promise((resolve) =>
+    canvas.toBlob(resolve, "image/jpeg", PHOTO_QUALITY)
+  );
+  if (!blob) {
+    return {
+      ok: false,
+      message: "No pudimos preparar esa foto. Prueba con otra.",
+    };
+  }
   return { ok: true, blob };
 }
 
@@ -102,9 +131,13 @@ export async function get_photo_url(path) {
   if (cached && cached.expires_at > Date.now()) return cached.url;
 
   try {
-    const { data, error } = await supabase_client.storage.from(BUCKET_NAME).createSignedUrl(path, SIGNED_URL_SECONDS);
+    const { data, error } = await supabase_client.storage.from(BUCKET_NAME)
+      .createSignedUrl(path, SIGNED_URL_SECONDS);
     if (error || !data) return null;
-    url_cache.set(path, { url: data.signedUrl, expires_at: Date.now() + URL_REUSE_MILLISECONDS });
+    url_cache.set(path, {
+      url: data.signedUrl,
+      expires_at: Date.now() + URL_REUSE_MILLISECONDS,
+    });
     return data.signedUrl;
   } catch {
     return null;

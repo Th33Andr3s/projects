@@ -10,10 +10,19 @@
 // pedidos que dejan de servir se cancelan. Por eso las páginas se numeran por entrada ("Entrada
 // 37 de 1000") y no por hoja: contar las hojas de todo el libro exigiría descargarlo entero.
 import { supabase_client } from "./auth.js";
-import { play_page_turn, play_celebration, stop_celebration } from "./animations.js";
-import { get_photo_url, forget_photo_url } from "./images.js";
+import {
+  play_celebration,
+  play_page_turn,
+  stop_celebration,
+} from "./animations.js";
+import { forget_photo_url, get_photo_url } from "./images.js";
 import { fetch_cover } from "./cover.js";
-import { create_element, describe_error, format_date_range, order_book } from "./utils.js";
+import {
+  create_element,
+  describe_error,
+  format_date_range,
+  order_book,
+} from "./utils.js";
 
 const TWO_PAGE_QUERY = globalThis.matchMedia("(min-width: 900px)");
 const SWIPE_MIN_DISTANCE = 48;
@@ -28,9 +37,11 @@ const CHUNK_SIZE = 20;
 const CHUNKS_KEPT_EACH_SIDE = 1;
 // A cuántas entradas del borde de un trozo se pide el vecino.
 const PREFETCH_DISTANCE = 5;
-const ENTRY_COLUMNS = "id, entry_date, entry_date_end, title, content, order_index, image_path";
+const ENTRY_COLUMNS =
+  "id, entry_date, entry_date_end, title, content, order_index, image_path";
 const END_CELEBRATION_MILLISECONDS = 4200;
-const LOAD_ERROR_MESSAGE = "No se pudo cargar esa parte del libro. Revisa tu internet e inténtalo de nuevo.";
+const LOAD_ERROR_MESSAGE =
+  "No se pudo cargar esa parte del libro. Revisa tu internet e inténtalo de nuevo.";
 
 let dom = {};
 
@@ -87,7 +98,12 @@ export function init_book() {
   globalThis.addEventListener("resize", () => schedule_relayout(false));
   TWO_PAGE_QUERY.addEventListener("change", () => schedule_relayout(false));
   // Si la tipografía termina de cargar después de medir, hay que volver a repartir el texto.
-  if (document.fonts) document.fonts.addEventListener("loadingdone", () => schedule_relayout(true));
+  if (document.fonts) {
+    document.fonts.addEventListener(
+      "loadingdone",
+      () => schedule_relayout(true),
+    );
+  }
 }
 
 function cancel_pending_requests() {
@@ -128,11 +144,16 @@ export function reset_book() {
 async function fetch_book_summary() {
   try {
     const [count_result, chapters_result, cover] = await Promise.all([
-      supabase_client.from("book_entries").select("id", { count: "exact", head: true }),
+      supabase_client.from("book_entries").select("id", {
+        count: "exact",
+        head: true,
+      }),
       supabase_client.rpc("book_chapter_list"),
       fetch_cover(),
     ]);
-    if (count_result.error) return { ok: false, message: describe_error(count_result.error) };
+    if (count_result.error) {
+      return { ok: false, message: describe_error(count_result.error) };
+    }
 
     return {
       ok: true,
@@ -153,14 +174,19 @@ function chunk_of(offset) {
 // Pide un trozo de 20 entradas. Si ya está cargado o ya se está pidiendo, no se repite el pedido.
 function load_chunk(chunk_index) {
   if (loaded_chunks.has(chunk_index)) return Promise.resolve(true);
-  if (pending_chunks.has(chunk_index)) return pending_chunks.get(chunk_index).promise;
+  if (pending_chunks.has(chunk_index)) {
+    return pending_chunks.get(chunk_index).promise;
+  }
 
   const controller = new AbortController();
   const promise = (async () => {
     try {
       const first = chunk_index * CHUNK_SIZE;
       const query = supabase_client.from("book_entries").select(ENTRY_COLUMNS);
-      const { data, error } = await order_book(query, true).range(first, first + CHUNK_SIZE - 1).abortSignal(controller.signal);
+      const { data, error } = await order_book(query, true).range(
+        first,
+        first + CHUNK_SIZE - 1,
+      ).abortSignal(controller.signal);
       if (error) return false;
       loaded_chunks.set(chunk_index, data);
       return true;
@@ -192,15 +218,21 @@ function housekeeping() {
   const current_chunk = chunk_of(offset);
 
   for (const chunk_index of [...loaded_chunks.keys()]) {
-    if (Math.abs(chunk_index - current_chunk) <= CHUNKS_KEPT_EACH_SIDE) continue;
+    if (Math.abs(chunk_index - current_chunk) <= CHUNKS_KEPT_EACH_SIDE) {
+      continue;
+    }
     loaded_chunks.delete(chunk_index);
     // Las páginas ya repartidas de esas entradas también se sueltan.
     for (const cached_offset of [...entry_pages_cache.keys()]) {
-      if (chunk_of(cached_offset) === chunk_index) entry_pages_cache.delete(cached_offset);
+      if (chunk_of(cached_offset) === chunk_index) {
+        entry_pages_cache.delete(cached_offset);
+      }
     }
   }
   for (const [chunk_index, pending] of [...pending_chunks]) {
-    if (Math.abs(chunk_index - current_chunk) <= CHUNKS_KEPT_EACH_SIDE) continue;
+    if (Math.abs(chunk_index - current_chunk) <= CHUNKS_KEPT_EACH_SIDE) {
+      continue;
+    }
     pending.controller.abort();
     pending_chunks.delete(chunk_index);
   }
@@ -209,8 +241,13 @@ function housekeeping() {
   load_chunk(current_chunk);
   const position_in_chunk = offset % CHUNK_SIZE;
   const last_chunk = chunk_of(Math.max(0, total_entries - 1));
-  if (position_in_chunk >= CHUNK_SIZE - PREFETCH_DISTANCE && current_chunk < last_chunk) load_chunk(current_chunk + 1);
-  if (position_in_chunk < PREFETCH_DISTANCE && current_chunk > 0) load_chunk(current_chunk - 1);
+  if (
+    position_in_chunk >= CHUNK_SIZE - PREFETCH_DISTANCE &&
+    current_chunk < last_chunk
+  ) load_chunk(current_chunk + 1);
+  if (position_in_chunk < PREFETCH_DISTANCE && current_chunk > 0) {
+    load_chunk(current_chunk - 1);
+  }
 }
 
 // La tipografía debe estar cargada antes de medir, o el texto cambiaría de tamaño después.
@@ -236,7 +273,10 @@ function register_chapters(chapters) {
     .sort((first, second) => first.start_date.localeCompare(second.start_date))
     .forEach((chapter) => {
       const offset = Number(chapter.first_offset);
-      if (Number(chapter.entry_count) <= 0 || offset < 0 || offset >= total_entries || chapter_starts.has(offset)) return;
+      if (
+        Number(chapter.entry_count) <= 0 || offset < 0 ||
+        offset >= total_entries || chapter_starts.has(offset)
+      ) return;
       number += 1;
       chapter_starts.set(offset, { number, title: chapter.title });
     });
@@ -258,7 +298,8 @@ export async function on_read_shown() {
     return;
   }
   if (summary.total === 0) {
-    dom.reader_status.textContent = "El libro aún no tiene páginas. Escribe la primera desde “Escribir en el libro”.";
+    dom.reader_status.textContent =
+      "El libro aún no tiene páginas. Escribe la primera desde “Escribir en el libro”.";
     return;
   }
 
@@ -338,7 +379,8 @@ function hydrate_page_photos(article) {
 function create_ornament() {
   const ornament = create_element("div", "page_ornament");
   ornament.setAttribute("aria-hidden", "true");
-  ornament.innerHTML = '<i class="fa-solid fa-star"></i><i class="fa-solid fa-heart"></i><i class="fa-solid fa-star"></i>';
+  ornament.innerHTML =
+    '<i class="fa-solid fa-star"></i><i class="fa-solid fa-heart"></i><i class="fa-solid fa-star"></i>';
   return ornament;
 }
 
@@ -346,15 +388,31 @@ function create_block_nodes(block) {
   if (block.type === "header") {
     const nodes = [];
     const { entry } = block;
-    if (entry.entry_date) nodes.push(create_element("p", "page_date", format_date_range(entry.entry_date, entry.entry_date_end)));
-    if (entry.title) nodes.push(create_element("h3", "page_heading", entry.title));
+    if (entry.entry_date) {
+      nodes.push(
+        create_element(
+          "p",
+          "page_date",
+          format_date_range(entry.entry_date, entry.entry_date_end),
+        ),
+      );
+    }
+    if (entry.title) {
+      nodes.push(create_element("h3", "page_heading", entry.title));
+    }
     if (entry.image_path) nodes.push(create_photo_frame(entry.image_path));
     nodes.push(create_ornament());
     return nodes;
   }
 
   if (block.type === "paragraph") {
-    return [create_element("p", block.drop_cap ? "page_paragraph has_drop_cap" : "page_paragraph", block.text)];
+    return [
+      create_element(
+        "p",
+        block.drop_cap ? "page_paragraph has_drop_cap" : "page_paragraph",
+        block.text,
+      ),
+    ];
   }
 
   // Portada: el título, la foto y los nombres. Sin foto queda un corazón en su lugar.
@@ -368,7 +426,9 @@ function create_block_nodes(block) {
       emblem.innerHTML = '<i class="fa-solid fa-heart"></i>';
       nodes.push(emblem);
     }
-    if (block.names) nodes.push(create_element("p", "cover_names", block.names));
+    if (block.names) {
+      nodes.push(create_element("p", "cover_names", block.names));
+    }
     return nodes;
   }
 
@@ -376,14 +436,23 @@ function create_block_nodes(block) {
     const emblem = create_element("div", "cover_emblem");
     emblem.setAttribute("aria-hidden", "true");
     emblem.innerHTML = '<i class="fa-solid fa-star"></i>';
-    return [emblem, create_element("p", "chapter_number", `Capítulo ${block.number}`), create_element("h3", "cover_title", block.title), create_ornament()];
+    return [
+      emblem,
+      create_element("p", "chapter_number", `Capítulo ${block.number}`),
+      create_element("h3", "cover_title", block.title),
+      create_ornament(),
+    ];
   }
 
   // Página final
   const emblem = create_element("div", "cover_emblem");
   emblem.setAttribute("aria-hidden", "true");
   emblem.innerHTML = '<i class="fa-solid fa-infinity"></i>';
-  return [emblem, create_element("h3", "cover_title", "Continuará…"), create_element("p", "cover_span", "Nuestra historia sigue escribiéndose.")];
+  return [
+    emblem,
+    create_element("h3", "cover_title", "Continuará…"),
+    create_element("p", "cover_span", "Nuestra historia sigue escribiéndose."),
+  ];
 }
 
 function create_content_nodes(blocks) {
@@ -407,7 +476,11 @@ function paginate_entry(entry, offset) {
     let high = total_words - 1;
     while (low < high) {
       const middle = Math.ceil((low + high) / 2);
-      const candidate = { type: "paragraph", text: take_words(tokens, middle), drop_cap };
+      const candidate = {
+        type: "paragraph",
+        text: take_words(tokens, middle),
+        drop_cap,
+      };
       if (fits([...blocks, candidate])) low = middle;
       else high = middle - 1;
     }
@@ -419,24 +492,39 @@ function paginate_entry(entry, offset) {
   const entry_pages = [];
 
   const close_page = () => {
-    entry_pages.push({ kind: "entry", offset, index_in_entry: entry_pages.length, blocks });
+    entry_pages.push({
+      kind: "entry",
+      offset,
+      index_in_entry: entry_pages.length,
+      blocks,
+    });
     blocks = [];
   };
 
   for (const paragraph of split_paragraphs(entry.content)) {
     let rest = paragraph;
     while (rest) {
-      const whole = { type: "paragraph", text: rest, drop_cap: is_first_paragraph };
+      const whole = {
+        type: "paragraph",
+        text: rest,
+        drop_cap: is_first_paragraph,
+      };
       if (fits([...blocks, whole])) {
         blocks.push(whole);
         is_first_paragraph = false;
         break;
       }
 
-      const fitting_words = count_fitting_words(blocks, rest, is_first_paragraph);
+      const fitting_words = count_fitting_words(
+        blocks,
+        rest,
+        is_first_paragraph,
+      );
       const page_has_text = blocks.some((block) => block.type === "paragraph");
       // Si el encabezado con foto llena la página, se deja sola y el texto sigue en la siguiente.
-      const header_has_photo = blocks.some((block) => block.type === "header" && block.entry.image_path);
+      const header_has_photo = blocks.some((block) =>
+        block.type === "header" && block.entry.image_path
+      );
       if (fitting_words === 0 && (page_has_text || header_has_photo)) {
         close_page();
         continue;
@@ -445,7 +533,11 @@ function paginate_entry(entry, offset) {
       // Si no cabe ni una palabra en una página vacía, se fuerza una para no quedar en un ciclo.
       const words_to_take = Math.max(1, fitting_words);
       const tokens = tokenize(rest);
-      blocks.push({ type: "paragraph", text: take_words(tokens, words_to_take), drop_cap: is_first_paragraph });
+      blocks.push({
+        type: "paragraph",
+        text: take_words(tokens, words_to_take),
+        drop_cap: is_first_paragraph,
+      });
       is_first_paragraph = false;
       close_page();
       rest = tokens.slice(words_to_take * 2).join("");
@@ -457,15 +549,22 @@ function paginate_entry(entry, offset) {
   // Cada página sabe cuántas tiene su entrada, para el número al pie y para ubicarse al repartir de nuevo.
   entry_pages.forEach((page) => {
     page.entry_page_total = entry_pages.length;
-    page.footer_text = entry_pages.length > 1 ? `${offset + 1} · ${page.index_in_entry + 1}/${entry_pages.length}` : String(offset + 1);
-    page.label = entry_pages.length > 1 ? `Entrada ${offset + 1}, hoja ${page.index_in_entry + 1}` : `Entrada ${offset + 1}`;
+    page.footer_text = entry_pages.length > 1
+      ? `${offset + 1} · ${page.index_in_entry + 1}/${entry_pages.length}`
+      : String(offset + 1);
+    page.label = entry_pages.length > 1
+      ? `Entrada ${offset + 1}, hoja ${page.index_in_entry + 1}`
+      : `Entrada ${offset + 1}`;
   });
   return entry_pages;
 }
 
 function get_entry_pages(offset) {
   if (!entry_pages_cache.has(offset)) {
-    entry_pages_cache.set(offset, paginate_entry(get_loaded_entry(offset), offset));
+    entry_pages_cache.set(
+      offset,
+      paginate_entry(get_loaded_entry(offset), offset),
+    );
   }
   return entry_pages_cache.get(offset);
 }
@@ -484,13 +583,26 @@ async function entry_page_count(offset) {
 // con el nombre del capítulo es index -1: va justo antes de la primera hoja de la entrada.
 
 function is_blank_tail(position) {
-  return Boolean(position) && position.offset === total_entries && position.index >= 1;
+  return Boolean(position) && position.offset === total_entries &&
+    position.index >= 1;
 }
 
 async function page_at(position) {
   if (!position) return null;
-  if (position.offset === -1) return position.index === 0 ? { kind: "cover", label: "Portada", blocks: [{ type: "cover", ...cover_info }] } : null;
-  if (position.offset === total_entries) return position.index === 0 ? { kind: "end", label: "Final", blocks: [{ type: "end" }] } : null;
+  if (position.offset === -1) {
+    return position.index === 0
+      ? {
+        kind: "cover",
+        label: "Portada",
+        blocks: [{ type: "cover", ...cover_info }],
+      }
+      : null;
+  }
+  if (position.offset === total_entries) {
+    return position.index === 0
+      ? { kind: "end", label: "Final", blocks: [{ type: "end" }] }
+      : null;
+  }
   if (position.index === -1) {
     const chapter = chapter_starts.get(position.offset);
     if (!chapter) return null;
@@ -499,7 +611,11 @@ async function page_at(position) {
       offset: position.offset,
       label: `Capítulo ${chapter.number}: ${chapter.title}`,
       footer_text: "",
-      blocks: [{ type: "chapter", number: chapter.number, title: chapter.title }],
+      blocks: [{
+        type: "chapter",
+        number: chapter.number,
+        title: chapter.title,
+      }],
     };
   }
   await ensure_entry(position.offset);
@@ -508,30 +624,53 @@ async function page_at(position) {
 
 // Primera hoja de una entrada: la de su capítulo, si con ella empieza uno.
 function entry_start(offset) {
-  return { offset, index: offset < total_entries && chapter_starts.has(offset) ? -1 : 0 };
+  return {
+    offset,
+    index: offset < total_entries && chapter_starts.has(offset) ? -1 : 0,
+  };
 }
 
 async function next_position(position) {
-  if (position.offset === -1) return position.index < 0 ? { offset: -1, index: 0 } : entry_start(0);
-  if (position.offset === total_entries) return position.index === 0 ? { offset: total_entries, index: 1 } : null;
+  if (position.offset === -1) {
+    return position.index < 0 ? { offset: -1, index: 0 } : entry_start(0);
+  }
+  if (position.offset === total_entries) {
+    return position.index === 0 ? { offset: total_entries, index: 1 } : null;
+  }
   if (position.index === -1) return { offset: position.offset, index: 0 };
   const count = await entry_page_count(position.offset);
-  if (position.index + 1 < count) return { offset: position.offset, index: position.index + 1 };
+  if (position.index + 1 < count) {
+    return { offset: position.offset, index: position.index + 1 };
+  }
   // Puede ser la página final cuando era la última entrada.
   return entry_start(position.offset + 1);
 }
 
 async function prev_position(position) {
-  if (position.offset === -1) return position.index === 0 ? { offset: -1, index: -1 } : null;
-  if (position.offset === total_entries) {
-    if (position.index > 0) return { offset: total_entries, index: position.index - 1 };
-    return { offset: total_entries - 1, index: (await entry_page_count(total_entries - 1)) - 1 };
+  if (position.offset === -1) {
+    return position.index === 0 ? { offset: -1, index: -1 } : null;
   }
-  if (position.index > 0) return { offset: position.offset, index: position.index - 1 };
+  if (position.offset === total_entries) {
+    if (position.index > 0) {
+      return { offset: total_entries, index: position.index - 1 };
+    }
+    return {
+      offset: total_entries - 1,
+      index: (await entry_page_count(total_entries - 1)) - 1,
+    };
+  }
+  if (position.index > 0) {
+    return { offset: position.offset, index: position.index - 1 };
+  }
   // En la primera hoja de la entrada: antes va la hoja de su capítulo, si empieza uno aquí
-  if (position.index === 0 && chapter_starts.has(position.offset)) return { offset: position.offset, index: -1 };
+  if (position.index === 0 && chapter_starts.has(position.offset)) {
+    return { offset: position.offset, index: -1 };
+  }
   if (position.offset === 0) return { offset: -1, index: 0 };
-  return { offset: position.offset - 1, index: (await entry_page_count(position.offset - 1)) - 1 };
+  return {
+    offset: position.offset - 1,
+    index: (await entry_page_count(position.offset - 1)) - 1,
+  };
 }
 
 // A dónde lleva "siguiente" o "anterior": una hoja en pantalla única, dos en doble página.
@@ -545,20 +684,28 @@ async function prev_cursor(cursor) {
   let target = await prev_position(cursor);
   if (target && is_two_page) target = await prev_position(target);
   // La tapa en blanco sola no es una vista válida en pantalla única.
-  if (target && !is_two_page && target.offset === -1 && target.index === -1) return null;
+  if (target && !is_two_page && target.offset === -1 && target.index === -1) {
+    return null;
+  }
   return target;
 }
 
 // Ajusta una posición a las reglas del modo actual (tapa en blanco solo en doble página, etc.).
 function normalize_cursor(cursor) {
-  if (cursor.offset === -1) return is_two_page ? { offset: -1, index: -1 } : { offset: -1, index: 0 };
-  if (cursor.offset === total_entries) return { offset: total_entries, index: 0 };
+  if (cursor.offset === -1) {
+    return is_two_page ? { offset: -1, index: -1 } : { offset: -1, index: 0 };
+  }
+  if (cursor.offset === total_entries) {
+    return { offset: total_entries, index: 0 };
+  }
   return cursor;
 }
 
 // Reúne las páginas de una vista, pidiendo a la base lo que falte. Falla si no se puede cargar.
 async function resolve_view(cursor) {
-  const positions = is_two_page ? [cursor, await next_position(cursor)] : [cursor];
+  const positions = is_two_page
+    ? [cursor, await next_position(cursor)]
+    : [cursor];
   const pages = [];
   for (const position of positions) pages.push(await page_at(position));
   return { cursor, positions, pages };
@@ -566,16 +713,28 @@ async function resolve_view(cursor) {
 
 // Entrada que se está leyendo: sirve para saber qué trozos conservar.
 function get_view_offset() {
-  const entry_position = view.positions.find((position) => position && position.offset >= 0 && position.offset < total_entries);
+  const entry_position = view.positions.find((position) =>
+    position && position.offset >= 0 && position.offset < total_entries
+  );
   if (entry_position) return entry_position.offset;
-  return view.positions.some((position) => position && position.offset === total_entries) ? Math.max(0, total_entries - 1) : 0;
+  return view.positions.some((position) =>
+      position && position.offset === total_entries
+    )
+    ? Math.max(0, total_entries - 1)
+    : 0;
 }
 
 // Casilla de la barra: 0 portada, 1 a total las entradas, total + 1 la página final.
 function get_view_slot() {
-  const entry_position = view.positions.find((position) => position && position.offset >= 0 && position.offset < total_entries);
+  const entry_position = view.positions.find((position) =>
+    position && position.offset >= 0 && position.offset < total_entries
+  );
   if (entry_position) return entry_position.offset + 1;
-  return view.positions.some((position) => position && position.offset === total_entries) ? total_entries + 1 : 0;
+  return view.positions.some((position) =>
+      position && position.offset === total_entries
+    )
+    ? total_entries + 1
+    : 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -590,7 +749,9 @@ function get_anchor() {
   return {
     kind: "entry",
     offset: page.offset,
-    ratio: page.entry_page_total > 1 ? page.index_in_entry / (page.entry_page_total - 1) : 0,
+    ratio: page.entry_page_total > 1
+      ? page.index_in_entry / (page.entry_page_total - 1)
+      : 0,
   };
 }
 
@@ -610,22 +771,30 @@ async function layout(anchor) {
 
   const ruler_body = dom.ruler.querySelector(".page_body");
   // Si la ventana todavía no tiene tamaño, medir daría cientos de páginas diminutas: se espera y se reintenta.
-  if (ruler_body.clientWidth < MIN_MEASURABLE_PAGE_SIZE || ruler_body.clientHeight < MIN_MEASURABLE_PAGE_SIZE) {
+  if (
+    ruler_body.clientWidth < MIN_MEASURABLE_PAGE_SIZE ||
+    ruler_body.clientHeight < MIN_MEASURABLE_PAGE_SIZE
+  ) {
     schedule_relayout(true);
     return;
   }
-  measured_size = `${is_two_page}|${ruler_body.clientWidth}x${ruler_body.clientHeight}`;
+  measured_size =
+    `${is_two_page}|${ruler_body.clientWidth}x${ruler_body.clientHeight}`;
 
   set_busy(true);
   try {
     entry_pages_cache.clear();
     let target;
     if (!anchor || anchor.kind === "cover") target = { offset: -1, index: 0 };
-    else if (anchor.kind === "end") target = { offset: total_entries, index: 0 };
-    else if (anchor.kind === "chapter") target = entry_start(anchor.offset);
+    else if (anchor.kind === "end") {
+      target = { offset: total_entries, index: 0 };
+    } else if (anchor.kind === "chapter") target = entry_start(anchor.offset);
     else {
       const count = await entry_page_count(anchor.offset);
-      target = { offset: anchor.offset, index: Math.round(anchor.ratio * (count - 1)) };
+      target = {
+        offset: anchor.offset,
+        index: Math.round(anchor.ratio * (count - 1)),
+      };
     }
     const cursor = normalize_cursor(target);
     view = await resolve_view(cursor);
@@ -642,7 +811,9 @@ async function layout(anchor) {
 
 // Se vuelve a repartir el texto cuando cambia el tamaño de la pantalla o la tipografía.
 function schedule_relayout(force) {
-  if (dom.reader_screen.hidden || dom.book_viewport.hidden || total_entries === 0) return;
+  if (
+    dom.reader_screen.hidden || dom.book_viewport.hidden || total_entries === 0
+  ) return;
   clearTimeout(relayout_timer);
   relayout_timer = setTimeout(() => {
     if (is_busy) {
@@ -650,7 +821,8 @@ function schedule_relayout(force) {
       return;
     }
     const ruler_body = dom.ruler.querySelector(".page_body");
-    const next_size = `${TWO_PAGE_QUERY.matches}|${ruler_body.clientWidth}x${ruler_body.clientHeight}`;
+    const next_size =
+      `${TWO_PAGE_QUERY.matches}|${ruler_body.clientWidth}x${ruler_body.clientHeight}`;
     if (!force && next_size === measured_size) return;
     layout(get_anchor());
   }, RELAYOUT_DELAY_MILLISECONDS);
@@ -667,7 +839,10 @@ function create_page_element(page, side) {
   article.setAttribute("aria-label", page.label);
   const body = create_element("div", "page_body");
   body.append(...create_content_nodes(page.blocks));
-  article.append(body, create_element("footer", "page_number", page.footer_text || ""));
+  article.append(
+    body,
+    create_element("footer", "page_number", page.footer_text || ""),
+  );
   hydrate_page_photos(article);
   return article;
 }
@@ -679,7 +854,11 @@ function render_spread(left_page, right_page) {
   }
   const spine = create_element("div", "spine");
   spine.setAttribute("aria-hidden", "true");
-  dom.spread.replaceChildren(create_page_element(left_page, "left"), spine, create_page_element(right_page, "right"));
+  dom.spread.replaceChildren(
+    create_page_element(left_page, "left"),
+    spine,
+    create_page_element(right_page, "right"),
+  );
 }
 
 function describe_view(current_view) {
@@ -687,14 +866,22 @@ function describe_view(current_view) {
   const entry_pages = visible.filter((page) => page.kind === "entry");
   if (entry_pages.length === 0) return visible[0]?.label || "";
 
-  const entry_numbers = [...new Set(entry_pages.map((page) => page.offset + 1))];
-  if (entry_numbers.length === 2) return `Entradas ${entry_numbers[0]} y ${entry_numbers[1]} de ${total_entries}`;
+  const entry_numbers = [
+    ...new Set(entry_pages.map((page) => page.offset + 1)),
+  ];
+  if (entry_numbers.length === 2) {
+    return `Entradas ${entry_numbers[0]} y ${
+      entry_numbers[1]
+    } de ${total_entries}`;
+  }
 
   let text = `Entrada ${entry_numbers[0]} de ${total_entries}`;
   const sheets = entry_pages[0].entry_page_total;
   if (sheets > 1) {
     const numbers = entry_pages.map((page) => page.index_in_entry + 1);
-    text += numbers.length === 2 ? ` · hojas ${numbers[0]} y ${numbers[1]} de ${sheets}` : ` · hoja ${numbers[0]} de ${sheets}`;
+    text += numbers.length === 2
+      ? ` · hojas ${numbers[0]} y ${numbers[1]} de ${sheets}`
+      : ` · hoja ${numbers[0]} de ${sheets}`;
   }
   return text;
 }
@@ -708,8 +895,12 @@ function render_view() {
 
 // Al llegar a la última página llueven corazones, una sola vez por llegada: si se queda ahí no se repite.
 function celebrate_the_end() {
-  const is_end_visible = view.positions.some((position) => position && position.offset === total_entries);
-  if (is_end_visible && !is_end_celebrated) play_celebration(dom.end_celebration, END_CELEBRATION_MILLISECONDS);
+  const is_end_visible = view.positions.some((position) =>
+    position && position.offset === total_entries
+  );
+  if (is_end_visible && !is_end_celebrated) {
+    play_celebration(dom.end_celebration, END_CELEBRATION_MILLISECONDS);
+  }
   if (!is_end_visible) stop_celebration(dom.end_celebration);
   is_end_celebrated = is_end_visible;
 }
@@ -717,7 +908,10 @@ function celebrate_the_end() {
 function update_controls() {
   const description = describe_view(view);
   const at_start = !view.cursor || view.cursor.offset === -1;
-  const at_end = !view.cursor || view.positions.some((position) => position && position.offset === total_entries);
+  const at_end = !view.cursor ||
+    view.positions.some((position) =>
+      position && position.offset === total_entries
+    );
 
   dom.page_prev.disabled = is_busy || at_start;
   dom.page_next.disabled = is_busy || at_end;
@@ -751,7 +945,9 @@ async function turn(direction) {
 
   try {
     // Todo lo que pueda tardar (pedir datos) ocurre antes de tocar la pantalla: si falla, no se cambia nada.
-    const target_cursor = direction > 0 ? await next_cursor(view.cursor) : await prev_cursor(view.cursor);
+    const target_cursor = direction > 0
+      ? await next_cursor(view.cursor)
+      : await prev_cursor(view.cursor);
     if (!target_cursor) return;
     const old_view = view;
     const new_view = await resolve_view(target_cursor);
@@ -763,17 +959,33 @@ async function turn(direction) {
       if (direction > 0) {
         // Debajo queda lo que se descubre: la hoja nueva de la derecha.
         render_spread(old_left, new_right);
-        leaf = create_leaf("forward", create_page_element(old_right, "right"), create_page_element(new_left, "left"));
+        leaf = create_leaf(
+          "forward",
+          create_page_element(old_right, "right"),
+          create_page_element(new_left, "left"),
+        );
       } else {
         render_spread(new_left, old_right);
-        leaf = create_leaf("backward", create_page_element(old_left, "left"), create_page_element(new_right, "right"));
+        leaf = create_leaf(
+          "backward",
+          create_page_element(old_left, "left"),
+          create_page_element(new_right, "right"),
+        );
       }
     } else if (direction > 0) {
       render_spread(null, new_view.pages[0]);
-      leaf = create_leaf("single_forward", create_page_element(old_view.pages[0], "single"), null);
+      leaf = create_leaf(
+        "single_forward",
+        create_page_element(old_view.pages[0], "single"),
+        null,
+      );
     } else {
       render_spread(null, old_view.pages[0]);
-      leaf = create_leaf("single_backward", create_page_element(new_view.pages[0], "single"), null);
+      leaf = create_leaf(
+        "single_backward",
+        create_page_element(new_view.pages[0], "single"),
+        null,
+      );
     }
 
     dom.leaf_layer.replaceChildren(leaf);
@@ -801,8 +1013,9 @@ async function jump_to_slot(slot) {
   }
   let target;
   if (slot <= 0) target = { offset: -1, index: 0 };
-  else if (slot >= total_entries + 1) target = { offset: total_entries, index: 0 };
-  else target = entry_start(slot - 1);
+  else if (slot >= total_entries + 1) {
+    target = { offset: total_entries, index: 0 };
+  } else target = entry_start(slot - 1);
 
   set_busy(true);
   try {
@@ -814,7 +1027,10 @@ async function jump_to_slot(slot) {
     // Se fuerza un reflujo para que el desvanecimiento se reinicie si se salta varias veces seguidas.
     void dom.spread.offsetWidth;
     dom.spread.classList.add("is_jumping");
-    setTimeout(() => dom.spread.classList.remove("is_jumping"), JUMP_FADE_MILLISECONDS);
+    setTimeout(
+      () => dom.spread.classList.remove("is_jumping"),
+      JUMP_FADE_MILLISECONDS,
+    );
     housekeeping();
   } catch {
     dom.reader_status.textContent = LOAD_ERROR_MESSAGE;
@@ -848,7 +1064,10 @@ function handle_keydown(event) {
   if (document.querySelector("dialog[open]")) return;
   // La barra se maneja sola con las flechas, y en campos de texto no se debe interferir.
   if (event.target === dom.page_slider) return;
-  if (event.target instanceof Element && event.target.closest("input, textarea, select")) return;
+  if (
+    event.target instanceof Element &&
+    event.target.closest("input, textarea, select")
+  ) return;
 
   const handlers = {
     ArrowRight: () => turn(1),
@@ -876,6 +1095,9 @@ function handle_pointer_up(event) {
   const distance_y = event.clientY - swipe_start.y;
   swipe_start = null;
 
-  const is_horizontal = Math.abs(distance_x) > Math.abs(distance_y) * SWIPE_DIRECTION_RATIO;
-  if (Math.abs(distance_x) >= SWIPE_MIN_DISTANCE && is_horizontal) turn(distance_x < 0 ? 1 : -1);
+  const is_horizontal =
+    Math.abs(distance_x) > Math.abs(distance_y) * SWIPE_DIRECTION_RATIO;
+  if (Math.abs(distance_x) >= SWIPE_MIN_DISTANCE && is_horizontal) {
+    turn(distance_x < 0 ? 1 : -1);
+  }
 }

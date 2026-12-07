@@ -12,7 +12,9 @@
 import { create_home_book } from "./home_book.js";
 import { create_fireworks } from "./fireworks.js";
 
-const reduced_motion_query = globalThis.matchMedia("(prefers-reduced-motion: reduce)");
+const reduced_motion_query = globalThis.matchMedia(
+  "(prefers-reduced-motion: reduce)",
+);
 const small_screen_query = globalThis.matchMedia("(max-width: 640px)");
 
 const MAX_PIXEL_RATIO = 2;
@@ -76,7 +78,9 @@ export function set_home_book_slot(slot_element) {
 // cierra de nuevo, sin cambiar de tamaño. Devuelve true si se mostró la animación.
 // Con movimiento reducido, sin 3D o con la calidad al mínimo no hace nada y devuelve false.
 export function peek_book_animation() {
-  if (!scene_state || reduced_motion_query.matches) return Promise.resolve(false);
+  if (!scene_state || reduced_motion_query.matches) {
+    return Promise.resolve(false);
+  }
   return scene_state.peek_book();
 }
 
@@ -116,7 +120,10 @@ export function play_celebration(overlay_element, milliseconds) {
     player.stop();
     player.play();
   }
-  celebration_timers.set(overlay_element, setTimeout(() => stop_celebration(overlay_element), milliseconds));
+  celebration_timers.set(
+    overlay_element,
+    setTimeout(() => stop_celebration(overlay_element), milliseconds),
+  );
   return true;
 }
 
@@ -139,12 +146,17 @@ export function add_card_sparkles(card_element, sparkle_count = 12) {
   for (let index = 0; index < sparkle_count; index += 1) {
     const sparkle = document.createElement("i");
     const is_heart = index % 4 === 3;
-    sparkle.className = `fa-solid ${is_heart ? "fa-heart sparkle_heart" : "fa-star"} sparkle`;
+    sparkle.className = `fa-solid ${
+      is_heart ? "fa-heart sparkle_heart" : "fa-star"
+    } sparkle`;
     sparkle.style.setProperty("--duration", `${2.6 + Math.random() * 2.8}s`);
     sparkle.style.setProperty("--delay", `${(Math.random() * 5).toFixed(2)}s`);
     place_sparkle(sparkle);
     // Al terminar cada ciclo (invisible) cambia de sitio, así nunca se repite el mismo patrón.
-    sparkle.addEventListener("animationiteration", () => place_sparkle(sparkle));
+    sparkle.addEventListener(
+      "animationiteration",
+      () => place_sparkle(sparkle),
+    );
     layer.append(sparkle);
   }
 
@@ -155,7 +167,9 @@ export function add_card_sparkles(card_element, sparkle_count = 12) {
 // En doble página la hoja gira 180 grados sobre el lomo; en página única se desliza y se desvanece.
 // Con movimiento reducido no hay animación: devuelve de inmediato.
 export async function play_page_turn(leaf, { two_page, direction }) {
-  if (reduced_motion_query.matches || typeof leaf.animate !== "function") return;
+  if (reduced_motion_query.matches || typeof leaf.animate !== "function") {
+    return;
+  }
 
   const duration = two_page ? 850 : 650;
   const easing = "cubic-bezier(0.45, 0.05, 0.25, 1)";
@@ -165,7 +179,9 @@ export async function play_page_turn(leaf, { two_page, direction }) {
     const end_angle = direction > 0 ? -180 : 180;
     animations.push(
       leaf.animate(
-        [{ transform: "rotateY(0deg)" }, { transform: `rotateY(${end_angle}deg)` }],
+        [{ transform: "rotateY(0deg)" }, {
+          transform: `rotateY(${end_angle}deg)`,
+        }],
         { duration, easing, fill: "forwards" },
       ),
     );
@@ -173,7 +189,9 @@ export async function play_page_turn(leaf, { two_page, direction }) {
     const [front_shade, back_shade] = leaf.querySelectorAll(".leaf_shade");
     if (front_shade) {
       animations.push(
-        front_shade.animate([{ opacity: 0 }, { opacity: 0.45, offset: 0.5 }, { opacity: 0.5 }], {
+        front_shade.animate([{ opacity: 0 }, { opacity: 0.45, offset: 0.5 }, {
+          opacity: 0.5,
+        }], {
           duration,
           easing: "linear",
           fill: "forwards",
@@ -182,7 +200,9 @@ export async function play_page_turn(leaf, { two_page, direction }) {
     }
     if (back_shade) {
       animations.push(
-        back_shade.animate([{ opacity: 0.5 }, { opacity: 0.45, offset: 0.5 }, { opacity: 0 }], {
+        back_shade.animate([{ opacity: 0.5 }, { opacity: 0.45, offset: 0.5 }, {
+          opacity: 0,
+        }], {
           duration,
           easing: "linear",
           fill: "forwards",
@@ -195,12 +215,18 @@ export async function play_page_turn(leaf, { two_page, direction }) {
       { transform: "rotateY(-100deg)", opacity: 0 },
     ];
     animations.push(
-      leaf.animate(direction > 0 ? keyframes : [...keyframes].reverse(), { duration, easing, fill: "forwards" }),
+      leaf.animate(direction > 0 ? keyframes : [...keyframes].reverse(), {
+        duration,
+        easing,
+        fill: "forwards",
+      }),
     );
   }
 
   // Tope de seguridad: si el navegador pausa las animaciones (pestaña oculta), no se queda esperando.
-  const finished = Promise.all(animations.map((animation) => animation.finished.catch(() => {})));
+  const finished = Promise.all(
+    animations.map((animation) => animation.finished.catch(() => {})),
+  );
   const timeout = new Promise((resolve) => setTimeout(resolve, duration + 400));
   await Promise.race([finished, timeout]);
 }
@@ -221,10 +247,14 @@ function place_sparkle(sparkle) {
 
   if (side < 2) {
     x_position = `${-2 + Math.random() * 104}%`;
-    y_position = side === 0 ? `${-outside_vertical}px` : `calc(100% + ${outside_vertical}px)`;
+    y_position = side === 0
+      ? `${-outside_vertical}px`
+      : `calc(100% + ${outside_vertical}px)`;
   } else {
     y_position = `${6 + Math.random() * 88}%`;
-    x_position = side === 2 ? `${-outside_horizontal}px` : `calc(100% + ${outside_horizontal}px)`;
+    x_position = side === 2
+      ? `${-outside_horizontal}px`
+      : `calc(100% + ${outside_horizontal}px)`;
   }
 
   sparkle.style.setProperty("--x", x_position);
@@ -299,7 +329,12 @@ function build_scene(THREE, canvas) {
     ? { stars: 150, hearts: 12, petals: 16, burst: 24 }
     : { stars: 340, hearts: 22, petals: 30, burst: 36 };
 
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: "low-power" });
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    alpha: true,
+    antialias: false,
+    powerPreference: "low-power",
+  });
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();
@@ -343,11 +378,26 @@ function build_scene(THREE, canvas) {
   }
 
   const star_geometry = new THREE.BufferGeometry();
-  star_geometry.setAttribute("position", new THREE.BufferAttribute(star_positions, 3));
-  star_geometry.setAttribute("a_size", new THREE.BufferAttribute(star_sizes, 1));
-  star_geometry.setAttribute("a_phase", new THREE.BufferAttribute(star_phases, 1));
-  star_geometry.setAttribute("a_speed", new THREE.BufferAttribute(star_speeds, 1));
-  star_geometry.setAttribute("a_color", new THREE.BufferAttribute(star_colors, 3));
+  star_geometry.setAttribute(
+    "position",
+    new THREE.BufferAttribute(star_positions, 3),
+  );
+  star_geometry.setAttribute(
+    "a_size",
+    new THREE.BufferAttribute(star_sizes, 1),
+  );
+  star_geometry.setAttribute(
+    "a_phase",
+    new THREE.BufferAttribute(star_phases, 1),
+  );
+  star_geometry.setAttribute(
+    "a_speed",
+    new THREE.BufferAttribute(star_speeds, 1),
+  );
+  star_geometry.setAttribute(
+    "a_color",
+    new THREE.BufferAttribute(star_colors, 3),
+  );
 
   const star_material = new THREE.ShaderMaterial({
     uniforms: { u_time: { value: 0 }, u_pixel_ratio: { value: 1 } },
@@ -362,11 +412,20 @@ function build_scene(THREE, canvas) {
   scene.add(stars);
 
   // --- Texturas dibujadas en canvas: sin archivos externos ---
-  const heart_textures = HEART_COLORS.map(([top, bottom]) => make_heart_texture(THREE, top, bottom));
-  const petal_textures = PETAL_COLORS.map(([top, bottom]) => make_petal_texture(THREE, top, bottom));
+  const heart_textures = HEART_COLORS.map(([top, bottom]) =>
+    make_heart_texture(THREE, top, bottom)
+  );
+  const petal_textures = PETAL_COLORS.map(([top, bottom]) =>
+    make_petal_texture(THREE, top, bottom)
+  );
 
   function make_sprite(texture) {
-    const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false, opacity: 0 });
+    const material = new THREE.SpriteMaterial({
+      map: texture,
+      transparent: true,
+      depthWrite: false,
+      opacity: 0,
+    });
     const sprite = new THREE.Sprite(material);
     sprite.visible = false;
     return sprite;
@@ -375,7 +434,9 @@ function build_scene(THREE, canvas) {
   // --- Corazones que suben ---
   const hearts_group = new THREE.Group();
   const hearts = Array.from({ length: counts.hearts }, () => {
-    const sprite = make_sprite(heart_textures[Math.floor(Math.random() * heart_textures.length)]);
+    const sprite = make_sprite(
+      heart_textures[Math.floor(Math.random() * heart_textures.length)],
+    );
     hearts_group.add(sprite);
     const item = { sprite, active: true };
     reset_heart(item, true);
@@ -387,7 +448,9 @@ function build_scene(THREE, canvas) {
     item.size = (is_small ? 18 : 22) + Math.random() * (is_small ? 22 : 30);
     item.speed = 22 + Math.random() * 38;
     item.x = (Math.random() - 0.5) * width;
-    item.y = anywhere ? (Math.random() - 0.5) * height : -height / 2 - item.size;
+    item.y = anywhere
+      ? (Math.random() - 0.5) * height
+      : -height / 2 - item.size;
     item.sway_amount = 10 + Math.random() * 26;
     item.sway_speed = 0.5 + Math.random() * 0.9;
     item.phase = Math.random() * TWO_PI;
@@ -397,7 +460,9 @@ function build_scene(THREE, canvas) {
   // --- Pétalos que caen ---
   const petals_group = new THREE.Group();
   const petals = Array.from({ length: counts.petals }, () => {
-    const sprite = make_sprite(petal_textures[Math.floor(Math.random() * petal_textures.length)]);
+    const sprite = make_sprite(
+      petal_textures[Math.floor(Math.random() * petal_textures.length)],
+    );
     petals_group.add(sprite);
     const item = {};
     item.sprite = sprite;
@@ -424,9 +489,21 @@ function build_scene(THREE, canvas) {
   // --- Ráfaga de corazones ---
   const burst_group = new THREE.Group();
   const burst_items = Array.from({ length: counts.burst }, () => {
-    const sprite = make_sprite(heart_textures[Math.floor(Math.random() * heart_textures.length)]);
+    const sprite = make_sprite(
+      heart_textures[Math.floor(Math.random() * heart_textures.length)],
+    );
     burst_group.add(sprite);
-    return { sprite, active: false, x: 0, y: 0, vx: 0, vy: 0, age: 0, life: 1, size: 20 };
+    return {
+      sprite,
+      active: false,
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      age: 0,
+      life: 1,
+      size: 20,
+    };
   });
   scene.add(burst_group);
 
@@ -453,7 +530,18 @@ function build_scene(THREE, canvas) {
     // La cabeza de la estela está a la derecha de la imagen: ahí se ancla para que avance con ella por delante.
     sprite.center.set(1, 0.5);
     scene.add(sprite);
-    return { sprite, active: false, x: 0, y: 0, vx: 0, vy: 0, age: 0, life: 1, length: 160, direction: 0 };
+    return {
+      sprite,
+      active: false,
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      age: 0,
+      life: 1,
+      length: 160,
+      direction: 0,
+    };
   });
   let next_shooting_star_time = 4 + Math.random() * 4;
 
@@ -469,7 +557,8 @@ function build_scene(THREE, canvas) {
     star.length = 130 + Math.random() * 110;
     star.vx = Math.cos(slope) * speed * (goes_right ? 1 : -1);
     star.vy = -Math.sin(slope) * speed;
-    star.x = (goes_right ? -0.5 : 0.5) * width + (goes_right ? 1 : -1) * Math.random() * width * 0.25;
+    star.x = (goes_right ? -0.5 : 0.5) * width +
+      (goes_right ? 1 : -1) * Math.random() * width * 0.25;
     star.y = height * (0.12 + Math.random() * 0.34);
     star.direction = Math.atan2(star.vy, star.vx);
   }
@@ -498,8 +587,17 @@ function build_scene(THREE, canvas) {
     const distance = 120 + Math.random() * 150;
     const margin = 50;
     // Más arriba que abajo, y siempre dentro de la pantalla
-    const x = Math.max(-width / 2 + margin, Math.min(width / 2 - margin, book_center.x + Math.cos(angle) * distance));
-    const y = Math.max(-height / 2 + margin, Math.min(height / 2 - margin, book_center.y + 50 + Math.sin(angle) * distance));
+    const x = Math.max(
+      -width / 2 + margin,
+      Math.min(width / 2 - margin, book_center.x + Math.cos(angle) * distance),
+    );
+    const y = Math.max(
+      -height / 2 + margin,
+      Math.min(
+        height / 2 - margin,
+        book_center.y + 50 + Math.sin(angle) * distance,
+      ),
+    );
     fireworks.launch(x, y, 400);
   }
 
@@ -513,7 +611,7 @@ function build_scene(THREE, canvas) {
   // Se vuelve a dibujar la portada cuando la tipografía ya cargó, para que el título salga con su letra.
   if (document.fonts) {
     document.fonts
-      .load('700 64px Lora')
+      .load("700 64px Lora")
       .then(() => home_book.redraw_cover())
       .catch(() => {});
   }
@@ -523,7 +621,9 @@ function build_scene(THREE, canvas) {
   function measure_landing_target() {
     const rect = landing_element.getBoundingClientRect();
     if (rect.width < 1 || rect.height < 1) return null;
-    const page_w = landing_element.dataset.mode === "double" ? rect.width / 2 : rect.width;
+    const page_w = landing_element.dataset.mode === "double"
+      ? rect.width / 2
+      : rect.width;
     return {
       x: rect.right - page_w / 2 - width / 2,
       y: height / 2 - (rect.top + rect.height / 2),
@@ -534,15 +634,27 @@ function build_scene(THREE, canvas) {
 
   function update_book(time, delta) {
     // El libro sigue al elemento de la pantalla que lo ocupa, también mientras la pantalla se desplaza o aparece.
-    const rect = frozen_rect || (book_slot ? book_slot.getBoundingClientRect() : null);
+    const rect = frozen_rect ||
+      (book_slot ? book_slot.getBoundingClientRect() : null);
     if (!rect) return;
     book_center.x = rect.left + rect.width / 2 - width / 2;
     book_center.y = height / 2 - (rect.top + rect.height / 2);
-    home_book.place(book_center.x, book_center.y, rect.width, rect.height, width);
+    home_book.place(
+      book_center.x,
+      book_center.y,
+      rect.width,
+      rect.height,
+      width,
+    );
     // El destino se mide en cada cuadro: si el libro real cambia de sitio (por ejemplo, al aparecer la barra de
     // desplazamiento), el 3D lo sigue y llega exacto.
     if (landing_element) home_book.set_target(measure_landing_target());
-    home_book.update(time, delta, pointer_current, !reduced_motion_query.matches);
+    home_book.update(
+      time,
+      delta,
+      pointer_current,
+      !reduced_motion_query.matches,
+    );
   }
 
   function end_opening() {
@@ -590,9 +702,16 @@ function build_scene(THREE, canvas) {
   }
 
   function open_book() {
-    if (is_disabled_for_performance || document.hidden || !book_slot) return null;
+    if (is_disabled_for_performance || document.hidden || !book_slot) {
+      return null;
+    }
     const rect = book_slot.getBoundingClientRect();
-    frozen_rect = { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
+    frozen_rect = {
+      left: rect.left,
+      top: rect.top,
+      width: rect.width,
+      height: rect.height,
+    };
     home_book.set_hover(false);
     // Los fuegos artificiales de un toque anterior no deben seguir mientras se abre para leer
     firework_queue = [];
@@ -613,7 +732,9 @@ function build_scene(THREE, canvas) {
   }
 
   function peek_book() {
-    if (is_disabled_for_performance || document.hidden || !book_slot) return Promise.resolve(false);
+    if (is_disabled_for_performance || document.hidden || !book_slot) {
+      return Promise.resolve(false);
+    }
     start_loop();
     return home_book.peek(start_fireworks).then(() => true);
   }
@@ -623,11 +744,21 @@ function build_scene(THREE, canvas) {
     star_material.uniforms.u_time.value = time;
 
     // Parallax suave con el puntero: las capas cercanas se mueven más que el cielo.
-    pointer_current.x += (pointer_target.x - pointer_current.x) * Math.min(1, delta * 3);
-    pointer_current.y += (pointer_target.y - pointer_current.y) * Math.min(1, delta * 3);
+    pointer_current.x += (pointer_target.x - pointer_current.x) *
+      Math.min(1, delta * 3);
+    pointer_current.y += (pointer_target.y - pointer_current.y) *
+      Math.min(1, delta * 3);
     stars.position.set(-pointer_current.x * 10, pointer_current.y * 10, 0);
-    hearts_group.position.set(-pointer_current.x * 26, pointer_current.y * 26, 0);
-    petals_group.position.set(-pointer_current.x * 18, pointer_current.y * 18, 0);
+    hearts_group.position.set(
+      -pointer_current.x * 26,
+      pointer_current.y * 26,
+      0,
+    );
+    petals_group.position.set(
+      -pointer_current.x * 18,
+      pointer_current.y * 18,
+      0,
+    );
 
     hearts.forEach((item) => {
       if (!item.active) {
@@ -638,11 +769,17 @@ function build_scene(THREE, canvas) {
       if (item.y > height / 2 + item.size) reset_heart(item, false);
 
       const progress = (item.y + height / 2) / height;
-      const fade = Math.min(progress / 0.15, 1) * Math.min((1 - progress) / 0.2, 1);
+      const fade = Math.min(progress / 0.15, 1) *
+        Math.min((1 - progress) / 0.2, 1);
       const beat = 1 + 0.08 * Math.sin(time * 3 + item.phase);
 
       item.sprite.visible = true;
-      item.sprite.position.set(item.x + Math.sin(time * item.sway_speed + item.phase) * item.sway_amount, item.y, 0);
+      item.sprite.position.set(
+        item.x +
+          Math.sin(time * item.sway_speed + item.phase) * item.sway_amount,
+        item.y,
+        0,
+      );
       item.sprite.scale.set(item.size * beat, item.size * beat, 1);
       item.sprite.material.opacity = Math.max(0, fade) * item.max_opacity;
     });
@@ -658,12 +795,19 @@ function build_scene(THREE, canvas) {
         if (item.y < -height / 2 - item.size) reset_petal(item, false);
 
         const progress = (item.y + height / 2) / height;
-        const fade = Math.min(progress / 0.1, 1) * Math.min((1 - progress) / 0.1, 1);
+        const fade = Math.min(progress / 0.1, 1) *
+          Math.min((1 - progress) / 0.1, 1);
         // Al cambiar el ancho simula que el pétalo gira en el aire.
-        const flip = 0.35 + 0.65 * Math.abs(Math.cos(time * item.flip_speed + item.phase));
+        const flip = 0.35 +
+          0.65 * Math.abs(Math.cos(time * item.flip_speed + item.phase));
 
         item.sprite.visible = true;
-        item.sprite.position.set(item.x + Math.sin(time * item.drift_speed + item.phase) * item.drift_amount, item.y, 0);
+        item.sprite.position.set(
+          item.x +
+            Math.sin(time * item.drift_speed + item.phase) * item.drift_amount,
+          item.y,
+          0,
+        );
         item.sprite.scale.set(item.size * flip, item.size, 1);
         item.sprite.material.rotation = item.rotation;
         item.sprite.material.opacity = Math.max(0, fade) * item.max_opacity;
@@ -671,7 +815,10 @@ function build_scene(THREE, canvas) {
     }
 
     // Estrellas fugaces: no con movimiento reducido.
-    if (!reduced_motion_query.matches && time >= next_shooting_star_time && delta > 0) {
+    if (
+      !reduced_motion_query.matches && time >= next_shooting_star_time &&
+      delta > 0
+    ) {
       launch_shooting_star();
       next_shooting_star_time = time + 7 + Math.random() * 8;
     }
@@ -726,7 +873,11 @@ function build_scene(THREE, canvas) {
       const progress = item.age / item.life;
       item.sprite.visible = true;
       item.sprite.position.set(item.x, item.y, 1);
-      item.sprite.scale.set(item.size * (1 + 0.3 * progress), item.size * (1 + 0.3 * progress), 1);
+      item.sprite.scale.set(
+        item.size * (1 + 0.3 * progress),
+        item.size * (1 + 0.3 * progress),
+        1,
+      );
       item.sprite.material.opacity = 1 - progress * progress;
     });
   }
@@ -781,7 +932,10 @@ function build_scene(THREE, canvas) {
   }
 
   function start_loop() {
-    if (frame_id || document.hidden || reduced_motion_query.matches || is_disabled_for_performance) return;
+    if (
+      frame_id || document.hidden || reduced_motion_query.matches ||
+      is_disabled_for_performance
+    ) return;
     last_time = performance.now() / 1000;
     last_render_time = performance.now();
     measured_frames = 0;
@@ -802,7 +956,10 @@ function build_scene(THREE, canvas) {
   function resize() {
     width = globalThis.innerWidth;
     height = globalThis.innerHeight;
-    const pixel_ratio = Math.min(globalThis.devicePixelRatio || 1, max_pixel_ratio);
+    const pixel_ratio = Math.min(
+      globalThis.devicePixelRatio || 1,
+      max_pixel_ratio,
+    );
     renderer.setPixelRatio(pixel_ratio);
     renderer.setSize(width, height);
     star_material.uniforms.u_pixel_ratio.value = pixel_ratio;
@@ -821,12 +978,16 @@ function build_scene(THREE, canvas) {
     mode = new_mode;
     // Con calidad reducida se muestran la mitad de los corazones.
     const quality_scale = quality_level >= 1 ? 0.5 : 1;
-    const visible_hearts = Math.ceil(hearts.length * (mode === "home" ? 0.4 : 1) * quality_scale);
+    const visible_hearts = Math.ceil(
+      hearts.length * (mode === "home" ? 0.4 : 1) * quality_scale,
+    );
     hearts.forEach((item, index) => {
       item.active = index < visible_hearts;
     });
     petals_group.visible = mode === "home";
-    if (!petals_group.visible) petals.forEach((item) => (item.sprite.visible = false));
+    if (!petals_group.visible) {
+      petals.forEach((item) => (item.sprite.visible = false));
+    }
     if (reduced_motion_query.matches) render_once();
   }
 
@@ -851,7 +1012,10 @@ function build_scene(THREE, canvas) {
   );
 
   // Pausa al ocultar la pestaña para no gastar batería.
-  document.addEventListener("visibilitychange", () => (document.hidden ? stop_loop() : start_loop()));
+  document.addEventListener(
+    "visibilitychange",
+    () => (document.hidden ? stop_loop() : start_loop()),
+  );
 
   reduced_motion_query.addEventListener("change", () => {
     if (reduced_motion_query.matches) {
@@ -870,7 +1034,16 @@ function build_scene(THREE, canvas) {
   if (reduced_motion_query.matches) render_once();
   else start_loop();
 
-  return { set_mode, burst, set_book_slot, set_book_cover, open_book, land_book, release_book, peek_book };
+  return {
+    set_mode,
+    burst,
+    set_book_slot,
+    set_book_cover,
+    open_book,
+    land_book,
+    release_book,
+    peek_book,
+  };
 }
 
 // Estela de estrella fugaz: transparente a la izquierda y brillante en la cabeza, a la derecha.

@@ -2,15 +2,25 @@
 // Lo que se guarda aquí aparece directamente en el libro: no hay borradores ni pasos intermedios.
 // Regla de oro de esta pantalla: el texto de la persona nunca se pierde por un fallo.
 import { supabase_client } from "./auth.js";
-import { burst_hearts, play_celebration, stop_celebration } from "./animations.js";
-import { build_photo_path, get_photo_url, prepare_photo, remove_photo, upload_photo } from "./images.js";
+import {
+  burst_hearts,
+  play_celebration,
+  stop_celebration,
+} from "./animations.js";
+import {
+  build_photo_path,
+  get_photo_url,
+  prepare_photo,
+  remove_photo,
+  upload_photo,
+} from "./images.js";
 import {
   describe_error,
   get_today_iso,
-  normalize_date_range,
   link_date_range_inputs,
-  take_edit_request,
+  normalize_date_range,
   set_notice,
+  take_edit_request,
 } from "./utils.js";
 
 const UNSENT_STORAGE_KEY = "book_life_unsent_page";
@@ -25,7 +35,12 @@ let sync_date_inputs = () => {};
 
 // Si hay una página aquí, se está editando; si no, se está escribiendo una nueva.
 let editing_entry = null;
-let photo = { existing_path: null, new_blob: null, preview_url: "", is_removed: false };
+let photo = {
+  existing_path: null,
+  new_blob: null,
+  preview_url: "",
+  is_removed: false,
+};
 let save_unsent_timer = 0;
 
 // ---------------------------------------------------------------------------
@@ -154,7 +169,9 @@ async function update_entry(entry_id, fields) {
       .eq("id", entry_id)
       .select("id");
     if (error) return { ok: false, message: describe_error(error) };
-    if (!data || data.length === 0) return { ok: false, message: "Esa página ya no existe." };
+    if (!data || data.length === 0) {
+      return { ok: false, message: "Esa página ya no existe." };
+    }
     return { ok: true };
   } catch (error) {
     return { ok: false, message: describe_error(error) };
@@ -197,7 +214,9 @@ function load_unsent() {
   try {
     const stored = JSON.parse(localStorage.getItem(UNSENT_STORAGE_KEY));
     // Solo se recupera si es de la misma persona que tiene la sesión abierta.
-    if (stored && stored.user_id === current_user_id && stored.content) return stored;
+    if (stored && stored.user_id === current_user_id && stored.content) {
+      return stored;
+    }
   } catch {
     // Dato dañado o sin almacenamiento: se ignora.
   }
@@ -220,7 +239,8 @@ function reset_photo_state(existing_path) {
 }
 
 function has_photo() {
-  return Boolean(photo.new_blob) || Boolean(photo.existing_path && !photo.is_removed);
+  return Boolean(photo.new_blob) ||
+    Boolean(photo.existing_path && !photo.is_removed);
 }
 
 // Muestra la foto elegida, la que ya tenía la página, o el marco vacío.
@@ -229,7 +249,9 @@ async function render_photo() {
   dom.photo_preview.hidden = !visible;
   dom.photo_placeholder.hidden = visible;
   dom.photo_remove.hidden = !visible;
-  dom.photo_choose.lastChild.textContent = visible ? " Cambiar foto" : " Elegir foto";
+  dom.photo_choose.lastChild.textContent = visible
+    ? " Cambiar foto"
+    : " Elegir foto";
 
   if (!visible) {
     dom.photo_preview.removeAttribute("src");
@@ -243,7 +265,9 @@ async function render_photo() {
   // La foto guardada se pide con un enlace temporal. Si la persona cambió de foto mientras tanto, se descarta.
   const requested_path = photo.existing_path;
   const url = await get_photo_url(requested_path);
-  if (photo.existing_path !== requested_path || photo.new_blob || photo.is_removed) return;
+  if (
+    photo.existing_path !== requested_path || photo.new_blob || photo.is_removed
+  ) return;
   if (url) dom.photo_preview.src = url;
   else dom.photo_preview.hidden = true;
 }
@@ -309,7 +333,9 @@ function show_celebration() {
   dom.write_success.textContent = "Guardada. Ya está en el libro.";
   dom.write_success.hidden = false;
   // Con movimiento reducido no hay celebración: el mensaje de texto ya avisó que se guardó.
-  if (play_celebration(dom.save_celebration, CELEBRATION_MILLISECONDS)) burst_hearts();
+  if (play_celebration(dom.save_celebration, CELEBRATION_MILLISECONDS)) {
+    burst_hearts();
+  }
 }
 
 // Se llama cada vez que se abre la pantalla de escribir.
@@ -333,7 +359,8 @@ export function on_write_shown() {
   } else {
     editing_entry = null;
     dom.write_title.textContent = "Escribir en el libro";
-    dom.write_hint.textContent = "Lo que escribas aparece directo en el libro. Cada tanto lo revisamos juntos para corregir la ortografía.";
+    dom.write_hint.textContent =
+      "Lo que escribas aparece directo en el libro. Cada tanto lo revisamos juntos para corregir la ortografía.";
     dom.write_submit.textContent = "Guardar en el libro";
     dom.write_cancel.hidden = true;
     const unsent = load_unsent();
@@ -365,7 +392,9 @@ function clear_date_fields() {
 
 function handle_content_input() {
   // Al volver a escribir, el aviso de "guardado" ya no aplica.
-  if (!dom.write_error.hidden || !dom.write_success.hidden) clear_write_messages();
+  if (!dom.write_error.hidden || !dom.write_success.hidden) {
+    clear_write_messages();
+  }
   schedule_save_unsent();
 }
 
@@ -378,7 +407,10 @@ async function handle_write_submit(event) {
   event.preventDefault();
   clear_write_messages();
 
-  const dates = normalize_date_range(dom.write_date.value, dom.write_date_end.value);
+  const dates = normalize_date_range(
+    dom.write_date.value,
+    dom.write_date_end.value,
+  );
   const content = dom.entry_content.value.trim();
 
   if (dates.error) {
@@ -414,8 +446,9 @@ async function handle_write_submit(event) {
   }
 
   let image_path = null;
-  if (is_editing) image_path = uploaded_path ?? (photo.is_removed ? null : previous_path);
-  else image_path = uploaded_path;
+  if (is_editing) {
+    image_path = uploaded_path ?? (photo.is_removed ? null : previous_path);
+  } else image_path = uploaded_path;
 
   if (!failure) {
     const fields = {
@@ -425,7 +458,9 @@ async function handle_write_submit(event) {
       content,
       image_path,
     };
-    const result = is_editing ? await update_entry(entry_id, fields) : await insert_entry(entry_id, fields);
+    const result = is_editing
+      ? await update_entry(entry_id, fields)
+      : await insert_entry(entry_id, fields);
     if (!result.ok) {
       failure = result.message;
       if (uploaded_path) await remove_photo(uploaded_path);
@@ -442,7 +477,9 @@ async function handle_write_submit(event) {
   }
 
   // La foto anterior solo se borra cuando el cambio ya quedó guardado.
-  if (is_editing && previous_path && previous_path !== image_path) await remove_photo(previous_path);
+  if (is_editing && previous_path && previous_path !== image_path) {
+    await remove_photo(previous_path);
+  }
 
   if (is_editing) {
     editing_entry = null;

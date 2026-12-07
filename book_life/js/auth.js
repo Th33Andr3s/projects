@@ -1,6 +1,6 @@
 // Sesión con Supabase Auth: entrar, salir y consultar quién está dentro.
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
+import { SUPABASE_ANON_KEY, SUPABASE_URL } from "./config.js";
 
 const AUTH_STORAGE_KEY = "book_life_auth";
 
@@ -67,11 +67,17 @@ export async function get_current_session() {
 // Devuelve { ok: true } o { ok: false, message } con el mensaje ya listo para mostrar.
 export async function sign_in(email, password) {
   try {
-    const { error } = await supabase_client.auth.signInWithPassword({ email, password });
+    const { error } = await supabase_client.auth.signInWithPassword({
+      email,
+      password,
+    });
     if (error) return { ok: false, message: translate_auth_error(error) };
     return { ok: true };
   } catch {
-    return { ok: false, message: "No se pudo conectar. Revisa tu conexión e inténtalo de nuevo." };
+    return {
+      ok: false,
+      message: "No se pudo conectar. Revisa tu conexión e inténtalo de nuevo.",
+    };
   }
 }
 
@@ -112,7 +118,9 @@ function translate_auth_error(error) {
   const code = error.code || "";
   const text = (error.message || "").toLowerCase();
 
-  if (code === "invalid_credentials" || text.includes("invalid login credentials")) {
+  if (
+    code === "invalid_credentials" || text.includes("invalid login credentials")
+  ) {
     return "Correo o contraseña incorrectos.";
   }
   if (code === "over_request_rate_limit" || error.status === 429) {

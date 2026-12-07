@@ -5,7 +5,10 @@
 // Convierte un error de Supabase o de red en un mensaje claro para la persona.
 export function describe_error(error) {
   const text = String(error?.message || "").toLowerCase();
-  if (text.includes("fetch") || text.includes("network") || text.includes("load failed")) {
+  if (
+    text.includes("fetch") || text.includes("network") ||
+    text.includes("load failed")
+  ) {
     return "No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.";
   }
   if (error?.code === "42501") {
@@ -43,13 +46,18 @@ export function format_date_range(start_iso, end_iso) {
 
   const [start_year, start_month, start_day] = start_iso.split("-").map(Number);
   const [end_year, end_month, end_day] = end_iso.split("-").map(Number);
-  const month_name = (year, month) => new Date(year, month - 1, 1).toLocaleDateString("es", { month: "long" });
+  const month_name = (year, month) =>
+    new Date(year, month - 1, 1).toLocaleDateString("es", { month: "long" });
 
   if (start_year === end_year && start_month === end_month) {
-    return `${start_day} al ${end_day} de ${month_name(end_year, end_month)} de ${end_year}`;
+    return `${start_day} al ${end_day} de ${
+      month_name(end_year, end_month)
+    } de ${end_year}`;
   }
   if (start_year === end_year) {
-    return `${start_day} de ${month_name(start_year, start_month)} al ${end_day} de ${month_name(end_year, end_month)} de ${end_year}`;
+    return `${start_day} de ${
+      month_name(start_year, start_month)
+    } al ${end_day} de ${month_name(end_year, end_month)} de ${end_year}`;
   }
   return `${format_date(start_iso)} al ${format_date(end_iso)}`;
 }
@@ -84,7 +92,9 @@ export function link_date_range_inputs(start_input, end_input) {
     if (start_value) end_input.min = start_value;
     else end_input.removeAttribute("min");
     // Las fechas ISO (AAAA-MM-DD) se ordenan bien al compararlas como texto.
-    if (!start_value || (end_input.value && end_input.value < start_value)) end_input.value = "";
+    if (!start_value || (end_input.value && end_input.value < start_value)) {
+      end_input.value = "";
+    }
   };
   start_input.addEventListener("input", sync);
   start_input.addEventListener("change", sync);
@@ -135,8 +145,17 @@ export function create_element(tag_name, class_name, text) {
 }
 
 // Botón pequeño con icono. El id del elemento al que se refiere viaja en data-item_id.
-export function create_action_button(label, icon_class, action, item_id, extra_class = "") {
-  const button = create_element("button", `button button_secondary button_small ${extra_class}`.trim());
+export function create_action_button(
+  label,
+  icon_class,
+  action,
+  item_id,
+  extra_class = "",
+) {
+  const button = create_element(
+    "button",
+    `button button_secondary button_small ${extra_class}`.trim(),
+  );
   button.type = "button";
   button.dataset.action = action;
   button.dataset.item_id = item_id;
@@ -148,12 +167,20 @@ export function create_action_button(label, icon_class, action, item_id, extra_c
 
 // Expande o recorta un texto largo y actualiza el botón que lo controla.
 export function toggle_content(button) {
-  const content = button.closest(".list_item").querySelector(".list_item_content");
+  const content = button.closest(".list_item").querySelector(
+    ".list_item_content",
+  );
   const is_expanded = content.classList.toggle("is_clamped") === false;
   button.setAttribute("aria-expanded", String(is_expanded));
-  const icon = create_element("i", `fa-solid ${is_expanded ? "fa-chevron-up" : "fa-chevron-down"}`);
+  const icon = create_element(
+    "i",
+    `fa-solid ${is_expanded ? "fa-chevron-up" : "fa-chevron-down"}`,
+  );
   icon.setAttribute("aria-hidden", "true");
-  button.replaceChildren(icon, is_expanded ? " Mostrar menos" : " Leer completo");
+  button.replaceChildren(
+    icon,
+    is_expanded ? " Mostrar menos" : " Leer completo",
+  );
 }
 
 // Diálogo de confirmación. Devuelve true solo si la persona confirma; Escape o Cancelar devuelven false.

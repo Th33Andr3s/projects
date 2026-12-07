@@ -5,13 +5,20 @@
 // nombres están en archivos del repositorio, que es público. La foto se recorta 4:3 como las de las páginas.
 import { supabase_client } from "./auth.js";
 import { burst_hearts, set_home_book_cover } from "./animations.js";
-import { build_cover_photo_path, get_photo_url, prepare_photo, remove_photo, upload_photo } from "./images.js";
+import {
+  build_cover_photo_path,
+  get_photo_url,
+  prepare_photo,
+  remove_photo,
+  upload_photo,
+} from "./images.js";
 import { describe_error } from "./utils.js";
 
 const MAX_NAMES_LENGTH = 120;
 // Códigos de "la tabla no existe": falta ejecutar el SQL de la portada en Supabase.
 const MISSING_SETUP_CODES = ["42P01", "PGRST205"];
-const MISSING_SETUP_MESSAGE = "Falta crear la portada en Supabase. Ejecuta el SQL de la tabla book_settings, en docs/03-arquitectura.md, y vuelve a intentar.";
+const MISSING_SETUP_MESSAGE =
+  "Falta crear la portada en Supabase. Ejecuta el SQL de la tabla book_settings, en docs/03-arquitectura.md, y vuelve a intentar.";
 
 let dom = {};
 // Lo que hay guardado, y los cambios de foto que aún no se guardan
@@ -69,7 +76,9 @@ export async function fetch_cover() {
   let photo_path = null;
   let setup_error = false;
   try {
-    const { data, error } = await supabase_client.from("book_settings").select("cover_names, cover_photo_path").eq("id", 1).maybeSingle();
+    const { data, error } = await supabase_client.from("book_settings").select(
+      "cover_names, cover_photo_path",
+    ).eq("id", 1).maybeSingle();
     if (error) setup_error = MISSING_SETUP_CODES.includes(error.code);
     else if (data) {
       saved_names = data.cover_names || "";
@@ -82,8 +91,14 @@ export async function fetch_cover() {
   let names = saved_names;
   if (!names) {
     try {
-      const { data, error } = await supabase_client.from("profiles").select("display_name");
-      if (!error) names = join_names(data.map((profile) => profile.display_name).filter(Boolean));
+      const { data, error } = await supabase_client.from("profiles").select(
+        "display_name",
+      );
+      if (!error) {
+        names = join_names(
+          data.map((profile) => profile.display_name).filter(Boolean),
+        );
+      }
     } catch {
       // Sin los nombres de las cuentas, la portada no muestra nombres.
     }
@@ -95,8 +110,20 @@ async function save_cover(names, photo_path) {
   try {
     const { error } = await supabase_client
       .from("book_settings")
-      .upsert({ id: 1, cover_names: names || null, cover_photo_path: photo_path, updated_at: new Date().toISOString() });
-    if (error) return { ok: false, message: MISSING_SETUP_CODES.includes(error.code) ? MISSING_SETUP_MESSAGE : describe_error(error) };
+      .upsert({
+        id: 1,
+        cover_names: names || null,
+        cover_photo_path: photo_path,
+        updated_at: new Date().toISOString(),
+      });
+    if (error) {
+      return {
+        ok: false,
+        message: MISSING_SETUP_CODES.includes(error.code)
+          ? MISSING_SETUP_MESSAGE
+          : describe_error(error),
+      };
+    }
     return { ok: true };
   } catch (error) {
     return { ok: false, message: describe_error(error) };
@@ -166,7 +193,8 @@ function clear_pending_photo() {
 }
 
 function has_photo() {
-  return Boolean(photo.new_blob) || Boolean(saved.photo_path && !photo.is_removed);
+  return Boolean(photo.new_blob) ||
+    Boolean(saved.photo_path && !photo.is_removed);
 }
 
 // Muestra en el marco la foto elegida o, si no hay cambios, la que está guardada.
@@ -174,7 +202,9 @@ async function show_photo() {
   dom.placeholder.hidden = has_photo();
   dom.preview.hidden = true;
   dom.remove.hidden = !has_photo();
-  dom.choose.lastChild.textContent = has_photo() ? " Cambiar foto" : " Elegir foto";
+  dom.choose.lastChild.textContent = has_photo()
+    ? " Cambiar foto"
+    : " Elegir foto";
 
   if (photo.new_blob) {
     dom.preview.src = photo.preview_url;
@@ -186,7 +216,10 @@ async function show_photo() {
   const requested_path = saved.photo_path;
   const url = await get_photo_url(requested_path);
   // La persona pudo elegir otra foto mientras llegaba el enlace
-  if (!url || saved.photo_path !== requested_path || photo.new_blob || photo.is_removed) return;
+  if (
+    !url || saved.photo_path !== requested_path || photo.new_blob ||
+    photo.is_removed
+  ) return;
   dom.preview.src = url;
   dom.preview.hidden = false;
 }
@@ -254,7 +287,9 @@ async function handle_submit(event) {
     return;
   }
 
-  if (saved.photo_path && saved.photo_path !== next_path) await remove_photo(saved.photo_path);
+  if (saved.photo_path && saved.photo_path !== next_path) {
+    await remove_photo(saved.photo_path);
+  }
   saved = { names, photo_path: next_path };
   clear_pending_photo();
   finish_saving();

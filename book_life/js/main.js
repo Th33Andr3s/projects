@@ -1,23 +1,43 @@
 // Arranque de la aplicación y navegación entre pantallas.
 // Regla de privacidad: sin sesión solo se puede ver la pantalla de acceso.
-import { get_current_session, sign_in, sign_out, on_session_change, get_display_name } from "./auth.js";
 import {
-  start_scene,
-  set_scene_mode,
-  set_home_book_slot,
-  open_book_animation,
-  land_book_animation,
-  release_book_animation,
-  peek_book_animation,
-  burst_hearts,
+  get_current_session,
+  get_display_name,
+  on_session_change,
+  sign_in,
+  sign_out,
+} from "./auth.js";
+import {
   add_card_sparkles,
+  burst_hearts,
+  land_book_animation,
+  open_book_animation,
+  peek_book_animation,
+  release_book_animation,
+  set_home_book_slot,
+  set_scene_mode,
+  start_scene,
 } from "./animations.js";
-import { init_write, set_current_user, clear_unsent_text, on_write_shown } from "./write.js";
-import { init_pages, reset_pages, on_pages_shown } from "./pages.js";
-import { init_chapters, reset_chapters, on_chapters_shown } from "./chapters.js";
-import { init_cover, reset_cover, on_cover_panel_shown, refresh_home_book_cover } from "./cover.js";
+import {
+  clear_unsent_text,
+  init_write,
+  on_write_shown,
+  set_current_user,
+} from "./write.js";
+import { init_pages, on_pages_shown, reset_pages } from "./pages.js";
+import {
+  init_chapters,
+  on_chapters_shown,
+  reset_chapters,
+} from "./chapters.js";
+import {
+  init_cover,
+  on_cover_panel_shown,
+  refresh_home_book_cover,
+  reset_cover,
+} from "./cover.js";
 import { clear_photo_cache } from "./images.js";
-import { init_book, reset_book, on_read_shown } from "./book.js";
+import { init_book, on_read_shown, reset_book } from "./book.js";
 
 const HOME_SCREEN = "home_screen";
 const LOGIN_SCREEN = "login_screen";
@@ -68,10 +88,13 @@ function show_screen(screen_id, { keep_book = false } = {}) {
     screen.hidden = screen.id !== screen_id;
   });
   // El fondo cambia según la pantalla: corazones y estrellas al entrar, pétalos de rosa dentro.
-  const is_entry_screen = screen_id === LOGIN_SCREEN || screen_id === LOADING_SCREEN;
+  const is_entry_screen = screen_id === LOGIN_SCREEN ||
+    screen_id === LOADING_SCREEN;
   set_scene_mode(is_entry_screen ? "login" : "home");
   // El libro 3D solo se dibuja mientras se ve el inicio, en el sitio que ocupa su botón.
-  if (!keep_book) set_home_book_slot(screen_id === HOME_SCREEN ? home_book_button : null);
+  if (!keep_book) {
+    set_home_book_slot(screen_id === HOME_SCREEN ? home_book_button : null);
+  }
   const heading = document.querySelector(`#${screen_id} [tabindex="-1"]`);
   if (heading) heading.focus({ preventScroll: true });
   globalThis.scrollTo(0, 0);
@@ -221,8 +244,13 @@ function handle_toggle_password() {
   const is_hidden = login_password.type === "password";
   login_password.type = is_hidden ? "text" : "password";
   toggle_password.setAttribute("aria-pressed", String(is_hidden));
-  toggle_password.setAttribute("aria-label", is_hidden ? "Ocultar contraseña" : "Mostrar contraseña");
-  toggle_password.firstElementChild.className = is_hidden ? "fa-solid fa-eye-slash" : "fa-solid fa-eye";
+  toggle_password.setAttribute(
+    "aria-label",
+    is_hidden ? "Ocultar contraseña" : "Mostrar contraseña",
+  );
+  toggle_password.firstElementChild.className = is_hidden
+    ? "fa-solid fa-eye-slash"
+    : "fa-solid fa-eye";
 }
 
 function setup_events() {
@@ -242,7 +270,10 @@ function setup_events() {
     if (event.key !== "Escape" || !is_signed_in) return;
     // No interferir con el diálogo de confirmación ni con quien está escribiendo en un campo.
     if (document.querySelector("dialog[open]")) return;
-    if (event.target instanceof Element && event.target.closest("input, textarea, select")) return;
+    if (
+      event.target instanceof Element &&
+      event.target.closest("input, textarea, select")
+    ) return;
     const visible_screen = document.querySelector(".screen:not([hidden])");
     if (visible_screen && visible_screen.id !== HOME_SCREEN) go_to(HOME_SCREEN);
   });

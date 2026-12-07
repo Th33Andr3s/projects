@@ -66,10 +66,38 @@ function trace_heart(context, center_x, center_y, size) {
   const scale = size / 76;
   context.beginPath();
   context.moveTo(center_x, center_y + 38 * scale);
-  context.bezierCurveTo(center_x - 46 * scale, center_y + 6 * scale, center_x - 40 * scale, center_y - 34 * scale, center_x - 18 * scale, center_y - 34 * scale);
-  context.bezierCurveTo(center_x - 8 * scale, center_y - 34 * scale, center_x - 2 * scale, center_y - 28 * scale, center_x, center_y - 20 * scale);
-  context.bezierCurveTo(center_x + 2 * scale, center_y - 28 * scale, center_x + 8 * scale, center_y - 34 * scale, center_x + 18 * scale, center_y - 34 * scale);
-  context.bezierCurveTo(center_x + 40 * scale, center_y - 34 * scale, center_x + 46 * scale, center_y + 6 * scale, center_x, center_y + 38 * scale);
+  context.bezierCurveTo(
+    center_x - 46 * scale,
+    center_y + 6 * scale,
+    center_x - 40 * scale,
+    center_y - 34 * scale,
+    center_x - 18 * scale,
+    center_y - 34 * scale,
+  );
+  context.bezierCurveTo(
+    center_x - 8 * scale,
+    center_y - 34 * scale,
+    center_x - 2 * scale,
+    center_y - 28 * scale,
+    center_x,
+    center_y - 20 * scale,
+  );
+  context.bezierCurveTo(
+    center_x + 2 * scale,
+    center_y - 28 * scale,
+    center_x + 8 * scale,
+    center_y - 34 * scale,
+    center_x + 18 * scale,
+    center_y - 34 * scale,
+  );
+  context.bezierCurveTo(
+    center_x + 40 * scale,
+    center_y - 34 * scale,
+    center_x + 46 * scale,
+    center_y + 6 * scale,
+    center_x,
+    center_y + 38 * scale,
+  );
   context.closePath();
 }
 
@@ -118,7 +146,14 @@ function draw_cover(canvas, content) {
   context.fillRect(0, 0, width, height);
 
   // Un brillo suave en una esquina, sin llegar a lavar los colores
-  const shine = context.createRadialGradient(width * 0.25, height * 0.18, 10, width * 0.25, height * 0.18, width * 0.8);
+  const shine = context.createRadialGradient(
+    width * 0.25,
+    height * 0.18,
+    10,
+    width * 0.25,
+    height * 0.18,
+    width * 0.8,
+  );
   shine.addColorStop(0, "rgba(255, 255, 255, 0.22)");
   shine.addColorStop(1, "rgba(255, 255, 255, 0)");
   context.fillStyle = shine;
@@ -155,13 +190,33 @@ function draw_cover(canvas, content) {
     context.shadowBlur = 18;
     context.shadowOffsetY = 6;
     context.fillStyle = "#fffdf8";
-    trace_rounded_rectangle(context, photo_x - 9, photo_y - 9, photo_width + 18, photo_height + 18, 18);
+    trace_rounded_rectangle(
+      context,
+      photo_x - 9,
+      photo_y - 9,
+      photo_width + 18,
+      photo_height + 18,
+      18,
+    );
     context.fill();
     context.restore();
     context.save();
-    trace_rounded_rectangle(context, photo_x, photo_y, photo_width, photo_height, 10);
+    trace_rounded_rectangle(
+      context,
+      photo_x,
+      photo_y,
+      photo_width,
+      photo_height,
+      10,
+    );
     context.clip();
-    context.drawImage(content.image, photo_x, photo_y, photo_width, photo_height);
+    context.drawImage(
+      content.image,
+      photo_x,
+      photo_y,
+      photo_width,
+      photo_height,
+    );
     context.restore();
     // Si el navegador marcó la imagen como ajena, no se puede usar como textura: se dibuja sin ella.
     try {
@@ -178,7 +233,12 @@ function draw_cover(canvas, content) {
     context.shadowColor = "rgba(150, 50, 110, 0.35)";
     context.shadowBlur = 12;
     context.shadowOffsetY = 4;
-    const heart_fill = context.createLinearGradient(0, heart_y - 70, 0, heart_y + 60);
+    const heart_fill = context.createLinearGradient(
+      0,
+      heart_y - 70,
+      0,
+      heart_y + 60,
+    );
     heart_fill.addColorStop(0, "#ffb3cf");
     heart_fill.addColorStop(1, "#ff6f9f");
     context.fillStyle = heart_fill;
@@ -199,7 +259,9 @@ function draw_cover(canvas, content) {
     context.font = 'italic 700 38px Lora, Georgia, "Times New Roman", serif';
     const lines = wrap_text(context, content.names, width - 130).slice(0, 3);
     const first_y = height * 0.77 - ((lines.length - 1) * 46) / 2;
-    lines.forEach((line, index) => context.fillText(line, width / 2, first_y + index * 46));
+    lines.forEach((line, index) =>
+      context.fillText(line, width / 2, first_y + index * 46)
+    );
     context.shadowBlur = 0;
   }
 
@@ -225,7 +287,9 @@ function draw_page_edge(canvas) {
   context.fillStyle = "#fff7e8";
   context.fillRect(0, 0, canvas.width, canvas.height);
   for (let line = 0; line < canvas.height; line += 4) {
-    context.fillStyle = line % 8 === 0 ? "rgba(190, 160, 120, 0.38)" : "rgba(190, 160, 120, 0.16)";
+    context.fillStyle = line % 8 === 0
+      ? "rgba(190, 160, 120, 0.38)"
+      : "rgba(190, 160, 120, 0.16)";
     context.fillRect(0, line, canvas.width, 1.5);
   }
 }
@@ -239,7 +303,12 @@ function draw_inside_page(canvas, shadow_on_left) {
   context.fillStyle = PAPER_COLOR;
   context.fillRect(0, 0, width, height);
 
-  const shadow = context.createLinearGradient(shadow_on_left ? 0 : width, 0, shadow_on_left ? width : 0, 0);
+  const shadow = context.createLinearGradient(
+    shadow_on_left ? 0 : width,
+    0,
+    shadow_on_left ? width : 0,
+    0,
+  );
   shadow.addColorStop(0, "rgba(120, 90, 60, 0.28)");
   shadow.addColorStop(0.05, "rgba(120, 90, 60, 0.07)");
   shadow.addColorStop(0.14, "rgba(120, 90, 60, 0)");
@@ -269,7 +338,14 @@ function draw_inside_decor(canvas) {
 function draw_glow(canvas) {
   const context = canvas.getContext("2d");
   const half = canvas.width / 2;
-  const gradient = context.createRadialGradient(half, half, 4, half, half, half);
+  const gradient = context.createRadialGradient(
+    half,
+    half,
+    4,
+    half,
+    half,
+    half,
+  );
   gradient.addColorStop(0, "rgba(255, 150, 200, 0.7)");
   gradient.addColorStop(0.5, "rgba(255, 150, 200, 0.22)");
   gradient.addColorStop(1, "rgba(255, 150, 200, 0)");
@@ -301,11 +377,26 @@ export function create_home_book(THREE) {
 
   // Lo que lleva la portada: se cambia con set_cover cuando llegan la foto y los nombres
   let cover_content = { names: "", image: null };
-  const cover = make_texture(THREE, 512, 690, (canvas) => draw_cover(canvas, cover_content));
+  const cover = make_texture(
+    THREE,
+    512,
+    690,
+    (canvas) => draw_cover(canvas, cover_content),
+  );
   const page_edge = make_texture(THREE, 64, 128, draw_page_edge);
   const glow = make_texture(THREE, 256, 256, draw_glow);
-  const inside_left = make_texture(THREE, 256, 346, (canvas) => draw_inside_page(canvas, false));
-  const inside_right = make_texture(THREE, 256, 346, (canvas) => draw_inside_page(canvas, true));
+  const inside_left = make_texture(
+    THREE,
+    256,
+    346,
+    (canvas) => draw_inside_page(canvas, false),
+  );
+  const inside_right = make_texture(
+    THREE,
+    256,
+    346,
+    (canvas) => draw_inside_page(canvas, true),
+  );
   const inside_decor = make_texture(THREE, 256, 346, draw_inside_decor);
 
   const materials = {
@@ -313,72 +404,111 @@ export function create_home_book(THREE) {
     edge: new THREE.MeshStandardMaterial({ color: 0xc477ac, roughness: 0.6 }),
     back: new THREE.MeshStandardMaterial({ color: 0xa06bc2, roughness: 0.6 }),
     spine: new THREE.MeshStandardMaterial({ color: 0xb866ae, roughness: 0.5 }),
-    page_edge: new THREE.MeshStandardMaterial({ map: page_edge.texture, roughness: 0.9 }),
-    cover: new THREE.MeshStandardMaterial({ map: cover.texture, roughness: 0.5 }),
+    page_edge: new THREE.MeshStandardMaterial({
+      map: page_edge.texture,
+      roughness: 0.9,
+    }),
+    cover: new THREE.MeshStandardMaterial({
+      map: cover.texture,
+      roughness: 0.5,
+    }),
     // Sin luces: el papel del 3D tiene que verse del mismo color que el del libro real
     inside_left: new THREE.MeshBasicMaterial({ map: inside_left.texture }),
     inside_right: new THREE.MeshBasicMaterial({ map: inside_right.texture }),
   };
   const all_materials = Object.values(materials);
-  const decor_material = new THREE.MeshBasicMaterial({ map: inside_decor.texture, transparent: true, depthWrite: false });
+  const decor_material = new THREE.MeshBasicMaterial({
+    map: inside_decor.texture,
+    transparent: true,
+    depthWrite: false,
+  });
 
   // Hojas
   const pages_depth = BOOK_THICKNESS - COVER_THICKNESS * 2;
-  const pages = new THREE.Mesh(new THREE.BoxGeometry(PAGES_WIDTH, PAGES_HEIGHT, pages_depth), [
-    materials.page_edge,
-    materials.paper,
-    materials.page_edge,
-    materials.page_edge,
-    materials.inside_right,
-    materials.paper,
-  ]);
+  const pages = new THREE.Mesh(
+    new THREE.BoxGeometry(PAGES_WIDTH, PAGES_HEIGHT, pages_depth),
+    [
+      materials.page_edge,
+      materials.paper,
+      materials.page_edge,
+      materials.page_edge,
+      materials.inside_right,
+      materials.paper,
+    ],
+  );
   body.add(pages);
 
   // Tapa trasera
-  const back_cover = new THREE.Mesh(new THREE.BoxGeometry(BOOK_WIDTH, BOOK_HEIGHT, COVER_THICKNESS), [
-    materials.edge,
-    materials.edge,
-    materials.edge,
-    materials.edge,
-    materials.paper,
-    materials.back,
-  ]);
+  const back_cover = new THREE.Mesh(
+    new THREE.BoxGeometry(BOOK_WIDTH, BOOK_HEIGHT, COVER_THICKNESS),
+    [
+      materials.edge,
+      materials.edge,
+      materials.edge,
+      materials.edge,
+      materials.paper,
+      materials.back,
+    ],
+  );
   back_cover.position.z = -(BOOK_THICKNESS / 2 - COVER_THICKNESS / 2);
   body.add(back_cover);
 
   // Lomo. Sobresale un poco de las tapas por todos lados: si sus caras coincidieran exactamente con las
   // de las tapas, la tarjeta gráfica elegiría una u otra al azar en cada cuadro y el borde parpadearía
   // entre morado claro y oscuro.
-  const spine = new THREE.Mesh(new THREE.BoxGeometry(5, BOOK_HEIGHT + 1, BOOK_THICKNESS + 1.2), materials.spine);
+  const spine = new THREE.Mesh(
+    new THREE.BoxGeometry(5, BOOK_HEIGHT + 1, BOOK_THICKNESS + 1.2),
+    materials.spine,
+  );
   spine.position.x = -BOOK_WIDTH / 2 + 1.8;
   body.add(spine);
 
   // Tapa delantera: gira sobre el lomo, que es su bisagra
   const hinge = new THREE.Group();
-  hinge.position.set(-BOOK_WIDTH / 2, 0, BOOK_THICKNESS / 2 - COVER_THICKNESS / 2);
-  const front_cover = new THREE.Mesh(new THREE.BoxGeometry(BOOK_WIDTH, BOOK_HEIGHT, COVER_THICKNESS), [
-    materials.edge,
-    materials.edge,
-    materials.edge,
-    materials.edge,
-    materials.cover,
-    materials.inside_left,
-  ]);
+  hinge.position.set(
+    -BOOK_WIDTH / 2,
+    0,
+    BOOK_THICKNESS / 2 - COVER_THICKNESS / 2,
+  );
+  const front_cover = new THREE.Mesh(
+    new THREE.BoxGeometry(BOOK_WIDTH, BOOK_HEIGHT, COVER_THICKNESS),
+    [
+      materials.edge,
+      materials.edge,
+      materials.edge,
+      materials.edge,
+      materials.cover,
+      materials.inside_left,
+    ],
+  );
   front_cover.position.x = BOOK_WIDTH / 2;
   hinge.add(front_cover);
   body.add(hinge);
 
   // Adorno de las dos hojas abiertas, apenas delante del papel. El de la tapa es hijo de la tapa, así que la acompaña.
-  const decor_right = new THREE.Mesh(new THREE.PlaneGeometry(PAGES_WIDTH, PAGES_HEIGHT), decor_material);
+  const decor_right = new THREE.Mesh(
+    new THREE.PlaneGeometry(PAGES_WIDTH, PAGES_HEIGHT),
+    decor_material,
+  );
   decor_right.position.z = pages_depth / 2 + 0.06;
   body.add(decor_right);
-  const decor_left = new THREE.Mesh(new THREE.PlaneGeometry(BOOK_WIDTH, BOOK_HEIGHT), decor_material);
+  const decor_left = new THREE.Mesh(
+    new THREE.PlaneGeometry(BOOK_WIDTH, BOOK_HEIGHT),
+    decor_material,
+  );
   decor_left.position.z = -COVER_THICKNESS / 2 - 0.06;
   decor_left.rotation.y = Math.PI;
   front_cover.add(decor_left);
 
   // Resplandor detrás del libro
-  const glow_sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow.texture, transparent: true, depthWrite: false, opacity: 0.55 }));
+  const glow_sprite = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: glow.texture,
+      transparent: true,
+      depthWrite: false,
+      opacity: 0.55,
+    }),
+  );
   glow_sprite.scale.set(BOOK_WIDTH * 3, BOOK_WIDTH * 3, 1);
   glow_sprite.position.z = -70;
   root.add(glow_sprite);
@@ -450,7 +580,10 @@ export function create_home_book(THREE) {
     sequence_promise = new Promise((resolve) => {
       sequence_resolve = resolve;
     });
-    safety_timer = setTimeout(() => finish_sequence(safety_state), safety_seconds * 1000);
+    safety_timer = setTimeout(
+      () => finish_sequence(safety_state),
+      safety_seconds * 1000,
+    );
     return sequence_promise;
   }
 
@@ -467,7 +600,10 @@ export function create_home_book(THREE) {
     place(x, y, slot_width, slot_height, screen_width) {
       slot_x = x;
       slot_y = y;
-      slot_scale = Math.min(slot_width / (BOOK_WIDTH * 1.1), slot_height / (BOOK_HEIGHT * 1.05));
+      slot_scale = Math.min(
+        slot_width / (BOOK_WIDTH * 1.1),
+        slot_height / (BOOK_HEIGHT * 1.05),
+      );
       viewport_width = screen_width;
     },
 
@@ -508,7 +644,10 @@ export function create_home_book(THREE) {
 
     // Cambia lo que lleva la portada: { names, image }, con image ya cargada o null.
     set_cover(content) {
-      cover_content = { names: content.names || "", image: content.image || null };
+      cover_content = {
+        names: content.names || "",
+        image: content.image || null,
+      };
       this.redraw_cover();
     },
 
@@ -523,12 +662,18 @@ export function create_home_book(THREE) {
     // Gira hacia quien lo mira y abre la tapa, que se queda abierta. La promesa termina cuando la tapa ya
     // está abierta del todo; después hay que llamar a land().
     open() {
-      if (state !== "idle" && state !== "peeking") return sequence_promise || Promise.resolve();
+      if (state !== "idle" && state !== "peeking") {
+        return sequence_promise || Promise.resolve();
+      }
       // Si estaba mostrando la página, esa secuencia se corta y la apertura sigue desde la postura actual:
       // la postura se suaviza sola, así que no hay saltos ni se vuelve a cerrar la tapa.
       const was_peeking = state === "peeking";
       cancel_sequence();
-      const promise = begin_sequence("opening", OPEN_SAFETY_SECONDS, "open_hold");
+      const promise = begin_sequence(
+        "opening",
+        OPEN_SAFETY_SECONDS,
+        "open_hold",
+      );
       if (was_peeking) timeline = OPEN_COVER_DELAY_SECONDS;
       return promise;
     },
@@ -569,7 +714,8 @@ export function create_home_book(THREE) {
         }
         if (has_notified_open) held_open += delta;
         cover_target = held_open < PEEK_HOLD_SECONDS ? 1 : 0;
-        const is_closed_again = held_open >= PEEK_HOLD_SECONDS && cover_open < 0.02 && facing < 0.02;
+        const is_closed_again = held_open >= PEEK_HOLD_SECONDS &&
+          cover_open < 0.02 && facing < 0.02;
         if (is_closed_again) finish_sequence("idle");
       } else if (state !== "idle") {
         facing_target = 1;
@@ -585,7 +731,10 @@ export function create_home_book(THREE) {
           if (land_progress >= 1) finish_sequence("landed");
         }
         if (state === "releasing") {
-          release_progress = Math.min(1, release_progress + delta / RELEASE_SECONDS);
+          release_progress = Math.min(
+            1,
+            release_progress + delta / RELEASE_SECONDS,
+          );
           if (release_progress >= 1) finish_sequence("gone");
         }
       }
@@ -612,8 +761,13 @@ export function create_home_book(THREE) {
       hinge.rotation.y = -angle;
 
       // Al alinearse, la tapa abierta queda plana y del tamaño exacto de una hoja, junto al borde izquierdo de las hojas
-      hinge.position.x = -BOOK_WIDTH / 2 + ((BOOK_WIDTH - PAGES_WIDTH) / 2) * alignment;
-      front_cover.scale.set(lerp(1, PAGES_WIDTH / BOOK_WIDTH, alignment), lerp(1, PAGES_HEIGHT / BOOK_HEIGHT, alignment), 1);
+      hinge.position.x = -BOOK_WIDTH / 2 +
+        ((BOOK_WIDTH - PAGES_WIDTH) / 2) * alignment;
+      front_cover.scale.set(
+        lerp(1, PAGES_WIDTH / BOOK_WIDTH, alignment),
+        lerp(1, PAGES_HEIGHT / BOOK_HEIGHT, alignment),
+        1,
+      );
       front_cover.position.x = (BOOK_WIDTH / 2) * front_cover.scale.x;
       // El lomo, visto de frente con el libro abierto, quedaría como una franja entre las hojas: se adelgaza
       const spine_hidden = Math.min(1, open_amount * 0.8 + alignment * 0.2);
@@ -621,29 +775,48 @@ export function create_home_book(THREE) {
       spine.scale.x = Math.max(0.01, 1 - spine_hidden);
 
       // Con la tapa abierta el conjunto ocupa casi dos anchos: se centra para que no quede corrido a un lado
-      const left_extent = Math.min(-BOOK_WIDTH / 2 + BOOK_WIDTH * Math.cos(angle), -BOOK_WIDTH / 2);
+      const left_extent = Math.min(
+        -BOOK_WIDTH / 2 + BOOK_WIDTH * Math.cos(angle),
+        -BOOK_WIDTH / 2,
+      );
       const spread_center = (left_extent + BOOK_WIDTH / 2) / 2;
       body.position.x = -spread_center * facing * (1 - m);
       body.position.y = float_offset * (1 - m);
 
       // En pantallas estrechas el libro abierto se reduce lo justo para no salirse; con la tapa cerrada no cambia
-      const fit_open = Math.min(1, (viewport_width * SCREEN_FIT_MARGIN) / (OPEN_SPREAD_UNITS * slot_scale));
+      const fit_open = Math.min(
+        1,
+        (viewport_width * SCREEN_FIT_MARGIN) / (OPEN_SPREAD_UNITS * slot_scale),
+      );
       const fit = 1 - (1 - fit_open) * open_amount;
-      const base_scale = slot_scale * fit * hover_current * (0.6 + 0.4 * ease_out(appear));
+      const base_scale = slot_scale * fit * hover_current *
+        (0.6 + 0.4 * ease_out(appear));
 
       if (target) {
         // Cada eje por separado: el libro real no tiene las mismas proporciones que el 3D
         const target_x_scale = target.page_w / PAGES_WIDTH;
         const target_y_scale = target.page_h / PAGES_HEIGHT;
-        root.position.set(lerp(slot_x, target.x, m), lerp(slot_y, target.y, m), BOOK_DEPTH);
-        root.scale.set(lerp(base_scale, target_x_scale, m), lerp(base_scale, target_y_scale, m), lerp(base_scale, Math.min(target_x_scale, target_y_scale), m));
+        root.position.set(
+          lerp(slot_x, target.x, m),
+          lerp(slot_y, target.y, m),
+          BOOK_DEPTH,
+        );
+        root.scale.set(
+          lerp(base_scale, target_x_scale, m),
+          lerp(base_scale, target_y_scale, m),
+          lerp(base_scale, Math.min(target_x_scale, target_y_scale), m),
+        );
       } else {
         root.position.set(slot_x, slot_y, BOOK_DEPTH);
         root.scale.setScalar(base_scale);
       }
 
       // Opacidad: el 3D solo se desvanece al final, cuando el libro real ya lo cubre
-      const overall_opacity = state === "releasing" ? 1 - release_progress : state === "gone" ? 0 : 1;
+      const overall_opacity = state === "releasing"
+        ? 1 - release_progress
+        : state === "gone"
+        ? 0
+        : 1;
       if (overall_opacity !== applied_opacity) set_opacity(overall_opacity);
 
       // El resplandor y el adorno de las hojas se apagan mientras el libro llega al libro real

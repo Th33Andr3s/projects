@@ -69,7 +69,8 @@ export function create_fireworks(THREE, { is_small }) {
   const color_attribute = new THREE.BufferAttribute(colors, 3);
   const size_attribute = new THREE.BufferAttribute(sizes, 1);
   const alpha_attribute = new THREE.BufferAttribute(alphas, 1);
-  [position_attribute, color_attribute, size_attribute, alpha_attribute].forEach((attribute) => attribute.setUsage(THREE.DynamicDrawUsage));
+  [position_attribute, color_attribute, size_attribute, alpha_attribute]
+    .forEach((attribute) => attribute.setUsage(THREE.DynamicDrawUsage));
   geometry.setAttribute("position", position_attribute);
   geometry.setAttribute("a_color", color_attribute);
   geometry.setAttribute("a_size", size_attribute);
@@ -105,7 +106,8 @@ export function create_fireworks(THREE, { is_small }) {
     launch(x, y, depth) {
       const first = next_burst * particles_per_burst;
       next_burst = (next_burst + 1) % MAX_BURSTS;
-      const base = BURST_COLORS[Math.floor(Math.random() * BURST_COLORS.length)];
+      const base =
+        BURST_COLORS[Math.floor(Math.random() * BURST_COLORS.length)];
       const speed_scale = 0.8 + Math.random() * 0.5;
 
       for (let index = first; index < first + particles_per_burst; index += 1) {
@@ -127,7 +129,11 @@ export function create_fireworks(THREE, { is_small }) {
 
         // La mayoría del color de la ráfaga; algunas chispas doradas o blancas para dar vida
         const accent = Math.random();
-        const color = accent < 0.18 ? [1.0, 0.85, 0.4] : accent < 0.28 ? [1.0, 0.97, 0.92] : base;
+        const color = accent < 0.18
+          ? [1.0, 0.85, 0.4]
+          : accent < 0.28
+          ? [1.0, 0.97, 0.92]
+          : base;
         colors[index * 3] = color[0];
         colors[index * 3 + 1] = color[1];
         colors[index * 3 + 2] = color[2];
@@ -158,7 +164,8 @@ export function create_fireworks(THREE, { is_small }) {
         positions[index * 3 + 1] += velocity_y[index] * delta;
 
         // Se apaga con suavidad y titila un poco al final, como una chispa de verdad
-        const twinkle = 0.75 + 0.25 * Math.sin(ages[index] * 26 + phases[index]);
+        const twinkle = 0.75 +
+          0.25 * Math.sin(ages[index] * 26 + phases[index]);
         alphas[index] = (1 - progress) ** 1.4 * twinkle;
         sizes[index] = base_sizes[index] * (1 - 0.45 * progress);
       }
