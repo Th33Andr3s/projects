@@ -16,10 +16,10 @@ Un simulador animado en 3D isométrico de un centro de distribución que empieza
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 7 del encargo 2: comprobación documental de Violeta hecha, suite en verde y 3 hallazgos bajos de documentos (informe en `docs/pruebas/2026-12-07-encargo-2-fase-7-cierre-documental.md`). El titular decide si se corrigen antes del informe de cierre |
+| Paso actual | Fase 7 del encargo 2: D-01 y D-02 corregidos (7be7016, ee60a17). Informe de cierre presentado al titular |
 | Vuelta | 2 |
-| «Va» pendiente | Corrección de D-01 y D-02 de la comprobación documental |
-| Último agente lanzado | Violeta (comprobación de documentos del cierre) |
+| «Va» pendiente | Cierre de la fase 7 del encargo 2 |
+| Último agente lanzado | Thiago (corrección D-02) |
 | Fecha | 2026-12-07 |
 
 ## 3. Pendiente del titular
