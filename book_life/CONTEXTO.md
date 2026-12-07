@@ -9,17 +9,17 @@ Un libro digital **privado** que cuenta la historia de una pareja, desde el día
 ## 2. Estado actual
 
 - Fase en curso: ninguna.
-- Último paso terminado: fases 0 a 6 hechas; de la fase 7 (cierre) está hecha la revisión técnica. Después se agregaron el favicon y el pie de copyright (ver el registro de cambios del plan).
+- Último paso terminado: fases 0 a 6 hechas; de la fase 7 (cierre) está hecha la revisión técnica. Después se agregaron el favicon y el pie de copyright y, en la fase 6 del encargo 2 (2026-12-07), las pruebas en `tests/`, el formato de `js/` y los comentarios en inglés (ver el registro de cambios del plan).
 - Siguiente paso: lo pendiente del titular (sección 3). Ninguna fase nueva está aprobada.
 
 ### Estado de la cadena
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 6 del encargo 2, vuelta 1: Violeta da por corregidos E-001 y Reintentar (246/246); quedan decisiones del titular antes de los documentos |
+| Paso actual | Fase 6 del encargo 2: textos de documentos aprobados; Antonella escribió `CONTEXTO.md` y el plan, Thiago escribe la arquitectura |
 | Vuelta | 1 |
-| «Va» pendiente | Aviso «Y 1 problemas más.» y textos exactos de los documentos de la fase |
-| Último agente lanzado | Damián (commit 7921d0e de las pruebas de Violeta) |
+| «Va» pendiente | Ninguno hasta el informe de cierre |
+| Último agente lanzado | Thiago |
 | Fecha | 2026-12-07 |
 
 ## 3. Pendiente del titular
@@ -32,6 +32,8 @@ Pruebas que solo se pueden hacer a mano (del cierre de la fase 7):
 2. En **GitHub Pages**, tras publicar: abrir `https://<usuario>.github.io/projects/book_life/`, comprobar que carga sin errores, que las tipografías y el 3D aparecen y que entrar funciona. Si algo se ve como antes, recargar con Ctrl y F5.
 3. En Supabase, **Authentication → URL Configuration**: poner la dirección de GitHub Pages como Site URL.
 4. Descargar el libro una vez y guardar el archivo como primera copia de seguridad.
+
+Lo que las pruebas automáticas no cubren ([docs/03-arquitectura.md](./docs/03-arquitectura.md), 10.14): la base de datos real (disparador de `sort_date`, restricciones, RLS, `book_chapter_list()` y políticas del almacenamiento), la librería real de Supabase y que la sesión dure solo mientras la pestaña está abierta (D-03), el aspecto del 3D, de Lottie y del giro de las hojas, la tipografía Lora, otros navegadores, el celular y el lector de pantalla.
 
 ## 4. Decisiones abiertas
 
@@ -46,12 +48,15 @@ Ver [docs/02-decisiones-tecnicas.md](./docs/02-decisiones-tecnicas.md), sección
 | [docs/01-plan-de-trabajo.md](./docs/01-plan-de-trabajo.md) | Visión, alcance, «Queda fuera», fases, cierre, riesgos y registro de cambios |
 | [docs/02-decisiones-tecnicas.md](./docs/02-decisiones-tecnicas.md) | Decisiones tomadas y abiertas |
 | [docs/03-arquitectura.md](./docs/03-arquitectura.md) | Modelo de datos y SQL de Supabase, formatos JSON, uso de recursos, rendimiento, libro 3D y archivos |
+| [docs/pruebas/](./docs/pruebas/) | Informes de prueba, uno por fecha |
 
 ## 6. Cómo retomar el trabajo
 
 Se ejecuta con `python ../dev_server.py` desde esta carpeta (ver CLAUDE.md 2.8). Envía cada archivo sin caché, así el navegador nunca muestra una copia vieja, y las pestañas abiertas se recargan solas cuando se reinicia el servidor. En GitHub Pages no se puede controlar la caché: tras publicar, si algo se ve como antes, se recarga con Ctrl y F5.
 
 Antes de trabajar, leer `CLAUDE.md` de la raíz, este archivo y el plan. La URL y la clave `anon` de Supabase están en `js/config.js`; nunca se escribe la clave `service_role` (CLAUDE.md 2.9).
+
+Pruebas (no necesitan conexión ni tocan Supabase): desde esta carpeta, `python tests/run_tests.py`. Termina con código 0 (todo en verde), 1 (alguna falla o no se ejecutó ninguna) o 2 (tiempo agotado a los 60 s, sin Chrome o un proceso que no terminó). Para ver el detalle: `python ../dev_server.py` y abrir http://localhost:8080/tests/. Formato y análisis (CLAUDE.md 2.17): Deno 2.9.8, solo como herramienta de desarrollo, en `C:/Users/ServidorTh3Andr3s/dev_tools/deno-2.9.8/deno.exe`: `deno fmt --no-config --check js tests` y `deno lint --no-config js tests`; `tests/run_tests.py` se comprueba con `python -m py_compile tests/run_tests.py`. Detalle en la sección 10 de `docs/03-arquitectura.md`.
 
 ## 7. Notas técnicas que no son obvias
 
