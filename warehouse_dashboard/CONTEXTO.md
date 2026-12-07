@@ -16,11 +16,11 @@ Un simulador animado en 3D isométrico de un centro de distribución que empieza
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Ninguna fase en curso. Documentación migrada desde PLAN.md el 2026-12-04 |
+| Paso actual | Fase 7 del encargo 2: plan presentado al titular |
 | Vuelta | — |
-| «Va» pendiente | Ninguno |
+| «Va» pendiente | Plan de la fase 7 del encargo 2 |
 | Último agente lanzado | Ninguno en este proyecto (la migración la hizo Antonella) |
-| Fecha | 2026-12-04 |
+| Fecha | 2026-12-07 |
 
 ## 3. Pendiente del titular
 
