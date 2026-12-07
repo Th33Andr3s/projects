@@ -16,9 +16,9 @@ Un libro digital **privado** que cuenta la historia de una pareja, desde el día
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 6 del encargo 2: documentos aprobados escritos (72fc821, 4d1497e); arquitectura completa (a0245aa); Violeta comprueba los documentos (criterios 8 a 10) |
+| Paso actual | Fase 6 del encargo 2: documentos aprobados escritos (72fc821, 4d1497e); arquitectura completa (a0245aa); Violeta da los documentos sin contradicciones; dos observaciones al titular |
 | Vuelta | 1 |
-| «Va» pendiente | Ninguno hasta el informe de cierre |
+| «Va» pendiente | Textos para las observaciones O-2 (10.13) y O-3 (`CONTEXTO.md`) |
 | Último agente lanzado | Violeta |
 | Fecha | 2026-12-07 |
 
