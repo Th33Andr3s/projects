@@ -60,7 +60,7 @@ test("con la banda principal caída sus cajas no se mueven, y al volver siguen",
     params: { orders_per_minute: 6, pickers_per_floor: 3 },
   });
   const hooks = { on_minute: check_invariants };
-  stock_up(sim, 6, 2 * 3600, hooks);
+  stock_up(sim, 6, 3600, hooks);
   sim.set_ecommerce(true);
   const main = sim.orders.main;
   assert_equal(run_until(sim, () => main.items.length >= 2, 3600, hooks), true);

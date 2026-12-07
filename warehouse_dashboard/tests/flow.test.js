@@ -126,9 +126,9 @@ test("toda caja recorre sus estados en orden, y las del pedido cancelado vuelven
 });
 
 test("la misma semilla repite la corrida campo por campo, y otra semilla la cambia", () => {
-  const first = summarize(run_full_flow(11, 1, {}, 1));
-  const again = summarize(run_full_flow(11, 1, {}, 1));
-  const other = summarize(run_full_flow(12, 1, {}, 1));
+  const first = summarize(run_full_flow(11, 0.5, {}, 0.5));
+  const again = summarize(run_full_flow(11, 0.5, {}, 0.5));
+  const other = summarize(run_full_flow(12, 0.5, {}, 0.5));
   assert_deep_equal(again, first);
   assert_equal(first.counters.orders_created > 0, true);
   assert_equal(JSON.stringify(other) !== JSON.stringify(first), true);
@@ -144,24 +144,37 @@ test("la misma semilla repite la corrida campo por campo, y otra semilla la camb
 // listing of the local server, and the imports (static and `import()`) are
 // followed as well, so a file that the listing missed is still read.
 const JS_FOLDER_URL = new URL("../js/", import.meta.url);
+const READ_BATCH_SIZE = 8;
+
+async function read_js(name) {
+  const response = await fetch(new URL(name, JS_FOLDER_URL));
+  return response.text();
+}
 
 async function all_js_sources() {
   const listing = await (await fetch(JS_FOLDER_URL)).text();
   const listed = [...listing.matchAll(/href="([a-z_]+\.js)"/g)].map((match) =>
     match[1]
   );
+  // The listed files are read a few at a time (the local server drops
+  // connections when too many open at once); the imports are then followed
+  // for any file the listing did not show.
   const found = new Map();
-  const pending = [...listed, "main.js", "simulation.js"];
+  for (let start = 0; start < listed.length; start += READ_BATCH_SIZE) {
+    const batch = listed.slice(start, start + READ_BATCH_SIZE);
+    const texts = await Promise.all(batch.map(read_js));
+    batch.forEach((name, index) => found.set(name, texts[index]));
+  }
+  const pending = ["main.js", "simulation.js"];
   while (pending.length > 0) {
     const name = pending.pop();
-    if (found.has(name)) continue;
-    const response = await fetch(new URL(name, JS_FOLDER_URL));
-    const text = await response.text();
-    found.set(name, text);
+    if (!found.has(name)) found.set(name, await read_js(name));
     for (
-      const match of text.matchAll(/(?:from|import\()\s*"\.\/([a-z_]+\.js)"/g)
+      const match of found.get(name).matchAll(
+        /(?:from|import\()\s*"\.\/([a-z_]+\.js)"/g,
+      )
     ) {
-      pending.push(match[1]);
+      if (!found.has(match[1])) pending.push(match[1]);
     }
   }
   return { found, listed };
@@ -252,6 +265,10 @@ test("una hora de corrida no llama a Math.random ni una vez", () => {
 
 const LONGEST_STILL_SECONDS = 600;
 const WARM_UP_SECONDS = HOUR;
+// Three hours: the warm-up plus two hours to watch. Four hours were used
+// before; they were cut to keep the whole suite well under the 60 s of the
+// launcher (docs/03-arquitectura.md, 30.9).
+const LONG_RUN_HOURS = 3;
 
 // What moves when the flow moves: boxes in, orders packed and sent, trucks.
 function progress_of(sim) {
@@ -266,7 +283,7 @@ function progress_of(sim) {
   );
 }
 
-test("las cajas se conservan cada minuto y el flujo no se detiene del todo, en 4 horas con 3 semillas", () => {
+test("las cajas se conservan cada minuto y el flujo no se detiene del todo, en 3 horas con 3 semillas", () => {
   const steps_per_minute = 60 / SIM_STEP_SECONDS;
   for (const seed of [1, 2, 3]) {
     let checks = 0;
@@ -276,7 +293,7 @@ test("las cajas se conservan cada minuto y el flujo no se detiene del todo, en 4
     let last_progress = progress_of(sim);
     let still_since = sim.now;
     let longest = 0;
-    const steps = Math.round((4 * HOUR) / SIM_STEP_SECONDS);
+    const steps = Math.round((LONG_RUN_HOURS * HOUR) / SIM_STEP_SECONDS);
     for (let count = 0; count < steps; count += 1) {
       step_once(sim);
       if (sim.steps % steps_per_minute === 0) {
@@ -300,7 +317,11 @@ test("las cajas se conservan cada minuto y el flujo no se detiene del todo, en 4
       `semilla ${seed}: la ventana quieta más larga fue de ${longest} s`,
     );
     assert_equal(progress_of(sim) > 100, true, `semilla ${seed}: avanzó`);
-    assert_equal(checks, 4 * 60, `semilla ${seed}: se revisó cada minuto`);
+    assert_equal(
+      checks,
+      LONG_RUN_HOURS * 60,
+      `semilla ${seed}: se revisó cada minuto`,
+    );
     assert_equal(sim.counters.boxes_created > 0, true);
     assert_equal(sim.counters.orders_created > 0, true);
   }
@@ -345,7 +366,7 @@ test("la simulación saca cada flujo de azar de su nombre y de la semilla", () =
 test("una cubeta de subida lleva hasta 10 cajas, y llega a llevar 10", () => {
   const { sim } = make_sim({ seed: 2 });
   let most_boxes = 0;
-  stock_up(sim, 6, 2 * HOUR, {
+  stock_up(sim, 6, HOUR, {
     on_step: (current) => {
       for (const tote of current.totes) {
         if (tote.variant === "in") {

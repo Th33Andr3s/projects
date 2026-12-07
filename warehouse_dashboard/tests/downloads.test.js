@@ -441,14 +441,14 @@ test("los archivos de despachos y de posiciones, sin nada que contar, llevan su 
   });
 });
 
-test("tras una hora simulada, el inventario descargado coincide con la simulación armada aparte", async () => {
+test("tras media hora simulada, el inventario descargado coincide con la simulación armada aparte", async () => {
   await with_page({ seed: PAGE_SEED }, async (page) => {
     page.show_sections();
     page.click("speed_100");
-    page.advance_seconds(9);
+    page.advance_seconds(4.5);
     page.click("play_button");
     page.advance_frames(10);
-    assert_equal(page.text("clock_display"), "07:00 · Día 1");
+    assert_equal(page.text("clock_display"), "06:30 · Día 1");
     const file = await download_from_page(
       page,
       "Inventario por producto (CSV)",
@@ -456,7 +456,7 @@ test("tras una hora simulada, el inventario descargado coincide con la simulaci�
     );
 
     const { sim } = make_sim({ seed: PAGE_SEED });
-    run_seconds(sim, 3600);
+    run_seconds(sim, 1800);
     const snapshot = sim.inventory.snapshot();
     const lines = file.text.split("\r\n");
     // Header, 20 products and the empty end.

@@ -29,6 +29,8 @@ import { assert_deep_equal, assert_equal, test } from "./test_runner.js";
 const HOUR = 3600;
 // Seconds of waiting after which the jam alert appears (4.9).
 const JAM_ALERT_SECONDS = 120;
+// Time for the first boxes to reach the active before the e-commerce starts.
+const STOCK_SECONDS = 1800;
 const BUSY_ORDERS = { orders_per_minute: 6, pickers_per_floor: 3 };
 const JAM_SEED = 4;
 const STARTED_ORDERS = 12;
@@ -51,7 +53,7 @@ function check_reservations(sim) {
 // A busy simulation with the active stocked and the e-commerce on.
 function busy_sim(seed = JAM_SEED, hooks = {}) {
   const made = make_sim({ seed, params: BUSY_ORDERS });
-  stock_up(made.sim, 6, 2 * HOUR, hooks);
+  stock_up(made.sim, 6, STOCK_SECONDS, hooks);
   made.sim.set_ecommerce(true);
   return made;
 }
@@ -64,7 +66,7 @@ test("un pedido solo pasa a empaque con todas sus cajas, y nunca hay más pedido
   const { sim } = busy_sim(JAM_SEED, { on_minute: check_invariants });
   let complete_seen = 0;
   let totes_seen = 0;
-  run_seconds(sim, 90 * 60, {
+  run_seconds(sim, 45 * 60, {
     on_step: (current) => {
       check_complete_orders_only(current);
       if (current.steps % 16 !== 0) return;

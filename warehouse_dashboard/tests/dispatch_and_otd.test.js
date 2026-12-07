@@ -3,12 +3,12 @@
 // on time against delivered.
 //
 // Where the expected values come from:
-//  - The cut-offs of the scenario are 09:30 and 10:30, which are 12,600 s and
-//    16,200 s after 06:00. An order made at 7,200 s (08:00) is more than 60
-//    minutes before 09:30 (5,400 s), so it takes that cut-off.
+//  - The cut-offs of the scenario are 08:30 and 09:30, which are 9,000 s and
+//    12,600 s after 06:00. An order made at 3,600 s (07:00) is more than 60
+//    minutes before 08:30 (5,400 s), so it takes that cut-off.
 //  - The promised arrival is the promised cut-off plus the trip at the normal
 //    speed of 55 km/h plus one hour of tolerance. To Villavicencio (90 km)
-//    that is 12,600 + 90 / 55 * 3,600 + 3,600 = 22,090.909... s.
+//    that is 9,000 + 90 / 55 * 3,600 + 3,600 = 18,490.909... s.
 //  - The truck speed is between 45 and 65 km/h, so the trip of 90 km lasts
 //    between 4,984.6 s and 7,200 s.
 //  - The OTD edge cases are worked out by hand (see the last tests).
@@ -33,22 +33,24 @@ import {
   test,
 } from "./test_runner.js";
 
-const CUTOFF_FIRST = 12600;
-const CUTOFF_SECOND = 16200;
+const CUTOFF_FIRST = 9000;
+const CUTOFF_SECOND = 12600;
+// Time for the first boxes to reach the active before the orders are made.
+const STOCK_SECONDS = 3600;
 const NEAR_CITY = DESTINATIONS.find((destination) =>
   destination.city === "Villavicencio"
 );
 
-// Two orders to a near city. The first one is ready before the 09:30 cut-off;
+// Two orders to a near city. The first one is ready before the 08:30 cut-off;
 // the main belt is stopped before the second one is made, so it cannot be
 // ready and loses its cut-off.
 function two_orders_scenario() {
   const { sim, yard } = make_sim({
     seed: 5,
-    setup: (made_yard) => made_yard.set_cutoffs([570, 630]),
+    setup: (made_yard) => made_yard.set_cutoffs([510, 570]),
   });
   const hooks = { on_minute: check_invariants };
-  stock_up(sim, 6, 7200, hooks);
+  stock_up(sim, 6, STOCK_SECONDS, hooks);
   // The orders are made with chosen products, and their destination is set to
   // the near city so the trip fits in the run.
   const on_time = sim.orders.create_order(sim.now, [1, 2]);
@@ -64,9 +66,9 @@ test("la hora de corte que toma un pedido es la de la regla de los 60 minutos", 
   const { sim, on_time, late } = two_orders_scenario();
   assert_equal(on_time.promised_cutoff, CUTOFF_FIRST);
   assert_equal(on_time.cutoff_at, CUTOFF_FIRST);
-  // The second one, made at 8,400 s, is 4,200 s from 09:30.
+  // The second one, made at 4,800 s, is 4,200 s from 08:30.
   assert_equal(late.promised_cutoff, CUTOFF_FIRST);
-  assert_equal(sim.yard.cutoffs.join(), "570,630");
+  assert_equal(sim.yard.cutoffs.join(), "510,570");
 });
 
 test("nadie sale antes del corte y en el corte sale lo listo; lo demás pierde el corte", () => {
@@ -87,7 +89,7 @@ test("nadie sale antes del corte y en el corte sale lo listo; lo demás pierde e
   assert_equal(on_time.late, false);
   assert_equal(on_time.cutoff_at, CUTOFF_FIRST);
   assert_equal(late.late, true);
-  // The late order moves to the next cut-off, 10:30.
+  // The late order moves to the next cut-off, 09:30.
   assert_equal(late.cutoff_at, CUTOFF_SECOND);
   assert_equal(late.promised_cutoff, CUTOFF_FIRST);
 });
@@ -97,7 +99,7 @@ test("el OTD solo cuenta entregas: despachado no es entregado", () => {
   run_seconds(sim, CUTOFF_FIRST - sim.now + 100, hooks);
   sim.disruptions.set("belt_down", false, sim.now);
 
-  // The first order leaves in the 09:30 cut-off and is on its way.
+  // The first order leaves in the 08:30 cut-off and is on its way.
   assert_equal(
     run_until(sim, (s) => s.counters.orders_dispatched >= 1, 3000, hooks),
     true,
@@ -130,7 +132,7 @@ test("el OTD solo cuenta entregas: despachado no es entregado", () => {
   assert_equal(first.late_arrival, false);
   assert_equal(first.on_time, true);
 
-  // The second one leaves in the 10:30 cut-off, as a late shipment.
+  // The second one leaves in the 09:30 cut-off, as a late shipment.
   assert_equal(
     run_until(sim, (s) => s.counters.orders_dispatched >= 2, 6000, hooks),
     true,

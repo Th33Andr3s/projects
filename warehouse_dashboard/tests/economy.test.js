@@ -183,10 +183,12 @@ test("en una corrida real, comprado = inventario + costo de lo vendido a cada me
     );
     assert_close(economy.net + economy.vat, economy.sold, 1e-6);
   };
-  stock_up(sim, 6, 3600, { on_minute: check_economy });
+  stock_up(sim, 6, 1800, { on_minute: check_economy });
   sim.set_ecommerce(true);
   run_seconds(sim, 3 * 3600, { on_minute: check_economy });
-  assert_equal(checks >= 8, true);
+  // Three and a half hours, one check every half hour. The 09:00 cut-off,
+  // the first one that sells, falls inside.
+  assert_equal(checks >= 7, true);
   // The run really sold something, so the identity was not checked on zeros.
   assert_equal(sim.inventory.economy().sold_units > 0, true);
   assert_equal(sim.inventory.economy().cogs > 0, true);

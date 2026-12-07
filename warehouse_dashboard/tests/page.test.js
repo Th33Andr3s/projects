@@ -211,21 +211,21 @@ test("con la misma semilla la página muestra lo que da la simulación armada ap
   await with_page({ seed: PAGE_SEED }, (page) => {
     page.show_sections();
     page.click("speed_100");
-    // The page runs to the 07:00 mark and stops there, so what it shows is
-    // what the simulation has at 3,600 s.
+    // The page runs to the 06:30 mark and stops there, so what it shows is
+    // what the simulation has at 1,800 s.
     for (
       let frames = 0;
-      frames < 400 && page.text("clock_display") !== "07:00 · Día 1";
+      frames < 400 && page.text("clock_display") !== "06:30 · Día 1";
       frames += 1
     ) {
       page.advance_frames(1);
     }
     page.click("play_button");
     page.advance_frames(10);
-    assert_equal(page.text("clock_display"), "07:00 · Día 1");
+    assert_equal(page.text("clock_display"), "06:30 · Día 1");
 
     const { sim } = make_sim({ seed: PAGE_SEED });
-    run_seconds(sim, 3600);
+    run_seconds(sim, 1800);
     const kpis = sim.get_kpis();
     assert_equal(
       kpis.trucks_received > 0,

@@ -11,10 +11,13 @@ import { check_invariants, make_sim, stock_up } from "./sim_harness.js";
 import { assert_equal, test } from "./test_runner.js";
 
 const LIMIT = 5000;
+// Enough time for the first boxes to reach the active, so that an order made
+// without chosen products finds something to take.
+const STOCK_SECONDS = 1200;
 
 function sim_with_queue(length) {
   const { sim } = make_sim({ seed: 3 });
-  stock_up(sim, 6, 2 * 3600, { on_minute: check_invariants });
+  stock_up(sim, 6, STOCK_SECONDS, { on_minute: check_invariants });
   for (let index = 0; index < length; index += 1) {
     sim.orders.pending.push({ placeholder: index });
   }
