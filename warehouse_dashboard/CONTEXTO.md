@@ -16,10 +16,10 @@ Un simulador animado en 3D isométrico de un centro de distribución que empieza
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 7 del encargo 2, vuelta 2 (aprobada, opción 1): Damián devuelve el flujo largo a 4 h y corrige E-006; E-005 aceptado como límite conocido |
+| Paso actual | Fase 7 del encargo 2, vuelta 2: Damián devolvió el flujo largo a 4 h y corrigió E-006 (269c06b); Violeta vuelve a probar |
 | Vuelta | 2 |
 | «Va» pendiente | Ninguno hasta el cierre de la fase 7 |
-| Último agente lanzado | Damián (vuelta 2) |
+| Último agente lanzado | Violeta (vuelta 2) |
 | Fecha | 2026-12-07 |
 
 ## 3. Pendiente del titular
