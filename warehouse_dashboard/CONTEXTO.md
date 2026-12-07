@@ -26,7 +26,7 @@ Un simulador animado en 3D isométrico de un centro de distribución que empieza
 
 Sin registro en el PLAN.md original como lista. Lo que cada ronda dejó sin comprobar está en su apartado «Qué no se pudo comprobar», en [docs/01-plan-de-trabajo.md](./docs/01-plan-de-trabajo.md), sección 7.
 
-Hallazgos de la fase 7 del encargo 2 que quedan para una fase futura (registro de cambios del plan, 2026-12-07): el pallet listo muestra el texto de la cubeta, «Lista para llevar» (3a); los CSV no neutralizan fórmulas (guía I.4) (4a); y mover `DOCK_PALLET_FLUSH_SECONDS` en 1 no hace caer ninguna prueba.
+Hallazgos de la fase 7 del encargo 2 que quedan para una fase futura (los dos primeros, del registro de cambios del plan del 2026-12-07; el tercero, de la arquitectura 30.15): el pallet listo muestra el texto de la cubeta, «Lista para llevar» (3a); los CSV no neutralizan fórmulas (guía I.4) (4a); y mover `DOCK_PALLET_FLUSH_SECONDS` en 1 no hace caer ninguna prueba.
 
 ## 4. Decisiones abiertas
 
