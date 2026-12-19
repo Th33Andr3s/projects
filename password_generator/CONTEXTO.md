@@ -18,7 +18,7 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 |---|---|
 | Paso actual | Ninguna fase del proyecto en curso (fase 4 del encargo 2 cerrada). Piloto del paso 6.7 de agents-work (D-81 a D-83): Violeta probó la web con el catálogo de bots, por orden del titular del 2026-12-19. Su informe (`docs/pruebas/2026-12-19-piloto-catalogo-bots.md`) y sus tres recetas nuevas se presentaron al titular |
 | Vuelta | — |
-| «Va» pendiente | Guardar el informe de Violeta de la corrección de E-009 (el control de escritura le impidió guardarlo) y el cierre de E-009 (D-11). Después, las decisiones sobre E-010, E-011 y las dudas y recomendaciones del informe del piloto. Las tres recetas quedaron aprobadas el 2026-12-19 (D-84 de agents-work) |
+| «Va» pendiente | El cierre de E-009 (D-11). El informe de Violeta de la corrección lo guardó Antonella el 2026-12-19, por orden del titular («Sí, guárdalo»), en `docs/pruebas/2026-12-19-correccion-e-009.md`. Después, las decisiones sobre E-010, E-011 y las dudas y recomendaciones del informe del piloto. Las tres recetas quedaron aprobadas el 2026-12-19 (D-84 de agents-work) |
 | Último agente lanzado | Violeta (prueba de la corrección de E-009, terminada: E-009 corregido, commit `fc7076a`). Damián entregó la corrección en el commit `4023208`. Los dos informes se presentaron al titular |
 | Fecha | 2026-12-19 |
 
