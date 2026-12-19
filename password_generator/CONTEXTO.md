@@ -8,9 +8,9 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 
 ## 2. Estado actual
 
-- Fase en curso: ninguna.
+- Fase en curso: fase 5, SRI en los recursos por CDN (D-14). Plan aprobado el 2026-12-19; falta aprobar la propuesta técnica.
 - Último paso terminado: fase 4 (cierre), con la revisión técnica hecha. Después se agregaron el favicon y el pie de copyright (2026-10-10). El 2026-12-04 la documentación se migró desde `PLAN.md` (D-09).
-- Siguiente paso: las pruebas a mano de la fase 4 (sección 3). Sin registro en el PLAN.md original de otro trabajo previsto.
+- Siguiente paso: la propuesta técnica de la fase 5. Siguen pendientes las pruebas a mano de la sección 3.
 
 ### Estado de la cadena
 
