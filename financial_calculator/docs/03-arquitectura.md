@@ -1,6 +1,6 @@
 # Arquitectura — Calculadora financiera
 
-Última actualización: 2026-12-04
+Última actualización: 2026-12-19
 
 Migrado desde `PLAN.md` el 2026-12-04 (D-11).
 
@@ -254,7 +254,15 @@ Comprobado el 2026-12-04, antes de implementar, con prototipos temporales fuera 
 - Sustituir el portapapeles dentro del `iframe` permite leer lo que se copia: la cuota y la tabla.
 - Con los nombres de los CDN desviados en Chrome, las pruebas pasan igual.
 
-Falta comprobar al implementar:
+Comprobado al implementar (fase 3 del encargo 2, cerrada el 2026-12-04). El detalle está en los informes de [docs/pruebas/](./pruebas/):
 
-- Las pruebas sin conexión real, desconectando la red.
-- La traducción de los comentarios, con las cuatro comprobaciones de 5.9.
+- **La traducción de los comentarios, en tres de las cuatro comprobaciones de 5.9** (informe del 2026-12-04 y su vuelta 1): el paquete minificado idéntico, con su control negativo, y el `index.html` y el `css/` iguales sin comentarios; ningún comentario en español; y el formato y el análisis sin diferencias ni advertencias.
+
+Sin mención propia en los informes. No se da por comprobado:
+
+- Ningún punto de la lista.
+
+Sigue sin comprobar:
+
+- **La fidelidad de la traducción** (comprobación 3 de 5.9). En este proyecto el diff de comentarios se leyó por muestreo, no completo (informe del 2026-12-04, sección 4, y su vuelta 1).
+- **Las pruebas sin conexión real, desconectando la red.** Solo se ejecutaron con los nombres externos bloqueados en Chrome, y pasan (informe del 2026-12-04). Es un pendiente del titular: ver el cierre de la fase 3 del encargo 2 en la sección 7 de [01-plan-de-trabajo.md](./01-plan-de-trabajo.md).
