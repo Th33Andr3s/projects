@@ -30,6 +30,13 @@ De la fase 4, según el PLAN.md original («faltan las pruebas en celular y en G
 2. En GitHub Pages, tras publicar: comprobar que carga sin errores, con iconos y fondo, y que Copiar funciona.
 3. Activar "reducir movimiento" en el sistema y comprobar que el fondo queda quieto.
 
+Del cierre de la fase 4 del encargo 2 (2026-12-06), según la sección 7 de [docs/01-plan-de-trabajo.md](./docs/01-plan-de-trabajo.md):
+
+4. Probar en Firefox y en un celular real.
+5. Probar con un lector de pantalla.
+6. Comprobar el contraste y el foco a 360 px.
+7. Ejecutar las pruebas con la red desconectada de verdad (hasta ahora solo se bloquearon los CDN desde Chrome; ver la sección 1.13 de [docs/03-arquitectura.md](./docs/03-arquitectura.md)).
+
 ## 4. Decisiones abiertas
 
 Sin registro en el PLAN.md original. Ver [docs/02-decisiones-tecnicas.md](./docs/02-decisiones-tecnicas.md).
