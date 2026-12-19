@@ -328,15 +328,16 @@ Comprobado al implementar (fase 5 del encargo 2, cerrada el 2026-12-06). El deta
 - **La traducción de los comentarios: comprobaciones 1, 2, 3 y 5 de 9.11.** El paquete minificado es idéntico tras traducir (24.049 bytes), y el CSS y el HTML sin comentarios también; lo que queda en español son nombres de la interfaz entre comillas; las líneas `//` vacías son las mismas; el formato y el análisis terminan con código 0 (informe del 2026-12-06, sección 1).
 - **El control negativo de la comparación de paquetes (9.10).** Al cambiar una constante, el paquete cambia (informe del 2026-12-06, sección 1).
 - **Con `globalThis`, el análisis termina sin advertencias y el formato sin diferencias.** Código 0 con Deno 2.9.8 (informe del 2026-12-06, sección 1, y su vuelta 1).
+- **Los topes de 9.4 con su control negativo en el borde** (hecho después del cierre; informe del 2026-12-19, secciones 1 y 3). Los 9 topes se movieron en una unidad (el 40 % de parecido, en un punto), hacia abajo y hacia arriba: 3.000 ediciones, 40 % de parecido, 3 líneas de contexto, tramos de 6 líneas sin plegar, 2.000 caracteres por línea, 1 MB y 20.000 líneas por cuadro, 5.000 renglones dibujados y texto guardado de 200 KB. Las 18 alteraciones del tope entero hacen caer la suite, con código 1 y con la prueba de su borde. De las 12 hechas en un solo sitio, 10 también; las otras 2 están en «Sigue sin comprobar».
 
 Sin mención propia en los informes. No se da por comprobado:
 
 - **Las pruebas completas de 9.4.** Están en `tests/diff_tools.test.js`, `tests/page.test.js` y `tests/storage_and_limits.test.js`, y la suite pasa: 82 de 82 (informe del 2026-12-06 y su vuelta 1). El informe dice que el conteo coincide con el número de pruebas de los archivos, pero ningún informe compara la lista de 9.4 con las pruebas.
-- **Los topes de 9.4 con su control negativo en el borde.** Hay pruebas de borde en `tests/` y la suite pasa. Del control negativo, el informe cuenta 165 alteraciones en los cuatro proyectos de la fase y ningún hueco en este, pero no dice cuáles se hicieron aquí ni nombra los topes, como pedía 9.8 (informe del 2026-12-06, secciones 1 y 3).
 - **La comprobación 4 de 9.11: que la traducción es fiel.** Ningún informe dice que se leyera el diff de los comentarios.
 
 Sigue sin comprobar:
 
 - **Las pruebas sin conexión real, desconectando la red.** Solo se ejecutaron con Chrome sin red externa, y pasan (informe del 2026-12-06, secciones 1 y 4). Es un pendiente del titular: ver el cierre de la fase 5 del encargo 2 en la sección 8 de [01-plan-de-trabajo.md](./01-plan-de-trabajo.md).
+- **El 40 % de parecido, bajado en un solo sitio.** El tope se usa en dos sitios: el filtro previo y la comprobación final. Bajado a 39 % solo en uno de los dos, ninguna prueba cae: `PASS 82/82` en las 2 alteraciones (informe del 2026-12-19, filas 15 y 17 y hallazgo H-1). Bajado en los dos a la vez, o subido en cualquiera, sí cae. La causa que da el informe es una hipótesis, no comprobada. El informe propone una prueba con un par de líneas hecho para ese borde y no la escribe.
 
 **REEMPLAZADO (2026-12-19)** por los tres bloques de arriba. Nota (2026-12-06): comprobado en la implementación y en las pruebas de Violeta (`docs/pruebas/2026-12-06-encargo-2-fase-5.md` y `docs/pruebas/2026-12-06-encargo-2-fase-5-vuelta-1.md`). Las pruebas sin conexión se emularon con Chrome sin red externa; la desconexión física de la red queda para el titular.
