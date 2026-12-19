@@ -16,10 +16,10 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Ninguna fase del proyecto en curso (fase 4 del encargo 2 cerrada). Piloto del paso 6.7 de agents-work (D-81 a D-83): Violeta probó la web con el catálogo de bots, por orden del titular del 2026-12-19. Su informe (`docs/pruebas/2026-12-19-piloto-catalogo-bots.md`) y sus tres recetas nuevas se presentaron al titular |
+| Paso actual | Fase 5 (SRI, D-14): plan aprobado por el titular el 2026-12-19 («Sí, apruébalo»). Thiago ajusta su propuesta técnica a las decisiones del titular |
 | Vuelta | — |
-| «Va» pendiente | Las recomendaciones de los informes del piloto, de las correcciones de E-009, E-010 y E-011 y del control negativo del tope 8, y las dudas de Thiago y de Violeta que siguen abiertas. E-009, E-010 y E-011 quedaron corregidos y cerrados por el titular el 2026-12-19 |
-| Último agente lanzado | Violeta (probó las correcciones de E-010 y E-011: corregidos, informe `docs/pruebas/2026-12-19-correccion-e-010-e-011.md`, commit `5aa3a45`; presentado al titular). Damián las entregó en el commit `46a73b9` |
+| «Va» pendiente | La propuesta técnica de la fase 5. Después, las recomendaciones de los informes del piloto, de las correcciones de E-009, E-010 y E-011 y del control negativo del tope 8, y las dudas de Thiago y de Violeta que siguen abiertas |
+| Último agente lanzado | Thiago (ajusta la propuesta técnica de SRI, en curso). Antes, Thiago entregó la propuesta técnica de SRI, presentada al titular, y Violeta probó E-010 y E-011 (corregidos y cerrados) |
 | Fecha | 2026-12-19 |
 
 ## 3. Pendiente del titular
