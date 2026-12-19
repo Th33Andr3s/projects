@@ -16,10 +16,10 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Ninguna fase en curso. La fase 5 (SRI, D-14) la cerró el titular el 2026-12-19 («Sí, ciérrala»), con el informe `docs/pruebas/2026-12-19-fase-5-cierre.md` |
+| Paso actual | Fase 6 (prueba estadística del azar, D-15): plan aprobado por el titular el 2026-12-19 («Sí, apruébalo»). Thiago prepara la propuesta técnica. La fase 5 (SRI) quedó cerrada el 2026-12-19 |
 | Vuelta | — |
-| «Va» pendiente | Las pruebas que recomiendan los informes del 2026-12-19 (piloto, correcciones de E-009, E-010 y E-011, y fase 5) y las dudas de Thiago y de Violeta que siguen abiertas. Las lecciones de la fase 5 quedaron aprobadas el 2026-12-19 |
-| Último agente lanzado | Thiago (escribió el cierre de la arquitectura de la fase 5, commit `fc261f9`). Antes, Violeta probó la fase 5 (commits `47a85f3` y `fe45aa7`) |
+| «Va» pendiente | La propuesta técnica de la fase 6. Siguen pendientes dos recomendaciones del informe del piloto (avisos de seguridad de las librerías y bots «Destructivo») y las dudas de Thiago y de Violeta que siguen abiertas |
+| Último agente lanzado | Thiago (propuesta técnica de la fase 6, en curso). Antes, Thiago escribió el cierre de la arquitectura de la fase 5 (commit `fc261f9`) |
 | Fecha | 2026-12-19 |
 
 ## 3. Pendiente del titular
