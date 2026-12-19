@@ -1,6 +1,6 @@
 # CONTEXTO — Generador de contraseñas (`password_generator`)
 
-Última actualización: 2026-12-06
+Última actualización: 2026-12-19
 
 ## 1. Qué es
 
@@ -16,11 +16,11 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Ninguna fase en curso: fase 4 del encargo 2 cerrada («Aprobado») |
+| Paso actual | Ninguna fase del proyecto en curso (fase 4 del encargo 2 cerrada). Piloto del paso 6.7 de agents-work (D-81 a D-83): Violeta prueba la web con el catálogo de bots, por orden del titular del 2026-12-19 |
 | Vuelta | — |
 | «Va» pendiente | Ninguno |
-| Último agente lanzado | Violeta |
-| Fecha | 2026-12-06 |
+| Último agente lanzado | Violeta (piloto 6.7, en curso) |
+| Fecha | 2026-12-19 |
 
 ## 3. Pendiente del titular
 
