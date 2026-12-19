@@ -277,11 +277,11 @@ Comprobado al implementar (fase 4 del encargo 2, cerrada el 2026-12-06). El deta
 
 - **La prueba estadística.** Sus márgenes equivalen a 8 o más desviaciones típicas (informe del 2026-12-04, sección 3).
 - **La traducción de los comentarios: comprobaciones 1, 2, 3 y 5 de 3.11.** El paquete minificado es idéntico tras traducir, y `index.html` y `css/` sin comentarios también; no queda español en los comentarios; las líneas `//` vacías son las mismas; el formato y el análisis terminan sin diferencias ni avisos (informe del 2026-12-04, sección 1).
+- **Los topes de 3.4 con su control negativo en el borde, en el código** (hecho después del cierre; informe del 2026-12-19, secciones 1 y 3). Los 10 topes se movieron en una unidad, hacia abajo y hacia arriba: ±1.000.000.000 (dos), cantidad de 1.000, rango de 2.000 y de 2.001 valores sin repetir, de 2 a 20 equipos (dos), 10 dados o monedas, historial de 50, texto de 300 y lista de 50 KB. De 42 alteraciones, 34 hacen caer la suite, con código 1: todas las del código, solo o junto con el HTML. Las otras 8 mueven solo el HTML y no hacen caer nada: están en «Sigue sin comprobar».
 
 Sin mención propia en los informes. No se da por comprobado:
 
 - **Las pruebas completas de 3.4.** Están en `tests/random_tools.test.js`, `tests/page.test.js` y `tests/storage_and_limits.test.js`, y la suite pasa: 124 de 124 (informe del 2026-12-04) y 127 de 127 tras la vuelta 1. Ningún informe compara la lista de 3.4 con las pruebas.
-- **Los topes de 3.4 con su control negativo en el borde.** Hay pruebas de borde en `tests/` y la suite pasa. Del control negativo, el informe cuenta 44 alteraciones en este proyecto, de las que cayeron 43, pero no dice cuáles fueron ni nombra los topes (informe del 2026-12-04, sección 3).
 - **El `crypto` falso de `create_random_source`.** `tests/random_tools.test.js` tiene las pruebas del rechazo y la suite pasa. El informe solo dice que la suite prueba `random_tools.js` con fuentes propias.
 - **El fallo al guardar.** `tests/storage_and_limits.test.js` tiene la prueba y la suite pasa, pero ningún informe la nombra.
 - **La comprobación 4 de 3.11: que la traducción es fiel.** El informe menciona una lectura de los diffs, sin dar resultado sobre la fidelidad (informe del 2026-12-04, sección 1).
@@ -289,3 +289,4 @@ Sin mención propia en los informes. No se da por comprobado:
 Sigue sin comprobar:
 
 - **Las pruebas sin conexión real, desconectando la red.** Solo se ejecutaron con los CDN bloqueados desde Chrome, y pasan (informe del 2026-12-04, secciones 1 y 4). Es un pendiente del titular: ver el cierre de la fase 4 del encargo 2 en la sección 8 de [01-plan-de-trabajo.md](./01-plan-de-trabajo.md).
+- **Los atributos `min` y `max` del HTML de equipos, dados y monedas.** Son la copia en `index.html` de los topes de 2 a 20 equipos y de 10 dados o monedas. Movidos solos en una unidad, sin tocar el código, ninguna prueba cae: `PASS 127/127` en las 8 alteraciones (informe del 2026-12-19, sección 3 y hallazgo C-1). El informe propone una prueba que lea esos atributos y no la escribe.
