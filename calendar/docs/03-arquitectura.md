@@ -284,12 +284,12 @@ Comprobado el 2026-12-04, antes de implementar, con prototipos temporales fuera 
 Comprobado al implementar (fase 4 del encargo 2, cerrada el 2026-12-06). El detalle está en los informes de [docs/pruebas/](./pruebas/):
 
 - **La traducción de los comentarios, en cuatro de las cinco comprobaciones de 9.10** (informe del 2026-12-04): el paquete minificado idéntico, con su control negativo, y el `index.html` y el `css/` iguales sin comentarios; ningún comentario en español; las mismas líneas `//` vacías; y el formato y el análisis sin diferencias ni avisos.
+- **El control negativo de cada tope de 9.4** (hecho después del cierre; informe del 2026-12-19, secciones 1 y 3). Los 7 topes se movieron en una unidad, hacia abajo y hacia arriba: título de 80, notas de 500, año mínimo 1900, año máximo 2200, 5.000 eventos, 3 puntos por día y respaldo de 5 MB. Fueron 28 alteraciones y las 28 hacen caer la suite, con código 1. El informe nombra la prueba que cae en cada una.
 
 Sin mención propia en los informes. No se da por comprobado:
 
 - **Las pruebas completas de 9.4.** Están en `tests/dates.test.js`, `tests/events.test.js`, `tests/page.test.js` y `tests/storage_and_limits.test.js`, y la suite pasa: 175 de 175 (informe del 2026-12-04) y 187 de 187 con las de `tests/violeta_holidays.test.js` (vuelta 1). Ningún informe compara la lista de 9.4 con las pruebas.
 - **Sustituir `Date` para `today_iso`, y la lectura bloqueada.** Las dos pruebas están en `tests/dates.test.js` y `tests/events.test.js` y la suite pasa. Ningún informe las nombra.
-- **El control negativo de cada tope de 9.4.** Las pruebas de borde existen y la suite pasa. El informe del 2026-12-04 da el total de defectos introducidos (57 en este proyecto; 54 hicieron caer una prueba) y no dice si movió cada tope. Los 3 que no hicieron caer nada están nombrados y ninguno es un tope.
 - **La fidelidad de la traducción** (comprobación 4 de 9.10). El informe del 2026-12-04 dice que leyó los diffs y no da un resultado sobre la fidelidad.
 
 Sigue sin comprobar:
