@@ -78,7 +78,7 @@ Lo que el PLAN.md original dejó fuera de forma expresa (decisiones D-03 y D-05)
 | 2 | Generación segura, fortaleza, copiar al portapapeles y opciones recordadas (`js/main.js`) | Hecha |
 | 3 | Animación 3D de fondo (`js/animations.js`) | Hecha |
 | 4 | Cierre: checklist de CLAUDE.md 2.11, tarjeta en el portal, prueba en celular y en GitHub Pages | Revisión técnica hecha; faltan las pruebas en celular y en GitHub Pages (sección 6) |
-| 5 | SRI: huella (`integrity`) en los dos recursos por CDN, Font Awesome y Three.js (D-14) | Plan aprobado; propuesta técnica pendiente |
+| 5 | SRI: huella (`integrity`) en los dos recursos por CDN, Font Awesome y Three.js (D-14) | Propuesta técnica aprobada; en desarrollo |
 
 ### Fase 5: SRI en los recursos por CDN
 
@@ -187,3 +187,4 @@ Además:
 | 2026-12-19 | Correcciones de E-010 y E-011 autorizadas por el titular («Sí, corrígelo» en cada una): una longitud escrita con exponente vale lo mismo al salir del campo, y un valor guardado que no sea un objeto de opciones se descarta (ver D-12 y D-13) |
 | 2026-12-19 | Correcciones de E-010 y E-011 cerradas por el titular («Sí, ciérralas»): una longitud escrita con exponente vale lo mismo al salir del campo (`2e1`, `1e1`, `0.5e2` y `1e2` quedan en 20, 10, 50 y 64), y un valor guardado que no sea un objeto de opciones se descarta; la suite pasa 72 de 72 con código 0, y `deno fmt` y `deno lint` terminan sin diferencias ni avisos (informe `docs/pruebas/2026-12-19-correccion-e-010-e-011.md`; commits `46a73b9` y `5aa3a45`). Quedan las pruebas en Firefox, Edge y un celular real que recomendó Violeta, pendientes de decisión del titular |
 | 2026-12-19 | SRI: el titular pide la propuesta técnica de Thiago («Propuesta de Thiago»), elige aplicarlo solo en este proyecto («Opción 1»), autoriza descargar en memoria las dos URL de `CLAUDE.md` 2.3 para calcular las huellas («Sí, autoriza la descarga de esas dos URL») y añadir la prueba permanente («Sí, añade la prueba permanente»). Se planifica como fase 5 (ver D-14) |
+| 2026-12-19 | Fase 5 (SRI): el titular aprueba la propuesta técnica de Thiago («Sí, apruébala»), con tres respuestas a sus dudas: los valores que publican los CDN se leen con la herramienta de lectura web, sin descargar archivos; el texto de la arquitectura se escribe antes de implementar; y si una huella calculada no coincide con la publicada, la fase se detiene y se le presenta. Aprueba también el texto de la arquitectura («Sí, apruébalos»), escrito en el commit `b9209e4` |

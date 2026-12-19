@@ -8,18 +8,18 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 
 ## 2. Estado actual
 
-- Fase en curso: fase 5, SRI en los recursos por CDN (D-14). Plan aprobado el 2026-12-19; falta aprobar la propuesta técnica.
+- Fase en curso: fase 5, SRI en los recursos por CDN (D-14). Plan, propuesta técnica y arquitectura aprobados el 2026-12-19; en desarrollo.
 - Último paso terminado: fase 4 (cierre), con la revisión técnica hecha. Después se agregaron el favicon y el pie de copyright (2026-10-10). El 2026-12-04 la documentación se migró desde `PLAN.md` (D-09).
-- Siguiente paso: la propuesta técnica de la fase 5. Siguen pendientes las pruebas a mano de la sección 3.
+- Siguiente paso: la implementación de la fase 5 (Damián) y su prueba (Violeta). Siguen pendientes las pruebas a mano de la sección 3.
 
 ### Estado de la cadena
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 5 (SRI, D-14): plan aprobado por el titular el 2026-12-19 («Sí, apruébalo»). Thiago ajusta su propuesta técnica a las decisiones del titular |
+| Paso actual | Fase 5 (SRI, D-14): plan, propuesta técnica y arquitectura aprobados por el titular el 2026-12-19. Damián implementa |
 | Vuelta | — |
-| «Va» pendiente | La propuesta técnica de la fase 5. Después, las recomendaciones de los informes del piloto, de las correcciones de E-009, E-010 y E-011 y del control negativo del tope 8, y las dudas de Thiago y de Violeta que siguen abiertas |
-| Último agente lanzado | Thiago (ajusta la propuesta técnica de SRI, en curso). Antes, Thiago entregó la propuesta técnica de SRI, presentada al titular, y Violeta probó E-010 y E-011 (corregidos y cerrados) |
+| «Va» pendiente | El cierre de la fase 5, después de la prueba de Violeta. Siguen pendientes las recomendaciones de los informes del piloto, de las correcciones de E-009, E-010 y E-011 y del control negativo del tope 8, y las dudas de Thiago y de Violeta que siguen abiertas |
+| Último agente lanzado | Damián (implementa la fase 5, en curso). Antes, Thiago escribió la arquitectura de la fase 5 (commit `b9209e4`) |
 | Fecha | 2026-12-19 |
 
 ## 3. Pendiente del titular
