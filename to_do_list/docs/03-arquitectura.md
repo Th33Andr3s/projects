@@ -1,6 +1,6 @@
 # Arquitectura — Lista de tareas (`to_do_list`)
 
-Última actualización: 2026-12-06
+Última actualización: 2026-12-19
 
 Viene de las secciones «Cómo funciona por dentro» y «Estructura de archivos del proyecto» del `PLAN.md` original, migrado el 2026-12-04 (D-16). El stack y el modelo de una tarea están en [02-decisiones-tecnicas.md](./02-decisiones-tecnicas.md) (D-01 a D-03).
 
@@ -269,10 +269,17 @@ Comprobado el 2026-12-04, antes de implementar, con prototipos temporales fuera 
 - El paquete minificado es idéntico antes y después de formatear.
 - Con `globalThis`, el análisis termina sin advertencias y el formato sin diferencias.
 
-Falta comprobar al implementar:
+Comprobado al implementar (fase 4 del encargo 2, cerrada el 2026-12-06). El detalle está en los informes de [docs/pruebas/](./pruebas/):
 
-- Las pruebas completas de 3.4: los prototipos cubrieron una o dos por técnica.
-- Los topes de 3.4 con su control negativo en el borde.
-- Exportar, importar y el fallo al guardar: se probaron en otro proyecto de la fase, no en este.
-- Las pruebas sin conexión real, desconectando la red.
-- La traducción de los comentarios, con las cinco comprobaciones de 3.10.
+- **La traducción de los comentarios: comprobaciones 1, 2, 3 y 5 de 3.10.** El paquete minificado es idéntico tras traducir, y `index.html` y `css/` sin comentarios también; no queda español en los comentarios; las líneas `//` vacías son las mismas; el formato y el análisis terminan sin diferencias ni avisos (informe del 2026-12-04, sección 1).
+
+Sin mención propia en los informes. No se da por comprobado:
+
+- **Las pruebas completas de 3.4.** Están en `tests/task_tools.test.js`, `tests/page.test.js` y `tests/storage_and_limits.test.js`, y la suite pasa: 112 de 112 (informe del 2026-12-04) y 120 de 120 tras la vuelta 1. Ningún informe compara la lista de 3.4 con las pruebas.
+- **Los topes de 3.4 con su control negativo en el borde.** Hay pruebas de borde en `tests/` y la suite pasa. Del control negativo, el informe cuenta 44 alteraciones en este proyecto, de las que cayeron 43 y la otra es equivalente, pero no dice cuáles fueron ni nombra los topes (informe del 2026-12-04, sección 3).
+- **Exportar, importar y el fallo al guardar.** `tests/page.test.js` tiene las pruebas y la suite pasa, pero ningún informe las nombra.
+- **La comprobación 4 de 3.10: que la traducción es fiel.** El informe menciona una lectura de los diffs, sin dar resultado sobre la fidelidad (informe del 2026-12-04, sección 1).
+
+Sigue sin comprobar:
+
+- **Las pruebas sin conexión real, desconectando la red.** Solo se ejecutaron con los CDN bloqueados desde Chrome, y pasan (informe del 2026-12-04, secciones 1 y 4). Es un pendiente del titular: ver el cierre de la fase 4 del encargo 2 en la sección 8 de [01-plan-de-trabajo.md](./01-plan-de-trabajo.md).
