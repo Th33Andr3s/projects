@@ -21,7 +21,8 @@ password_generator/tests/
 ├── violeta_extra.test.js       # Redondeo de la entropía (E-002), longitud con decimales, opciones mal guardadas y texto copiado
 ├── violeta_catalog.test.js     # Piloto del catálogo de bots: entropía y nivel en todas las combinaciones, recorrido al azar con semilla fija, barajado, casos extremos (E-010, E-011), duración de «Copiada» y sin desplazamiento horizontal (D-11)
 ├── touch_targets.test.js       # Regresión de E-009 (D-11): alto mínimo del deslizador de longitud
-└── sri.test.js                 # Fase 5 (D-14): huellas de Font Awesome y de Three.js, crossorigin y clave del importmap, leídas de index.html
+├── sri.test.js                 # Fase 5 (D-14): huellas de Font Awesome y de Three.js, crossorigin y clave del importmap, leídas de index.html
+└── violeta_sri.test.js         # Fase 5 (D-14): ningún recurso externo fuera de los tres esperados, three importado por su nombre y las dos pruebas de la fase en la lista del ejecutor
 ```
 
 - El ejecutor es propio y no usa ninguna librería de pruebas (CLAUDE.md 2.2). La página de pruebas no carga ninguna librería, así que `CREDITS.md` no cambia.
@@ -72,7 +73,7 @@ Lo que hace `tests/run_tests.py`, solo con la biblioteca estándar de Python:
 
 ### 1.4 Qué se prueba y de dónde salen los valores
 
-Todo se prueba por la página. Las reglas son las de [01-plan-de-trabajo.md](./01-plan-de-trabajo.md), secciones 3.2 a 3.4.
+Todo se prueba por la página, salvo las dos pruebas de la fase 5, que leen los archivos como texto. Las reglas son las de [01-plan-de-trabajo.md](./01-plan-de-trabajo.md), secciones 3.2 a 3.4, y las de la sección 2 de este documento.
 
 `tests/page.test.js` comprueba:
 
@@ -113,6 +114,14 @@ Valores de entropía calculados aparte el 2026-12-04 (Python, fuera del reposito
 
 `tests/sri.test.js` (fase 5, D-14) lee `../index.html` y lo analiza, sin conexión. Exige que el `<link>` de Font Awesome lleve su huella y `crossorigin="anonymous"`, que la única clave de `integrity` en el `importmap` sea idéntica a la URL de `three` y que su valor sea la huella de Three.js. Las URL y las huellas esperadas están escritas en la prueba, con su fuente; no se leen de ningún otro archivo. No comprueba que el navegador bloquee: eso necesita red (2.3).
 
+`tests/violeta_sri.test.js` (fase 5, D-14) añade tres comprobaciones, también sin conexión y leyendo los archivos como texto:
+
+- **Ningún recurso externo fuera de los tres esperados.** Reúne todas las URL externas escritas en `index.html`, en sus etiquetas y en el `importmap`, y exige que sean exactamente tres: la hoja de Font Awesome, `three.module.js` y la entrada `three/addons/`. Es estricta a propósito (decisión del titular, 2026-12-19): un recurso nuevo entraría sin huella. Añadir una librería o quitar la entrada `three/addons/` obliga a cambiar esta prueba en el mismo paso.
+- **Three.js se importa por su nombre.** `js/animations.js` usa `import("three")`, y ni él ni `js/main.js` escriben una URL de red. Así la clave del `importmap` es la que se aplica.
+- **Las dos pruebas de la fase están en `TEST_FILES`.** Vigila que `sri.test.js` no se quede fuera del ejecutor. No puede vigilarse a sí misma (1.13).
+
+Las URL esperadas están escritas en la prueba; no se leen de `sri.test.js` ni de la página.
+
 ### 1.5 Pruebas por la página real
 
 `tests/page_driver.js` abre `../index.html` en un `iframe` dentro de la página de pruebas. Las pruebas escriben en los campos por su `id`, lanzan los mismos eventos que una persona y leen el resultado en pantalla. Así se prueba `js/main.js` por lo que la persona ve, sin exportar ni mover ninguna función.
@@ -149,7 +158,7 @@ Decisión del titular (2026-12-04): con el azar del sistema, las pruebas comprue
 
 ### 1.8 Control negativo
 
-Para comprobar que las pruebas vigilan algo, se rompe la lógica a propósito sobre una copia fuera del repositorio (la carpeta del proyecto y `dev_server.py`), un defecto cada vez, y el lanzador debe salir con código 1:
+Para comprobar que las pruebas vigilan algo, se rompe la lógica a propósito (o la página y la lista de pruebas, en las dos últimas líneas) sobre una copia fuera del repositorio (la carpeta del proyecto y `dev_server.py`), un defecto cada vez, y el lanzador debe salir con código 1:
 
 - **El rechazo:** `>= max_valid` por `> max_valid`, y quitar el rechazo entero (dos defectos).
 - **Los confusos:** quitar la `l` de `CONFUSING_CHARACTERS`.
@@ -157,7 +166,8 @@ Para comprobar que las pruebas vigilan algo, se rompe la lógica a propósito so
 - **Los topes:** cada tope de 1.4 se mueve en una unidad y debe caer la prueba de su borde.
 - **El propio lanzador:** con cero archivos de prueba debe salir con código 1.
 - **El alto táctil (D-11):** el `min-height` de `.length_slider` a 32 px, a 43 px o quitado debe hacer caer `touch_targets.test.js`; un `min-width` de 600 px en el deslizador debe hacer caer la prueba de desplazamiento horizontal. Hecho el 2026-12-19: ver [docs/pruebas/2026-12-19-correccion-e-009.md](./pruebas/2026-12-19-correccion-e-009.md).
-- **Las huellas (D-14):** alterar un carácter de cada huella o de la clave del `importmap`, quitar `integrity` del `<link>` o del `importmap`, quitar o cambiar `crossorigin`, o cambiar la URL de `three` sin cambiar la clave, debe hacer caer `sri.test.js`.
+- **Las huellas (D-14):** alterar un carácter de cada huella o de la clave del `importmap`, quitar `integrity` del `<link>` o del `importmap`, quitar o cambiar `crossorigin`, o cambiar la URL de `three` sin cambiar la clave, debe hacer caer `sri.test.js`. También una segunda clave en `integrity`, un segundo `<link>` de Font Awesome sin huella, otra versión en la URL, una huella de otro algoritmo y un espacio al final de la huella. Hecho el 2026-12-19: ver [docs/pruebas/2026-12-19-fase-5-sri.md](./pruebas/2026-12-19-fase-5-sri.md).
+- **Los recursos externos (D-14):** un `<script src>`, un `<link rel="preload">` o un `<img srcset>` externos, una URL externa en `scopes`, quitar la entrada `three/addons/`, importar Three.js por su URL o por una ruta, y quitar `sri.test.js` de `TEST_FILES` deben hacer caer `violeta_sri.test.js`. Hecho el 2026-12-19, en el mismo informe.
 
 ### 1.9 Formato y análisis estático
 
@@ -204,7 +214,7 @@ Cómo se verifica:
 4. **La traducción es fiel.** Quien prueba lee el diff del commit, que solo tiene comentarios.
 5. El formato y el análisis de 1.9 siguen sin diferencias ni advertencias.
 
-### 1.12 Orden de los commits de la fase
+### 1.12 Orden de los commits de la fase 4 del encargo 2
 
 Un cambio lógico por commit, para que cada uno se pueda revisar y comprobar por separado:
 
@@ -228,6 +238,7 @@ No cubre:
 - **El almacenamiento bloqueado al cargar.**
 - **Otras zonas horarias.** Las pruebas pasan en siete: Bogotá, Nueva York, Londres, Auckland, Calcuta, Kiritimati y Pago Pago (informe del 2026-12-04). Las demás no se han probado.
 - **El bloqueo por huella.** La suite no usa internet, así que no ve si el navegador rechaza un archivo alterado. Se comprueba aparte, con red (2.3).
+- **Que `violeta_sri.test.js` siga en `TEST_FILES`.** Un archivo fuera de la lista no corre y nada lo avisa, salvo que el total de pruebas baja.
 
 Comprobado el 2026-12-04, antes de implementar, con prototipos temporales fuera del repositorio (Chrome 158, Python 3.14.7, Deno 2.9.8):
 
@@ -243,15 +254,35 @@ Comprobado al implementar (fase 4 del encargo 2, cerrada el 2026-12-06). El deta
 - **Los niveles de la tabla de 1.4 y los topes.** Cada fila de la tabla y los topes 8 y 64, con 7 y 65 al otro lado, tienen su prueba y pasan. Control negativo: mover en una unidad cada cambio de nivel (40, 60 y 90) y el tope 64 hace caer la suite (informe del piloto, 2026-12-19). Mover el tope 8 a 7 y a 9 también la hace caer: ver [docs/pruebas/2026-12-19-control-negativo-tope-8.md](./pruebas/2026-12-19-control-negativo-tope-8.md).
 - **La traducción de los comentarios: comprobaciones 1, 2, 3 y 5 de 1.11.** El paquete minificado es idéntico tras traducir, y `index.html` y `css/` sin comentarios también; no queda español en los comentarios; las líneas `//` vacías son las mismas; el formato y el análisis terminan sin diferencias ni avisos (informe del 2026-12-04, sección 1).
 
+Comprobado al implementar la fase 5 (SRI, 2026-12-19), en Chrome 159. El detalle está en [docs/pruebas/2026-12-19-fase-5-sri.md](./pruebas/2026-12-19-fase-5-sri.md):
+
+- **Las dos huellas son las correctas.** Calculadas tres veces sobre el archivo de cada URL, con la misma salida, e iguales a las que publican cdnjs y jsDelivr. Son las que llevan `index.html` y `CREDITS.md`. Los dos CDN responden con `Access-Control-Allow-Origin: *` (sección 4.3 del informe).
+- **Con red y sin defecto, todo carga.** La hoja se aplica, 4 de 4 iconos tienen su glifo, el fondo dibuja (39 a 45 dibujos en 2 segundos) y no hay mensajes ni excepciones (sección 4.1).
+- **Una huella falsa bloquea su recurso.** Con un carácter cambiado, la petición recibe 200 y el navegador rechaza el archivo: la hoja no se aplica (0 de 4 iconos) o el fondo no dibuja (0 dibujos), sin excepciones sin capturar. El navegador escribe el motivo, con la huella que calculó, igual a la calculada aparte. La página genera y copia (sección 4.1).
+- **Sin `crossorigin`, la hoja no se aplica.** El motivo escrito es la falta de CORS (sección 4.1).
+- **La clave del `importmap` es la que vigila.** Con un carácter de la clave cambiado y una huella falsa, Three.js carga y dibuja sin ningún aviso. Con la clave correcta y la misma huella falsa, se bloquea (sección 4.1).
+- **`three.module.js` no importa otros archivos.** La página hace una sola petición a jsDelivr (sección 4.2).
+- **`sri.test.js` puede fallar.** 13 alteraciones, una cada vez: todas dan código 1 y cae la prueba que corresponde (sección 5).
+- **`violeta_sri.test.js` puede fallar.** 8 de 9 alteraciones dan código 1. La que no se detecta es quitar el propio archivo de `TEST_FILES` (sección 5).
+- **La suite completa.** 79 de 79 con código 0, y `deno fmt` y `deno lint` sin diferencias ni avisos (secciones 1 y 4).
+- **El alcance.** Cambiaron solo los cinco archivos previstos; `js/` y `css/` no cambiaron y ningún otro proyecto lleva `integrity` (sección 4.4).
+- **Chrome 159 no escribe ningún aviso por la clave `integrity`** (sección 1).
+
 Sin mención propia en los informes. No se da por comprobado:
 
 - **Las pruebas completas de 1.4.** Están en `tests/page.test.js` y `tests/storage_and_limits.test.js`, y la suite pasó: 44 de 44 (informe del 2026-12-04) y 50 de 50 tras la vuelta 1. Ningún informe compara la lista de 1.4 con las pruebas.
 - **El fallo al guardar.** `tests/storage_and_limits.test.js` tiene la prueba y la suite pasó (informe del 2026-12-04 y su vuelta 1), pero ningún informe la nombra.
 - **La comprobación 4 de 1.11: que la traducción es fiel.** El informe menciona una lectura de los diffs, sin dar resultado sobre la fidelidad (informe del 2026-12-04, sección 1).
+- **El prototipo de la fase 5 como primera tarea, y las 9 alteraciones de quien implementó.** Constan en el mensaje del commit `9531a11`, no en un informe de `docs/pruebas/`. El informe del 2026-12-19 cubre lo mismo con corridas propias.
+- **Que los botones conservan su texto con la hoja de iconos bloqueada.** Se lee en `index.html`. El informe dice que la página genera y copia, sin nombrar el texto de los botones.
 
 Sigue sin comprobar:
 
 - **Las pruebas sin conexión real, desconectando la red.** Solo se ejecutaron con los CDN bloqueados desde Chrome, y pasan (informe del 2026-12-04). Es un pendiente del titular: ver el cierre de la fase 4 del encargo 2 en la sección 7 de [01-plan-de-trabajo.md](./01-plan-de-trabajo.md).
+- **Las huellas en Firefox 138 o más, en Safari 18 o más y en otras versiones de Chrome.** Solo había Chrome 159 (informe del 2026-12-19, sección 7). Es un pendiente del titular tras publicar.
+- **Las huellas en la página publicada en GitHub Pages.** Las corridas se hicieron desde `127.0.0.1`.
+- **Los navegadores sin la clave `integrity` del `importmap`.** Que carguen Three.js sin comprobar, y si escriben un aviso, sale de la documentación; no se probó.
+- **El efecto de la comprobación de huella en el tiempo de carga.** No se midió.
 
 ## 2. Integridad de los recursos por CDN (SRI)
 
@@ -262,31 +293,44 @@ Decisión D-14, fase 5. Solo este proyecto lleva huellas; `CLAUDE.md` 2.3 marca 
 | Recurso | Dónde | Algoritmo |
 |---|---|---|
 | Font Awesome 6.7.2 | Atributos `integrity` y `crossorigin="anonymous"` del `<link>` | SHA-512, el que publica cdnjs |
-| Three.js 0.170.0 | Clave `integrity` del `importmap`, con la URL completa de `three.module.js` | SHA-256, el que publica jsDelivr |
+| Three.js 0.170.0 | Clave `integrity` del `importmap`, con la URL completa de `three.module.js` | SHA-256. jsDelivr publica el valor sin prefijo; el cálculo confirmó el algoritmo |
 
 - La clave del `importmap` debe ser idéntica a la URL de `imports["three"]`. Si difiere en un carácter no hay error: el módulo carga sin comprobarse.
 - `js/` no cambia. La huella se aplica al `import("three")` de `js/animations.js`.
 - Las huellas, su fecha y su fuente están en `CREDITS.md`.
+- La huella va dentro del JSON. Un atributo `integrity` en la etiqueta `<script type="importmap">` no protege nada, y las pruebas no lo marcan.
 
 ### 2.2 Si la huella no coincide
 
 - **Font Awesome:** el navegador no aplica la hoja y faltan los iconos. Los botones conservan su texto.
 - **Three.js:** el `import()` se rechaza y `start_scene` lo absorbe. No hay fondo 3D.
-- En los dos casos la página genera y copia (CLAUDE.md 2.10), y el navegador escribe un error en la consola que no se puede silenciar.
+- Sin `crossorigin`, la hoja tampoco se aplica: el navegador no puede comprobar la huella.
+- En todos los casos la página genera y copia (CLAUDE.md 2.10). El navegador escribe por su cuenta un error de integridad en su registro, el que muestran las herramientas de desarrollo. No pasa por `console` ni lo escribe la página.
 
 ### 2.3 Cómo se comprueba
 
-- Siempre y sin red: `tests/sri.test.js` (1.4).
-- Con red, al cambiar una huella o una versión: en una copia fuera del repositorio, con Chrome y la caché apagada, la página carga iconos y fondo sin errores, y un carácter cambiado en cada huella bloquea su recurso. Se confirma que el motivo es la huella: la petición responde y la consola nombra la integridad.
+- En cada corrida de la suite y sin red: `tests/sri.test.js` y `tests/violeta_sri.test.js` (1.4). Vigilan lo que está escrito en los archivos, no lo que sirve el CDN.
+- Con red, al cambiar una huella o una versión: en una copia fuera del repositorio, con Chrome y la caché apagada, la página carga iconos y fondo sin errores, y un carácter cambiado en cada huella bloquea su recurso. Se confirma que el motivo es la huella: la petición recibe 200 y el registro del navegador nombra la integridad.
+- Cómo se mide: los iconos, por la hoja cargada (`link.sheet`) y el `content` de `::before`, porque `document.fonts.check()` da verdadero aunque la hoja no se aplique. El fondo, contando los dibujos, con el movimiento reducido emulado en «sin preferencia».
 
 ### 2.4 Al subir de versión
 
-La huella nueva se calcula sobre el archivo de la URL nueva, se compara con la que publica el CDN y se cambia en el mismo paso en `index.html`, `tests/sri.test.js` y `CREDITS.md`.
+La huella nueva se calcula sobre el archivo de la URL nueva y se compara con la que publica el CDN. En el mismo paso cambian:
+
+- `index.html`: la URL y la huella.
+- `tests/sri.test.js`: la URL y la huella esperadas. La prueba fija también el algoritmo.
+- `tests/violeta_sri.test.js`: las URL esperadas.
+- `CREDITS.md`: la versión, la huella, la fecha y la fuente.
+- La tabla de 2.1 de este documento.
+
+Los fragmentos de `CLAUDE.md` 2.3 cambian según su propia regla. Calcular la huella exige descargar el archivo, y eso necesita la autorización del titular.
 
 ### 2.5 Lo que no cubre
 
 - Los navegadores con `importmap` pero sin su clave `integrity` (antes de Chrome 127, Firefox 138 y Safari 18): cargan Three.js sin comprobar.
 - Las tipografías que carga la hoja de Font Awesome.
-- La entrada `three/addons/`, que nadie usa.
+- La entrada `three/addons/`, que este proyecto no usa.
 - Un archivo ya alterado el día en que se fijó la huella.
 - Firefox y Safari reales: pendiente del titular (sección 3 de [CONTEXTO.md](../CONTEXTO.md)).
+- Un cambio futuro del archivo en el CDN: el navegador lo bloquearía, pero la suite no avisa, porque no usa red.
+- La página publicada en GitHub Pages: sin probar (1.13).
