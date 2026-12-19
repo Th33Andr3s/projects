@@ -130,6 +130,15 @@ function make_page(frame) {
       });
       return () => values.length - next;
     },
+    // The size in pixels an element takes on screen.
+    box: (id) => {
+      const rect = element(id).getBoundingClientRect();
+      return { width: rect.width, height: rect.height };
+    },
+    // Scales the text like the browser's text size setting does.
+    set_text_scale(percent) {
+      doc.documentElement.style.fontSize = `${percent}%`;
+    },
     // After this, localStorage.setItem throws inside the page.
     block_storage() {
       win.Storage.prototype.setItem = () => {
@@ -142,7 +151,11 @@ function make_page(frame) {
 // Opens the page, gives it to `body` and always closes it afterwards, so a
 // failing test leaves nothing behind. `stored` is what localStorage holds
 // before the page loads: an object of key -> text.
-export async function with_page(body, stored = {}) {
+export async function with_page(
+  body,
+  stored = {},
+  frame_width = FRAME_WIDTH_PX,
+) {
   const saved_storage = save_storage();
   localStorage.clear();
   for (const [key, value] of Object.entries(stored)) {
@@ -150,7 +163,7 @@ export async function with_page(body, stored = {}) {
   }
   const frame = document.createElement("iframe");
   frame.title = "page under test";
-  frame.width = String(FRAME_WIDTH_PX);
+  frame.width = String(frame_width);
   frame.height = String(FRAME_HEIGHT_PX);
   frame.style.position = "absolute";
   frame.style.left = "-10000px";

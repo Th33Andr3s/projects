@@ -320,7 +320,8 @@ legend {
 
 .length_slider {
   width: 100%;
-  min-height: 32px;
+  /* 44 px is the minimum touch target for the web (E-009, D-11) */
+  min-height: 44px;
   accent-color: var(--color_accent);
   cursor: pointer;
 }
