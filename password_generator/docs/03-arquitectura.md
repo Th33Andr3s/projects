@@ -2,7 +2,7 @@
 
 Última actualización: 2026-12-19
 
-Este documento tiene solo la sección de calidad, creada en la fase 4 del encargo 2. El resto de la arquitectura (estructura de archivos, generación, entropía y niveles) está pendiente: es la decisión abierta O-01 de [02-decisiones-tecnicas.md](./02-decisiones-tecnicas.md). Hasta entonces, eso está en [01-plan-de-trabajo.md](./01-plan-de-trabajo.md), secciones 3.2 a 3.4, y en la sección 5 de [CONTEXTO.md](../CONTEXTO.md).
+Este documento tiene la sección de calidad, creada en la fase 4 del encargo 2, y la de integridad de los recursos por CDN, de la fase 5. El resto de la arquitectura (estructura de archivos, generación, entropía y niveles) está pendiente: es la decisión abierta O-01 de [02-decisiones-tecnicas.md](./02-decisiones-tecnicas.md). Hasta entonces, eso está en [01-plan-de-trabajo.md](./01-plan-de-trabajo.md), secciones 3.2 a 3.4, y en la sección 5 de [CONTEXTO.md](../CONTEXTO.md).
 
 ## 1. Calidad: pruebas, formato y análisis
 
@@ -20,7 +20,8 @@ password_generator/tests/
 ├── storage_and_limits.test.js  # Lo guardado en localStorage y los topes, por la página
 ├── violeta_extra.test.js       # Redondeo de la entropía (E-002), longitud con decimales, opciones mal guardadas y texto copiado
 ├── violeta_catalog.test.js     # Piloto del catálogo de bots: entropía y nivel en todas las combinaciones, recorrido al azar con semilla fija, barajado, casos extremos (E-010, E-011), duración de «Copiada» y sin desplazamiento horizontal (D-11)
-└── touch_targets.test.js       # Regresión de E-009 (D-11): alto mínimo del deslizador de longitud
+├── touch_targets.test.js       # Regresión de E-009 (D-11): alto mínimo del deslizador de longitud
+└── sri.test.js                 # Fase 5 (D-14): huellas de Font Awesome y de Three.js, crossorigin y clave del importmap, leídas de index.html
 ```
 
 - El ejecutor es propio y no usa ninguna librería de pruebas (CLAUDE.md 2.2). La página de pruebas no carga ninguna librería, así que `CREDITS.md` no cambia.
@@ -110,6 +111,8 @@ Valores de entropía calculados aparte el 2026-12-04 (Python, fuera del reposito
 
 `tests/touch_targets.test.js` es la prueba de regresión de E-009 (D-11): el deslizador de longitud mide al menos 44 px de alto (`GUIA_PROYECTOS.md`, D.3 y W-24) con 320, 360, 390, 768 y 1440 px de ancho y el texto al 100 % y al 200 %. El valor esperado está escrito en la prueba; no se lee de la hoja de estilos.
 
+`tests/sri.test.js` (fase 5, D-14) lee `../index.html` y lo analiza, sin conexión. Exige que el `<link>` de Font Awesome lleve su huella y `crossorigin="anonymous"`, que la única clave de `integrity` en el `importmap` sea idéntica a la URL de `three` y que su valor sea la huella de Three.js. Las URL y las huellas esperadas están escritas en la prueba, con su fuente; no se leen de ningún otro archivo. No comprueba que el navegador bloquee: eso necesita red (2.3).
+
 ### 1.5 Pruebas por la página real
 
 `tests/page_driver.js` abre `../index.html` en un `iframe` dentro de la página de pruebas. Las pruebas escriben en los campos por su `id`, lanzan los mismos eventos que una persona y leen el resultado en pantalla. Así se prueba `js/main.js` por lo que la persona ve, sin exportar ni mover ninguna función.
@@ -154,6 +157,7 @@ Para comprobar que las pruebas vigilan algo, se rompe la lógica a propósito so
 - **Los topes:** cada tope de 1.4 se mueve en una unidad y debe caer la prueba de su borde.
 - **El propio lanzador:** con cero archivos de prueba debe salir con código 1.
 - **El alto táctil (D-11):** el `min-height` de `.length_slider` a 32 px, a 43 px o quitado debe hacer caer `touch_targets.test.js`; un `min-width` de 600 px en el deslizador debe hacer caer la prueba de desplazamiento horizontal. Hecho el 2026-12-19: ver [docs/pruebas/2026-12-19-correccion-e-009.md](./pruebas/2026-12-19-correccion-e-009.md).
+- **Las huellas (D-14):** alterar un carácter de cada huella o de la clave del `importmap`, quitar `integrity` del `<link>` o del `importmap`, quitar o cambiar `crossorigin`, o cambiar la URL de `three` sin cambiar la clave, debe hacer caer `sri.test.js`.
 
 ### 1.9 Formato y análisis estático
 
@@ -223,6 +227,7 @@ No cubre:
 - **Que el azar sea uniforme.** Las reglas no lo demuestran (1.7).
 - **El almacenamiento bloqueado al cargar.**
 - **Otras zonas horarias.** Las pruebas pasan en siete: Bogotá, Nueva York, Londres, Auckland, Calcuta, Kiritimati y Pago Pago (informe del 2026-12-04). Las demás no se han probado.
+- **El bloqueo por huella.** La suite no usa internet, así que no ve si el navegador rechaza un archivo alterado. Se comprueba aparte, con red (2.3).
 
 Comprobado el 2026-12-04, antes de implementar, con prototipos temporales fuera del repositorio (Chrome 158, Python 3.14.7, Deno 2.9.8):
 
@@ -247,3 +252,41 @@ Sin mención propia en los informes. No se da por comprobado:
 Sigue sin comprobar:
 
 - **Las pruebas sin conexión real, desconectando la red.** Solo se ejecutaron con los CDN bloqueados desde Chrome, y pasan (informe del 2026-12-04). Es un pendiente del titular: ver el cierre de la fase 4 del encargo 2 en la sección 7 de [01-plan-de-trabajo.md](./01-plan-de-trabajo.md).
+
+## 2. Integridad de los recursos por CDN (SRI)
+
+Decisión D-14, fase 5. Solo este proyecto lleva huellas; `CLAUDE.md` 2.3 marca la excepción.
+
+### 2.1 Dónde va cada huella
+
+| Recurso | Dónde | Algoritmo |
+|---|---|---|
+| Font Awesome 6.7.2 | Atributos `integrity` y `crossorigin="anonymous"` del `<link>` | SHA-512, el que publica cdnjs |
+| Three.js 0.170.0 | Clave `integrity` del `importmap`, con la URL completa de `three.module.js` | SHA-256, el que publica jsDelivr |
+
+- La clave del `importmap` debe ser idéntica a la URL de `imports["three"]`. Si difiere en un carácter no hay error: el módulo carga sin comprobarse.
+- `js/` no cambia. La huella se aplica al `import("three")` de `js/animations.js`.
+- Las huellas, su fecha y su fuente están en `CREDITS.md`.
+
+### 2.2 Si la huella no coincide
+
+- **Font Awesome:** el navegador no aplica la hoja y faltan los iconos. Los botones conservan su texto.
+- **Three.js:** el `import()` se rechaza y `start_scene` lo absorbe. No hay fondo 3D.
+- En los dos casos la página genera y copia (CLAUDE.md 2.10), y el navegador escribe un error en la consola que no se puede silenciar.
+
+### 2.3 Cómo se comprueba
+
+- Siempre y sin red: `tests/sri.test.js` (1.4).
+- Con red, al cambiar una huella o una versión: en una copia fuera del repositorio, con Chrome y la caché apagada, la página carga iconos y fondo sin errores, y un carácter cambiado en cada huella bloquea su recurso. Se confirma que el motivo es la huella: la petición responde y la consola nombra la integridad.
+
+### 2.4 Al subir de versión
+
+La huella nueva se calcula sobre el archivo de la URL nueva, se compara con la que publica el CDN y se cambia en el mismo paso en `index.html`, `tests/sri.test.js` y `CREDITS.md`.
+
+### 2.5 Lo que no cubre
+
+- Los navegadores con `importmap` pero sin su clave `integrity` (antes de Chrome 127, Firefox 138 y Safari 18): cargan Three.js sin comprobar.
+- Las tipografías que carga la hoja de Font Awesome.
+- La entrada `three/addons/`, que nadie usa.
+- Un archivo ya alterado el día en que se fijó la huella.
+- Firefox y Safari reales: pendiente del titular (sección 3 de [CONTEXTO.md](../CONTEXTO.md)).
