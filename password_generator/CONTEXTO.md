@@ -19,7 +19,7 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 | Paso actual | Ninguna fase del proyecto en curso (fase 4 del encargo 2 cerrada). Piloto del paso 6.7 de agents-work (D-81 a D-83): Violeta probó la web con el catálogo de bots, por orden del titular del 2026-12-19. Su informe (`docs/pruebas/2026-12-19-piloto-catalogo-bots.md`) y sus tres recetas nuevas se presentaron al titular |
 | Vuelta | — |
 | «Va» pendiente | El cierre de E-010 y E-011 (D-12 y D-13, autorizados por el titular el 2026-12-19). Después, las recomendaciones de los informes del piloto, de la corrección de E-009 y del control negativo del tope 8, y las dudas de Thiago que siguen abiertas. E-009 quedó corregido y cerrado el 2026-12-19 («Sí, ciérrala») |
-| Último agente lanzado | Damián (corrige E-010 y E-011, D-12 y D-13, en curso). Antes, Thiago cambió en la arquitectura la línea de la zona horaria (commit `7f43ab7`) |
+| Último agente lanzado | Violeta (prueba las correcciones de E-010 y E-011, en curso). Damián las entregó en el commit `46a73b9` |
 | Fecha | 2026-12-19 |
 
 ## 3. Pendiente del titular
