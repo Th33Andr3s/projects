@@ -16,10 +16,10 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 5 (SRI, D-14): plan, propuesta técnica y arquitectura aprobados por el titular el 2026-12-19. Damián implementa |
+| Paso actual | Fase 5 (SRI, D-14): implementada por Damián; Violeta la prueba |
 | Vuelta | — |
 | «Va» pendiente | El cierre de la fase 5, después de la prueba de Violeta. Siguen pendientes las recomendaciones de los informes del piloto, de las correcciones de E-009, E-010 y E-011 y del control negativo del tope 8, y las dudas de Thiago y de Violeta que siguen abiertas |
-| Último agente lanzado | Damián (implementa la fase 5, en curso). Antes, Thiago escribió la arquitectura de la fase 5 (commit `b9209e4`) |
+| Último agente lanzado | Violeta (prueba la fase 5, en curso). Damián la entregó en los commits `9531a11`, `897adb8` y `9f975ca` |
 | Fecha | 2026-12-19 |
 
 ## 3. Pendiente del titular
