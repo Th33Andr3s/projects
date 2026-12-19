@@ -253,11 +253,11 @@ Comprobado al implementar (fase 5 del encargo 2, cerrada el 2026-12-06). El deta
 - **La traducción de los comentarios, en cuatro de las cinco comprobaciones de 3.10** (informe del 2026-12-06): el paquete minificado idéntico y el `index.html` y el `css/` iguales sin comentarios; comentarios en inglés; las mismas líneas `//` vacías; y el formato y el análisis sin diferencias ni advertencias.
 - **El control negativo de la comparación de paquetes (3.9).** Con un cambio de constante, el paquete cambia (informe del 2026-12-06).
 - **Con `globalThis`,** el análisis termina sin advertencias y el formato sin diferencias, y el diff del commit solo toca los `window` (informe del 2026-12-06 y su vuelta 1).
+- **El control negativo de cada tope de 3.4** (hecho después del cierre; informe del 2026-12-19, secciones 1 y 3). Los 4 topes se movieron en una unidad, hacia abajo y hacia arriba: profundidad de 1.000 niveles, entrada de 2 MB, resultado de 20.000 líneas en pantalla y texto guardado de 200 KB. Fueron 8 alteraciones y las 8 hacen caer la suite, con código 1 y con la prueba de su borde.
 
 Sin mención propia en los informes. No se da por comprobado:
 
 - **Las pruebas completas de 3.4.** Están en `tests/json_tools.test.js`, `tests/page.test.js` y `tests/storage_and_limits.test.js`, y la suite pasa: 63 de 63 (informe del 2026-12-06) y 65 de 65 tras la vuelta 1. Ningún informe compara la lista de 3.4 con las pruebas.
-- **El control negativo de cada tope de 3.4.** Las pruebas de borde existen y la suite pasa. El informe del 2026-12-06 da el total de alteraciones de los cuatro proyectos de la fase (165; 156 hicieron caer una prueba) y no dice si movió cada tope. Las 9 que no hicieron caer nada están nombradas y ninguna es un tope.
 - **La fidelidad de la traducción** (comprobación 4 de 3.10). Ningún informe dice que se leyó el diff de comentarios.
 
 Sigue sin comprobar:
