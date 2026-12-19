@@ -82,6 +82,8 @@ Desde la carpeta del proyecto, `python ../dev_server.py` y abrir http://localhos
 
 Pruebas (no necesitan conexión): desde esta carpeta, `python tests/run_tests.py`. Termina con código 0 (todo en verde), 1 (alguna falla o no se ejecutó ninguna) o 2 (no pudo ejecutarse). Formateador y análisis (CLAUDE.md 2.17): Deno 2.9.8, solo como herramienta de desarrollo, en `C:/Users/ServidorTh3Andr3s/dev_tools/deno-2.9.8/deno.exe`: `deno fmt --no-config --check js tests` y `deno lint --no-config js tests`. Detalle en la sección 1 de `docs/03-arquitectura.md`.
 
+Hoy (2026-12-19) termina con código 1, y es lo esperado: fallan solo las dos pruebas de E-010 y E-011, que siguen abiertos a la espera de la decisión del titular (ver `docs/pruebas/2026-12-19-piloto-catalogo-bots.md`). Si falla cualquier otra, algo se rompió.
+
 ## 7. Notas técnicas que no son obvias
 
 - Three.js se importa con `import()` dentro de `animations.js` para que su caída no rompa el generador.
