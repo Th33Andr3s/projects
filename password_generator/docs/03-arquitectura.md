@@ -99,6 +99,17 @@ Valores de entropía calculados aparte el 2026-12-04 (Python, fuera del reposito
 - Que nunca se guarda la contraseña: solo las opciones.
 - Los topes, justo en el borde y uno más allá: longitud 8 y 64.
 
+`tests/violeta_catalog.test.js` (piloto del catálogo de bots, 2026-12-19) comprueba:
+
+- **Entropía y nivel** en todas las combinaciones de tipos, con y sin «evitar confusos», en todas las longitudes. Los logaritmos esperados se calcularon aparte (módulo `decimal` de Python) y están escritos en la prueba.
+- **Las reglas de generación y lo guardado** tras cada acción de un recorrido con semilla fija (1.7).
+- **El barajado:** los caracteres obligatorios no quedan siempre al principio.
+- **Casos extremos:** longitudes escritas con exponente (E-010) y valores guardados que no son un objeto (E-011).
+- **El botón de copiar:** dice «Copiada» unos 2 segundos y vuelve a «Copiar».
+- **Sin desplazamiento horizontal** y con el deslizador dentro de la pantalla, en los anchos y tamaños de texto de D-11.
+
+`tests/touch_targets.test.js` es la prueba de regresión de E-009 (D-11): el deslizador de longitud mide al menos 44 px de alto (`GUIA_PROYECTOS.md`, D.3 y W-24) con 320, 360, 390, 768 y 1440 px de ancho y el texto al 100 % y al 200 %. El valor esperado está escrito en la prueba; no se lee de la hoja de estilos.
+
 ### 1.5 Pruebas por la página real
 
 `tests/page_driver.js` abre `../index.html` en un `iframe` dentro de la página de pruebas. Las pruebas escriben en los campos por su `id`, lanzan los mismos eventos que una persona y leen el resultado en pantalla. Así se prueba `js/main.js` por lo que la persona ve, sin exportar ni mover ninguna función.
@@ -142,6 +153,7 @@ Para comprobar que las pruebas vigilan algo, se rompe la lógica a propósito so
 - **Uno de cada tipo:** empezar la contraseña sin los caracteres obligatorios.
 - **Los topes:** cada tope de 1.4 se mueve en una unidad y debe caer la prueba de su borde.
 - **El propio lanzador:** con cero archivos de prueba debe salir con código 1.
+- **El alto táctil (D-11):** el `min-height` de `.length_slider` a 32 px, a 43 px o quitado debe hacer caer `touch_targets.test.js`; un `min-width` de 600 px en el deslizador debe hacer caer la prueba de desplazamiento horizontal. Hecho el 2026-12-19: ver [docs/pruebas/2026-12-19-correccion-e-009.md](./pruebas/2026-12-19-correccion-e-009.md).
 
 ### 1.9 Formato y análisis estático
 
@@ -205,6 +217,7 @@ Después de cada uno se ejecutan las pruebas. En el 3 y en el 4 se hace además 
 No cubre:
 
 - **Otros navegadores y el celular.** Las pruebas solo se ejecutan en Chrome de escritorio. Las pruebas a mano siguen en la sección 3 de [CONTEXTO.md](../CONTEXTO.md).
+- **El toque real.** Las pruebas miden el alto del deslizador en Chrome de escritorio. El área táctil y el arrastre con el dedo solo se confirman en un celular.
 - **La consola de la página y el fondo 3D.** Se revisan aparte, al probar la fase.
 - **La cobertura.** No se mide; la suplen la lista de 1.4 y el control negativo de 1.8.
 - **Que el azar sea uniforme.** Las reglas no lo demuestran (1.7).
