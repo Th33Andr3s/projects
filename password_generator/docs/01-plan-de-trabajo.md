@@ -79,6 +79,7 @@ Lo que el PLAN.md original dejó fuera de forma expresa (decisiones D-03 y D-05)
 | 3 | Animación 3D de fondo (`js/animations.js`) | Hecha |
 | 4 | Cierre: checklist de CLAUDE.md 2.11, tarjeta en el portal, prueba en celular y en GitHub Pages | Revisión técnica hecha; faltan las pruebas en celular y en GitHub Pages (sección 6) |
 | 5 | SRI: huella (`integrity`) en los dos recursos por CDN, Font Awesome y Three.js (D-14) | Hecha (cerrada el 2026-12-19) |
+| 6 | Prueba estadística del azar, fuera de la suite (D-15) | Plan aprobado; propuesta técnica pendiente |
 
 ### Fase 5: SRI en los recursos por CDN
 
@@ -111,6 +112,31 @@ Lo que el PLAN.md original dejó fuera de forma expresa (decisiones D-03 y D-05)
 **Si aparece un aviso de consola** por la clave `integrity` en algún navegador de los dos últimos años, se presenta al titular antes de seguir.
 
 **Pendiente del titular tras publicar:** comprobar en Firefox y Safari reales que los iconos y el fondo 3D cargan.
+
+### Fase 6: prueba estadística del azar
+
+**Objetivo.** Comprobar con una prueba estadística que las contraseñas no tienen sesgo: que cada carácter del alfabeto sale con la misma frecuencia y que el barajado no deja los caracteres obligatorios en posiciones fijas (D-15).
+
+**Alcance.**
+
+1. Una prueba de chi cuadrado que genera un número grande de contraseñas con el código real de la página y mide:
+   - la frecuencia de cada carácter del alfabeto;
+   - la posición de los caracteres obligatorios después del barajado.
+2. Configuraciones: cada tipo de carácter solo, los cuatro juntos, con y sin «evitar confusos», con longitudes 8, 16 y 64. La muestra exacta la fija la propuesta técnica.
+3. Antes de ejecutar quedan escritos el tamaño de la muestra, el nivel de significación y cómo se corrige por hacer muchas pruebas a la vez.
+4. Un comando documentado para ejecutarla, fuera de `python tests/run_tests.py`, con su tiempo medido.
+5. Un informe con el resultado en `docs/pruebas/`, y la sección 1.7 de la arquitectura al día.
+
+**Queda fuera.** Meter esta prueba en la suite. Cambiar cómo se generan las contraseñas. Otros proyectos. Cambiar `js/` para poder probar: si la propuesta técnica lo necesita, se presenta al titular como decisión aparte (`GUIA_PROYECTOS.md`, G.1.3).
+
+**Criterios de aceptación.**
+
+1. La prueba usa el código de producción tal como está.
+2. El tamaño de la muestra, el nivel de significación y la corrección quedan fijados en la propuesta técnica aprobada, antes de la primera ejecución.
+3. Control negativo: en una copia fuera del repositorio, un sesgo introducido a propósito (un barajado defectuoso o un muestreo sin rechazo) hace que la prueba falle.
+4. Con el código real, la prueba pasa. Si no pasa, se presenta al titular como hallazgo, con el resultado.
+5. Se ejecuta con el comando documentado, y su tiempo queda medido y anotado.
+6. Si la prueba es JavaScript, `deno fmt` y `deno lint` terminan sin diferencias ni advertencias.
 
 ## 5. Riesgos
 
@@ -190,3 +216,4 @@ Además:
 | 2026-12-19 | Fase 5 (SRI): el titular aprueba la propuesta técnica de Thiago («Sí, apruébala»), con tres respuestas a sus dudas: los valores que publican los CDN se leen con la herramienta de lectura web, sin descargar archivos; el texto de la arquitectura se escribe antes de implementar; y si una huella calculada no coincide con la publicada, la fase se detiene y se le presenta. Aprueba también el texto de la arquitectura («Sí, apruébalos»), escrito en el commit `b9209e4` |
 | 2026-12-19 | Fase 5 (SRI): el titular decide guardar la propuesta técnica aprobada en el informe de cierre («Sí, resuélvelo en el informe de cierre»), aprueba la receta nueva de Violeta (D-86 de agents-work), deja la prueba estricta de recursos externos («Sí, déjala»), acepta que, si se quita la entrada `three/addons/`, esa prueba se cambie en el mismo paso («Acéptalo como está») y aprueba el texto de cierre de la arquitectura («Sí, apruébalos»; commit `fc261f9`) |
 | 2026-12-19 | Fase 5 (SRI) cerrada por el titular («Sí, ciérrala»): cumple sus seis criterios, según el informe de Violeta (`docs/pruebas/2026-12-19-fase-5-sri.md`). Informe de cierre, con la propuesta técnica aprobada en su anexo: `docs/pruebas/2026-12-19-fase-5-cierre.md`. Queda pendiente del titular comprobar Firefox y Safari tras publicar |
+| 2026-12-19 | Prueba estadística del azar: el titular pide el plan del encargo («Trae el plan del encargo»), a partir de la recomendación del informe del piloto. Se planifica como fase 6 (ver D-15) |
