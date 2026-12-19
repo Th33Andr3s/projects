@@ -235,10 +235,14 @@ Comprobado el 2026-12-04, antes de implementar, con prototipos temporales fuera 
 
 Comprobado al implementar (fase 4 del encargo 2, cerrada el 2026-12-06). El detalle está en los informes de [docs/pruebas/](./pruebas/):
 
-- **Las pruebas completas de 1.4.** Están en `tests/page.test.js` y `tests/storage_and_limits.test.js` y pasan con el lanzador (informe del 2026-12-04 y su vuelta 1).
 - **Los niveles de la tabla de 1.4 y los topes.** Cada fila de la tabla y los topes 8 y 64, con 7 y 65 al otro lado, tienen su prueba y pasan. Control negativo: mover en una unidad cada cambio de nivel (40, 60 y 90) y el tope 64 hace caer la suite (informe del piloto, 2026-12-19). Mover el tope 8 a 7 y a 9 también la hace caer: ver [docs/pruebas/2026-12-19-control-negativo-tope-8.md](./pruebas/2026-12-19-control-negativo-tope-8.md).
-- **El fallo al guardar.** Probado en este proyecto, en `tests/storage_and_limits.test.js`.
-- **La traducción de los comentarios.** Se hicieron las cinco comprobaciones de 1.11 (informe del 2026-12-04).
+- **La traducción de los comentarios: comprobaciones 1, 2, 3 y 5 de 1.11.** El paquete minificado es idéntico tras traducir, y `index.html` y `css/` sin comentarios también; no queda español en los comentarios; las líneas `//` vacías son las mismas; el formato y el análisis terminan sin diferencias ni avisos (informe del 2026-12-04, sección 1).
+
+Sin mención propia en los informes. No se da por comprobado:
+
+- **Las pruebas completas de 1.4.** Están en `tests/page.test.js` y `tests/storage_and_limits.test.js`, y la suite pasó: 44 de 44 (informe del 2026-12-04) y 50 de 50 tras la vuelta 1. Ningún informe compara la lista de 1.4 con las pruebas.
+- **El fallo al guardar.** `tests/storage_and_limits.test.js` tiene la prueba y la suite pasó (informe del 2026-12-04 y su vuelta 1), pero ningún informe la nombra.
+- **La comprobación 4 de 1.11: que la traducción es fiel.** El informe menciona una lectura de los diffs, sin dar resultado sobre la fidelidad (informe del 2026-12-04, sección 1).
 
 Sigue sin comprobar:
 
