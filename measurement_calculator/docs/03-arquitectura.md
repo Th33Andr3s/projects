@@ -1,6 +1,6 @@
 # Arquitectura — Calculadora de medidas (`measurement_calculator`)
 
-Última actualización: 2026-12-04
+Última actualización: 2026-12-19
 
 Contenido migrado desde la sección 4 («Unidades y cálculo») y la sección 7 («Estructura de archivos») del `PLAN.md` original el 2026-12-04.
 
@@ -249,10 +249,20 @@ Comprobado el 2026-12-04, antes de implementar, con prototipos temporales fuera 
 - Con `globalThis` y lo que indica 3.7, el análisis termina sin advertencias.
 - `// deno-fmt-ignore` conserva una línea por unidad en `MAGNITUDES`, y el paquete sigue idéntico.
 
-Falta comprobar al implementar:
+Comprobado al implementar (fase 3 del encargo 2, cerrada el 2026-12-04). El detalle está en los informes de [docs/pruebas/](./pruebas/):
 
-- Cada factor de `units.js` contra su fuente oficial. Es la primera tarea de la implementación (tarea del plan).
-- Que el fondo 3D se ve igual tras quitar el parámetro `time`: se mira en pantalla al probar la fase.
-- Las pruebas sin conexión: se probó en otro proyecto del encargo, no en este.
-- Sustituir el portapapeles para leer lo que se copia: se probó en otro proyecto del encargo, no en este.
-- La traducción de los comentarios, con las cuatro comprobaciones de 3.9.
+- **El fondo 3D se ve igual tras quitar el parámetro `time`.** Se compararon píxel a píxel las capturas del commit anterior y del final. Con animación, tras 180 fotogramas, la diferencia es nula. Con movimiento reducido, el final coincide exacto con una corrida del commit anterior. Se hizo en Chrome 158 sin ventana, con WebGL por software (informe del 2026-12-04, sección 1).
+- **Las pruebas con la red emulada.** Con Chrome sin resolver nombres externos, salvo `localhost`, pasaron las 123 pruebas que tenían entonces los tres proyectos de la fase (informe del 2026-12-04, secciones 1 y 4). Las 4 pruebas que este proyecto ganó después no se repitieron así.
+- **La traducción de los comentarios: comprobaciones 1, 2 y 4 de 3.9.** El paquete minificado es idéntico tras traducir, y `index.html` y `css/styles.css` sin comentarios también; no queda español en los comentarios; el formato y el análisis terminan con código 0 (informe del 2026-12-04, sección 1, y su vuelta 1).
+
+Sin mención propia en los informes. No se da por comprobado:
+
+- **Cada factor de `units.js` contra su fuente oficial.** `tests/units.test.js` anota la fuente de 75 factores y los compara con el código, y la suite pasa (49 de 49, vuelta 1). El informe solo nombra 21 factores y densidades, los que alteró en el control negativo (informe del 2026-12-04, sección 1).
+- **Sustituir el portapapeles para leer lo que se copia.** `tests/page.test.js` tiene la prueba y la suite pasa, pero ningún informe nombra esta comprobación.
+- **La comprobación 3 de 3.9 en `js/main.js` y `js/units.js`.** El informe dice que leyó completo el diff de esos dos archivos, sin dar resultado sobre la fidelidad (informe del 2026-12-04, sección 4).
+
+Sigue sin comprobar:
+
+- **Las pruebas con la red desconectada de verdad.** Es un pendiente del titular: ver el cierre de la fase 3 del encargo 2 en la sección 7 de [01-plan-de-trabajo.md](./01-plan-de-trabajo.md).
+- **La comprobación 3 de 3.9 en el resto de archivos.** Fuera de `js/main.js` y `js/units.js`, la traducción se leyó por muestreo (informe del 2026-12-04, sección 4).
+- **La fuente de la densidad del cacao (0,5 g/mL).** No tiene fuente consultada: ver la fila «Para una fase futura» del 2026-12-04 en la sección 7 de [01-plan-de-trabajo.md](./01-plan-de-trabajo.md).
