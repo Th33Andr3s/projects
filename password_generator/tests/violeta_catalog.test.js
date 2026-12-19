@@ -335,3 +335,41 @@ test("el botón dice «Copiada» durante unos 2 segundos y luego vuelve a «Copi
     assert_equal(page.text("copy_label"), "Copiar", "after 2.3 seconds");
     assert_equal(page.text("copy_status"), "");
   }));
+
+// ---------------------------------------------------------------------------
+// Check of the correction of E-009 (D-11): taller slider, no new horizontal
+// scroll. The sizes and text scales are the ones of the D-11 criteria.
+// ---------------------------------------------------------------------------
+
+const D11_WIDTHS_PX = [320, 360, 390, 768, 1440];
+const D11_TEXT_SCALES_PERCENT = [100, 200];
+
+test("con el deslizador de 44 px no hay desplazamiento horizontal ni el deslizador se sale de la pantalla (D-11)", async () => {
+  for (const width of D11_WIDTHS_PX) {
+    for (const scale of D11_TEXT_SCALES_PERCENT) {
+      await with_page(
+        (page) => {
+          page.set_text_scale(scale);
+          const frame = document.querySelector(
+            "iframe[title='page under test']",
+          );
+          const root = frame.contentDocument.documentElement;
+          const label = `${width} px wide, text at ${scale} %`;
+          assert_true(
+            root.scrollWidth <= root.clientWidth,
+            `${label}: scrollWidth ${root.scrollWidth} is wider than ${root.clientWidth}`,
+          );
+          const slider = frame.contentDocument.getElementById("length_slider");
+          const rect = slider.getBoundingClientRect();
+          assert_true(rect.left >= 0, `${label}: the slider starts off screen`);
+          assert_true(
+            rect.right <= root.clientWidth,
+            `${label}: the slider ends at ${rect.right}, past ${root.clientWidth}`,
+          );
+        },
+        {},
+        width,
+      );
+    }
+  }
+});
