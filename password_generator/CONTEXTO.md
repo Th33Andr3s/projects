@@ -16,10 +16,10 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Ninguna fase del proyecto en curso (fase 4 del encargo 2 cerrada). Piloto del paso 6.7 de agents-work (D-81 a D-83): Violeta prueba la web con el catálogo de bots, por orden del titular del 2026-12-19 |
+| Paso actual | Ninguna fase del proyecto en curso (fase 4 del encargo 2 cerrada). Piloto del paso 6.7 de agents-work (D-81 a D-83): Violeta probó la web con el catálogo de bots, por orden del titular del 2026-12-19. Su informe (`docs/pruebas/2026-12-19-piloto-catalogo-bots.md`) y sus tres recetas nuevas se presentaron al titular |
 | Vuelta | — |
-| «Va» pendiente | Ninguno |
-| Último agente lanzado | Violeta (piloto 6.7, en curso) |
+| «Va» pendiente | Aprobación de las tres recetas nuevas (D-82). Después, las decisiones sobre E-009, E-010, E-011 y las dudas del informe |
+| Último agente lanzado | Violeta (piloto 6.7, terminado) |
 | Fecha | 2026-12-19 |
 
 ## 3. Pendiente del titular
