@@ -18,7 +18,7 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 |---|---|
 | Paso actual | Ninguna fase del proyecto en curso (fase 4 del encargo 2 cerrada). Piloto del paso 6.7 de agents-work (D-81 a D-83): Violeta probó la web con el catálogo de bots, por orden del titular del 2026-12-19. Su informe (`docs/pruebas/2026-12-19-piloto-catalogo-bots.md`) y sus tres recetas nuevas se presentaron al titular |
 | Vuelta | — |
-| «Va» pendiente | El cierre de E-010 y E-011 (D-12 y D-13, autorizados por el titular el 2026-12-19). Después, las recomendaciones de los informes del piloto, de la corrección de E-009 y del control negativo del tope 8, y las dudas de Thiago que siguen abiertas. E-009 quedó corregido y cerrado el 2026-12-19 («Sí, ciérrala») |
+| «Va» pendiente | Las recomendaciones de los informes del piloto, de las correcciones de E-009, E-010 y E-011 y del control negativo del tope 8, y las dudas de Thiago y de Violeta que siguen abiertas. E-009, E-010 y E-011 quedaron corregidos y cerrados por el titular el 2026-12-19 |
 | Último agente lanzado | Violeta (probó las correcciones de E-010 y E-011: corregidos, informe `docs/pruebas/2026-12-19-correccion-e-010-e-011.md`, commit `5aa3a45`; presentado al titular). Damián las entregó en el commit `46a73b9` |
 | Fecha | 2026-12-19 |
 
@@ -81,8 +81,6 @@ password_generator/
 Desde la carpeta del proyecto, `python ../dev_server.py` y abrir http://localhost:8080 (ver CLAUDE.md 2.8).
 
 Pruebas (no necesitan conexión): desde esta carpeta, `python tests/run_tests.py`. Termina con código 0 (todo en verde), 1 (alguna falla o no se ejecutó ninguna) o 2 (no pudo ejecutarse). Formateador y análisis (CLAUDE.md 2.17): Deno 2.9.8, solo como herramienta de desarrollo, en `C:/Users/ServidorTh3Andr3s/dev_tools/deno-2.9.8/deno.exe`: `deno fmt --no-config --check js tests` y `deno lint --no-config js tests`. Detalle en la sección 1 de `docs/03-arquitectura.md`.
-
-Hoy (2026-12-19) termina con código 1, y es lo esperado: fallan solo las dos pruebas de E-010 y E-011, que siguen abiertos a la espera de la decisión del titular (ver `docs/pruebas/2026-12-19-piloto-catalogo-bots.md`). Si falla cualquier otra, algo se rompió.
 
 ## 7. Notas técnicas que no son obvias
 
