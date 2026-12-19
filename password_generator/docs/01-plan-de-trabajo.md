@@ -115,7 +115,7 @@ Lo que el PLAN.md original dejó fuera de forma expresa (decisiones D-03 y D-05)
 
 ### Fase 6: prueba estadística del azar
 
-**Objetivo.** Comprobar con una prueba estadística que las contraseñas no tienen sesgo: que cada carácter del alfabeto sale con la misma frecuencia y que el barajado no deja los caracteres obligatorios en posiciones fijas (D-15).
+**Objetivo.** Comprobar con una prueba estadística que las contraseñas no tienen sesgo: que cada carácter sale con la misma frecuencia que los demás de su tipo, que los caracteres se reparten entre los tipos como predice el diseño (un carácter obligatorio de cada tipo activo) y que el barajado no deja los caracteres obligatorios en posiciones fijas (D-15).
 
 **Alcance.**
 
@@ -127,7 +127,7 @@ Lo que el PLAN.md original dejó fuera de forma expresa (decisiones D-03 y D-05)
 4. Un comando documentado para ejecutarla, fuera de `python tests/run_tests.py`, con su tiempo medido.
 5. Un informe con el resultado en `docs/pruebas/`, y la sección 1.7 de la arquitectura al día.
 
-**Queda fuera.** Meter esta prueba en la suite. Cambiar cómo se generan las contraseñas. Otros proyectos. Cambiar `js/` para poder probar: si la propuesta técnica lo necesita, se presenta al titular como decisión aparte (`GUIA_PROYECTOS.md`, G.1.3).
+**Queda fuera.** Meter esta prueba en la suite. Cambiar cómo se generan las contraseñas. Otros proyectos. Cambiar `js/` para poder probar: si la propuesta técnica lo necesita, se presenta al titular como decisión aparte (`GUIA_PROYECTOS.md`, G.1.3). Detectar que falte el muestreo por rechazo: con números de 32 bits el sesgo sería de unas 2 partes en 100 millones, que ninguna muestra posible ve; lo vigila la suite (`docs/03-arquitectura.md`, 1.7).
 
 **Criterios de aceptación.**
 
@@ -217,3 +217,4 @@ Además:
 | 2026-12-19 | Fase 5 (SRI): el titular decide guardar la propuesta técnica aprobada en el informe de cierre («Sí, resuélvelo en el informe de cierre»), aprueba la receta nueva de Violeta (D-86 de agents-work), deja la prueba estricta de recursos externos («Sí, déjala»), acepta que, si se quita la entrada `three/addons/`, esa prueba se cambie en el mismo paso («Acéptalo como está») y aprueba el texto de cierre de la arquitectura («Sí, apruébalos»; commit `fc261f9`) |
 | 2026-12-19 | Fase 5 (SRI) cerrada por el titular («Sí, ciérrala»): cumple sus seis criterios, según el informe de Violeta (`docs/pruebas/2026-12-19-fase-5-sri.md`). Informe de cierre, con la propuesta técnica aprobada en su anexo: `docs/pruebas/2026-12-19-fase-5-cierre.md`. Queda pendiente del titular comprobar Firefox y Safari tras publicar |
 | 2026-12-19 | Prueba estadística del azar: el titular pide el plan del encargo («Trae el plan del encargo»), a partir de la recomendación del informe del piloto. Se planifica como fase 6 (ver D-15) |
+| 2026-12-19 | Fase 6: el titular decide seguir sabiendo que la prueba no detecta la falta del muestreo por rechazo («Continuemos») y que compare las frecuencias con lo que predice el diseño, que pone un carácter obligatorio de cada tipo activo («Que compare con lo que el diseño predice»). Se ajustan el objetivo y «Queda fuera» de la fase |
