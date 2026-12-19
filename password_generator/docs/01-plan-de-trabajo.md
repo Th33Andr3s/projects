@@ -79,7 +79,7 @@ Lo que el PLAN.md original dejó fuera de forma expresa (decisiones D-03 y D-05)
 | 3 | Animación 3D de fondo (`js/animations.js`) | Hecha |
 | 4 | Cierre: checklist de CLAUDE.md 2.11, tarjeta en el portal, prueba en celular y en GitHub Pages | Revisión técnica hecha; faltan las pruebas en celular y en GitHub Pages (sección 6) |
 | 5 | SRI: huella (`integrity`) en los dos recursos por CDN, Font Awesome y Three.js (D-14) | Hecha (cerrada el 2026-12-19) |
-| 6 | Prueba estadística del azar, fuera de la suite (D-15) | Plan aprobado; propuesta técnica pendiente |
+| 6 | Prueba estadística del azar, fuera de la suite (D-15) | Propuesta técnica y arquitectura aprobadas |
 
 ### Fase 5: SRI en los recursos por CDN
 
@@ -218,3 +218,4 @@ Además:
 | 2026-12-19 | Fase 5 (SRI) cerrada por el titular («Sí, ciérrala»): cumple sus seis criterios, según el informe de Violeta (`docs/pruebas/2026-12-19-fase-5-sri.md`). Informe de cierre, con la propuesta técnica aprobada en su anexo: `docs/pruebas/2026-12-19-fase-5-cierre.md`. Queda pendiente del titular comprobar Firefox y Safari tras publicar |
 | 2026-12-19 | Prueba estadística del azar: el titular pide el plan del encargo («Trae el plan del encargo»), a partir de la recomendación del informe del piloto. Se planifica como fase 6 (ver D-15) |
 | 2026-12-19 | Fase 6: el titular decide seguir sabiendo que la prueba no detecta la falta del muestreo por rechazo («Continuemos») y que compare las frecuencias con lo que predice el diseño, que pone un carácter obligatorio de cada tipo activo («Que compare con lo que el diseño predice»). Se ajustan el objetivo y «Queda fuera» de la fase |
+| 2026-12-19 | Fase 6: el titular aprueba la propuesta técnica de Thiago («Sí, apruébala»), con seis respuestas más a sus dudas: 300.000 contraseñas por configuración («Opción 1»); nivel de significación de 0,01 para el conjunto, con Bonferroni («Opción 1»); el texto de la arquitectura se escribe antes de implementar («Opción 1»); la propuesta aprobada se guarda también, entera, como anexo del informe de cierre («Opción 2»); el comando de la prueba se añade a la sección 6 de `CONTEXTO.md` al cerrar («Si, añadelo»); y la página de la prueba queda publicada como está («Opción 1»). Aprueba también el texto de la arquitectura («Sí, apruébalos»), escrito en el commit `6f911e9` |
