@@ -272,14 +272,15 @@ Comprobado el 2026-12-04, antes de implementar, con prototipos temporales fuera 
 Comprobado al implementar (fase 4 del encargo 2, cerrada el 2026-12-06). El detalle está en los informes de [docs/pruebas/](./pruebas/):
 
 - **La traducción de los comentarios: comprobaciones 1, 2, 3 y 5 de 3.10.** El paquete minificado es idéntico tras traducir, y `index.html` y `css/` sin comentarios también; no queda español en los comentarios; las líneas `//` vacías son las mismas; el formato y el análisis terminan sin diferencias ni avisos (informe del 2026-12-04, sección 1).
+- **Los topes de 3.4 con su control negativo en el borde, en el código** (hecho después del cierre; informe del 2026-12-19, secciones 1 y 3). Los 3 topes se movieron en una unidad, hacia abajo y hacia arriba: título de 200 caracteres, nota de 2.000 y respaldo de 5 MB. De 22 alteraciones, 10 hacen caer la suite, con código 1: todas las del código, solo o junto con el HTML. Las otras 12 mueven solo el `maxlength` del HTML y no hacen caer nada: están en «Sigue sin comprobar».
 
 Sin mención propia en los informes. No se da por comprobado:
 
 - **Las pruebas completas de 3.4.** Están en `tests/task_tools.test.js`, `tests/page.test.js` y `tests/storage_and_limits.test.js`, y la suite pasa: 112 de 112 (informe del 2026-12-04) y 120 de 120 tras la vuelta 1. Ningún informe compara la lista de 3.4 con las pruebas.
-- **Los topes de 3.4 con su control negativo en el borde.** Hay pruebas de borde en `tests/` y la suite pasa. Del control negativo, el informe cuenta 44 alteraciones en este proyecto, de las que cayeron 43 y la otra es equivalente, pero no dice cuáles fueron ni nombra los topes (informe del 2026-12-04, sección 3).
 - **Exportar, importar y el fallo al guardar.** `tests/page.test.js` tiene las pruebas y la suite pasa, pero ningún informe las nombra.
 - **La comprobación 4 de 3.10: que la traducción es fiel.** El informe menciona una lectura de los diffs, sin dar resultado sobre la fidelidad (informe del 2026-12-04, sección 1).
 
 Sigue sin comprobar:
 
 - **Las pruebas sin conexión real, desconectando la red.** Solo se ejecutaron con los CDN bloqueados desde Chrome, y pasan (informe del 2026-12-04, secciones 1 y 4). Es un pendiente del titular: ver el cierre de la fase 4 del encargo 2 en la sección 8 de [01-plan-de-trabajo.md](./01-plan-de-trabajo.md).
+- **El `maxlength` del HTML de título y nota.** Es la copia en `index.html` de los topes de 200 y de 2.000 caracteres, en los cuatro campos (título y nota, al agregar y al editar). Movido solo en una unidad, sin tocar el código, ninguna prueba cae: `PASS 120/120` en las 12 alteraciones (informe del 2026-12-19, sección 3 y hallazgo C-1). El informe propone una prueba que lea ese atributo y no la escribe.
