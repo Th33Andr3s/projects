@@ -112,6 +112,8 @@ Nota de la migración (2026-12-04): la tabla se conserva tal como estaba en el P
 
 Nota (2026-12-06): la fila «comentarios en español» describe el cierre original. Desde la fase 4 del encargo 2 los comentarios van en inglés (CLAUDE.md 1.2).
 
+Nota (2026-12-19): con el deslizador de longitud a 44 px de alto (D-11), Violeta midió el desplazamiento vertical en Chrome 159 sin ventana (`scrollHeight` menos el alto de la ventana): 77 px en 360×740 y 305 px en 320×568, y ninguno en 390×844, 768×1024 y 1440×900. Con el mismo método, antes del cambio midió 65 y 293: las cifras de la fila «360 px hasta escritorio» (unos 34 y unos 288) no coinciden con su medida y no consta con qué método se tomaron. Son cifras indicativas; detalle en `docs/pruebas/2026-12-19-correccion-e-009.md`, sección 4.3.
+
 Además:
 - **Contraste de colores (WCAG AA):** todos los textos superan 4,5 a 1 (el más bajo, "Débil" en rojo, da 5,9). El foco y los bordes de campos y botones superan 3 a 1. Los segmentos vacíos de la barra de fortaleza son más tenues a propósito: el nivel también está escrito.
 - **Sin secretos ni datos personales:** el proyecto no usa claves, servidores ni cuentas.
