@@ -130,13 +130,17 @@ function get_strength(bits) {
 // Accepts only valid values from what was saved: if someone edited it by hand,
 // the initial options are used.
 function sanitize_options(stored) {
-  const is_valid_length = Number.isInteger(stored?.length) &&
+  // A text or a list has its own "length": only a plain object can hold options.
+  if (stored === null || typeof stored !== "object" || Array.isArray(stored)) {
+    return { ...DEFAULT_OPTIONS };
+  }
+  const is_valid_length = Number.isInteger(stored.length) &&
     stored.length >= MIN_LENGTH && stored.length <= MAX_LENGTH;
   const options = {
     length: is_valid_length ? stored.length : DEFAULT_OPTIONS.length,
   };
   [...TYPE_NAMES, "avoid_confusing"].forEach((name) => {
-    options[name] = typeof stored?.[name] === "boolean"
+    options[name] = typeof stored[name] === "boolean"
       ? stored[name]
       : DEFAULT_OPTIONS[name];
   });
@@ -306,9 +310,11 @@ function handle_length_input() {
 }
 
 // When typing ends, an empty or out-of-range value is corrected to the nearest
-// one.
+// one. It is read with Number, as while typing: parseInt stops at the "e" of
+// "2e1" and would see 2.
 function handle_length_change() {
-  const typed = Number.parseInt(dom.length_input.value, 10);
+  const raw_value = dom.length_input.value.trim();
+  const typed = raw_value === "" ? Number.NaN : Math.trunc(Number(raw_value));
   const length = Number.isNaN(typed)
     ? Number(dom.length_slider.value)
     : Math.min(MAX_LENGTH, Math.max(MIN_LENGTH, typed));
