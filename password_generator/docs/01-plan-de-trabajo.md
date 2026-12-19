@@ -78,6 +78,39 @@ Lo que el PLAN.md original dejó fuera de forma expresa (decisiones D-03 y D-05)
 | 2 | Generación segura, fortaleza, copiar al portapapeles y opciones recordadas (`js/main.js`) | Hecha |
 | 3 | Animación 3D de fondo (`js/animations.js`) | Hecha |
 | 4 | Cierre: checklist de CLAUDE.md 2.11, tarjeta en el portal, prueba en celular y en GitHub Pages | Revisión técnica hecha; faltan las pruebas en celular y en GitHub Pages (sección 6) |
+| 5 | SRI: huella (`integrity`) en los dos recursos por CDN, Font Awesome y Three.js (D-14) | Plan aprobado; propuesta técnica pendiente |
+
+### Fase 5: SRI en los recursos por CDN
+
+**Objetivo.** Que el navegador rechace Font Awesome o Three.js si alguien los altera en el CDN. Solo en este proyecto (D-14).
+
+**Alcance.**
+
+1. `index.html`: `integrity` y `crossorigin="anonymous"` en el `<link>` de Font Awesome, y una clave `integrity` en el `importmap` con la URL completa de `three.module.js`, idéntica a la de `imports`.
+2. Las huellas se calculan sobre los archivos de las URL de `CLAUDE.md` 2.3, descargados en memoria por un script temporal fuera del repositorio, y se comparan con las que publica cada CDN.
+3. `tests/sri.test.js`, registrado en el ejecutor: lee `index.html` sin conexión y exige las dos huellas, el `crossorigin` y que la clave del `importmap` sea idéntica a la URL de `three`. Los valores esperados van escritos en la prueba, con su fuente.
+4. `CREDITS.md`: la huella de cada recurso, con su fecha y su fuente.
+5. `CLAUDE.md` 2.3, después del párrafo «Si se necesita subir la versión…», esta nota: «Excepción: `password_generator` lleva además la huella (`integrity`) de Font Awesome y de Three.js, por decisión del titular (D-14 de ese proyecto). Al subir la versión de esas librerías, su huella se calcula de nuevo y se cambia en el mismo paso.»
+6. La arquitectura, `CONTEXTO.md` y este plan, al día al cerrar.
+
+**Queda fuera.** Los otros 14 proyectos y el portal. La entrada `three/addons/` del `importmap`, que ningún proyecto usa. La CSP. Las tipografías que carga la hoja de Font Awesome. Proteger los navegadores que no admiten la clave `integrity` del `importmap`. Copiar las librerías al repositorio.
+
+**Criterios de aceptación.**
+
+1. Primera tarea, en un prototipo fuera del repositorio: en Chrome, las dos huellas cargan y una huella falsa bloquea el recurso.
+2. Con red, en Chrome: se ven los iconos, el fondo 3D dibuja y la consola queda sin errores ni avisos.
+3. Control negativo en copias, un defecto cada vez, comprobando en el registro de red que el motivo es la huella y no un fallo de red:
+   - huella de Font Awesome alterada: la hoja no se aplica, y la página genera y copia;
+   - huella de Three.js alterada: no hay fondo 3D ni excepciones sin capturar, y la página genera y copia;
+   - sin `crossorigin`: la hoja no carga;
+   - clave del `importmap` alterada, con huella falsa: Three.js carga, lo que demuestra que la clave correcta es la que vigila.
+4. La huella calculada de cada archivo es igual a la que publica su CDN.
+5. La suite pasa con código 0, con `tests/sri.test.js` incluido, y alterar una huella o la clave en una copia la hace caer.
+6. `deno fmt` y `deno lint` sin diferencias ni advertencias.
+
+**Si aparece un aviso de consola** por la clave `integrity` en algún navegador de los dos últimos años, se presenta al titular antes de seguir.
+
+**Pendiente del titular tras publicar:** comprobar en Firefox y Safari reales que los iconos y el fondo 3D cargan.
 
 ## 5. Riesgos
 
@@ -153,3 +186,4 @@ Además:
 | 2026-12-19 | Arquitectura: la línea de lo que las pruebas no cubren sobre la zona horaria dice ahora en qué siete zonas pasan, según el informe del 2026-12-04 («Sí, autorízalo») |
 | 2026-12-19 | Correcciones de E-010 y E-011 autorizadas por el titular («Sí, corrígelo» en cada una): una longitud escrita con exponente vale lo mismo al salir del campo, y un valor guardado que no sea un objeto de opciones se descarta (ver D-12 y D-13) |
 | 2026-12-19 | Correcciones de E-010 y E-011 cerradas por el titular («Sí, ciérralas»): una longitud escrita con exponente vale lo mismo al salir del campo (`2e1`, `1e1`, `0.5e2` y `1e2` quedan en 20, 10, 50 y 64), y un valor guardado que no sea un objeto de opciones se descarta; la suite pasa 72 de 72 con código 0, y `deno fmt` y `deno lint` terminan sin diferencias ni avisos (informe `docs/pruebas/2026-12-19-correccion-e-010-e-011.md`; commits `46a73b9` y `5aa3a45`). Quedan las pruebas en Firefox, Edge y un celular real que recomendó Violeta, pendientes de decisión del titular |
+| 2026-12-19 | SRI: el titular pide la propuesta técnica de Thiago («Propuesta de Thiago»), elige aplicarlo solo en este proyecto («Opción 1»), autoriza descargar en memoria las dos URL de `CLAUDE.md` 2.3 para calcular las huellas («Sí, autoriza la descarga de esas dos URL») y añadir la prueba permanente («Sí, añade la prueba permanente»). Se planifica como fase 5 (ver D-14) |
