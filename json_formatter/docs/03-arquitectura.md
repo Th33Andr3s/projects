@@ -1,6 +1,6 @@
 # Arquitectura — Formateador de JSON (`json_formatter`)
 
-Última actualización: 2026-12-06
+Última actualización: 2026-12-19
 
 Viene de las secciones «Análisis y escritura del JSON» y «Estructura de archivos del proyecto» del `PLAN.md` original, migrado el 2026-12-04 (D-15). El stack y el motivo del analizador propio están en [02-decisiones-tecnicas.md](./02-decisiones-tecnicas.md) (D-02 y D-04). La sección 3 es nueva (fase 5 del encargo 2).
 
@@ -248,13 +248,20 @@ Comprobado el 2026-12-06, antes de implementar, sobre una copia temporal fuera d
 - El paquete minificado de 3.9 es idéntico antes y después de aplicar el formato a `js/` (15.195 bytes).
 - Las líneas `//` vacías de `js/` son las de 3.10, y el formateador no quita ninguna.
 
-Falta comprobar al implementar (tareas de la fase, en el registro de cambios del plan):
+Comprobado al implementar (fase 5 del encargo 2, cerrada el 2026-12-06). El detalle está en los informes de [docs/pruebas/](./pruebas/):
 
-- Las pruebas completas de 3.4.
-- Los topes de 3.4 con su control negativo en el borde.
-- Las pruebas sin conexión real, desconectando la red.
-- La traducción de los comentarios, con las cinco comprobaciones de 3.10.
-- El control negativo de la comparación de paquetes (3.9).
-- Con `globalThis`, que el análisis termina sin advertencias y el formato sin diferencias.
+- **La traducción de los comentarios, en cuatro de las cinco comprobaciones de 3.10** (informe del 2026-12-06): el paquete minificado idéntico y el `index.html` y el `css/` iguales sin comentarios; comentarios en inglés; las mismas líneas `//` vacías; y el formato y el análisis sin diferencias ni advertencias.
+- **El control negativo de la comparación de paquetes (3.9).** Con un cambio de constante, el paquete cambia (informe del 2026-12-06).
+- **Con `globalThis`,** el análisis termina sin advertencias y el formato sin diferencias, y el diff del commit solo toca los `window` (informe del 2026-12-06 y su vuelta 1).
 
-Nota (2026-12-06): comprobado en la implementación y en las pruebas de Violeta (`docs/pruebas/2026-12-06-encargo-2-fase-5.md` y `docs/pruebas/2026-12-06-encargo-2-fase-5-vuelta-1.md`). Las pruebas sin conexión se emularon con Chrome sin red externa; la desconexión física de la red queda para el titular.
+Sin mención propia en los informes. No se da por comprobado:
+
+- **Las pruebas completas de 3.4.** Están en `tests/json_tools.test.js`, `tests/page.test.js` y `tests/storage_and_limits.test.js`, y la suite pasa: 63 de 63 (informe del 2026-12-06) y 65 de 65 tras la vuelta 1. Ningún informe compara la lista de 3.4 con las pruebas.
+- **El control negativo de cada tope de 3.4.** Las pruebas de borde existen y la suite pasa. El informe del 2026-12-06 da el total de alteraciones de los cuatro proyectos de la fase (165; 156 hicieron caer una prueba) y no dice si movió cada tope. Las 9 que no hicieron caer nada están nombradas y ninguna es un tope.
+- **La fidelidad de la traducción** (comprobación 4 de 3.10). Ningún informe dice que se leyó el diff de comentarios.
+
+Sigue sin comprobar:
+
+- **Las pruebas sin conexión real, desconectando la red.** Solo se ejecutaron con la red externa bloqueada desde Chrome, y pasan (informe del 2026-12-06). Es un pendiente del titular: ver el cierre de la fase 5 del encargo 2 en la sección 8 de [01-plan-de-trabajo.md](./01-plan-de-trabajo.md).
+
+**REEMPLAZADO (2026-12-19)** por los tres bloques de arriba. Nota (2026-12-06): comprobado en la implementación y en las pruebas de Violeta (`docs/pruebas/2026-12-06-encargo-2-fase-5.md` y `docs/pruebas/2026-12-06-encargo-2-fase-5-vuelta-1.md`). Las pruebas sin conexión se emularon con Chrome sin red externa; la desconexión física de la red queda para el titular.
