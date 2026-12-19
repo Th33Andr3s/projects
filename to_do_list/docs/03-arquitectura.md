@@ -257,7 +257,7 @@ No cubre:
 - **La consola de la página y el fondo 3D.** Se revisan aparte, al probar la fase.
 - **La cobertura.** No se mide; la suplen la lista de 3.4 y el control negativo de 3.7.
 - **Lo que solo pasa al cargar con el día fijo,** y el repaso de «hoy» de cada minuto: se prueba el de `visibilitychange`, que hace lo mismo.
-- **Otra zona horaria.** Las pruebas solo se han ejecutado en la del equipo.
+- **Otras zonas horarias.** Las pruebas pasan en siete: Bogotá, Nueva York, Londres, Auckland, Calcuta, Kiritimati y Pago Pago (informe del 2026-12-04). Las demás no se han probado.
 
 Comprobado el 2026-12-04, antes de implementar, con prototipos temporales fuera del repositorio (Chrome 158, Python 3.14.7, Deno 2.9.8):
 

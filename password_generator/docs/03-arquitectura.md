@@ -222,7 +222,7 @@ No cubre:
 - **La cobertura.** No se mide; la suplen la lista de 1.4 y el control negativo de 1.8.
 - **Que el azar sea uniforme.** Las reglas no lo demuestran (1.7).
 - **El almacenamiento bloqueado al cargar.**
-- **Otra zona horaria.** Las pruebas solo se han ejecutado en la del equipo.
+- **Otras zonas horarias.** Las pruebas pasan en siete: Bogotá, Nueva York, Londres, Auckland, Calcuta, Kiritimati y Pago Pago (informe del 2026-12-04). Las demás no se han probado.
 
 Comprobado el 2026-12-04, antes de implementar, con prototipos temporales fuera del repositorio (Chrome 158, Python 3.14.7, Deno 2.9.8):
 
