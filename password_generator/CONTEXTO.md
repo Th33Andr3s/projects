@@ -8,18 +8,18 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 
 ## 2. Estado actual
 
-- Fase en curso: fase 5, SRI en los recursos por CDN (D-14). Plan, propuesta técnica y arquitectura aprobados el 2026-12-19; en desarrollo.
+- Fase en curso: ninguna. La fase 5 (SRI, D-14) se cerró el 2026-12-19: ver `docs/pruebas/2026-12-19-fase-5-cierre.md`.
 - Último paso terminado: fase 4 (cierre), con la revisión técnica hecha. Después se agregaron el favicon y el pie de copyright (2026-10-10). El 2026-12-04 la documentación se migró desde `PLAN.md` (D-09).
-- Siguiente paso: la implementación de la fase 5 (Damián) y su prueba (Violeta). Siguen pendientes las pruebas a mano de la sección 3.
+- Siguiente paso: las pruebas a mano de la sección 3.
 
 ### Estado de la cadena
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 5 (SRI, D-14): implementada por Damián y probada por Violeta; falta el cierre |
+| Paso actual | Ninguna fase en curso. La fase 5 (SRI, D-14) la cerró el titular el 2026-12-19 («Sí, ciérrala»), con el informe `docs/pruebas/2026-12-19-fase-5-cierre.md` |
 | Vuelta | — |
-| «Va» pendiente | El cierre de la fase 5, después de la prueba de Violeta. Siguen pendientes las recomendaciones de los informes del piloto, de las correcciones de E-009, E-010 y E-011 y del control negativo del tope 8, y las dudas de Thiago y de Violeta que siguen abiertas |
-| Último agente lanzado | Violeta (probó la fase 5: cumple los seis criterios, informe `docs/pruebas/2026-12-19-fase-5-sri.md`, commits `47a85f3` y `fe45aa7`; receta nueva BotDeDetecciónDeRecursosFaltantes, sin commit; presentado al titular). Damián la entregó en los commits `9531a11`, `897adb8` y `9f975ca` |
+| «Va» pendiente | Las lecciones de los informes de la fase 5 y las pruebas que recomiendan los informes (piloto, correcciones de E-009, E-010 y E-011, tope 8 y fase 5), y las dudas de Thiago y de Violeta que siguen abiertas |
+| Último agente lanzado | Thiago (escribió el cierre de la arquitectura de la fase 5, commit `fc261f9`). Antes, Violeta probó la fase 5 (commits `47a85f3` y `fe45aa7`) |
 | Fecha | 2026-12-19 |
 
 ## 3. Pendiente del titular
@@ -36,6 +36,10 @@ Del cierre de la fase 4 del encargo 2 (2026-12-06), según la sección 7 de [doc
 5. Probar con un lector de pantalla.
 6. Comprobar el contraste y el foco a 360 px.
 7. Ejecutar las pruebas con la red desconectada de verdad (hasta ahora solo se bloquearon los CDN desde Chrome; ver la sección 1.13 de [docs/03-arquitectura.md](./docs/03-arquitectura.md)).
+
+Del cierre de la fase 5 (SRI, 2026-12-19):
+
+8. Tras publicar, abrir la web en Firefox 138 o más y en Safari 18 o más, sin caché, y comprobar que se ven los iconos y el fondo 3D y que la consola queda sin errores (ver la sección 2.5 de [docs/03-arquitectura.md](./docs/03-arquitectura.md)).
 
 ## 4. Decisiones abiertas
 
