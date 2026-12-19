@@ -373,3 +373,158 @@ test("con el deslizador de 44 px no hay desplazamiento horizontal ni el deslizad
     }
   }
 });
+
+// ---------------------------------------------------------------------------
+// Check of the corrections of E-010 (D-12) and E-011 (D-13). They go beyond the
+// four values of the D-12 criteria: other ways to write an exponent, the
+// borders of 8 and 64, and every shape of saved value that is not an object.
+// ---------------------------------------------------------------------------
+
+const DEFAULT_SAVED_OPTIONS = {
+  length: 16,
+  uppercase: true,
+  lowercase: true,
+  numbers: true,
+  symbols: true,
+  avoid_confusing: true,
+};
+
+// [typed text, slider right after typing, field after leaving it]. A text that
+// is a whole number from 8 to 64 is applied while typing; any other is applied
+// only on leaving, cut to the nearest length (a decimal part is dropped, as
+// before D-12: 12.5 gives 12).
+const EXPONENT_CASES = [
+  ["2E1", "20", "20"],
+  ["1e+1", "10", "10"],
+  ["2e+1", "20", "20"],
+  ["2e01", "20", "20"],
+  ["1.2e1", "12", "12"],
+  ["1.99e1", "16", "19"],
+  [".5e2", "50", "50"],
+  ["5e1", "50", "50"],
+  ["8e0", "8", "8"],
+  ["6.4e1", "64", "64"],
+  ["6.5e1", "16", "64"],
+  ["7e0", "16", "8"],
+  ["1e3", "16", "64"],
+  ["1e308", "16", "64"],
+  ["1e-1", "16", "8"],
+  ["-5e1", "16", "8"],
+  ["0e0", "16", "8"],
+];
+
+test("longitudes con exponente: lo escrito y lo que queda al salir coinciden y se cortan a 8 o 64 (D-12)", async () => {
+  for (const [typed, while_typing, after_leaving] of EXPONENT_CASES) {
+    await with_page((page) => {
+      const label = `typed ${typed}:`;
+      page.type("length_input", typed);
+      assert_equal(page.value("length_slider"), while_typing, label);
+      page.leave("length_input");
+      assert_equal(page.value("length_input"), after_leaving, label);
+      assert_equal(page.value("length_slider"), after_leaving, label);
+      assert_equal(
+        page.text("password_output").length,
+        Number(after_leaving),
+        label,
+      );
+      assert_equal(
+        JSON.parse(localStorage.getItem(STORAGE_KEY)).length,
+        Number(after_leaving),
+        `${label} saved length`,
+      );
+    });
+  }
+});
+
+test("una longitud con exponente no cambia lo que ya funcionaba: enteros, vacío y texto inválido (D-12)", async () => {
+  // [typed text, field after leaving]. "abc" is refused by a number field, so
+  // it is left empty, and an empty field keeps the length it had.
+  const unchanged_cases = [
+    ["24", "24"],
+    ["8", "8"],
+    ["64", "64"],
+    ["7", "8"],
+    ["65", "64"],
+    ["12.5", "12"],
+    ["", "16"],
+    ["abc", "16"],
+  ];
+  for (const [typed, after_leaving] of unchanged_cases) {
+    await with_page((page) => {
+      page.type("length_input", typed);
+      page.leave("length_input");
+      assert_equal(
+        page.value("length_input"),
+        after_leaving,
+        `typed "${typed}":`,
+      );
+      assert_equal(
+        page.value("length_slider"),
+        after_leaving,
+        `typed "${typed}":`,
+      );
+    });
+  }
+});
+
+const NOT_AN_OBJECT_VALUES = {
+  "a text of 8 characters": "a".repeat(8),
+  "a text of 20 characters": "a".repeat(20),
+  "a text of 64 characters": "a".repeat(64),
+  "a text that looks like options": '{"length":24,"symbols":false}',
+  "an empty list": [],
+  "a list of 8 items": new Array(8).fill(true),
+  "a list of 30 items": new Array(30).fill(0),
+  "a list of 64 items": new Array(64).fill(false),
+  "a list with an options object": [{ length: 24, symbols: false }],
+};
+
+test("un valor guardado que es un texto o una lista deja todas las opciones por defecto y se reescribe como objeto (D-13)", async () => {
+  for (const [name, value] of Object.entries(NOT_AN_OBJECT_VALUES)) {
+    await with_page((page) => {
+      assert_equal(page.value("length_slider"), "16", name);
+      assert_equal(page.value("length_input"), "16", name);
+      assert_equal(page.text("password_output").length, 16, name);
+      for (const type of TYPES) {
+        assert_true(page.is_checked(type.id), `${name}: ${type.key} on`);
+      }
+      assert_true(page.is_checked("avoid_confusing"), `${name}: avoid on`);
+      assert_deep_equal(
+        JSON.parse(localStorage.getItem(STORAGE_KEY)),
+        DEFAULT_SAVED_OPTIONS,
+        name,
+      );
+    }, { [STORAGE_KEY]: JSON.stringify(value) });
+  }
+});
+
+test("los valores guardados que ya se descartaban bien y los objetos válidos siguen igual (D-13)", async () => {
+  const discarded = {
+    "a number": "20",
+    "true": "true",
+    "null": "null",
+    "text that is not JSON": "{not json",
+    "length as text": '{"length":"20"}',
+    "length with decimals": '{"length":20.5}',
+    "length below 8": '{"length":7}',
+    "length above 64": '{"length":65}',
+    "length null": '{"length":null}',
+  };
+  for (const [name, stored] of Object.entries(discarded)) {
+    await with_page((page) => {
+      assert_equal(page.value("length_slider"), "16", name);
+      assert_equal(page.text("password_output").length, 16, name);
+    }, { [STORAGE_KEY]: stored });
+  }
+  // A real object of options is still read: its valid fields are kept, and the
+  // fields it lacks or has wrong go back to the default.
+  await with_page((page) => {
+    assert_equal(page.value("length_slider"), "30", "object");
+    assert_equal(page.is_checked("use_uppercase"), false, "uppercase off");
+    assert_equal(page.is_checked("use_numbers"), true, "numbers default");
+    assert_equal(page.is_checked("avoid_confusing"), true, "avoid default");
+    assert_equal(page.text("password_output").length, 30, "object");
+  }, {
+    [STORAGE_KEY]: '{"length":30,"uppercase":false,"numbers":"no","extra":[1]}',
+  });
+});
