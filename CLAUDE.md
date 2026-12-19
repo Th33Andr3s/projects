@@ -149,6 +149,8 @@ Consecuencia: los scripts propios se cargan con `<script type="module" src="./js
 
 Si se necesita subir la versión de alguna librería, se cambia aquí primero y luego en todos los proyectos a la vez.
 
+Excepción: `password_generator` lleva además la huella (`integrity`) de Font Awesome y de Three.js, por decisión del titular (D-14 de ese proyecto). Al subir la versión de esas librerías, su huella se calcula de nuevo y se cambia en el mismo paso.
+
 ## 2.4 Estructura del repositorio
 
 ```
