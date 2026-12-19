@@ -1,6 +1,6 @@
 # Arquitectura — Calculadora de materiales (`materials_calculator`)
 
-Última actualización: 2026-12-04
+Última actualización: 2026-12-19
 
 Viene de las secciones «Cómo se calcula» y «Estructura de archivos del proyecto» del `PLAN.md` original, migrado el 2026-12-04 (D-11). El stack está en [02-decisiones-tecnicas.md](./02-decisiones-tecnicas.md) (D-01).
 
@@ -273,8 +273,16 @@ Comprobado el 2026-12-04, antes de implementar, con prototipos temporales fuera 
 - El paquete minificado es idéntico antes y después de formatear.
 - Con `globalThis` y lo que indica 3.7, el análisis termina sin advertencias.
 
-Falta comprobar al implementar:
+Comprobado al implementar (fase 3 del encargo 2, cerrada el 2026-12-04). El detalle está en los informes de [docs/pruebas/](./pruebas/):
 
-- Las pruebas sin conexión: se probó en otro proyecto del encargo, no en este.
-- Sustituir el portapapeles para leer la lista de compras que se copia: se probó en otro proyecto del encargo, no en este.
-- La traducción de los comentarios, con las cuatro comprobaciones de 3.9.
+- **Las pruebas con la red emulada.** Con Chrome sin resolver nombres externos, salvo `localhost`, pasaron las 123 pruebas que tenían entonces los tres proyectos de la fase (informe del 2026-12-04, secciones 1 y 4). Las 6 pruebas que este proyecto ganó después no se repitieron así.
+- **La traducción de los comentarios: comprobaciones 1, 2 y 4 de 3.9.** El paquete minificado es idéntico tras traducir, y `index.html` y `css/styles.css` sin comentarios también; no queda español en los comentarios; el formato y el análisis terminan con código 0 (informe del 2026-12-04, sección 1, y su vuelta 1).
+
+Sin mención propia en los informes. No se da por comprobado:
+
+- **Sustituir el portapapeles para leer la lista de compras que se copia.** `tests/page.test.js` tiene una prueba por pestaña y la suite pasa (43 de 43, vuelta 1), pero ningún informe nombra esta comprobación.
+
+Sigue sin comprobar:
+
+- **Las pruebas con la red desconectada de verdad.** Es un pendiente del titular: ver el cierre de la fase 3 del encargo 2 en la sección 8 de [01-plan-de-trabajo.md](./01-plan-de-trabajo.md).
+- **La comprobación 3 de 3.9: leer completa la traducción.** El diff de este proyecto se leyó por muestreo (informe del 2026-12-04, sección 4, y su vuelta 1, sección 4).
