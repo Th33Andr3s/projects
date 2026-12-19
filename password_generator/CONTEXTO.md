@@ -16,10 +16,10 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 5 (SRI, D-14): implementada por Damián; Violeta la prueba |
+| Paso actual | Fase 5 (SRI, D-14): implementada por Damián y probada por Violeta; falta el cierre |
 | Vuelta | — |
 | «Va» pendiente | El cierre de la fase 5, después de la prueba de Violeta. Siguen pendientes las recomendaciones de los informes del piloto, de las correcciones de E-009, E-010 y E-011 y del control negativo del tope 8, y las dudas de Thiago y de Violeta que siguen abiertas |
-| Último agente lanzado | Violeta (prueba la fase 5, en curso). Damián la entregó en los commits `9531a11`, `897adb8` y `9f975ca` |
+| Último agente lanzado | Violeta (probó la fase 5: cumple los seis criterios, informe `docs/pruebas/2026-12-19-fase-5-sri.md`, commits `47a85f3` y `fe45aa7`; receta nueva BotDeDetecciónDeRecursosFaltantes, sin commit; presentado al titular). Damián la entregó en los commits `9531a11`, `897adb8` y `9f975ca` |
 | Fecha | 2026-12-19 |
 
 ## 3. Pendiente del titular
