@@ -8,9 +8,9 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 
 ## 2. Estado actual
 
-- Fase en curso: ninguna. La fase 5 (SRI, D-14) se cerró el 2026-12-19: ver `docs/pruebas/2026-12-19-fase-5-cierre.md`.
+- Fase en curso: fase 6, prueba estadística del azar (D-15). Plan aprobado el 2026-12-19; falta aprobar la propuesta técnica.
 - Último paso terminado: fase 4 (cierre), con la revisión técnica hecha. Después se agregaron el favicon y el pie de copyright (2026-10-10). El 2026-12-04 la documentación se migró desde `PLAN.md` (D-09).
-- Siguiente paso: las pruebas a mano de la sección 3.
+- Siguiente paso: la propuesta técnica de la fase 6. Siguen pendientes las pruebas a mano de la sección 3.
 
 ### Estado de la cadena
 
@@ -19,7 +19,7 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 | Paso actual | Fase 6 (prueba estadística del azar, D-15): plan aprobado por el titular el 2026-12-19 («Sí, apruébalo»). Thiago prepara la propuesta técnica. La fase 5 (SRI) quedó cerrada el 2026-12-19 |
 | Vuelta | — |
 | «Va» pendiente | La propuesta técnica de la fase 6. Siguen pendientes dos recomendaciones del informe del piloto (avisos de seguridad de las librerías y bots «Destructivo») y las dudas de Thiago y de Violeta que siguen abiertas |
-| Último agente lanzado | Thiago (propuesta técnica de la fase 6, en curso). Antes, Thiago escribió el cierre de la arquitectura de la fase 5 (commit `fc261f9`) |
+| Último agente lanzado | Thiago (entregó la propuesta técnica de la fase 6; presentada al titular). Antes, Thiago escribió el cierre de la arquitectura de la fase 5 (commit `fc261f9`) |
 | Fecha | 2026-12-19 |
 
 ## 3. Pendiente del titular
