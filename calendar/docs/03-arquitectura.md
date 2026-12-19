@@ -1,6 +1,6 @@
 # Arquitectura — Calendario
 
-Última actualización: 2026-12-06
+Última actualización: 2026-12-19
 
 Contenido tomado del `PLAN.md` original (secciones 4, 6 y 8), con su redacción. Las secciones conservan su número original: los comentarios de `js/dates.js` y `js/events.js` remiten a la sección 4.4 de este documento. La sección 9 es nueva (fase 4 del encargo 2).
 
@@ -281,10 +281,17 @@ Comprobado el 2026-12-04, antes de implementar, con prototipos temporales fuera 
 - El paquete minificado es idéntico antes y después de formatear.
 - Con `globalThis`, el análisis termina sin advertencias y el formato sin diferencias.
 
-Falta comprobar al implementar:
+Comprobado al implementar (fase 4 del encargo 2, cerrada el 2026-12-06). El detalle está en los informes de [docs/pruebas/](./pruebas/):
 
-- Las pruebas completas de 9.4: los prototipos cubrieron una o dos por técnica.
-- Los topes de 9.4 con su control negativo en el borde.
-- Sustituir `Date` en la página de pruebas para `today_iso`, y la lectura bloqueada en `events.test.js`.
-- Las pruebas sin conexión real, desconectando la red.
-- La traducción de los comentarios, con las cinco comprobaciones de 9.10.
+- **La traducción de los comentarios, en cuatro de las cinco comprobaciones de 9.10** (informe del 2026-12-04): el paquete minificado idéntico, con su control negativo, y el `index.html` y el `css/` iguales sin comentarios; ningún comentario en español; las mismas líneas `//` vacías; y el formato y el análisis sin diferencias ni avisos.
+
+Sin mención propia en los informes. No se da por comprobado:
+
+- **Las pruebas completas de 9.4.** Están en `tests/dates.test.js`, `tests/events.test.js`, `tests/page.test.js` y `tests/storage_and_limits.test.js`, y la suite pasa: 175 de 175 (informe del 2026-12-04) y 187 de 187 con las de `tests/violeta_holidays.test.js` (vuelta 1). Ningún informe compara la lista de 9.4 con las pruebas.
+- **Sustituir `Date` para `today_iso`, y la lectura bloqueada.** Las dos pruebas están en `tests/dates.test.js` y `tests/events.test.js` y la suite pasa. Ningún informe las nombra.
+- **El control negativo de cada tope de 9.4.** Las pruebas de borde existen y la suite pasa. El informe del 2026-12-04 da el total de defectos introducidos (57 en este proyecto; 54 hicieron caer una prueba) y no dice si movió cada tope. Los 3 que no hicieron caer nada están nombrados y ninguno es un tope.
+- **La fidelidad de la traducción** (comprobación 4 de 9.10). El informe del 2026-12-04 dice que leyó los diffs y no da un resultado sobre la fidelidad.
+
+Sigue sin comprobar:
+
+- **Las pruebas sin conexión real, desconectando la red.** Solo se ejecutaron con los CDN bloqueados desde Chrome, y pasan (informe del 2026-12-04). Es un pendiente del titular: ver el cierre de la fase 4 del encargo 2 en la sección 8 de [01-plan-de-trabajo.md](./01-plan-de-trabajo.md).
