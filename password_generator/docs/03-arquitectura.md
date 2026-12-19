@@ -2,7 +2,7 @@
 
 Última actualización: 2026-12-19
 
-Este documento tiene la sección de calidad, creada en la fase 4 del encargo 2, y la de integridad de los recursos por CDN, de la fase 5. El resto de la arquitectura (estructura de archivos, generación, entropía y niveles) está pendiente: es la decisión abierta O-01 de [02-decisiones-tecnicas.md](./02-decisiones-tecnicas.md). Hasta entonces, eso está en [01-plan-de-trabajo.md](./01-plan-de-trabajo.md), secciones 3.2 a 3.4, y en la sección 5 de [CONTEXTO.md](../CONTEXTO.md).
+Este documento tiene la sección de calidad, creada en la fase 4 del encargo 2, la de integridad de los recursos por CDN, de la fase 5, y la de la prueba estadística del azar, de la fase 6. El resto de la arquitectura (estructura de archivos, generación, entropía y niveles) está pendiente: es la decisión abierta O-01 de [02-decisiones-tecnicas.md](./02-decisiones-tecnicas.md). Hasta entonces, eso está en [01-plan-de-trabajo.md](./01-plan-de-trabajo.md), secciones 3.2 a 3.4, y en la sección 5 de [CONTEXTO.md](../CONTEXTO.md).
 
 ## 1. Calidad: pruebas, formato y análisis
 
@@ -22,11 +22,15 @@ password_generator/tests/
 ├── violeta_catalog.test.js     # Piloto del catálogo de bots: entropía y nivel en todas las combinaciones, recorrido al azar con semilla fija, barajado, casos extremos (E-010, E-011), duración de «Copiada» y sin desplazamiento horizontal (D-11)
 ├── touch_targets.test.js       # Regresión de E-009 (D-11): alto mínimo del deslizador de longitud
 ├── sri.test.js                 # Fase 5 (D-14): huellas de Font Awesome y de Three.js, crossorigin y clave del importmap, leídas de index.html
-└── violeta_sri.test.js         # Fase 5 (D-14): ningún recurso externo fuera de los tres esperados, three importado por su nombre y las dos pruebas de la fase en la lista del ejecutor
+├── violeta_sri.test.js         # Fase 5 (D-14): ningún recurso externo fuera de los tres esperados, three importado por su nombre y las dos pruebas de la fase en la lista del ejecutor
+├── randomness.html             # Fase 6 (D-15): página de la prueba estadística del azar. Fuera de la suite (sección 3)
+├── randomness.js               # Fase 6 (D-15): configuraciones, conteos, estadísticos, valores críticos y veredicto de esa prueba
+└── run_randomness.py           # Fase 6 (D-15): lanzador de esa prueba, con su propio tope de tiempo
 ```
 
 - El ejecutor es propio y no usa ninguna librería de pruebas (CLAUDE.md 2.2). La página de pruebas no carga ninguna librería, así que `CREDITS.md` no cambia.
 - `test_runner.js` y `run_tests.py` son copias de los de la fase 3 del encargo, idénticas byte a byte a las de `financial_calculator`. El lanzador toma el nombre del proyecto de su carpeta, sin llevarlo escrito.
+- Los tres archivos de la prueba estadística (sección 3) no están en `TEST_FILES`: `python tests/run_tests.py` no los ejecuta. `run_randomness.py` importa funciones de `run_tests.py`, sin cambiarlo.
 - No hay módulo de lógica que importar: toda la lógica está en `js/main.js`.
 - `js/main.js` no exporta nada y arranca al cargarse, así que no se puede importar. Se prueba por la página real (1.5), sin reorganizar el código.
 - Comentarios en inglés y nombres en snake_case (CLAUDE.md 1.2 y 1.3). Los nombres de las pruebas y los textos de la página de pruebas van en español, porque se ven en pantalla.
@@ -134,6 +138,7 @@ Las URL esperadas están escritas en la prueba; no se leen de `sri.test.js` ni d
 - **Medidas:** el ayudante da el ancho y el alto en pantalla de un elemento (`getBoundingClientRect`) y cambia el tamaño del texto con el `font-size` de la raíz, en porcentaje. `with_page` recibe el ancho del `iframe` como tercer parámetro; si no se indica, son 900 px. El alto es siempre de 700 px. Así se mide un mismo control a varios anchos y con el texto al 100 % y al 200 %. Cambiar el `font-size` de la raíz escala lo que el CSS mide en `rem`; no es el zoom del navegador.
 - **Acceso directo al `iframe`:** dos pruebas de `violeta_catalog.test.js` lo buscan por su título (`page under test`) para leer los errores de la página y el ancho del documento. Si el ayudante cambia ese título, hay que cambiarlas.
 - El `iframe` carga también Font Awesome y Three.js, como la página real. Las pruebas no los usan y pasan aunque no carguen.
+- **Lo usa también la prueba estadística** (sección 3), sin cambiarlo: `with_page`, `press` y `text`. Si el ayudante cambia esas tres piezas, hay que revisar `tests/randomness.js`, que la suite no ejecuta.
 
 ### 1.6 Sustituciones dentro del `iframe`
 
@@ -154,7 +159,7 @@ Decisión del titular (2026-12-04): con el azar del sistema, las pruebas comprue
 - **El rechazo.** Las reglas no ven si falta. Se vigila sustituyendo `crypto.getRandomValues` dentro del `iframe` por una lista de valores escrita en la prueba, con valores del sobrante: el generador debe descartarlos y pedir otro. Con solo minúsculas (26 caracteres), el sobrante empieza en 4.294.967.274, porque 2^32 = 26 × 165.191.049 + 22.
 - **Esa prueba conoce cuántos números pide el generador por contraseña.** Si se cambia el algoritmo a propósito, hay que cambiar la prueba.
 - **Recorrido con semilla fija** (`violeta_catalog.test.js`, piloto del 2026-12-19). Las acciones se eligen con un generador de semilla fija, escrita en la prueba. La página recibe sus números de una lista generada con otra semilla, así que el recorrido y sus contraseñas son los mismos en cada corrida. Tras cada acción se comprueban reglas, no una contraseña esperada. Si falla, el mensaje da la semilla y las últimas acciones.
-- Las pruebas de reglas no demuestran que el azar sea uniforme.
+- Las pruebas de reglas no demuestran que el azar sea uniforme. Lo mide aparte la prueba estadística de la sección 3, que no forma parte de la suite (D-15).
 
 ### 1.8 Control negativo
 
@@ -168,6 +173,7 @@ Para comprobar que las pruebas vigilan algo, se rompe la lógica a propósito (o
 - **El alto táctil (D-11):** el `min-height` de `.length_slider` a 32 px, a 43 px o quitado debe hacer caer `touch_targets.test.js`; un `min-width` de 600 px en el deslizador debe hacer caer la prueba de desplazamiento horizontal. Hecho el 2026-12-19: ver [docs/pruebas/2026-12-19-correccion-e-009.md](./pruebas/2026-12-19-correccion-e-009.md).
 - **Las huellas (D-14):** alterar un carácter de cada huella o de la clave del `importmap`, quitar `integrity` del `<link>` o del `importmap`, quitar o cambiar `crossorigin`, o cambiar la URL de `three` sin cambiar la clave, debe hacer caer `sri.test.js`. También una segunda clave en `integrity`, un segundo `<link>` de Font Awesome sin huella, otra versión en la URL, una huella de otro algoritmo y un espacio al final de la huella. Hecho el 2026-12-19: ver [docs/pruebas/2026-12-19-fase-5-sri.md](./pruebas/2026-12-19-fase-5-sri.md).
 - **Los recursos externos (D-14):** un `<script src>`, un `<link rel="preload">` o un `<img srcset>` externos, una URL externa en `scopes`, quitar la entrada `three/addons/`, importar Three.js por su URL o por una ruta, y quitar `sri.test.js` de `TEST_FILES` deben hacer caer `violeta_sri.test.js`. Hecho el 2026-12-19, en el mismo informe.
+- **La prueba estadística (D-15):** sus defectos y lo que debe caer están en 3.6. Se juzga con su propio lanzador, no con el de la suite.
 
 ### 1.9 Formato y análisis estático
 
@@ -176,7 +182,7 @@ Las reglas y los comandos están en CLAUDE.md 2.17 (Deno 2.9.8, solo como herram
 - Se aplican a `js/` y a `tests/`. El `index.html` y el `css/` del proyecto quedan fuera.
 - El ancho de línea es el de fábrica, 80 caracteres.
 - No se desactiva ninguna regla de análisis.
-- `tests/run_tests.py` queda fuera de Deno, que no trata Python. Solo se comprueba que compila, con `python -m py_compile tests/run_tests.py`.
+- `tests/run_tests.py` y `tests/run_randomness.py` quedan fuera de Deno, que no trata Python. Solo se comprueba que compilan, con `python -m py_compile tests/run_tests.py tests/run_randomness.py`.
 - En el código se escribe `globalThis` en lugar de `window`. Eran 7 usos (6 en `animations.js` y 1 en `main.js`), que el análisis marcaba con 8 avisos (7 de `no-window` y 1 de `no-window-prefix`). En una página los dos nombres son el mismo objeto.
 - El análisis no marcaba nada más: no hay variables sin usar.
 - No hay ninguna excepción de formato.
@@ -234,7 +240,7 @@ No cubre:
 - **El toque real.** Las pruebas miden el alto del deslizador en Chrome de escritorio. El área táctil y el arrastre con el dedo solo se confirman en un celular.
 - **La consola de la página y el fondo 3D.** Se revisan aparte, al probar la fase.
 - **La cobertura.** No se mide; la suplen la lista de 1.4 y el control negativo de 1.8.
-- **Que el azar sea uniforme.** Las reglas no lo demuestran (1.7).
+- **Que el azar sea uniforme.** Las reglas de la suite no lo demuestran (1.7). Lo mide aparte la prueba estadística, con los límites de 3.7.
 - **El almacenamiento bloqueado al cargar.**
 - **Otras zonas horarias.** Las pruebas pasan en siete: Bogotá, Nueva York, Londres, Auckland, Calcuta, Kiritimati y Pago Pago (informe del 2026-12-04). Las demás no se han probado.
 - **El bloqueo por huella.** La suite no usa internet, así que no ve si el navegador rechaza un archivo alterado. Se comprueba aparte, con red (2.3).
@@ -334,3 +340,123 @@ Los fragmentos de `CLAUDE.md` 2.3 cambian según su propia regla. Calcular la hu
 - Firefox y Safari reales: pendiente del titular (sección 3 de [CONTEXTO.md](../CONTEXTO.md)).
 - Un cambio futuro del archivo en el CDN: el navegador lo bloquearía, pero la suite no avisa, porque no usa red.
 - La página publicada en GitHub Pages: sin probar (1.13).
+
+## 3. Prueba estadística del azar
+
+Decisión D-15, fase 6. Está fuera de la suite: `python tests/run_tests.py` no la ejecuta.
+
+### 3.1 Cómo se ejecuta
+
+Desde la carpeta del proyecto:
+
+    python tests/run_randomness.py [--fail-fast] [--counts <archivo>] [ruta de chrome.exe]
+
+- El lanzador abre `tests/randomness.html` en Chrome sin ventana. La página abre la página real en un `iframe` con el ayudante de 1.5, pulsa «Generar otra» y lee la contraseña en pantalla.
+- No sustituye nada dentro del `iframe`: usa el `crypto.getRandomValues` y el `localStorage` del navegador. `js/` no cambia.
+- Cada configuración se abre con sus opciones ya guardadas, y antes de generar se comprueba en el formulario que son las pedidas.
+- No guarda ninguna contraseña: solo cuenta.
+- El veredicto va en el título de la página, como en 1.2. El detalle lo envía la página a un receptor que el lanzador abre en `127.0.0.1`, en un puerto libre. El título no sirve para el detalle: Chrome lo corta.
+- El lanzador importa funciones de `run_tests.py`, sin cambiarlo, y solo detiene lo que arrancó.
+
+| Código de salida | Significado |
+|---|---|
+| 0 | Las 60 pruebas pasan |
+| 1 | Alguna falla, o se incumple una regla |
+| 2 | Tiempo agotado (90 minutos), no se encontró Chrome, no llegó el resultado, un proceso no terminó, o fue un ensayo con otra muestra |
+
+- `--fail-fast` para en la primera configuración que falla. Es para el control negativo (3.6).
+- `--counts <archivo>` guarda los conteos en un archivo fuera del repositorio, para recalcular los estadísticos aparte.
+- Tarda decenas de minutos. El tiempo medido de cada corrida queda en su informe de [docs/pruebas/](./pruebas/).
+
+### 3.2 Parámetros fijados antes de ejecutar
+
+| Parámetro | Valor |
+|---|---|
+| Contraseñas por configuración | 300.000 |
+| Configuraciones | 30 |
+| Pruebas de chi cuadrado | 60 |
+| Nivel de significación del conjunto | 0,01 |
+| Corrección | Bonferroni: 1/6000 por prueba |
+| Cola | Una, la superior |
+
+- La muestra es una constante de `tests/randomness.js`. Con otra muestra (`?passwords=n`) la corrida es un ensayo: el título dice `TRIAL` y nunca `PASS`.
+- La muestra no se amplía ni se recorta según lo que vaya saliendo.
+- Una corrida que falla no se repite para ver si pasa: se presenta al titular como hallazgo.
+- Por puro azar falla, como mucho, 1 corrida de cada 100.
+- Cambiar cualquiera de estos valores es una decisión del titular.
+
+### 3.3 Configuraciones
+
+Cinco conjuntos de tipos, con y sin «evitar confusos», con longitudes 8, 16 y 64. Primero los cuatro tipos juntos.
+
+| Conjunto | Alfabeto | Sin confusos |
+|---|---|---|
+| Los cuatro tipos | 87 | 81 |
+| Mayúsculas | 26 | 24 |
+| Minúsculas | 26 | 24 |
+| Números | 10 | 8 |
+| Símbolos | 25 | 25 |
+
+Los símbolos no tienen caracteres confusos: sus dos configuraciones miden el mismo alfabeto.
+
+### 3.4 Qué se mide
+
+Antes de la estadística, reglas que no admiten excepción: cada contraseña mide lo pedido, solo tiene caracteres del alfabeto y lleva al menos uno de cada tipo activo.
+
+Con varios tipos activos los caracteres no salen todos con la misma frecuencia, y es por diseño: hay un carácter obligatorio de cada tipo, así que los tipos con pocos caracteres salen más. La prueba compara con lo que el diseño predice.
+
+| Prueba | Qué mide | Cuántas | Grados de libertad |
+|---|---|---|---|
+| F1 | Cada carácter sale igual que los demás de su tipo | 30 | Alfabeto menos tipos activos |
+| F2 | Los caracteres no obligatorios se reparten entre los tipos según su tamaño | 6 | 3 |
+| P | Cada tipo cae en todas las posiciones por igual tras el barajado | 24 | Longitud menos 1 |
+
+- **F1.** Por tipo, lo esperado es el total observado de ese tipo dividido por el tamaño de su alfabeto. El estadístico suma (observado − esperado)² / esperado sobre todos los caracteres.
+- **F2.** Solo con los cuatro tipos. Observado: caracteres del tipo menos una por contraseña. Esperado: contraseñas × (longitud − 4) × tamaño del tipo / tamaño del alfabeto.
+- **P.** Solo con los cuatro tipos, una por tipo. Para cada posición se cuenta en cuántas contraseñas hay un carácter de ese tipo. El estadístico es la suma de los cuadrados de las diferencias con la media, dividida por S. S es la suma, sobre las contraseñas, de d × (longitud − d) / (longitud × (longitud − 1)), donde d es cuántos caracteres de ese tipo tiene la contraseña.
+- P está condicionada a la composición de cada contraseña: solo mira el orden. Un sesgo de frecuencia no la hace caer, y un barajado defectuoso no hace caer F1 ni F2.
+- Con un solo tipo no hay prueba de posición: el carácter obligatorio no se distingue de los demás.
+- La página se comprueba a sí misma antes de generar, con vectores fijos cuyo estadístico se calculó aparte. Si no coinciden, falla.
+
+### 3.5 Valores críticos
+
+Calculados aparte el 2026-12-19 (Python, fuera del repositorio) por dos métodos que coinciden en los cuatro decimales: la fórmula cerrada de la cola de chi cuadrado y la integración numérica de su densidad. Están escritos en `tests/randomness.js`. La prueba pasa si ningún estadístico supera el suyo.
+
+| Grados de libertad | Valor crítico | Dónde se usa |
+|---|---|---|
+| 3 | 20,0383 | F2 |
+| 7 | 28,6628 | Números sin confusos; P con longitud 8 |
+| 9 | 32,4464 | Números |
+| 15 | 42,8408 | P con longitud 16 |
+| 23 | 55,4909 | Letras sin confusos |
+| 24 | 57,0110 | Símbolos |
+| 25 | 58,5205 | Letras |
+| 63 | 111,3577 | P con longitud 64 |
+| 77 | 129,5955 | F1, cuatro tipos sin confusos |
+| 83 | 137,2931 | F1, cuatro tipos |
+
+Si cambia el número de pruebas o el nivel de significación, cambian todos.
+
+### 3.6 Control negativo
+
+En una copia fuera del repositorio, un defecto cada vez en `js/main.js`, con la muestra de 3.2 y `--fail-fast`. El lanzador debe salir con código 1.
+
+| Defecto | Debe caer |
+|---|---|
+| Sin barajar | P |
+| Barajado con error de uno: `random_index(index)` en lugar de `random_index(index + 1)` | P |
+| Barajado ingenuo: cada posición se cambia con cualquiera | P, con longitudes 8 y 16 |
+| Muestreo sin rechazo sobre un byte | F1 y F2 |
+
+Quitar solo el rechazo, con los 32 bits de hoy, no hace caer la prueba (3.7).
+
+### 3.7 Lo que no cubre
+
+- **Que falte el rechazo.** Con números de 32 bits, sin rechazo el sesgo sería de unas 2 partes en 100 millones. Ninguna muestra posible lo ve. Lo vigila la fuente dirigida de la suite (1.7).
+- **Sesgos pequeños.** Con esta muestra detecta, 99 veces de cada 100, que un carácter se desvíe entre un 0,5 % y un 6,5 %, según la configuración (aproximación calculada). Por debajo puede pasar.
+- **El barajado con un solo tipo activo.** No deja nada observable.
+- **El orden entre caracteres vecinos** y cualquier otra dependencia que no sea de frecuencia o de posición.
+- **La calidad del azar del sistema.** La prueba mide lo que hace la página con él.
+- **Otras longitudes y otras combinaciones de tipos.**
+- **Otros navegadores.** Solo Chrome de escritorio.
+- **Repetirla.** No hay semilla: cada corrida usa una muestra distinta. Lo que queda son los conteos.
