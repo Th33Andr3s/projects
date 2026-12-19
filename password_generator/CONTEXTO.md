@@ -41,6 +41,14 @@ Del cierre de la fase 5 (SRI, 2026-12-19):
 
 8. Tras publicar, abrir la web en Firefox 138 o más y en Safari 18 o más, sin caché, y comprobar que se ven los iconos y el fondo 3D y que la consola queda sin errores (ver la sección 2.5 de [docs/03-arquitectura.md](./docs/03-arquitectura.md)).
 
+De los informes del 2026-12-19 (piloto, correcciones de E-009 y E-010):
+
+9. En un iPhone y en un Android, arrastrar el deslizador de longitud con el dedo, con el texto al 100 % y al 200 % (E-009).
+10. En Firefox, Safari y Edge: abrir `tests/index.html` con el servidor local y ver la suite en verde; recorrer la página con Tab; y escribir en la longitud `2e1`, `1e2`, `12.7`, `1e999` y un texto con letras, saliendo del campo cada vez (piloto y E-010).
+11. En un celular, escribir una longitud con el teclado numérico y ver si deja escribir la «e» (E-010).
+12. Con VoiceOver en un iPhone y con TalkBack en un Android: generar, copiar y pegar en otra aplicación (piloto).
+13. En un celular de gama baja, comprobar que el fondo 3D va fluido y que el equipo no se calienta (piloto).
+
 ## 4. Decisiones abiertas
 
 Sin registro en el PLAN.md original. Ver [docs/02-decisiones-tecnicas.md](./docs/02-decisiones-tecnicas.md).
