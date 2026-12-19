@@ -1,6 +1,6 @@
 # Plan de trabajo — Calculadora financiera
 
-Última actualización: 2026-12-04
+Última actualización: 2026-12-19
 
 Se rige por las reglas de [CLAUDE.md](../../CLAUDE.md). Cada fase termina con una revisión en el navegador y la aprobación de la persona dueña antes de pasar a la siguiente. Migrado desde `PLAN.md` el 2026-12-04 (D-11).
 
@@ -144,3 +144,4 @@ Las pruebas que solo se pueden hacer a mano están en [CONTEXTO.md](../CONTEXTO.
 | 2026-12-04 | Fase 3 del encargo 2: el titular decide añadir, debajo de la tabla del checklist de cierre, una nota que aclara que la fila «comentarios en español» describe el cierre original y que desde esta fase los comentarios van en inglés; la tabla no se reescribe (F.1.5) («Opción 1») |
 | 2026-12-04 | Fase 3 del encargo 2 cerrada por el titular («Si»): 138 pruebas en verde con `python tests/run_tests.py` (46 + 43 + 49), Deno sin diferencias ni advertencias, comentarios en inglés, paquete minificado idéntico tras formatear y traducir; vuelta 1 corrigió E-002. Informes de Violeta en `docs/pruebas/`. Quedan para otra fase los hallazgos de producto H-fin, H-mat-1, H-mat-2, E-001 y los de contenido de `units.js`; pendientes del titular: pruebas con la red desconectada y en celular, Firefox o Safari |
 | 2026-12-04 | Para una fase futura (fuera del encargo 2; se decide al plantearla): H-fin, con tasas de 100 % E.A. o más y plazos de 30 años o más la última cuota de la tabla sale errónea por el redondeo del saldo mes a mes (hallazgo de Damián, fase 3 del encargo 2) |
+| 2026-12-19 | Arquitectura (`docs/03-arquitectura.md`): la lista «Falta comprobar al implementar» se sustituye por tres bloques (comprobado con frase propia en un informe; sin mención propia en los informes; sigue sin comprobar). El titular autoriza ponerla al día («Sí, autorízalo»), elige ese criterio para once arquitecturas («Tres bloques, y corrige password_generator») y aprueba el texto («Sí, apruébalos») |

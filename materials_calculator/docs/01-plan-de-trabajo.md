@@ -1,6 +1,6 @@
 # Plan de trabajo — Calculadora de materiales (`materials_calculator`)
 
-Última actualización: 2026-12-04
+Última actualización: 2026-12-19
 
 Documento de planificación del proyecto. Se rige por las reglas de [CLAUDE.md](../../CLAUDE.md). Cada fase termina con una revisión en el navegador y la aprobación de la persona dueña antes de pasar a la siguiente.
 
@@ -189,3 +189,4 @@ Se agregó el favicon de la marca (`assets/icons/favicon.ico`, enlazado en el `<
 | 2026-12-04 | Fase 3 del encargo 2, H-mat-2: la constante `NBSP` de `js/main.js` guarda un espacio normal (ya antes de esta fase) y la sección 3.9 de la arquitectura la llamaba «espacio duro». El titular decide corregir el texto de la arquitectura en esta fase, con el texto exacto mostrado («Opción 1», «Aprobado»), y dejar el cambio del código para otra fase |
 | 2026-12-04 | Fase 3 del encargo 2 cerrada por el titular («Si»): 138 pruebas en verde con `python tests/run_tests.py` (46 + 43 + 49), Deno sin diferencias ni advertencias, comentarios en inglés, paquete minificado idéntico tras formatear y traducir; vuelta 1 corrigió E-002. Informes de Violeta en `docs/pruebas/`. Quedan para otra fase los hallazgos de producto H-fin, H-mat-1, H-mat-2, E-001 y los de contenido de `units.js`; pendientes del titular: pruebas con la red desconectada y en celular, Firefox o Safari |
 | 2026-12-04 | Para una fase futura (fuera del encargo 2; se decide al plantearla): H-mat-1, al copiar la lista del muro y del concreto entran espacios y saltos del HTML; H-mat-2, `NBSP` guarda un espacio normal en lugar de uno duro; E-001, la cifra sin redondear puede verse como «3 galones (2)» por el tope de 3 decimales (hallazgos de Damián y Violeta, fase 3 del encargo 2) |
+| 2026-12-19 | Arquitectura (`docs/03-arquitectura.md`): la lista «Falta comprobar al implementar» se sustituye por tres bloques (comprobado con frase propia en un informe; sin mención propia en los informes; sigue sin comprobar). El titular autoriza ponerla al día («Sí, autorízalo»), elige ese criterio para once arquitecturas («Tres bloques, y corrige password_generator») y aprueba el texto («Sí, apruébalos») |
