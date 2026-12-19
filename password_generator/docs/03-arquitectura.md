@@ -1,6 +1,6 @@
 # Arquitectura — Generador de contraseñas (`password_generator`)
 
-Última actualización: 2026-12-06
+Última actualización: 2026-12-19
 
 Este documento tiene solo la sección de calidad, creada en la fase 4 del encargo 2. El resto de la arquitectura (estructura de archivos, generación, entropía y niveles) está pendiente: es la decisión abierta O-01 de [02-decisiones-tecnicas.md](./02-decisiones-tecnicas.md). Hasta entonces, eso está en [01-plan-de-trabajo.md](./01-plan-de-trabajo.md), secciones 3.2 a 3.4, y en la sección 5 de [CONTEXTO.md](../CONTEXTO.md).
 
@@ -15,10 +15,12 @@ password_generator/tests/
 ├── index.html                  # Página de resultados
 ├── test_runner.js              # Ejecutor propio: test(), comprobaciones y veredicto
 ├── run_tests.py                # Lanzador: ejecuta la página sin abrir un navegador a mano
-├── page_driver.js              # Ayudante: abre la página real en un iframe y la maneja por sus id
+├── page_driver.js              # Ayudante: abre la página real en un iframe, la maneja por sus id y mide sus elementos
 ├── page.test.js                # Lo que hace js/main.js: generación, fortaleza, opciones y copiar
 ├── storage_and_limits.test.js  # Lo guardado en localStorage y los topes, por la página
-└── violeta_extra.test.js       # Redondeo de la entropía (E-002), longitud con decimales, opciones mal guardadas y texto copiado
+├── violeta_extra.test.js       # Redondeo de la entropía (E-002), longitud con decimales, opciones mal guardadas y texto copiado
+├── violeta_catalog.test.js     # Piloto del catálogo de bots: entropía y nivel en todas las combinaciones, recorrido al azar con semilla fija, barajado, casos extremos (E-010, E-011), duración de «Copiada» y sin desplazamiento horizontal (D-11)
+└── touch_targets.test.js       # Regresión de E-009 (D-11): alto mínimo del deslizador de longitud
 ```
 
 - El ejecutor es propio y no usa ninguna librería de pruebas (CLAUDE.md 2.2). La página de pruebas no carga ninguna librería, así que `CREDITS.md` no cambia.
@@ -106,6 +108,8 @@ Valores de entropía calculados aparte el 2026-12-04 (Python, fuera del reposito
 - **No dependen del orden:** cada prueba abre la página de nuevo, con lo guardado que ella misma siembra.
 - **`localStorage`:** la página bajo prueba comparte el de la página de pruebas. El ayudante guarda lo que había antes de abrir el `iframe` y lo repone al terminar. Con el lanzador no hace falta: usa un perfil temporal y un puerto distinto en cada corrida.
 - **Portapapeles:** `element.click()` no cuenta como gesto de la persona. La prueba sustituye `navigator.clipboard.writeText` dentro del `iframe` por una función que guarda el texto, y comprueba qué se copia.
+- **Medidas:** el ayudante da el ancho y el alto en pantalla de un elemento (`getBoundingClientRect`) y cambia el tamaño del texto con el `font-size` de la raíz, en porcentaje. `with_page` recibe el ancho del `iframe` como tercer parámetro; si no se indica, son 900 px. El alto es siempre de 700 px. Así se mide un mismo control a varios anchos y con el texto al 100 % y al 200 %. Cambiar el `font-size` de la raíz escala lo que el CSS mide en `rem`; no es el zoom del navegador.
+- **Acceso directo al `iframe`:** dos pruebas de `violeta_catalog.test.js` lo buscan por su título (`page under test`) para leer los errores de la página y el ancho del documento. Si el ayudante cambia ese título, hay que cambiarlas.
 - El `iframe` carga también Font Awesome y Three.js, como la página real. Las pruebas no los usan y pasan aunque no carguen.
 
 ### 1.6 Sustituciones dentro del `iframe`
@@ -114,7 +118,7 @@ Además del portapapeles, el ayudante sustituye estas piezas del navegador dentr
 
 | Qué se sustituye | Para qué |
 |---|---|
-| `crypto.getRandomValues` | Entrega una lista de valores escrita en la prueba. Solo en la prueba del rechazo (1.7) |
+| `crypto.getRandomValues` | Entrega una lista de valores dada por la prueba: escrita a mano en la prueba del rechazo y generada con semilla fija en el recorrido al azar de `violeta_catalog.test.js` (1.7) |
 | `Storage.prototype.setItem` | Lanza un error, para comprobar que la página sigue funcionando si no puede guardar |
 
 - La lectura bloqueada al cargar no se puede sustituir a tiempo, y `main.js` no se puede importar: ese caso no se prueba (1.13).
@@ -126,6 +130,7 @@ Decisión del titular (2026-12-04): con el azar del sistema, las pruebas comprue
 - **Reglas con el azar real.** Lo que debe cumplirse salga lo que salga, sobre 200 contraseñas por configuración. No pueden fallar por azar. Si una falla, el mensaje incluye la contraseña que la rompió, porque con el azar real no hay semilla que imprimir. Esa contraseña no se usa en ningún sitio.
 - **El rechazo.** Las reglas no ven si falta. Se vigila sustituyendo `crypto.getRandomValues` dentro del `iframe` por una lista de valores escrita en la prueba, con valores del sobrante: el generador debe descartarlos y pedir otro. Con solo minúsculas (26 caracteres), el sobrante empieza en 4.294.967.274, porque 2^32 = 26 × 165.191.049 + 22.
 - **Esa prueba conoce cuántos números pide el generador por contraseña.** Si se cambia el algoritmo a propósito, hay que cambiar la prueba.
+- **Recorrido con semilla fija** (`violeta_catalog.test.js`, piloto del 2026-12-19). Las acciones se eligen con un generador de semilla fija, escrita en la prueba. La página recibe sus números de una lista generada con otra semilla, así que el recorrido y sus contraseñas son los mismos en cada corrida. Tras cada acción se comprueban reglas, no una contraseña esperada. Si falla, el mensaje da la semilla y las últimas acciones.
 - Las pruebas de reglas no demuestran que el azar sea uniforme.
 
 ### 1.8 Control negativo
