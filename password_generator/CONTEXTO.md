@@ -8,18 +8,18 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 
 ## 2. Estado actual
 
-- Fase en curso: ninguna. La fase 8, aviso de copia, nota de privacidad, textos y consola sin WebGL, quedó cerrada el 2026-12-20.
+- Fase en curso: fase 9, valores de estilo en `:root` (H-4). Plan aprobado el 2026-12-20; Thiago prepara la propuesta técnica.
 - Último paso terminado: el cierre de la fase 8, aviso de copia, nota de privacidad, textos y consola sin WebGL (2026-12-20). La fase 4 cerró con la revisión técnica hecha; después se agregaron el favicon y el pie de copyright (2026-10-10). El 2026-12-04 la documentación se migró desde `PLAN.md` (D-09).
-- Siguiente paso: el encargo de los valores de estilo en `:root`, con la corrección del comentario de `show_copy_result`; después, el de las pruebas permanentes (la sección 4 de la arquitectura y la consola sin WebGL), y luego los textos legales de todo el repositorio. Siguen pendientes las pruebas a mano de la sección 3.
+- Siguiente paso: la propuesta técnica de la fase 9, que prepara Thiago. Después, el encargo de las pruebas permanentes (la sección 4 de la arquitectura y la consola sin WebGL), y luego los textos legales de todo el repositorio. Siguen pendientes las pruebas a mano de la sección 3.
 
 ### Estado de la cadena
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Ninguna fase en curso. La fase 8 (aviso de copia, nota de privacidad, textos y consola sin WebGL) la cerró el titular el 2026-12-20 («Sí, ciérrala»), con el informe `docs/pruebas/2026-12-20-fase-8-cierre.md` |
+| Paso actual | Fase 9 (valores de estilo en `:root`, H-4): plan aprobado por el titular el 2026-12-20 («Sí, apruébalo»). Thiago prepara la propuesta técnica. La fase 8 quedó cerrada el 2026-12-20 |
 | Vuelta | — |
-| «Va» pendiente | Las lecciones de los informes de la fase 8 y el plan del encargo de los valores de estilo |
-| Último agente lanzado | Thiago (preparó el texto del cierre de la arquitectura de la fase 8). Antes, Violeta probó la fase 8 (commit `449eb8a`) |
+| «Va» pendiente | La propuesta técnica de la fase 9 |
+| Último agente lanzado | Thiago (prepara la propuesta técnica de la fase 9, en curso). Antes, preparó el texto del cierre de la arquitectura de la fase 8 |
 | Fecha | 2026-12-20 |
 
 ## 3. Pendiente del titular
