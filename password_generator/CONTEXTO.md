@@ -8,18 +8,18 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 
 ## 2. Estado actual
 
-- Fase en curso: fase 10, pruebas permanentes de la arquitectura y de la consola sin WebGL. Plan aprobado el 2026-12-20; Thiago prepara la propuesta técnica.
+- Fase en curso: fase 10, pruebas permanentes de la arquitectura y de la consola sin WebGL. Plan y propuesta técnica aprobados el 2026-12-20; Thiago prepara el texto de la arquitectura, antes de implementar.
 - Último paso terminado: el cierre de la fase 9, valores de estilo en `:root` (2026-12-20). La fase 4 cerró con la revisión técnica hecha; después se agregaron el favicon y el pie de copyright (2026-10-10). El 2026-12-04 la documentación se migró desde `PLAN.md` (D-09).
-- Siguiente paso: la propuesta técnica de la fase 10, que prepara Thiago. Después, los textos legales de todo el repositorio. Siguen pendientes las pruebas a mano de la sección 3.
+- Siguiente paso: el texto de la arquitectura de la fase 10, que prepara Thiago, y después la implementación de Damián. Después, los textos legales de todo el repositorio. Siguen pendientes las pruebas a mano de la sección 3.
 
 ### Estado de la cadena
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 10 (pruebas permanentes de la arquitectura y de la consola sin WebGL): plan aprobado por el titular el 2026-12-20 (commit `78eb1c4`). Thiago prepara la propuesta técnica. La fase 9 quedó cerrada el 2026-12-20 |
+| Paso actual | Fase 10 (pruebas permanentes de la arquitectura y de la consola sin WebGL): plan y propuesta técnica aprobados por el titular el 2026-12-20 (commits `78eb1c4` y `7cf0611`). Thiago prepara el texto de la arquitectura, antes de implementar. La fase 9 quedó cerrada el 2026-12-20 |
 | Vuelta | — |
-| «Va» pendiente | La propuesta técnica de la fase 10 |
-| Último agente lanzado | Thiago (propuesta técnica de la fase 10, en curso). Antes, Violeta consultó los avisos de seguridad antes del cierre de la fase 9 (commit `34b8398`) |
+| «Va» pendiente | El texto de la arquitectura de la fase 10 |
+| Último agente lanzado | Thiago (texto de la arquitectura de la fase 10, en curso). Antes, Thiago preparó la propuesta técnica de la fase 10 |
 | Fecha | 2026-12-20 |
 
 ## 3. Pendiente del titular
