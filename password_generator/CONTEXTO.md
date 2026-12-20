@@ -18,7 +18,7 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 |---|---|
 | Paso actual | Ninguna fase en curso. La fase 6 (prueba estadística del azar, D-15) la cerró el titular el 2026-12-20 («Sí, ciérrala»), con el informe `docs/pruebas/2026-12-20-fase-6-cierre.md` |
 | Vuelta | — |
-| «Va» pendiente | Ninguno en este proyecto. Siguen pendientes las dudas de Thiago y de Violeta que siguen abiertas |
+| «Va» pendiente | Ninguno |
 | Último agente lanzado | Thiago (preparó en `pdf_to_md` el texto de la arquitectura y de D-61; escrito). Antes, Violeta escribió la prueba permanente del PDF con JavaScript (commit `6afd1a4`) y su nota de resultado (commit `6e34138`) |
 | Fecha | 2026-12-20 |
 
