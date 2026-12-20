@@ -16,10 +16,10 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 10 (pruebas permanentes de la arquitectura y de la consola sin WebGL): plan y propuesta técnica aprobados por el titular el 2026-12-20 (commits `78eb1c4` y `7cf0611`). Thiago prepara el texto de la arquitectura, antes de implementar. La fase 9 quedó cerrada el 2026-12-20 |
+| Paso actual | Fase 10 (pruebas permanentes de la arquitectura y de la consola sin WebGL): plan, propuesta técnica y arquitectura aprobados por el titular el 2026-12-20 (arquitectura escrita en el commit `33f4ca4`). Damián implementa. La fase 9 quedó cerrada el 2026-12-20 |
 | Vuelta | — |
-| «Va» pendiente | El texto de la arquitectura de la fase 10 |
-| Último agente lanzado | Thiago (texto de la arquitectura de la fase 10, en curso). Antes, Thiago preparó la propuesta técnica de la fase 10 |
+| «Va» pendiente | El cierre de la fase 10, después de la prueba de Violeta |
+| Último agente lanzado | Damián (implementa la fase 10, en curso). Antes, Thiago preparó la propuesta técnica y el texto de la arquitectura de la fase 10 |
 | Fecha | 2026-12-20 |
 
 ## 3. Pendiente del titular
