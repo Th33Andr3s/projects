@@ -24,7 +24,9 @@ const CAMERA_Z = 22;
 const FIELD_MARGIN = 1.15;
 const FIELD_DEPTH = 9;
 
-const PARTICLE_COLOR = 0x2dd4bf;
+// The particles take the accent color of the page. It is defined once, in
+// css/styles.css, and read from there (GUIA_PROYECTOS.md C.3).
+const PARTICLE_COLOR_PROPERTY = "--color_accent";
 const BASE_OPACITY = 0.5;
 const BASE_SIZE = 0.45;
 // Flash: it rises to 1 when generating and fades out by itself, faster the
@@ -69,10 +71,20 @@ export async function start_scene(canvas, options = {}) {
   try {
     if (!is_webgl_available()) return;
     const THREE = await load_library();
-    scene_state = build_scene(THREE, canvas);
+    const particle_color = read_particle_color();
+    if (!particle_color) return;
+    scene_state = build_scene(THREE, canvas, particle_color);
   } catch {
     scene_state = null;
   }
+}
+
+// The accent color as the style sheet writes it (for example "#2dd4bf"). It is
+// empty if the style sheet did not load: then there is no background.
+function read_particle_color() {
+  return getComputedStyle(document.documentElement)
+    .getPropertyValue(PARTICLE_COLOR_PROPERTY)
+    .trim();
 }
 
 // Short flash of the particles. With no scene or with reduced motion it does
@@ -98,7 +110,7 @@ function make_dot_texture(THREE) {
   return texture;
 }
 
-function build_scene(THREE, canvas) {
+function build_scene(THREE, canvas, particle_color) {
   const reduced_motion_query = globalThis.matchMedia(
     "(prefers-reduced-motion: reduce)",
   );
@@ -134,11 +146,11 @@ function build_scene(THREE, canvas) {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", position_attribute);
 
-  const base_color = new THREE.Color(PARTICLE_COLOR);
+  const base_color = new THREE.Color(particle_color);
   const flash_color = new THREE.Color(0xffffff);
   const material = new THREE.PointsMaterial({
     map: make_dot_texture(THREE),
-    color: PARTICLE_COLOR,
+    color: particle_color,
     size: BASE_SIZE,
     transparent: true,
     opacity: BASE_OPACITY,
