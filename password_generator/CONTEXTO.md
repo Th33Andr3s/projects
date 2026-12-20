@@ -8,18 +8,18 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 
 ## 2. Estado actual
 
-- Fase en curso: fase 9, valores de estilo en `:root` (H-4). Plan, propuesta técnica y arquitectura aprobados el 2026-12-20; Damián la implementó el mismo día, Violeta la probó (E-012) y Damián la corrige en la vuelta 1.
+- Fase en curso: fase 9, valores de estilo en `:root` (H-4). Plan, propuesta técnica y arquitectura aprobados el 2026-12-20; Damián la implementó el mismo día, Violeta la probó (E-012), Damián la corrigió en la vuelta 1 y Violeta la vuelve a probar.
 - Último paso terminado: el cierre de la fase 8, aviso de copia, nota de privacidad, textos y consola sin WebGL (2026-12-20). La fase 4 cerró con la revisión técnica hecha; después se agregaron el favicon y el pie de copyright (2026-10-10). El 2026-12-04 la documentación se migró desde `PLAN.md` (D-09).
-- Siguiente paso: la nueva prueba de Violeta tras la vuelta 1 de la fase 9, y después su cierre. Después, el encargo de las pruebas permanentes (la sección 4 de la arquitectura y la consola sin WebGL), y luego los textos legales de todo el repositorio. Siguen pendientes las pruebas a mano de la sección 3.
+- Siguiente paso: el cierre de la fase 9, cuando Violeta entregue su nueva prueba. Después, el encargo de las pruebas permanentes (la sección 4 de la arquitectura y la consola sin WebGL), y luego los textos legales de todo el repositorio. Siguen pendientes las pruebas a mano de la sección 3.
 
 ### Estado de la cadena
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 9 (valores de estilo en `:root`, H-4): plan, propuesta técnica y arquitectura aprobados por el titular el 2026-12-20 (arquitectura escrita en el commit `7167ef7`). Damián la implementó (commits `b7ae8df` a `d91f3de`) y Violeta la probó (commit `c5eee09`, E-012). Damián la corrige en la vuelta 1. La fase 8 quedó cerrada el 2026-12-20 |
+| Paso actual | Fase 9 (valores de estilo en `:root`, H-4): plan, propuesta técnica y arquitectura aprobados por el titular el 2026-12-20 (arquitectura escrita en el commit `7167ef7`). Damián la implementó (commits `b7ae8df` a `d91f3de`) y Violeta la probó (commit `c5eee09`, E-012). Damián la corrigió en la vuelta 1 (commits `dec7202` a `0c99479`) y Violeta la vuelve a probar. La fase 8 quedó cerrada el 2026-12-20 |
 | Vuelta | 1 (E-012 y la lectura de `index.html` en `tests/styles.test.js`) |
 | «Va» pendiente | El cierre de la fase 9, después de la prueba de Violeta |
-| Último agente lanzado | Damián (vuelta 1 de la fase 9, en curso). Antes, Violeta probó la fase 9 (commit `c5eee09`) |
+| Último agente lanzado | Violeta (nueva prueba de la fase 9 tras la vuelta 1, en curso). Antes, Damián corrigió la vuelta 1 (commits `dec7202` a `0c99479`) |
 | Fecha | 2026-12-20 |
 
 ## 3. Pendiente del titular
