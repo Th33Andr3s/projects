@@ -552,7 +552,7 @@ Al cargarse, `js/main.js` hace esto, en este orden (sus cuatro últimas instrucc
 
 - **Estado en memoria:** solo `current_password` y `copied_timer`. Las opciones no se guardan en ninguna variable: `read_options` las lee del formulario cada vez.
 - **La longitud se lee del deslizador** (`#length_slider`), no del campo numérico.
-- **Elementos de la página:** `main.js` los busca una vez, por su `id`, en el objeto `dom`. Las casillas de tipo son `#use_uppercase`, `#use_lowercase`, `#use_numbers` y `#use_symbols`. Las pruebas dependen de esos `id` (1.5).
+- **Elementos de la página:** `main.js` los busca una vez, por su `id`, en el objeto `dom`. La excepción es `dom.copy_icon`, el icono del botón de copiar: no tiene `id` y se busca dentro de `#copy_button`. El lienzo `#scene_canvas` se busca aparte, por su `id`, en la última instrucción. Las casillas de tipo son `#use_uppercase`, `#use_lowercase`, `#use_numbers` y `#use_symbols`. Las pruebas dependen de esos `id` (1.5).
 
 ### 4.2 Generación de la contraseña
 
@@ -663,7 +663,7 @@ Las reglas están en el plan, sección 3.5, y en CLAUDE.md 2.10. La carga de Thr
 
 - **La escena:** un solo objeto `THREE.Points`, con mezcla aditiva y una textura de punto redondo que `make_dot_texture` dibuja en un lienzo de 64 × 64.
 - **Partículas:** 70 si la ventana mide menos de 700 px de ancho al preparar la escena, y 140 si no. No se recalculan al cambiar el tamaño.
-- **Campo:** las posiciones viven en un cubo de lado 2, que se estira hasta 1,15 veces la pantalla, con profundidad 9. Cámara con 60 grados de campo, a distancia 22.
+- **Campo:** las posiciones viven en un cubo de lado 2, que se estira hasta 1,15 veces la pantalla. En profundidad va de −9 a 9: `FIELD_DEPTH` vale 9 y es la distancia a cada lado del centro. Cámara con 60 grados de campo, a distancia 22.
 - **Aspecto:** color `PARTICLE_COLOR` (`0x2dd4bf`), opacidad 0,5 y tamaño 0,45. El color es el mismo de `--color_accent` y está escrito aparte, en el JavaScript.
 - **Movimiento:** cada partícula sube a su velocidad y, al salir por arriba, entra por abajo. El grupo gira un poco de lado a lado.
 - **Destello:** `flash_scene` pone el nivel en 1 y decae solo (`FLASH_DECAY_PER_SECOND`, 3,2). En su máximo suma 0,4 a la opacidad, multiplica el tamaño por 1,7 y la escala por 1,05, y aclara el color un 70 % hacia el blanco.
@@ -704,7 +704,7 @@ Decisión D-07 y plan, sección 3.5. Todo está en `css/styles.css`. Hay un solo
 | `--color_focus` | `#ffb020` | Contorno del foco |
 | `--color_digit` | `#7dd3fc` | Números de la contraseña |
 | `--color_symbol` | `#fbbf77` | Símbolos de la contraseña |
-| `--color_notice` | `#fbbf77` | Aviso de las opciones: texto, borde y fondo al 10 % |
+| `--color_notice` | `#fbbf77` | Aviso de las opciones: texto y borde izquierdo. El fondo lleva el mismo color al 10 %, escrito aparte en su regla |
 | `--color_strength_empty` | `#2b3a4a` | Segmentos vacíos de la barra |
 | `--color_strength_weak` | `#f87171` | Débil |
 | `--color_strength_fair` | `#fbbf24` | Aceptable |
@@ -742,7 +742,7 @@ Fuera de esas propiedades hay dos colores escritos en su regla: la sombra de `.c
 - El contorno del foco va separado 2 px de su control: lo que tiene al lado es la tarjeta o el fondo de la página, no el control.
 - **Sin calcular:** las casillas y el deslizador, que dibuja el navegador con `accent-color`, y los puntos intermedios del degradado del fondo.
 
-**Tipografía.** Dos pilas de fuentes del sistema, sin ninguna fuente descargada: `--font_ui` para la interfaz y `--font_code`, monoespaciada, para la contraseña y los ejemplos. El interlineado base es 1,5 (`body`).
+**Tipografía.** Dos pilas de fuentes del sistema, sin ninguna fuente de texto descargada: `--font_ui` para la interfaz y `--font_code`, monoespaciada, para la contraseña y los ejemplos. La única tipografía que se descarga es la de los iconos, que carga la hoja de Font Awesome (2.5). El interlineado base es 1,5 (`body`).
 
 | Elemento | Selector | Tamaño |
 |---|---|---|
