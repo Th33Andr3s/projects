@@ -10,7 +10,7 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 
 - Fase en curso: ninguna. La fase 6, prueba estadística del azar (D-15), quedó cerrada el 2026-12-20.
 - Último paso terminado: el cierre de la fase 6, prueba estadística del azar (2026-12-20). La fase 4 cerró con la revisión técnica hecha; después se agregaron el favicon y el pie de copyright (2026-10-10). El 2026-12-04 la documentación se migró desde `PLAN.md` (D-09).
-- Siguiente paso: el informe de la auditoría de Violeta de los avisos de seguridad de Lottie 2.0.12, Supabase 2.45.4 y pdf.js 6.5.438, y la regla de CLAUDE.md sobre cuándo repetir la consulta. Siguen pendientes las pruebas a mano de la sección 3.
+- Siguiente paso: el informe de Violeta de la prueba de un PDF con JavaScript en `pdf_to_md`, y la regla de CLAUDE.md sobre cuándo repetir la consulta de avisos. Siguen pendientes las pruebas a mano de la sección 3.
 
 ### Estado de la cadena
 
@@ -18,8 +18,8 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 |---|---|
 | Paso actual | Ninguna fase en curso. La fase 6 (prueba estadística del azar, D-15) la cerró el titular el 2026-12-20 («Sí, ciérrala»), con el informe `docs/pruebas/2026-12-20-fase-6-cierre.md` |
 | Vuelta | — |
-| «Va» pendiente | La regla de CLAUDE.md sobre cuándo repetir la consulta de avisos de seguridad y las decisiones sobre el informe de la segunda auditoría (Lottie 2.0.12, Supabase 2.45.4 y pdf.js 6.5.438). Siguen pendientes las dudas de Thiago y de Violeta que siguen abiertas |
-| Último agente lanzado | Violeta (audita los avisos de seguridad de Lottie 2.0.12, Supabase 2.45.4 y pdf.js 6.5.438, en curso). Antes, auditó los de Three.js 0.170.0 y Font Awesome 6.7.2, sin avisos que afecten (commit `ba887d1`) |
+| «Va» pendiente | La regla de CLAUDE.md sobre cuándo repetir la consulta de avisos de seguridad, las decisiones sobre la segunda auditoría y el informe de la prueba del PDF con JavaScript. Siguen pendientes las dudas de Thiago y de Violeta que siguen abiertas |
+| Último agente lanzado | Violeta (prueba un PDF con JavaScript en `pdf_to_md`, en curso). Antes, auditó los avisos de Lottie 2.0.12, Supabase 2.45.4 y pdf.js 6.5.438, sin avisos que afecten (commit `c01c71f`) |
 | Fecha | 2026-12-20 |
 
 ## 3. Pendiente del titular
