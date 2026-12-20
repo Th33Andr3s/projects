@@ -83,7 +83,7 @@ Lo que el PLAN.md original dejó fuera de forma expresa (decisiones D-03 y D-05)
 | 7 | Arquitectura completa del producto (O-01) | Hecha (cerrada el 2026-12-20) |
 | 8 | Aviso de copia visible, nota de privacidad, textos en `js/texts.js` y consola sin WebGL (H-1, H-2, H-5 y E-005) | Hecha (cerrada el 2026-12-20) |
 | 9 | Valores de estilo en propiedades de `:root` (H-4) y comentario de `show_copy_result` | Hecha (cerrada el 2026-12-20) |
-| 10 | Pruebas permanentes: la sección 4 de la arquitectura contra el producto, y la consola sin WebGL | Plan aprobado; propuesta técnica pendiente |
+| 10 | Pruebas permanentes: la sección 4 de la arquitectura contra el producto, y la consola sin WebGL | Propuesta técnica y arquitectura aprobadas |
 
 ### Fase 5: SRI en los recursos por CDN
 
