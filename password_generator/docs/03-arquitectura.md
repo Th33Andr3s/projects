@@ -25,6 +25,7 @@ password_generator/tests/
 ├── violeta_sri.test.js         # Fase 5 (D-14): ningún recurso externo fuera de los tres esperados, three importado por su nombre y las dos pruebas de la fase en la lista del ejecutor
 ├── texts.test.js               # Fase 8: ningún texto visible dentro de js/main.js, texto de la nota de privacidad y lugar de #copy_status, leídos de los archivos
 ├── animations.test.js          # Fase 8 (E-005): sin WebGL 2 no se carga Three.js. Importa js/animations.js con el detector y la carga sustituidos
+├── violeta_phase8.test.js      # Fase 8: js/texts.js como módulo y las palabras de antes de la fase, el aviso de copia dentro de la tarjeta en cinco anchos y dos tamaños de texto, la copia sin portapapeles, los temporizadores y que nada sale de la página
 ├── randomness.html             # Fase 6 (D-15): página de la prueba estadística del azar. Fuera de la suite (sección 3)
 ├── randomness.js               # Fase 6 (D-15): configuraciones, conteos, estadísticos, valores críticos y veredicto de esa prueba
 ├── run_randomness.py           # Fase 6 (D-15): lanzador de esa prueba, con su propio tope de tiempo
@@ -83,7 +84,7 @@ Lo que hace `tests/run_tests.py`, solo con la biblioteca estándar de Python:
 
 ### 1.4 Qué se prueba y de dónde salen los valores
 
-Todo se prueba por la página, con dos excepciones. Leen los archivos como texto las dos pruebas de la fase 5, `violeta_randomness.test.js`, de la fase 6, y `texts.test.js`, de la fase 8. Y `animations.test.js`, de la fase 8, importa `js/animations.js` directamente. Las reglas son las de [01-plan-de-trabajo.md](./01-plan-de-trabajo.md), secciones 3.1 a 3.4, y las de la sección 2 de este documento.
+Todo se prueba por la página, con tres excepciones. Leen los archivos como texto las dos pruebas de la fase 5, `violeta_randomness.test.js`, de la fase 6, y `texts.test.js`, de la fase 8. `animations.test.js`, de la fase 8, importa `js/animations.js` directamente. Y una prueba de `violeta_phase8.test.js`, de la fase 8, importa `js/texts.js`; las demás de ese archivo van por la página. Las reglas son las de [01-plan-de-trabajo.md](./01-plan-de-trabajo.md), secciones 3.1 a 3.4, y las de la sección 2 de este documento.
 
 `tests/page.test.js` comprueba:
 
@@ -92,7 +93,7 @@ Todo se prueba por la página, con dos excepciones. Leen los archivos como texto
 - **Entropía y niveles,** con la tabla de abajo.
 - **Opciones:** la última casilla de tipo no se deja quitar y se avisa; el deslizante y el campo de longitud van juntos; una longitud fuera de rango se corrige al salir del campo.
 - **Copiar:** se copia la contraseña exacta, y si el navegador no deja, queda seleccionada y se avisa.
-- **El aviso de la copia fallida (fase 8):** con el portapapeles bloqueado, `#copy_status` dice el texto exacto aprobado, se ve (mide más que el punto de 1 × 1 px de cuando está oculto) y conserva `role="status"`. Pasados más de 2 segundos sigue ahí, y el botón sigue en «Copia a mano». Al generar otra, y al copiar bien, vuelve a estar oculto. El texto esperado está escrito en la prueba; no se importa de `js/texts.js`.
+- **El aviso de la copia fallida (fase 8):** antes de copiar, `#copy_status` está oculto. Con el portapapeles bloqueado, dice el texto exacto aprobado, se ve (mide más que el punto de 1 × 1 px de cuando está oculto) y conserva `role="status"`. Pasados más de 2 segundos sigue ahí, y el botón sigue en «Copia a mano». Un segundo intento que también falla lo deja a la vista. Al generar otra, al cambiar una opción y al copiar bien, vuelve a estar oculto. El mensaje de la copia correcta no se ve. El texto esperado y los 2.000 ms están escritos en la prueba; no se importan del código.
 
 Valores de entropía calculados aparte el 2026-12-04 (Python, fuera del repositorio). Cada par de filas está a un lado y otro de un cambio de nivel:
 
@@ -146,18 +147,32 @@ Varias de estas comprobaciones buscan una línea exacta de `tests/randomness.js`
 
 `tests/texts.test.js` (fase 8) lee `../index.html`, `../js/main.js` y `../js/texts.js` como texto, sin conexión:
 
-- **Ningún texto visible dentro de `js/main.js`.** Quita los comentarios, reúne los literales entre comillas y las plantillas, y exige que ninguno tenga tildes, `ñ`, `¿`, `¡` ni espacios, ni empiece por una mayúscula seguida de una minúscula. La única excepción son los que empiezan por `fa-`, que son clases de iconos. No se aplica a `js/animations.js`, que no escribe textos y tiene literales con espacios (colores y una consulta de medios).
+- **Ningún texto visible dentro de `js/main.js`.** Quita los comentarios, reúne los literales entre comillas y las plantillas, y exige que ninguno tenga tildes, diéresis, `ñ` (en minúscula o en mayúscula), `¿`, `¡` ni espacios, ni empiece por una mayúscula seguida de una minúscula. La única excepción son los que empiezan por `fa-`, que son clases de iconos. Falla también si no encuentra ningún literal. No se aplica a `js/animations.js`, que no escribe textos y tiene literales con espacios (colores y una consulta de medios).
+- **La propia regla.** Una prueba le da un texto de cada forma, que debe marcar, y siete literales de `js/main.js` que debe dejar pasar, y comprueba que un texto dentro de un comentario no cuenta.
 - **La nota de privacidad.** El texto de `.privacy_note` en `index.html`, con los espacios seguidos reducidos a uno, es exactamente el que aprobó el titular. Está escrito en la prueba.
-- **El lugar del aviso de copia.** En `index.html`, `#copy_status` es el elemento que sigue a `.result_actions`, va antes de `#strength` y lleva `role="status"`.
+- **El lugar del aviso de copia.** En `index.html`, `#copy_status` es el elemento que sigue a `.result_actions`, va justo antes de `#strength`, lleva `role="status"` y trae la clase `visually_hidden`: empieza oculto.
 - **«Copiar», escrito dos veces.** El texto inicial de `#copy_label` en `index.html` es «Copiar», el mismo que repone el JavaScript (4.6).
 
 `tests/animations.test.js` (fase 8, E-005) importa `../js/animations.js` y llama a `start_scene` con sus dos piezas opcionales sustituidas (4.7). No usa red ni necesita WebGL:
 
-- **Sin WebGL 2 no se carga la librería.** Con el detector en falso, la función de carga no se llama. Con el detector en verdadero, se llama una vez.
-- **El detector de fábrica pide `webgl2`.** Con `getContext` sustituido para que solo `webgl` dé un contexto, la función de carga no se llama.
-- **Nada llega a la consola ni sale como excepción** en ninguno de esos casos.
+- **Sin WebGL 2 no se carga la librería.** Con el detector en falso, la función de carga no se llama. Con el detector en verdadero, se llama una vez; la librería de la prueba es un objeto vacío, así que armar la escena falla, y ese fallo no sale.
+- **El detector de fábrica pide `webgl2`.** Con `getContext` sustituido para que solo `webgl` dé un contexto, la función de carga no se llama y el contexto pedido fue `webgl2`.
+- **El detector de fábrica suelta el contexto.** Con `getContext` sustituido para que `webgl2` dé un contexto, la función de carga se llama una vez, `webgl2` es lo único que se pidió y ese contexto se soltó.
+- **Si pedir el contexto lanza un error,** la función de carga no se llama.
+- **Nada llega a la consola** en tres de los cinco casos, que son los que la vigilan: los dos del detector sustituido y el del error. La consola se sustituye en la página de pruebas mientras dura el caso y se repone después.
 - `start_scene` solo prepara la escena una vez por módulo. Cada caso importa el módulo con una dirección distinta (un parámetro al final de la ruta), para tener una copia nueva.
 - No comprueba la consola de la página real sin WebGL: la suite no puede apagarlo (1.13 y 4.10).
+
+`tests/violeta_phase8.test.js` (fase 8) añade lo que las pruebas anteriores de la fase no vigilaban:
+
+- **`js/texts.js` como módulo.** Lo importa y exige sus once claves exactas, que el objeto esté congelado, el texto del aviso de la copia fallida y las palabras que ya existían antes de la fase, que están escritas en la prueba, tomadas de `js/main.js` del commit `32af4aa`.
+- **La página dice las palabras de antes:** los cuatro niveles con sus bits, «Copiada» con su mensaje, el regreso a «Copiar» pasados 2 segundos y el aviso de la última casilla.
+- **El aviso de la copia fallida, como dibujo.** Con 320, 360, 390, 768 y 1440 px de ancho y el texto al 100 % y al 200 %: se ve, queda dentro de la tarjeta, debajo de los botones y encima de la barra de fortaleza, y no hay desplazamiento horizontal.
+- **Sin `navigator.clipboard`** también se avisa a la vista y la contraseña queda seleccionada.
+- **Los temporizadores.** Un fallo un segundo después de una copia buena: el temporizador de la copia buena no oculta el aviso.
+- **Una longitud escrita que no vale** deja el aviso como está; una válida lo oculta.
+- **Tras un fallo y generar otra,** el botón, su icono y `#copy_status` quedan como al inicio.
+- **Nada sale de la página** al generar, cambiar opciones y copiar: sustituye dentro del `iframe` las vías de salida a la red (1.6) y ninguna se llama; `localStorage` solo tiene la clave de las opciones y no contiene la contraseña; `sessionStorage` y las cookies quedan vacíos.
 
 ### 1.5 Pruebas por la página real
 
@@ -167,9 +182,9 @@ Varias de estas comprobaciones buscan una línea exacta de `tests/randomness.js`
 - **Comparan textos exactos de pantalla.** Un cambio de texto hecho a propósito obliga a cambiar la prueba.
 - **No dependen del orden:** cada prueba abre la página de nuevo, con lo guardado que ella misma siembra.
 - **`localStorage`:** la página bajo prueba comparte el de la página de pruebas. El ayudante guarda lo que había antes de abrir el `iframe` y lo repone al terminar. Con el lanzador no hace falta: usa un perfil temporal y un puerto distinto en cada corrida.
-- **Portapapeles:** `element.click()` no cuenta como gesto de la persona. La prueba sustituye `navigator.clipboard.writeText` dentro del `iframe` por una función que guarda el texto, y comprueba qué se copia.
+- **Portapapeles:** `element.click()` no cuenta como gesto de la persona. La prueba sustituye `navigator.clipboard.writeText` dentro del `iframe` por una función que guarda el texto, y comprueba qué se copia. `block_clipboard` hace que esa función falle, y `allow_clipboard`, añadida en la fase 8, la deja copiar de nuevo: así se prueba un fallo seguido de una copia buena.
 - **Medidas:** el ayudante da el ancho y el alto en pantalla de un elemento (`getBoundingClientRect`) y cambia el tamaño del texto con el `font-size` de la raíz, en porcentaje. `with_page` recibe el ancho del `iframe` como tercer parámetro; si no se indica, son 900 px. El alto es siempre de 700 px. Así se mide un mismo control a varios anchos y con el texto al 100 % y al 200 %. Cambiar el `font-size` de la raíz escala lo que el CSS mide en `rem`; no es el zoom del navegador.
-- **Acceso directo al `iframe`:** dos pruebas de `violeta_catalog.test.js` lo buscan por su título (`page under test`) para leer los errores de la página y el ancho del documento. Si el ayudante cambia ese título, hay que cambiarlas.
+- **Acceso directo al `iframe`:** dos pruebas de `violeta_catalog.test.js` lo buscan por su título (`page under test`) para leer los errores de la página y el ancho del documento. También lo buscan así varias de `violeta_phase8.test.js`, para medir dónde queda el aviso de copia y para sustituir piezas del navegador (1.6). Si el ayudante cambia ese título, hay que cambiarlas.
 - El `iframe` carga también Font Awesome y Three.js, como la página real. Las pruebas no los usan y pasan aunque no carguen.
 - **Lo usa también la prueba estadística** (sección 3), sin cambiarlo: `with_page`, `press` y `text`. Si el ayudante cambia esas tres piezas, hay que revisar `tests/randomness.js`, que la suite no ejecuta.
 
@@ -183,6 +198,8 @@ Además del portapapeles, el ayudante sustituye estas piezas del navegador dentr
 | `Storage.prototype.setItem` | Lanza un error, para comprobar que la página sigue funcionando si no puede guardar |
 
 - La lectura bloqueada al cargar no se puede sustituir a tiempo, y `main.js` no se puede importar: ese caso no se prueba (1.13).
+- **Sin pasar por el ayudante,** `violeta_phase8.test.js` sustituye por su cuenta dentro del `iframe`: `navigator.clipboard`, que deja sin valor, para el navegador sin portapapeles; y `fetch`, `XMLHttpRequest.prototype.open`, `navigator.sendBeacon`, `WebSocket` e `Image`, para anotar cualquier salida a la red.
+- **Fuera del `iframe`,** `animations.test.js` sustituye en la propia página de pruebas `HTMLCanvasElement.prototype.getContext` y los métodos de `console`, y los repone al terminar cada caso.
 
 ### 1.7 Azar
 
@@ -209,9 +226,11 @@ Para comprobar que las pruebas vigilan algo, se rompe la lógica a propósito (o
 - **La prueba estadística (D-15):** sus defectos y lo que debe caer están en 3.6. Se juzga con su propio lanzador, no con el de la suite.
 - **El programa del control negativo (D-15):** `tests/violeta_randomness_mutations.py` copia el proyecto a una carpeta vacía fuera del repositorio, cambia una cosa cada vez en la copia, imprime el diff y dice si el defecto se detectó. El repositorio no cambia. Tiene cuatro grupos: `product` (defectos en `js/main.js`, con la muestra de 3.2 y `--fail-fast`), `statistics` (el código que juzga, en `tests/randomness.js`, con una muestra de 3.000), `trial` (las guardas de la página) y `suite` (lo que debe hacer caer `violeta_randomness.test.js`). En `statistics` y en `trial` el resultado esperado no siempre es el código 1: cada caso lleva escrito el suyo. Comando: `python tests/violeta_randomness_mutations.py --work <carpeta vacía fuera del repositorio> [--group <grupo>] [--only <caso>]`. Hecho el 2026-12-20: ver [docs/pruebas/2026-12-20-fase-6-violeta.md](./pruebas/2026-12-20-fase-6-violeta.md).
 - **`violeta_randomness.test.js` (D-15):** debe hacer caer la suite, con código 1, cada uno de estos cambios: un dígito de un valor crítico, la muestra o las longitudes de `tests/randomness.js`; meter la prueba estadística en `TEST_FILES` o nombrarla en `run_tests.py`; sustituir el azar o usar `Math.random` en su página; cambiar el tope de tiempo del lanzador; abrir el receptor a la red; quitar la guarda de ensayo o aflojar el filtro o el tope de la muestra de ensayo; y cambiar la muestra o un valor crítico solo en este documento. Hecho el 2026-12-20, en el mismo informe.
-- **El aviso de la copia fallida (fase 8):** dejar `#copy_status` oculto al fallar, quitarle `role="status"`, cambiar una palabra del mensaje o volver a ponerle el temporizador de 2 segundos debe hacer caer la prueba del aviso de `page.test.js`. Moverlo de sitio en `index.html` debe hacer caer `texts.test.js`.
-- **Los textos (fase 8):** devolver a `js/main.js` un texto de cada forma (uno con espacios, uno de una sola palabra y uno con plantilla) y cambiar una palabra de la nota de privacidad debe hacer caer `texts.test.js`. Escribir una URL de red en `js/texts.js` debe hacer caer `violeta_sri.test.js`.
-- **WebGL (fase 8, E-005):** quitar la comprobación de `start_scene`, o pedir `webgl` en lugar de `webgl2`, debe hacer caer `animations.test.js`.
+- **El aviso de la copia fallida (fase 8):** dejar `#copy_status` oculto al fallar, quitarle `role="status"`, cambiar una palabra del mensaje, volver a ponerle el temporizador de 2 segundos, no ocultarlo al reiniciar o dejar a la vista el mensaje de la copia correcta debe hacer caer las pruebas del aviso de `page.test.js`. Moverlo de sitio en `index.html` debe hacer caer `texts.test.js`.
+- **Los textos (fase 8):** devolver a `js/main.js` un texto de cada forma (uno con espacios, uno de una sola palabra y uno con plantilla), cambiar una palabra de la nota de privacidad y cambiar el «Copiar» inicial de `index.html` debe hacer caer `texts.test.js`. Escribir una URL de red en `js/texts.js` debe hacer caer `violeta_sri.test.js`.
+- **WebGL (fase 8, E-005):** quitar la comprobación de `start_scene`, pedir `webgl` en lugar de `webgl2`, no soltar el contexto o devolver verdadero cuando pedirlo lanza un error debe hacer caer `animations.test.js`.
+- **`violeta_phase8.test.js` (fase 8):** debe hacer caer ese archivo cada uno de estos cambios: quitar el `clearTimeout` de `show_copy_result`; usar `navigator.clipboard?.writeText`; desplazar el aviso o sacarlo del flujo de la página en el CSS; quitar una tilde o cambiar un texto de `js/texts.js`, quitarle `Object.freeze` o añadirle una clave; enviar la contraseña con `sendBeacon`, con `fetch` o con `XMLHttpRequest`, o guardarla en `localStorage`; y que una longitud que no vale reinicie el aviso.
+- Las cuatro líneas de la fase 8 se hicieron el 2026-12-20. Las 17 alteraciones de quien implementó están en el [informe de quien implementó](./pruebas/2026-12-20-fase-8-damian.md), sección 3. Quien probó repitió 9 de ellas con la suite entera e hizo las 13 de su archivo: ver el [informe de la fase 8](./pruebas/2026-12-20-fase-8-violeta.md), sección 3, y 1.13.
 
 ### 1.9 Formato y análisis estático
 
@@ -276,13 +295,13 @@ No cubre:
 
 - **Otros navegadores y el celular.** Las pruebas solo se ejecutan en Chrome de escritorio. Las pruebas a mano siguen en la sección 3 de [CONTEXTO.md](../CONTEXTO.md).
 - **El toque real.** Las pruebas miden el alto del deslizador en Chrome de escritorio. El área táctil y el arrastre con el dedo solo se confirman en un celular.
-- **La consola de la página y el fondo 3D.** Se revisan aparte, al probar la fase. Tampoco la consola sin WebGL: el lanzador no puede apagarlo. La suite solo vigila que sin WebGL 2 no se cargue Three.js (`animations.test.js`, 1.4).
+- **La consola de la página y el fondo 3D.** Se revisan aparte, al probar la fase. Tampoco la consola sin WebGL: el lanzador no puede apagarlo. La suite solo vigila que sin WebGL 2 no se cargue Three.js (`animations.test.js`, 1.4). En la fase 8 se comprobó aparte (abajo); hacia adelante no la vigila ninguna prueba de la suite.
 - **La cobertura.** No se mide; la suplen la lista de 1.4 y el control negativo de 1.8.
 - **Que el azar sea uniforme.** Las reglas de la suite no lo demuestran (1.7). Lo mide aparte la prueba estadística, con los límites de 3.7.
 - **El almacenamiento bloqueado al cargar.**
 - **Otras zonas horarias.** Las pruebas pasan en siete: Bogotá, Nueva York, Londres, Auckland, Calcuta, Kiritimati y Pago Pago (informe del 2026-12-04). Las demás no se han probado.
 - **El bloqueo por huella.** La suite no usa internet, así que no ve si el navegador rechaza un archivo alterado. Se comprueba aparte, con red (2.3).
-- **Que `violeta_sri.test.js`, `violeta_randomness.test.js`, `texts.test.js` y `animations.test.js` sigan en `TEST_FILES`.** Un archivo fuera de la lista no corre y nada lo avisa, salvo que el total de pruebas baja.
+- **Que `violeta_sri.test.js`, `violeta_randomness.test.js`, `texts.test.js`, `animations.test.js` y `violeta_phase8.test.js` sigan en `TEST_FILES`.** Un archivo fuera de la lista no corre y nada lo avisa, salvo que el total de pruebas baja.
 
 Comprobado el 2026-12-04, antes de implementar, con prototipos temporales fuera del repositorio (Chrome 158, Python 3.14.7, Deno 2.9.8):
 
@@ -331,6 +350,25 @@ Comprobado al implementar la fase 6 (prueba estadística del azar, 2026-12-19 y 
 - **Los argumentos del lanzador.** Un argumento desconocido, `--counts` sin archivo, dos rutas de Chrome o una ruta que no existe dan código 2. Tras cada corrida no quedó ningún proceso de Chrome ni de Python (informe del 19, sección 3; informe del 20, sección 4).
 - **La suite, el formato y el análisis.** La suite pasa entera con `violeta_randomness.test.js` en la lista; `deno fmt` y `deno lint` terminan sin diferencias ni avisos, y los cuatro archivos de Python de `tests/` compilan (informe del 20, secciones 1 y 4).
 
+Comprobado al implementar la fase 8 (aviso de copia, nota de privacidad, textos y consola sin WebGL, 2026-12-20), en Chrome 159 de escritorio, sin ventana. El detalle está en el [informe de quien implementó](./pruebas/2026-12-20-fase-8-damian.md) y en el de quien probó, el [informe de la fase 8](./pruebas/2026-12-20-fase-8-violeta.md). Los números entre paréntesis son las comprobaciones de la sección 3 de este último:
+
+- **La suite, el formato y el análisis.** 115 de 115 con código 0: 98 de quien implementó y 17 de quien probó. `deno fmt` y `deno lint` terminan sin diferencias ni avisos (sección 1).
+- **E-005 está corregido.** Con WebGL apagado de dos formas (`--disable-3d-apis`, y `--disable-gpu --disable-software-rasterizer`): ningún mensaje, ninguna excepción, ninguna petición a `three.module.js` y la contraseña generada. `webgl2` se pidió una vez, a un lienzo fuera de la página. Con la copia de antes de la fase, los 3 errores salen de las dos formas (1 y 2, y sección 2).
+- **Con WebGL, el fondo sigue igual.** Ningún mensaje y `three.module.js` pedido una vez. Se piden dos contextos `webgl2`: el de la comprobación y el de `#scene_canvas`. Dibujos a los 1,5 y a los 3 segundos: 32 y 58, frente a 35 y 62 con la copia de antes de la fase. Con movimiento reducido, un dibujo quieto, como antes (3 y 4).
+- **El aviso de la copia fallida se ve** en 320 × 568, 360 × 740, 390 × 844, 768 × 1024 y 1440 × 900: mide de 85 a 150 px de alto, con el texto exacto, `role="status"` y la clase `notice`, debajo de los botones y encima de la barra de fortaleza, sin desplazamiento horizontal. El botón dice «Copia a mano» (5).
+- **Dura hasta la siguiente acción.** Es idéntico a los 0,8 y a los 3,5 segundos, en los cinco tamaños (6).
+- **Qué lo quita y qué no.** Lo quitan generar otra, mover el deslizador, marcar una casilla, cambiar «evitar confusos» y copiar bien. No lo quitan un segundo fallo ni una longitud escrita que no vale (7).
+- **Tras el fallo, la contraseña queda seleccionada:** 16 de 16 caracteres, en los cinco tamaños (8).
+- **En el árbol de accesibilidad de Chrome,** `#copy_status` es `status`, no ignorado, antes y después del fallo (9).
+- **Sin `navigator.clipboard`,** el mismo aviso a la vista y la contraseña seleccionada (10).
+- **La nota de privacidad dice el texto aprobado, y es cierta.** Tras generar cinco veces, copiar y cambiar opciones: ninguna petición nueva, la contraseña no está en ninguna URL ni en el almacenamiento, y `localStorage` solo tiene `password_generator_options` (11).
+- **Contraste, medido en el navegador** en tres estados: el inicial, el del aviso de la copia fallida y el de los dos avisos a la vez. Ningún fallo. El texto del aviso de copia da 8,01, igual que el cálculo de 4.9 (12).
+- **Diseño adaptable y teclado.** Cinco tamaños por dos tamaños de texto, sin desbordes ni objetivos pequeños. Con Tab, 11 paradas: el aviso no añade ninguna (13 y 14).
+- **Mientras el aviso se ve, hay más desplazamiento vertical.** Pasa de 325 a 485 px en 320 × 568, de 98 a 214 en 360 × 740, de 1 a 117 en 390 × 844 y de 0 a 85 en 1440 × 900. En 768 × 1024 sigue sin haberlo. Medido como el alto del documento menos el de la ventana, con el ancho fijado (sección 3, O-4).
+- **Las pruebas de la fase pueden fallar.** Las 17 alteraciones de quien implementó dan código 1, una cada vez, y cae la prueba que corresponde: 7 del aviso de copia (A1 a A7), 6 de los textos (T1 a T6) y 4 de WebGL (W1 a W4) (informe de quien implementó, sección 3). Quien probó repitió 9 de ellas con la suite entera, también con código 1: A1, A2, A4, A6, T1, T4, W1, W2 y W3; las otras 8 las hizo solo quien implementó. Las 13 alteraciones de `violeta_phase8.test.js` dan código 1, cada una con la prueba que cae (informe de la fase 8, sección 3, «Control negativo»).
+- **La generación no cambió.** Leído en el diff contra el commit `32af4aa`, no ejecutado: `random_index`, `pick_character`, `get_active_alphabets` y `generate_password` no tienen ninguna línea cambiada (sección 3).
+- **La sección 4 de este documento coincide con el código.** Leído, no ejecutado: 4.1, 4.6, 4.7, 4.8 y 4.10, sin ninguna afirmación falsa (sección 3). La frase corta que señaló en 4.6 (O-3) se corrigió al cerrar la fase.
+
 Sin mención propia en los informes. No se da por comprobado:
 
 - **Las pruebas completas de 1.4.** Están en `tests/page.test.js` y `tests/storage_and_limits.test.js`, y la suite pasó: 44 de 44 (informe del 2026-12-04) y 50 de 50 tras la vuelta 1. Ningún informe compara la lista de 1.4 con las pruebas.
@@ -343,6 +381,7 @@ Sin mención propia en los informes. No se da por comprobado:
 - **Qué prueba cae con cada una de las 15 alteraciones de `violeta_randomness.test.js`.** El informe da el total y dice que cada una cae por la suya, sin listarlas. La lista está en `tests/violeta_randomness_mutations.py`.
 - **Los nueve millones de guardados seguidos en `localStorage`.** Las dos corridas oficiales terminaron, pero ningún informe lo nombra.
 - **El ensayo de mecánica como primera tarea de la fase 6.** El informe del 19 da su resultado (`TRIAL 60/60`, código 2), sin decir en qué momento se hizo.
+- **La página con Three.js caído y WebGL disponible.** El informe de la fase 8 da el resultado (la contraseña se genera, ninguna excepción, y el único mensaje es el del navegador por el recurso que no cargó), pero bajo el rótulo «leído, no ejecutado».
 
 Sigue sin comprobar:
 
@@ -357,6 +396,13 @@ Sigue sin comprobar:
 - **`tests/randomness.html` publicada en GitHub Pages.** Las corridas se hicieron con el servidor local. Publicada, arranca sola al abrirla y solo muestra el detalle en pantalla.
 - **Que una corrida correcta falle por puro azar 1 vez de cada 100** (3.2). No se midió.
 - **`--counts` hacia una ruta que no se puede escribir.** Se lee en el lanzador que daría código 2; no se ejecutó.
+- **El aviso de la copia fallida con un lector de pantalla real y en un celular real.** Ni el anuncio hablado, ni si se repite cuando el fallo se repite con el mismo texto, ni que la contraseña quede seleccionada y que mantener pulsado ofrezca copiar en iPhone y Android (informe de la fase 8, sección 6).
+- **La fase 8 en otros navegadores.** Solo Chrome 159 de escritorio.
+- **Un equipo sin WebGL de verdad.** Se apagó de dos formas, con opciones del navegador.
+- **WebGL 2 que existe al comprobar y falla al crear la escena.** Es el límite de 4.7; no se reprodujo.
+- **Lo que tarda la comprobación de WebGL.** No se midió.
+- **El contenido real del portapapeles.** Las pruebas sustituyen `navigator.clipboard`. Un clic real en Chrome sin ventana dio «Copiada»; no se leyó lo copiado.
+- **La prueba estadística del azar tras la fase 8.** No se repitió: la generación no cambió, según el diff.
 
 ## 2. Integridad de los recursos por CDN (SRI)
 
@@ -532,10 +578,10 @@ Quitar solo el rechazo, con los 32 bits de hoy, no hace caer la prueba (3.7).
 
 ## 4. El producto
 
-Fase 7 (O-01), puesta al día en la fase 8. Describe el producto tal como queda con la fase 8. No fija reglas: las reglas están en [01-plan-de-trabajo.md](./01-plan-de-trabajo.md), secciones 3.1 a 3.5, y aquí se dice en qué archivo y en qué función o selector se cumple cada una.
+Fase 7 (O-01), puesta al día en la fase 8. Describe el producto tal como está en el código el 2026-12-20, con la fase 8 implementada. No fija reglas: las reglas están en [01-plan-de-trabajo.md](./01-plan-de-trabajo.md), secciones 3.1 a 3.5, y aquí se dice en qué archivo y en qué función o selector se cumple cada una.
 
 - Todo sale de leer `index.html`, `css/styles.css`, `js/main.js`, `js/animations.js` y `js/texts.js`. Los contrastes de 4.9 se calcularon aparte.
-- Lo que cambia la fase 8 (el aviso de la copia fallida, la nota de privacidad, `js/texts.js` y la comprobación de WebGL) se escribió el 2026-12-20, antes de implementarla, a partir de la propuesta técnica aprobada por el titular. Se contrasta con el código al probar la fase.
+- Lo que cambia la fase 8 (el aviso de la copia fallida, la nota de privacidad, `js/texts.js` y la comprobación de WebGL) se escribió el 2026-12-20, antes de implementarla, a partir de la propuesta técnica aprobada por el titular. Al probar la fase se contrastó con el código, sin encontrar ninguna afirmación falsa ([informe de la fase 8](./pruebas/2026-12-20-fase-8-violeta.md), sección 3). La frase corta que salió, en 4.6, se corrigió al cerrar.
 - Si el código cambia, esta sección cambia en el mismo paso.
 - Una prueba de la suite lee este documento desde el título de la sección 3 hasta el final (1.4). En esta sección, ninguna tabla puede tener filas que empiecen por un entero y un número con cuatro decimales.
 
@@ -666,10 +712,10 @@ Las reglas están en el plan, sección 3.1.
 | Resultado | Texto del botón (`#copy_label`) | Icono | Además |
 |---|---|---|---|
 | Se copió | «Copiada» | `fa-solid fa-check` | Mensaje en `#copy_status`, que sigue oculto. A los 2.000 ms todo vuelve al inicio |
-| No se pudo | «Copia a mano» | `fa-regular fa-copy` | `select_password_text` deja la contraseña seleccionada, y el mensaje de `#copy_status` se ve en pantalla. Sin temporizador |
+| No se pudo | «Copia a mano» | `fa-regular fa-copy` | `select_password_text` deja la contraseña seleccionada, y el mensaje de `#copy_status` se ve en pantalla. Sin temporizador: se queda hasta generar otra, cambiar una opción o copiar bien |
 
 - **Si se copió:** a los 2.000 ms (`COPIED_MILLISECONDS`), `reset_copy_state` devuelve el botón a «Copiar», vacía `#copy_status` y lo deja oculto.
-- **Si no se pudo:** `show_copy_result` no pone temporizador. El botón y el aviso quedan como están hasta la siguiente acción: un `refresh()` (generar otra o un cambio válido de las opciones, 4.4) u otro intento de copiar. Decisión del titular, 2026-12-20: el mensaje no se alcanza a leer en 2 segundos.
+- **Si no se pudo:** `show_copy_result` no pone temporizador. El botón y el aviso quedan como están hasta la siguiente acción: un `refresh()` (generar otra o un cambio válido de las opciones, 4.4) o copiar bien. Otro intento de copiar que también falla deja el mismo aviso. Decisión del titular, 2026-12-20: el mensaje no se alcanza a leer en 2 segundos.
 - `reset_copy_state` se llama en cada `refresh()`.
 - **`#copy_status`** lleva siempre `role="status"`: los lectores de pantalla lo anuncian en los dos casos. `show_copy_result` le cambia la clase. Con `visually_hidden` no se ve: es la que trae en `index.html` y la que tiene si se copió y tras `reset_copy_state`. Con `notice` se ve, con el mismo estilo que el aviso de las opciones (4.9): es la que tiene si no se pudo copiar. Los dos nombres están en las constantes `COPY_STATUS_HIDDEN_CLASS` y `COPY_STATUS_VISIBLE_CLASS`.
 - **Dónde sale el aviso:** en `index.html`, `#copy_status` va justo después de `.result_actions` y antes de `#strength`. Por eso se ve debajo de los dos botones y encima de la barra de fortaleza. Mientras se ve, la tarjeta es más alta.
@@ -842,8 +888,8 @@ Pesos: 600 en botones, etiquetas, leyenda y aviso; 700 en el nombre del nivel; 4
 ### 4.10 Lo que esta sección no comprueba
 
 - **Es una lectura del código.** Nada de 4.1 a 4.8 se ejecutó para escribirla. Lo ejecutado está en 1.13.
-- **Los contrastes** de la tabla de 4.9 son un cálculo sobre los valores del CSS. Aparte, el 2026-12-20 se midieron en Chrome 159 los textos y los bordes de la página en dos estados, el inicial y el del aviso de las opciones, sin ningún fallo ([informe de la fase 7](./pruebas/2026-12-20-fase-7-violeta.md), secciones 1 y 6). En los demás estados no se midieron. El aviso de la copia fallida usa la misma clase sobre la misma tarjeta, así que le corresponde la fila del aviso de la tabla de 4.9; en el navegador no se midió.
+- **Los contrastes** de la tabla de 4.9 son un cálculo sobre los valores del CSS. Aparte, el 2026-12-20 se midieron en Chrome 159 los textos y los bordes de la página en dos estados, el inicial y el del aviso de las opciones, sin ningún fallo ([informe de la fase 7](./pruebas/2026-12-20-fase-7-violeta.md), secciones 1 y 6). En los demás estados no se midieron. El aviso de la copia fallida usa la misma clase sobre la misma tarjeta, así que le corresponde la fila del aviso de la tabla de 4.9. Se midió en Chrome 159 el 2026-12-20, junto con el estado de los dos avisos a la vez: 8,01, sin ningún fallo ([informe de la fase 8](./pruebas/2026-12-20-fase-8-violeta.md), sección 3, comprobación 12).
 - **Las casillas y el deslizador** los dibuja el navegador. Su contraste se midió solo en Chrome 159 de escritorio, en Windows (4.9). En otros navegadores, con el foco y con el puntero encima no se midió.
-- **Sin WebGL:** hasta la fase 8, Three.js escribía 3 errores en la consola. Es el error E-005 del [informe de la vuelta 1](./pruebas/2026-12-20-fase-7-violeta-vuelta-1.md), secciones 3 y 4, comprobado el 2026-12-20 en Chrome 159 con WebGL apagado por una opción del navegador. La fase 8 lo corrige: sin WebGL 2 no se carga Three.js (4.7). La suite no puede apagar WebGL, así que la consola limpia se comprueba aparte, al probar la fase, en Chrome con la opción `--disable-3d-apis`. En un equipo sin WebGL de verdad y en otros navegadores no se probó.
-- **El aviso de la copia fallida:** no se probó con un lector de pantalla real ni en un celular. Que la contraseña quede seleccionada y que mantener pulsado sobre ella ofrezca copiar depende del navegador del celular.
+- **Sin WebGL:** hasta la fase 8, Three.js escribía 3 errores en la consola. Es el error E-005 del [informe de la vuelta 1](./pruebas/2026-12-20-fase-7-violeta-vuelta-1.md), secciones 3 y 4, comprobado el 2026-12-20 en Chrome 159 con WebGL apagado por una opción del navegador. La fase 8 lo corrige: sin WebGL 2 no se carga Three.js (4.7). La suite no puede apagar WebGL, así que la consola limpia se comprobó aparte, al probar la fase, en Chrome 159: ningún mensaje y ninguna petición de Three.js, con WebGL apagado de dos formas, `--disable-3d-apis` y `--disable-gpu --disable-software-rasterizer` ([informe de la fase 8](./pruebas/2026-12-20-fase-8-violeta.md), sección 3, comprobaciones 1 y 2). En un equipo sin WebGL de verdad y en otros navegadores no se probó. Hacia adelante no lo vigila ninguna prueba de la suite (1.13).
+- **El aviso de la copia fallida:** en Chrome 159 de escritorio se comprobó que se ve, dónde queda, cuánto dura y que el árbol de accesibilidad lo da como `status` (1.13). No se probó con un lector de pantalla real ni en un celular. Que la contraseña quede seleccionada y que mantener pulsado sobre ella ofrezca copiar depende del navegador del celular.
 - **Lectores de pantalla, otros navegadores y celulares:** siguen pendientes (sección 3 de [CONTEXTO.md](../CONTEXTO.md)).

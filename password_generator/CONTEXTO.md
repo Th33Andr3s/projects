@@ -8,18 +8,18 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 
 ## 2. Estado actual
 
-- Fase en curso: fase 8, aviso de copia, nota de privacidad, textos y consola sin WebGL. Plan, propuesta técnica y arquitectura aprobados el 2026-12-20; Damián la implementó el mismo día y Violeta la probó: cumple, sin errores. Falta poner al día la arquitectura (criterio 7).
-- Último paso terminado: el cierre de la fase 7, arquitectura completa del producto (2026-12-20). La fase 4 cerró con la revisión técnica hecha; después se agregaron el favicon y el pie de copyright (2026-10-10). El 2026-12-04 la documentación se migró desde `PLAN.md` (D-09).
-- Siguiente paso: el texto de la arquitectura del criterio 7, que prepara Thiago, y el cierre de la fase 8. Después, el encargo de los valores de estilo en `:root` y la prueba que vigile la sección 4 de la arquitectura. Siguen pendientes las pruebas a mano de la sección 3.
+- Fase en curso: ninguna. La fase 8, aviso de copia, nota de privacidad, textos y consola sin WebGL, quedó cerrada el 2026-12-20.
+- Último paso terminado: el cierre de la fase 8, aviso de copia, nota de privacidad, textos y consola sin WebGL (2026-12-20). La fase 4 cerró con la revisión técnica hecha; después se agregaron el favicon y el pie de copyright (2026-10-10). El 2026-12-04 la documentación se migró desde `PLAN.md` (D-09).
+- Siguiente paso: el encargo de los valores de estilo en `:root`, con la corrección del comentario de `show_copy_result`; después, el de las pruebas permanentes (la sección 4 de la arquitectura y la consola sin WebGL), y luego los textos legales de todo el repositorio. Siguen pendientes las pruebas a mano de la sección 3.
 
 ### Estado de la cadena
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 8 (aviso de copia, nota de privacidad, textos y consola sin WebGL): plan, propuesta técnica y arquitectura aprobados por el titular el 2026-12-20 (arquitectura escrita en el commit `32af4aa`). Damián la implementó (2026-12-20) y Violeta la probó, sin errores (commit `449eb8a`). Thiago prepara el texto del criterio 7. La fase 7 quedó cerrada el 2026-12-20 |
+| Paso actual | Ninguna fase en curso. La fase 8 (aviso de copia, nota de privacidad, textos y consola sin WebGL) la cerró el titular el 2026-12-20 («Sí, ciérrala»), con el informe `docs/pruebas/2026-12-20-fase-8-cierre.md` |
 | Vuelta | — |
-| «Va» pendiente | El texto de la arquitectura del criterio 7 y el cierre de la fase 8 |
-| Último agente lanzado | Thiago (prepara el texto de la arquitectura del criterio 7 de la fase 8, en curso). Antes, Violeta probó la fase 8 (commit `449eb8a`) |
+| «Va» pendiente | Las lecciones de los informes de la fase 8 y el plan del encargo de los valores de estilo |
+| Último agente lanzado | Thiago (preparó el texto del cierre de la arquitectura de la fase 8). Antes, Violeta probó la fase 8 (commit `449eb8a`) |
 | Fecha | 2026-12-20 |
 
 ## 3. Pendiente del titular
@@ -48,6 +48,11 @@ De los informes del 2026-12-19 (piloto, correcciones de E-009 y E-010):
 11. En un celular, escribir una longitud con el teclado numérico y ver si deja escribir la «e» (E-010).
 12. Con VoiceOver en un iPhone y con TalkBack en un Android: generar, copiar y pegar en otra aplicación (piloto).
 13. En un celular de gama baja, comprobar que el fondo 3D va fluido y que el equipo no se calienta (piloto).
+
+Del cierre de la fase 8 (2026-12-20):
+
+14. En un iPhone y en un Android, con la página abierta por `http` desde la red local, tocar **Copiar**: la copia debe fallar, la contraseña quedar seleccionada, el aviso leerse a 360 px y «mantén pulsado → Copiar» funcionar.
+15. Con VoiceOver, TalkBack y NVDA, provocar la copia fallida y comprobar que el aviso se anuncia, también al repetir el fallo.
 
 ## 4. Decisiones abiertas
 

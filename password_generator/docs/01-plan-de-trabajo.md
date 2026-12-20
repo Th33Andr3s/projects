@@ -30,7 +30,7 @@ Todo vive en un solo `index.html`, en una sola pantalla. De arriba abajo:
 
 ### 3.1 Resultado
 - La contraseña generada, en letra monoespaciada grande, con los números y símbolos en colores distintos para leerla sin confundirse.
-- Botón **Copiar** que copia al portapapeles y durante dos segundos dice "Copiada". Si el navegador no permite copiar, se selecciona el texto para copiarlo a mano y se avisa en pantalla, junto al botón, hasta la siguiente acción: generar otra, cambiar una opción o volver a copiar.
+- Botón **Copiar** que copia al portapapeles y durante dos segundos dice "Copiada". Si el navegador no permite copiar, se selecciona el texto para copiarlo a mano y se avisa en pantalla, junto al botón, hasta la siguiente acción: generar otra, cambiar una opción o copiar bien.
 - Botón **Generar otra** (icono de refrescar).
 - Barra de fortaleza con cuatro niveles: **Débil**, **Aceptable**, **Fuerte** y **Muy fuerte**, con color y texto, y los bits de entropía a su lado.
 
@@ -81,7 +81,7 @@ Lo que el PLAN.md original dejó fuera de forma expresa (decisiones D-03 y D-05)
 | 5 | SRI: huella (`integrity`) en los dos recursos por CDN, Font Awesome y Three.js (D-14) | Hecha (cerrada el 2026-12-19) |
 | 6 | Prueba estadística del azar, fuera de la suite (D-15) | Hecha (cerrada el 2026-12-20) |
 | 7 | Arquitectura completa del producto (O-01) | Hecha (cerrada el 2026-12-20) |
-| 8 | Aviso de copia visible, nota de privacidad, textos en `js/texts.js` y consola sin WebGL (H-1, H-2, H-5 y E-005) | Implementada (2026-12-20); falta la prueba de Violeta |
+| 8 | Aviso de copia visible, nota de privacidad, textos en `js/texts.js` y consola sin WebGL (H-1, H-2, H-5 y E-005) | Hecha (cerrada el 2026-12-20) |
 
 ### Fase 5: SRI en los recursos por CDN
 
@@ -221,7 +221,7 @@ Nota (2026-12-19): con el deslizador de longitud a 44 px de alto (D-11), Violeta
 
 Nota (2026-12-20): sin WebGL, Three.js escribe 3 errores en la consola (E-005, `docs/pruebas/2026-12-20-fase-7-violeta-vuelta-1.md`), así que la fila «Sin errores en la consola» tiene esa excepción hasta que se corrija, en el encargo del aviso de copia.
 
-Nota (2026-12-20, fase 8): E-005 queda corregido. `start_scene` comprueba WebGL 2 antes de cargar Three.js y, sin él, no carga la librería. Con Chrome sin WebGL (`--disable-3d-apis`) la consola quedó sin mensajes de la página, y con la copia anterior al cambio mostraba los 3 errores; la excepción de la fila «Sin errores en la consola» deja de aplicar en Chrome. La prueba la repite Violeta al cerrar la fase. En un equipo sin WebGL de verdad y en otros navegadores no se comprobó.
+Nota (2026-12-20, fase 8): E-005 queda corregido. `start_scene` comprueba WebGL 2 antes de cargar Three.js y, sin él, no carga la librería. Con Chrome sin WebGL (`--disable-3d-apis`) la consola quedó sin mensajes de la página, y con la copia anterior al cambio mostraba los 3 errores; la excepción de la fila «Sin errores en la consola» deja de aplicar en Chrome. Violeta lo repitió el 2026-12-20, con WebGL apagado de dos formas, con el mismo resultado (`docs/pruebas/2026-12-20-fase-8-violeta.md`). En un equipo sin WebGL de verdad y en otros navegadores no se comprobó.
 
 Además:
 - **Contraste de colores (WCAG AA):** todos los textos superan 4,5 a 1 (el más bajo, "Débil" en rojo, da 5,9). El foco y los bordes de campos y botones superan 3 a 1. Los segmentos vacíos de la barra de fortaleza son más tenues a propósito: el nivel también está escrito.
@@ -284,3 +284,5 @@ Además:
 | 2026-12-20 | Encargo del aviso de copia: el titular pide su plan («Sí, trae el plan del encargo del aviso de copia») y aprueba el plan de la fase 8 («Sí, apruébalo»), con H-1, H-2, H-5 y E-005 |
 | 2026-12-20 | Fase 8: el titular aprueba la propuesta técnica de Thiago («Sí, apruébala»), con seis respuestas a sus dudas: el aviso nuevo de la copia fallida («Opción 2»); que se quede hasta la siguiente acción («Hasta la siguiente acción»); la nota de privacidad C («Opción C, la más estricta»); el texto de la arquitectura antes de implementar («Antes de implementar»); las muestras en la carpeta temporal («Opción 1»); y los textos legales de la guía (F.7) como encargo aparte para todo el repositorio, después de los encargos de este proyecto («Sí, autorízalo después de los encargos de password_generator»). Añade a la fase el criterio de poner al día las frases de la arquitectura escritas antes de implementar («Opción 1»). Se ajustan la sección 3.1 y el punto 2 del alcance de la fase 8 |
 | 2026-12-20 | Fase 8: el titular aprueba el texto de la arquitectura de Thiago, 22 cambios escritos antes de implementar («Aprobado») |
+| 2026-12-20 | Fase 8, prueba y cierre: el titular acepta los cambios de Damián en el plan y en `CONTEXTO.md` («Aceptarlos» y «Sí, acéptalas»); sobre el informe de Violeta, corrige «volver a copiar» por «copiar bien» en la sección 3.1 y en la arquitectura (O-3, «Corrígela»), deja «Ctrl + C» como está (O-1, «Dejarlo») y deja O-2 y O-4 como observaciones («Dejarlas»); aprueba la receta BotDeDetecciónDeRecursosFaltantes 1.1 («Sí, apruébala»; commit `7ecb458` de agents-work); añade a sus pruebas a mano la copia fallida en un celular real y el aviso con lectores de pantalla («Añádela», las dos); no hace la prueba en un equipo real sin WebGL («No hacerla»); suma el lanzador de la consola sin WebGL al encargo de pruebas permanente («Sumarlo al encargo»); guarda el informe de Damián en `docs/pruebas/` («Guárdalo»; commit `31bf788`); corrige el comentario de `show_copy_result` en el encargo de los valores de estilo («En el encargo siguiente»); y guarda la propuesta técnica como anexo del informe de cierre («Sí, guárdala») |
+| 2026-12-20 | Fase 8 (aviso de copia, nota de privacidad, textos y consola sin WebGL) cerrada por el titular («Sí, ciérrala»): cumple sus siete criterios, según los informes de Damián (`docs/pruebas/2026-12-20-fase-8-damian.md`) y de Violeta (`docs/pruebas/2026-12-20-fase-8-violeta.md`); E-005 queda corregido. Informe de cierre, con la propuesta técnica aprobada en su anexo: `docs/pruebas/2026-12-20-fase-8-cierre.md` |
