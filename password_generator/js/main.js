@@ -3,6 +3,7 @@
 // password is saved.
 
 import { flash_scene, start_scene } from "./animations.js";
+import { TEXTS } from "./texts.js";
 
 const STORAGE_KEY = "password_generator_options";
 const MIN_LENGTH = 8;
@@ -31,10 +32,10 @@ const DEFAULT_OPTIONS = {
 // Levels by bits of entropy. They are checked from highest to lowest and the
 // first one reached wins.
 const STRENGTH_LEVELS = [
-  { min_bits: 90, level: 4, label: "Muy fuerte" },
-  { min_bits: 60, level: 3, label: "Fuerte" },
-  { min_bits: 40, level: 2, label: "Aceptable" },
-  { min_bits: 0, level: 1, label: "Débil" },
+  { min_bits: 90, level: 4, label: TEXTS.strength_very_strong },
+  { min_bits: 60, level: 3, label: TEXTS.strength_strong },
+  { min_bits: 40, level: 2, label: TEXTS.strength_fair },
+  { min_bits: 0, level: 1, label: TEXTS.strength_weak },
 ];
 
 const dom = {
@@ -217,12 +218,12 @@ function render_strength(options) {
   const strength = get_strength(bits);
   dom.strength.dataset.level = String(strength.level);
   dom.strength_label.textContent = strength.label;
-  dom.strength_bits.textContent = `${bits} bits`;
+  dom.strength_bits.textContent = TEXTS.strength_bits(bits);
 }
 
 function reset_copy_state() {
   clearTimeout(copied_timer);
-  dom.copy_label.textContent = "Copiar";
+  dom.copy_label.textContent = TEXTS.copy_idle_label;
   dom.copy_icon.className = "fa-regular fa-copy";
   dom.copy_status.textContent = "";
 }
@@ -273,18 +274,18 @@ async function copy_password() {
   try {
     await navigator.clipboard.writeText(current_password);
     show_copy_result(
-      "Copiada",
+      TEXTS.copy_done_label,
       "fa-solid fa-check",
-      "Contraseña copiada al portapapeles.",
+      TEXTS.copy_done_status,
     );
   } catch {
     // The browser does not allow copying (for example, a page without https):
     // the password is left selected so it can be copied by hand.
     select_password_text();
     show_copy_result(
-      "Copia a mano",
+      TEXTS.copy_failed_label,
       "fa-regular fa-copy",
-      "No se pudo copiar solo. La contraseña quedó seleccionada: cópiala con Ctrl y C, o mantén pulsado sobre ella.",
+      TEXTS.copy_failed_status,
     );
   }
 }
@@ -328,7 +329,7 @@ function handle_length_change() {
 function handle_type_change(event) {
   if (!TYPE_NAMES.some((type) => dom.type_checkboxes[type].checked)) {
     event.target.checked = true;
-    show_notice("Debe quedar al menos un tipo de caracteres.");
+    show_notice(TEXTS.last_type_notice);
     return;
   }
   hide_notice();

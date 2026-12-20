@@ -23,7 +23,11 @@ const THREE_URL =
 // hash ("Queda fuera" of phase 5).
 const THREE_ADDONS_URL =
   "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/";
-const JAVASCRIPT_FILES = ["../js/main.js", "../js/animations.js"];
+const JAVASCRIPT_FILES = [
+  "../js/main.js",
+  "../js/animations.js",
+  "../js/texts.js",
+];
 
 async function read_text(path) {
   const response = await fetch(path, { cache: "no-store" });
