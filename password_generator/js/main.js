@@ -275,8 +275,9 @@ function show_copy_result(label, icon_class, status, is_failure) {
     ? COPY_STATUS_VISIBLE_CLASS
     : COPY_STATUS_HIDDEN_CLASS;
   clearTimeout(copied_timer);
-  // A failure stays until the next action (generate, change an option or copy
-  // again): two seconds are not enough to read what to do and then do it.
+  // A failure stays until an action clears it: generating, changing an option
+  // or a copy that succeeds. Another failed copy leaves it in place. Two
+  // seconds are not enough to read what to do and then do it.
   if (!is_failure) {
     copied_timer = setTimeout(reset_copy_state, COPIED_MILLISECONDS);
   }
