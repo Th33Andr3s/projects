@@ -8,18 +8,18 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 
 ## 2. Estado actual
 
-- Fase en curso: ninguna. La fase 7, arquitectura completa del producto (O-01), quedó cerrada el 2026-12-20.
+- Fase en curso: fase 8, aviso de copia, nota de privacidad, textos y consola sin WebGL. Plan aprobado el 2026-12-20; Thiago prepara la propuesta técnica.
 - Último paso terminado: el cierre de la fase 7, arquitectura completa del producto (2026-12-20). La fase 4 cerró con la revisión técnica hecha; después se agregaron el favicon y el pie de copyright (2026-10-10). El 2026-12-04 la documentación se migró desde `PLAN.md` (D-09).
-- Siguiente paso: el encargo del aviso de copia (mensaje visible, nota de privacidad, `js/texts.js` y E-005); después, el de los valores de estilo en `:root`, y luego la prueba que vigile la sección 4 de la arquitectura. Siguen pendientes las pruebas a mano de la sección 3.
+- Siguiente paso: la propuesta técnica de la fase 8, que prepara Thiago. Después, el encargo de los valores de estilo en `:root` y la prueba que vigile la sección 4 de la arquitectura. Siguen pendientes las pruebas a mano de la sección 3.
 
 ### Estado de la cadena
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Ninguna fase en curso. La fase 7 (arquitectura completa del producto, O-01) la cerró el titular el 2026-12-20 («Sí, ciérrala»), con el informe `docs/pruebas/2026-12-20-fase-7-cierre.md` |
+| Paso actual | Fase 8 (aviso de copia, nota de privacidad, textos y consola sin WebGL): plan aprobado por el titular el 2026-12-20 («Sí, apruébalo»). Thiago prepara la propuesta técnica. La fase 7 quedó cerrada el 2026-12-20 |
 | Vuelta | — |
-| «Va» pendiente | Las lecciones de los informes de la fase 7 y el plan del encargo del aviso de copia |
-| Último agente lanzado | Thiago (preparó las frases de 4.7, 4.9 y 4.10 del cierre de la fase 7). Antes, Violeta comprobó la vuelta 1 (commit `9bde2f2`) |
+| «Va» pendiente | La propuesta técnica de la fase 8 |
+| Último agente lanzado | Thiago (prepara la propuesta técnica de la fase 8, en curso). Antes, preparó las frases del cierre de la fase 7 |
 | Fecha | 2026-12-20 |
 
 ## 3. Pendiente del titular
