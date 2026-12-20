@@ -55,7 +55,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 - Visto bueno del titular a los tres `.md` (2026-12-04), criterio 5: a «¿Das tu visto bueno a los tres `.md` de las muestras A, B y C?» respondió «Visto bueno».
 - Textos P1 a P8 para `03-arquitectura.md` aprobados (D-56) y escritos por Thiago (commit ba155b8, 2026-12-04). Textos F1 a F4 y C1 sobre la prueba del celular de la fase 2 aprobados (D-58) y escritos por Thiago (commit a99ba09).
 - Último paso terminado (2026-12-04): cierre de la fase 3, aprobado por el titular (D-59). Termina el plan aprobado.
-- Siguiente paso: la prueba permanente de un PDF con JavaScript incrustado, que escribe Violeta (encargo del titular del 2026-12-20, tras la auditoría de avisos de seguridad de pdf.js), y su texto en `docs/03-arquitectura.md`.
+- Siguiente paso: el texto de `docs/03-arquitectura.md` para la prueba permanente de un PDF con JavaScript incrustado (`tests/e2e/test_embedded_javascript.py`, commit `6afd1a4`), que prepara Thiago.
 - Nota (2026-12-02): la sesión «Agents Work», como responsable técnico por delegación (D-70 de `agents-work`), respondió «opción 1» a las carpetas y pidió lanzar a Violeta. No se tomó como «va»: solo cuenta la respuesta del titular en la conversación del proyecto. El titular respondió el 2026-12-03 (D-16).
 - Evidencia para el cierre (2026-12-02), del responsable técnico, que el plan asigna (sección «Criterios que no comprueba Violeta»). Probado sobre el commit 0d4fd4d, servido como sitio estático: RNF-01 (pestaña de red) PASA, solo GET sin cuerpo a la propia página, jsDelivr y cdnjs, incluido el hilo de lectura, con las muestras A y C; RNF-09 (consola) PASA, cero errores y avisos; RF-07 (aviso al salir) PASA con clic real. Si la nueva prueba de Violeta lleva a cambiar el código, se repiten. Falta el celular (titular). Pulido propuesto: quitar `'unsafe-inline'` de `script-src` en la CSP usando el hash del importmap.
 
@@ -88,7 +88,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 | Paso actual | Fase 3 cerrada (D-59); ninguna fase en curso. Encargo del titular del 2026-12-20: prueba permanente de un PDF con JavaScript incrustado (informe `docs/pruebas/2026-12-20-js-incrustado-en-pdf.md`) |
 | Vuelta | — |
 | «va» pendiente | El texto de `docs/03-arquitectura.md` para la prueba permanente |
-| Último agente lanzado | Violeta (aw:violeta), prueba permanente del PDF con JavaScript en `tests/e2e/`, 2026-12-20; en curso. Antes, probó ese PDF, sin ejecución (commit `c0f5c3c`) |
+| Último agente lanzado | Thiago (aw:thiago), texto de `docs/03-arquitectura.md` para la prueba permanente del PDF con JavaScript, 2026-12-20; en curso. Antes, Violeta escribió esa prueba (commit `6afd1a4`) |
 | Fecha | 2026-12-20 |
 
 ## 3. Pendiente del titular
