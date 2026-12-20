@@ -671,7 +671,7 @@ Las reglas están en el plan, sección 3.5, y en CLAUDE.md 2.10. La carga de Thr
 - **Dibujo:** fondo transparente, sin suavizado de bordes y con `powerPreference: "low-power"`.
 - **`Math.random`** solo fija las posiciones y las velocidades de las partículas.
 - **El lienzo** (`#scene_canvas`) lleva `aria-hidden="true"`. En el CSS es fijo, ocupa toda la ventana, va detrás de `.page` (`z-index` 0 y 1) y no recibe toques (`pointer-events: none`).
-- **No se comprueba WebGL antes de cargar Three.js.** Si falta, falla `build_scene` y el `try/catch` lo absorbe.
+- **No se comprueba WebGL antes de cargar Three.js.** Si falta, falla `build_scene` y el `try/catch` absorbe la excepción, pero Three.js ya escribió 3 errores en la consola (4.10).
 
 ### 4.8 Teclado y lectores de pantalla
 
@@ -740,7 +740,22 @@ Fuera de esas propiedades hay dos colores escritos en su regla: la sombra de `.c
 - El texto más bajo es «Débil», con 5,88. El borde de control más bajo, 3,97.
 - Los segmentos vacíos de la barra son tenues a propósito: el nivel también está escrito (plan, sección 6).
 - El contorno del foco va separado 2 px de su control: lo que tiene al lado es la tarjeta o el fondo de la página, no el control.
-- **Sin calcular:** las casillas y el deslizador, que dibuja el navegador con `accent-color`, y los puntos intermedios del degradado del fondo.
+- **Sin calcular:** los puntos intermedios del degradado del fondo.
+
+**Casillas y deslizador.** Los dibuja el navegador con `accent-color`, así que su contraste no sale del CSS: se midió. Medido el 2026-12-20 en Chrome 159 de escritorio, en Windows, leyendo los píxeles de una captura de pantalla, contra la tarjeta (`#17212c`). El detalle está en la sección 5 del [informe de la vuelta 1](./pruebas/2026-12-20-fase-7-violeta-vuelta-1.md).
+
+| Control | Parte | Color medido | Contraste con la tarjeta |
+|---|---|---|---|
+| Casilla sin marcar | Borde | `#767676` | 3,58 |
+| Casilla sin marcar | Relleno | `#ffffff` | 16,27 |
+| Casilla marcada | Relleno | `#2dd4bf` | 8,74 |
+| Deslizador | Parte llena del carril y botón | `#2dd4bf` | 8,74 |
+| Deslizador | Línea que rodea el carril | `#858585` | 4,41 |
+| Deslizador | Interior del carril sin llenar | `#3b3b3b` | 1,45 |
+
+- La marca de la casilla (`#3b3b3b`) da 6,02 sobre su relleno.
+- El interior sin llenar del carril da 1,45 contra la tarjeta. Al carril lo delimitan su línea (4,41) y la parte llena (8,74).
+- **Sin medir:** estos controles en otros navegadores, que los dibujan de otra forma, y su aspecto con el foco o con el puntero encima.
 
 **Tipografía.** Dos pilas de fuentes del sistema, sin ninguna fuente de texto descargada: `--font_ui` para la interfaz y `--font_code`, monoespaciada, para la contraseña y los ejemplos. La única tipografía que se descarga es la de los iconos, que carga la hoja de Font Awesome (2.5). El interlineado base es 1,5 (`body`).
 
@@ -780,7 +795,7 @@ Pesos: 600 en botones, etiquetas, leyenda y aviso; 700 en el nombre del nivel; 4
 ### 4.10 Lo que esta sección no comprueba
 
 - **Es una lectura del código.** Nada de 4.1 a 4.8 se ejecutó para escribirla. Lo ejecutado está en 1.13.
-- **Los contrastes** son un cálculo sobre los valores del CSS, no una medida en pantalla.
-- **Las casillas y el deslizador** los dibuja el navegador: su aspecto y su contraste no se calcularon.
-- **Sin WebGL:** no se probó si Three.js escribe errores en la consola antes de que el `try/catch` absorba el fallo.
+- **Los contrastes** de la tabla de 4.9 son un cálculo sobre los valores del CSS. Aparte, el 2026-12-20 se midieron en Chrome 159 los textos y los bordes de la página en dos estados, el inicial y el del aviso, sin ningún fallo ([informe de la fase 7](./pruebas/2026-12-20-fase-7-violeta.md), secciones 1 y 6). En los demás estados no se midieron.
+- **Las casillas y el deslizador** los dibuja el navegador. Su contraste se midió solo en Chrome 159 de escritorio, en Windows (4.9). En otros navegadores, con el foco y con el puntero encima no se midió.
+- **Sin WebGL:** comprobado el 2026-12-20 en Chrome 159, con WebGL apagado por una opción del navegador. Three.js escribe 3 errores en la consola: el `try/catch` absorbe la excepción, no los mensajes. No hay excepciones sin capturar y la página sigue generando. Es el error E-005, abierto, del [informe de la vuelta 1](./pruebas/2026-12-20-fase-7-violeta-vuelta-1.md), secciones 3 y 4. En un equipo sin WebGL de verdad y en otros navegadores no se probó.
 - **Lectores de pantalla, otros navegadores y celulares:** siguen pendientes (sección 3 de [CONTEXTO.md](../CONTEXTO.md)).

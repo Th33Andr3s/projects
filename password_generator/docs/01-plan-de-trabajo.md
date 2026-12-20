@@ -1,6 +1,6 @@
 # Plan de trabajo — Generador de contraseñas (`password_generator`)
 
-Última actualización: 2026-12-19
+Última actualización: 2026-12-20
 
 Documento de planificación del proyecto. Se rige por las reglas de [CLAUDE.md](../../CLAUDE.md). Cada fase termina con una revisión en el navegador y la aprobación de la persona dueña antes de pasar a la siguiente.
 
@@ -80,7 +80,7 @@ Lo que el PLAN.md original dejó fuera de forma expresa (decisiones D-03 y D-05)
 | 4 | Cierre: checklist de CLAUDE.md 2.11, tarjeta en el portal, prueba en celular y en GitHub Pages | Revisión técnica hecha; faltan las pruebas en celular y en GitHub Pages (sección 6) |
 | 5 | SRI: huella (`integrity`) en los dos recursos por CDN, Font Awesome y Three.js (D-14) | Hecha (cerrada el 2026-12-19) |
 | 6 | Prueba estadística del azar, fuera de la suite (D-15) | Hecha (cerrada el 2026-12-20) |
-| 7 | Arquitectura completa del producto (O-01) | Plan aprobado; texto pendiente |
+| 7 | Arquitectura completa del producto (O-01) | Hecha (cerrada el 2026-12-20) |
 
 ### Fase 5: SRI en los recursos por CDN
 
@@ -194,6 +194,8 @@ Nota (2026-12-06): la fila «comentarios en español» describe el cierre origin
 
 Nota (2026-12-19): con el deslizador de longitud a 44 px de alto (D-11), Violeta midió el desplazamiento vertical en Chrome 159 sin ventana (`scrollHeight` menos el alto de la ventana): 77 px en 360×740 y 305 px en 320×568, y ninguno en 390×844, 768×1024 y 1440×900. Con el mismo método, antes del cambio midió 65 y 293: las cifras de la fila «360 px hasta escritorio» (unos 34 y unos 288) no coinciden con su medida y no consta con qué método se tomaron. Son cifras indicativas; detalle en `docs/pruebas/2026-12-19-correccion-e-009.md`, sección 4.3.
 
+Nota (2026-12-20): sin WebGL, Three.js escribe 3 errores en la consola (E-005, `docs/pruebas/2026-12-20-fase-7-violeta-vuelta-1.md`), así que la fila «Sin errores en la consola» tiene esa excepción hasta que se corrija, en el encargo del aviso de copia.
+
 Además:
 - **Contraste de colores (WCAG AA):** todos los textos superan 4,5 a 1 (el más bajo, "Débil" en rojo, da 5,9). El foco y los bordes de campos y botones superan 3 a 1. Los segmentos vacíos de la barra de fortaleza son más tenues a propósito: el nivel también está escrito.
 - **Sin secretos ni datos personales:** el proyecto no usa claves, servidores ni cuentas.
@@ -250,3 +252,5 @@ Además:
 | 2026-12-20 | Dudas 1 y 2 del informe del piloto (`docs/pruebas/2026-12-19-piloto-catalogo-bots.md`): el titular acepta que Violeta haya registrado `violeta_catalog.test.js` en `TEST_FILES`, como antes `violeta_extra.test.js`, y que las librerías se carguen por CDN, porque lo exige CLAUDE.md 2.3 y llevan huella desde la fase 5 (D-14) («Sí, acéptalas y apruébala») |
 | 2026-12-20 | O-01: el titular encarga la arquitectura completa del producto («Encarga O-01, la arquitectura completa de password_generator») y aprueba el plan de la fase 7 («Sí, apruébalo») |
 | 2026-12-20 | Fase 7: el titular decide escribir la línea 5 de la arquitectura junto con la sección 4 («Junto con la sección 4»), registrar los hallazgos solo en este registro («Solo en el registro del plan») y aprueba el texto de Thiago («Sí, apruébalos»; commit `e367aab`). Sobre los hallazgos que salieron al describir el producto: el mensaje de la copia fallida se mostrará en pantalla (H-1, guía D.2, regla 5; «Sí, autorízalo tras cerrar la fase 7»), en el mismo encargo se corrige la nota de privacidad (H-2; «Cámbiala, en el mismo encargo del aviso de copia») y los textos del JavaScript pasan a `js/texts.js` (H-5, CLAUDE.md 2.5 y guía C.3; «Sí, autorízalo en el encargo del aviso de copia»); después, en otro encargo, los valores de estilo sueltos pasan a propiedades de `:root` (H-4, guía D.2, regla 1; «Sí, autorízalo después del aviso de copia»); y Violeta comprobará la página sin WebGL (H-3; «Que Violeta lo reproduzca con WebGL apagado») y medirá en Chrome el contraste de las casillas y del deslizador (H-6; «Que Violeta mida su contraste en Chrome») |
+| 2026-12-20 | Fase 7, vuelta 1 y cierre: el titular encarga a Thiago corregir los cuatro errores de Violeta («Sí, encárgale a Thiago las cuatro correcciones»), añade la frase del lienzo («Sí, añade la frase del lienzo») y aprueba las correcciones («Sí, apruébalas»; commit `1ff4aed`); aprueba la receta BotDeContraste 1.1 («Sí, apruébala»; commit `e904dbe` de agents-work); E-005, los 3 errores de consola sin WebGL, se corrige en el encargo del aviso de copia («En el encargo del aviso de copia»); encarga poner al día 4.9 y 4.10 («Sí, encárgale a Thiago esas frases»), con los dos añadidos de Thiago («Los dos añadidos opcionales») y una nota bajo la tabla de la sección 6 («Nota con fecha bajo la tabla»); deja O-1 y O-2 de Violeta como están («Déjalas como están»); la prueba que vigile la sección 4 se hará después de los encargos del aviso de copia y de los valores de estilo («Después de los dos encargos»); no se hacen ahora la prueba de E-005 en un equipo real («Opción 1») ni la medición en Firefox y Safari («No la hagas ahora, solo Chrome»); y la receta BotDeContraste no se amplía («No la amplíes por ahora») |
+| 2026-12-20 | Fase 7 (arquitectura completa del producto) cerrada por el titular («Sí, ciérrala»): cumple sus cinco criterios, según los informes de Violeta (`docs/pruebas/2026-12-20-fase-7-violeta.md` y `docs/pruebas/2026-12-20-fase-7-violeta-vuelta-1.md`). O-01 queda cerrada (D-16). Informe de cierre: `docs/pruebas/2026-12-20-fase-7-cierre.md` |

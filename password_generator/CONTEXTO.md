@@ -1,6 +1,6 @@
 # CONTEXTO — Generador de contraseñas (`password_generator`)
 
-Última actualización: 2026-12-19
+Última actualización: 2026-12-20
 
 ## 1. Qué es
 
@@ -8,18 +8,18 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 
 ## 2. Estado actual
 
-- Fase en curso: fase 7, arquitectura completa del producto (O-01). Plan y texto aprobados el 2026-12-20; vuelta 1: Thiago corrigió cuatro errores del texto y Violeta los comprueba.
-- Último paso terminado: el cierre de la fase 6, prueba estadística del azar (2026-12-20). La fase 4 cerró con la revisión técnica hecha; después se agregaron el favicon y el pie de copyright (2026-10-10). El 2026-12-04 la documentación se migró desde `PLAN.md` (D-09).
-- Siguiente paso: el informe de Violeta de la vuelta 1, con la prueba sin WebGL (H-3) y el contraste de las casillas y del deslizador (H-6), y después el cierre de la fase 7. Siguen pendientes las pruebas a mano de la sección 3.
+- Fase en curso: ninguna. La fase 7, arquitectura completa del producto (O-01), quedó cerrada el 2026-12-20.
+- Último paso terminado: el cierre de la fase 7, arquitectura completa del producto (2026-12-20). La fase 4 cerró con la revisión técnica hecha; después se agregaron el favicon y el pie de copyright (2026-10-10). El 2026-12-04 la documentación se migró desde `PLAN.md` (D-09).
+- Siguiente paso: el encargo del aviso de copia (mensaje visible, nota de privacidad, `js/texts.js` y E-005); después, el de los valores de estilo en `:root`, y luego la prueba que vigile la sección 4 de la arquitectura. Siguen pendientes las pruebas a mano de la sección 3.
 
 ### Estado de la cadena
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 7 (arquitectura completa del producto, O-01): texto escrito (commit `e367aab`) y contrastado por Violeta, con cuatro errores bajos (informe `docs/pruebas/2026-12-20-fase-7-violeta.md`), corregidos (commit `1ff4aed`). Violeta comprueba las correcciones |
-| Vuelta | 1 |
-| «Va» pendiente | El cierre de la fase 7, después de la comprobación de Violeta |
-| Último agente lanzado | Violeta (comprueba la vuelta 1 de la fase 7 y hace las pruebas de H-3 y H-6, en curso). Antes, Thiago redactó las cuatro correcciones |
+| Paso actual | Ninguna fase en curso. La fase 7 (arquitectura completa del producto, O-01) la cerró el titular el 2026-12-20 («Sí, ciérrala»), con el informe `docs/pruebas/2026-12-20-fase-7-cierre.md` |
+| Vuelta | — |
+| «Va» pendiente | Las lecciones de los informes de la fase 7 y el plan del encargo del aviso de copia |
+| Último agente lanzado | Thiago (preparó las frases de 4.7, 4.9 y 4.10 del cierre de la fase 7). Antes, Violeta comprobó la vuelta 1 (commit `9bde2f2`) |
 | Fecha | 2026-12-20 |
 
 ## 3. Pendiente del titular
@@ -61,7 +61,7 @@ Sin registro en el PLAN.md original. Ver [docs/02-decisiones-tecnicas.md](./docs
 | `CONTEXTO.md` | Este archivo: estado y cómo retomar |
 | [docs/01-plan-de-trabajo.md](./docs/01-plan-de-trabajo.md) | Visión, alcance, fases, riesgos, checklist de cierre y registro de cambios |
 | [docs/02-decisiones-tecnicas.md](./docs/02-decisiones-tecnicas.md) | Decisiones tomadas y abiertas |
-| [docs/03-arquitectura.md](./docs/03-arquitectura.md) | Calidad: pruebas, formato y análisis (sección 1); integridad de los recursos por CDN (sección 2); prueba estadística del azar (sección 3). El resto es O-01 |
+| [docs/03-arquitectura.md](./docs/03-arquitectura.md) | Calidad: pruebas, formato y análisis (sección 1); integridad de los recursos por CDN (sección 2); prueba estadística del azar (sección 3); el producto (sección 4) |
 | [docs/pruebas/](./docs/pruebas/) | Informes de prueba, uno por fecha |
 
 Estructura de archivos según el PLAN.md original, con los documentos al día:

@@ -1,6 +1,6 @@
 # Decisiones técnicas — Generador de contraseñas (`password_generator`)
 
-Última actualización: 2026-12-19
+Última actualización: 2026-12-20
 
 Registro de decisiones (plantilla 20.3 de `GUIA_PROYECTOS.md`). D-01 a D-08 vienen de la sección «Decisiones tomadas» del `PLAN.md` original, en su orden y con su redacción. El PLAN.md no las fecha: la fecha es la del commit que las introdujo.
 
@@ -23,6 +23,7 @@ Registro de decisiones (plantilla 20.3 de `GUIA_PROYECTOS.md`). D-01 a D-08 vien
 | D-13 | 2026-12-19 | **Corrección de E-011.** Un valor guardado en `password_generator_options` que no sea un objeto de opciones (un texto o una lista, por ejemplo) se descarta y quedan las opciones por defecto, como pide el plan («valores corruptos descartados»). Texto literal del titular: «Sí, corrígelo», en respuesta a «¿Autorizas corregir E-011 para que un valor guardado que no sea un objeto de opciones se descarte?» | E-011 del informe del piloto: con un texto de 20 letras guardado la longitud queda en 20, y con una lista de 30 elementos, en 30 | Lo implementa Damián en `js/main.js`, junto con D-12, y lo comprueba Violeta. Criterios: con un texto o una lista guardados, todas las opciones quedan por defecto (longitud 16); pasa la prueba de E-011; los valores que hoy se descartan bien siguen descartándose; las pruebas que hoy pasan siguen pasando; `deno fmt` y `deno lint` sin diferencias ni advertencias. Con D-12 y D-13 corregidos, la suite debe salir con código 0. Queda fuera: el resto del informe del piloto | — |
 | D-14 | 2026-12-19 | **SRI solo en este proyecto.** Font Awesome y Three.js llevan su huella (`integrity`); ningún otro proyecto del repositorio la lleva. Textos literales del titular: «Propuesta de Thiago» (pedir la propuesta técnica), «Opción 1» (alcance: solo `password_generator`), «Sí, autoriza la descarga de esas dos URL» (calcular las huellas sobre los archivos de las URL de `CLAUDE.md` 2.3, en memoria) y «Sí, añade la prueba permanente» (`tests/sri.test.js`) | Duda 7 del informe del piloto (`docs/pruebas/2026-12-19-piloto-catalogo-bots.md`): la página no llevaba `integrity`, y es la única del repositorio en la que un script alterado en el CDN podría leer un secreto, la contraseña generada | Fase 5 del plan. `CLAUDE.md` 2.3 lleva una nota que marca la excepción. Cada subida de versión de esas dos librerías exige calcular la huella nueva | — |
 | D-15 | 2026-12-19 | **Prueba estadística del azar, fuera de la suite.** Se comprueba con chi cuadrado que las contraseñas no tienen sesgo en los caracteres ni en su posición. Texto literal del titular: «Trae el plan del encargo», en respuesta a «¿Qué hago con la prueba estadística del azar: 1 (traerte el plan del encargo) o 2 (no hacerla, con el motivo escrito)?» | Recomendación del informe del piloto (sección 8). La arquitectura (1.7) dice que las pruebas de reglas no demuestran que el azar sea uniforme, y el barajado solo lo vigila una prueba débil | Fase 6 del plan. La prueba no entra en `python tests/run_tests.py` | — |
+| D-16 | 2026-12-20 | **Arquitectura completa del producto (cierra O-01).** La sección 4 de `docs/03-arquitectura.md` describe cómo está hecho el producto: archivos, generación, entropía, opciones, lo que se guarda, portapapeles, animación, teclado y sistema de diseño, con el archivo y la función o el selector de cada regla del plan. Textos literales del titular: «Encarga O-01, la arquitectura completa de password_generator» (encargo), «Sí, apruébalo» (plan de la fase 7) y «Sí, ciérrala» (cierre) | O-01, abierta desde la auditoría del 2026-12-04: la arquitectura solo trataba las pruebas | La sección 4 cambia en el mismo paso que el código que describe. Informe de cierre: `docs/pruebas/2026-12-20-fase-7-cierre.md` | — |
 
 ## Decisiones abiertas
 
@@ -30,4 +31,4 @@ Sin registro en el PLAN.md original.
 
 | ID | Fecha | Decisión abierta | Contexto |
 |---|---|---|---|
-| O-01 | 2026-12-04 | Escribir el documento de arquitectura completo de este proyecto (estructura de archivos, generación, entropía y niveles) | La auditoría del repositorio del 2026-12-04 vio que el proyecto no tiene `docs/03-arquitectura.md`. En la fase 4 del encargo 2 se crea solo con la sección de calidad; el resto queda abierto |
+| O-01 | 2026-12-04 | RESUELTA el 2026-12-20: ver D-16 | — |
