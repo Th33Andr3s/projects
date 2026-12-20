@@ -8,18 +8,18 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 
 ## 2. Estado actual
 
-- Fase en curso: fase 8, aviso de copia, nota de privacidad, textos y consola sin WebGL. Plan, propuesta técnica y arquitectura aprobados el 2026-12-20; Damián implementa.
+- Fase en curso: fase 8, aviso de copia, nota de privacidad, textos y consola sin WebGL. Plan, propuesta técnica y arquitectura aprobados el 2026-12-20; Damián la implementó el mismo día y falta la prueba de Violeta.
 - Último paso terminado: el cierre de la fase 7, arquitectura completa del producto (2026-12-20). La fase 4 cerró con la revisión técnica hecha; después se agregaron el favicon y el pie de copyright (2026-10-10). El 2026-12-04 la documentación se migró desde `PLAN.md` (D-09).
-- Siguiente paso: la prueba de Violeta de la fase 8, cuando Damián entregue. Después, el encargo de los valores de estilo en `:root` y la prueba que vigile la sección 4 de la arquitectura. Siguen pendientes las pruebas a mano de la sección 3.
+- Siguiente paso: la prueba de Violeta de la fase 8. Después, el encargo de los valores de estilo en `:root` y la prueba que vigile la sección 4 de la arquitectura. Siguen pendientes las pruebas a mano de la sección 3.
 
 ### Estado de la cadena
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 8 (aviso de copia, nota de privacidad, textos y consola sin WebGL): plan, propuesta técnica y arquitectura aprobados por el titular el 2026-12-20 (arquitectura escrita en el commit `32af4aa`). Damián implementa. La fase 7 quedó cerrada el 2026-12-20 |
+| Paso actual | Fase 8 (aviso de copia, nota de privacidad, textos y consola sin WebGL): plan, propuesta técnica y arquitectura aprobados por el titular el 2026-12-20 (arquitectura escrita en el commit `32af4aa`). Damián la implementó (2026-12-20). La fase 7 quedó cerrada el 2026-12-20 |
 | Vuelta | — |
 | «Va» pendiente | El cierre de la fase 8, después de la prueba de Violeta |
-| Último agente lanzado | Damián (implementa la fase 8, en curso). Antes, Thiago preparó la propuesta técnica y el texto de la arquitectura de la fase 8 |
+| Último agente lanzado | Damián (implementó la fase 8). Antes, Thiago preparó la propuesta técnica y el texto de la arquitectura de la fase 8 |
 | Fecha | 2026-12-20 |
 
 ## 3. Pendiente del titular
@@ -82,6 +82,7 @@ password_generator/
 │   └── styles.css
 ├── js/
 │   ├── main.js              # Opciones, generación, fortaleza y copiar
+│   ├── texts.js             # Textos que escribe el JavaScript (objeto TEXTS)
 │   └── animations.js        # Partículas 3D de fondo
 └── assets/
     └── icons/

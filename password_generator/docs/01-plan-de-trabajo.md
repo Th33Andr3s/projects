@@ -81,7 +81,7 @@ Lo que el PLAN.md original dejó fuera de forma expresa (decisiones D-03 y D-05)
 | 5 | SRI: huella (`integrity`) en los dos recursos por CDN, Font Awesome y Three.js (D-14) | Hecha (cerrada el 2026-12-19) |
 | 6 | Prueba estadística del azar, fuera de la suite (D-15) | Hecha (cerrada el 2026-12-20) |
 | 7 | Arquitectura completa del producto (O-01) | Hecha (cerrada el 2026-12-20) |
-| 8 | Aviso de copia visible, nota de privacidad, textos en `js/texts.js` y consola sin WebGL (H-1, H-2, H-5 y E-005) | Propuesta técnica y arquitectura aprobadas |
+| 8 | Aviso de copia visible, nota de privacidad, textos en `js/texts.js` y consola sin WebGL (H-1, H-2, H-5 y E-005) | Implementada (2026-12-20); falta la prueba de Violeta |
 
 ### Fase 5: SRI en los recursos por CDN
 
@@ -220,6 +220,8 @@ Nota (2026-12-06): la fila «comentarios en español» describe el cierre origin
 Nota (2026-12-19): con el deslizador de longitud a 44 px de alto (D-11), Violeta midió el desplazamiento vertical en Chrome 159 sin ventana (`scrollHeight` menos el alto de la ventana): 77 px en 360×740 y 305 px en 320×568, y ninguno en 390×844, 768×1024 y 1440×900. Con el mismo método, antes del cambio midió 65 y 293: las cifras de la fila «360 px hasta escritorio» (unos 34 y unos 288) no coinciden con su medida y no consta con qué método se tomaron. Son cifras indicativas; detalle en `docs/pruebas/2026-12-19-correccion-e-009.md`, sección 4.3.
 
 Nota (2026-12-20): sin WebGL, Three.js escribe 3 errores en la consola (E-005, `docs/pruebas/2026-12-20-fase-7-violeta-vuelta-1.md`), así que la fila «Sin errores en la consola» tiene esa excepción hasta que se corrija, en el encargo del aviso de copia.
+
+Nota (2026-12-20, fase 8): E-005 queda corregido. `start_scene` comprueba WebGL 2 antes de cargar Three.js y, sin él, no carga la librería. Con Chrome sin WebGL (`--disable-3d-apis`) la consola quedó sin mensajes de la página, y con la copia anterior al cambio mostraba los 3 errores; la excepción de la fila «Sin errores en la consola» deja de aplicar en Chrome. La prueba la repite Violeta al cerrar la fase. En un equipo sin WebGL de verdad y en otros navegadores no se comprobó.
 
 Además:
 - **Contraste de colores (WCAG AA):** todos los textos superan 4,5 a 1 (el más bajo, "Débil" en rojo, da 5,9). El foco y los bordes de campos y botones superan 3 a 1. Los segmentos vacíos de la barra de fortaleza son más tenues a propósito: el nivel también está escrito.
