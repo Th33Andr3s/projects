@@ -82,7 +82,7 @@ Lo que el PLAN.md original dejó fuera de forma expresa (decisiones D-03 y D-05)
 | 6 | Prueba estadística del azar, fuera de la suite (D-15) | Hecha (cerrada el 2026-12-20) |
 | 7 | Arquitectura completa del producto (O-01) | Hecha (cerrada el 2026-12-20) |
 | 8 | Aviso de copia visible, nota de privacidad, textos en `js/texts.js` y consola sin WebGL (H-1, H-2, H-5 y E-005) | Hecha (cerrada el 2026-12-20) |
-| 9 | Valores de estilo en propiedades de `:root` (H-4) y comentario de `show_copy_result` | Plan aprobado; propuesta técnica pendiente |
+| 9 | Valores de estilo en propiedades de `:root` (H-4) y comentario de `show_copy_result` | Propuesta técnica y arquitectura aprobadas |
 
 ### Fase 5: SRI en los recursos por CDN
 
@@ -202,7 +202,7 @@ Lo que el PLAN.md original dejó fuera de forma expresa (decisiones D-03 y D-05)
 **Criterios de aceptación.**
 
 1. Fuera de `:root`, `css/styles.css` no escribe a mano ningún color, tamaño, espaciado, radio, sombra ni duración. Las excepciones (por ejemplo, `0` o `100%`) quedan escritas en la propuesta técnica aprobada.
-2. La página se ve exactamente igual: capturas idénticas píxel a píxel antes y después, en los cinco tamaños de la fase 8 (320 × 568, 360 × 740, 390 × 844, 768 × 1024 y 1440 × 900), con el texto al 100 % y al 200 %, en el estado inicial, con el aviso de las opciones y con el aviso de la copia fallida.
+2. La página se ve exactamente igual: capturas idénticas píxel a píxel antes y después, en los cinco tamaños de la fase 8 (320 × 568, 360 × 740, 390 × 844, 768 × 1024 y 1440 × 900), con el texto al 100 % y al 200 %, en el estado inicial, con el aviso de las opciones y con el aviso de la copia fallida. En las capturas, el azar se fija desde fuera de la página, sin tocar el producto, y el fondo 3D se apaga, igual antes y después. El color de las partículas se comprueba aparte.
 3. El color de las partículas se define una sola vez.
 4. El comentario de `show_copy_result` dice que el aviso lo quita una copia que sale bien.
 5. Una prueba vigila el criterio 1, con control negativo; la suite pasa entera, y `deno fmt` y `deno lint` terminan sin diferencias ni advertencias.
@@ -311,3 +311,5 @@ Además:
 | 2026-12-20 | Fase 8, prueba y cierre: el titular acepta los cambios de Damián en el plan y en `CONTEXTO.md` («Aceptarlos» y «Sí, acéptalas»); sobre el informe de Violeta, corrige «volver a copiar» por «copiar bien» en la sección 3.1 y en la arquitectura (O-3, «Corrígela»), deja «Ctrl + C» como está (O-1, «Dejarlo») y deja O-2 y O-4 como observaciones («Dejarlas»); aprueba la receta BotDeDetecciónDeRecursosFaltantes 1.1 («Sí, apruébala»; commit `7ecb458` de agents-work); añade a sus pruebas a mano la copia fallida en un celular real y el aviso con lectores de pantalla («Añádela», las dos); no hace la prueba en un equipo real sin WebGL («No hacerla»); suma el lanzador de la consola sin WebGL al encargo de pruebas permanente («Sumarlo al encargo»); guarda el informe de Damián en `docs/pruebas/` («Guárdalo»; commit `31bf788`); corrige el comentario de `show_copy_result` en el encargo de los valores de estilo («En el encargo siguiente»); y guarda la propuesta técnica como anexo del informe de cierre («Sí, guárdala») |
 | 2026-12-20 | Fase 8 (aviso de copia, nota de privacidad, textos y consola sin WebGL) cerrada por el titular («Sí, ciérrala»): cumple sus siete criterios, según los informes de Damián (`docs/pruebas/2026-12-20-fase-8-damian.md`) y de Violeta (`docs/pruebas/2026-12-20-fase-8-violeta.md`); E-005 queda corregido. Informe de cierre, con la propuesta técnica aprobada en su anexo: `docs/pruebas/2026-12-20-fase-8-cierre.md` |
 | 2026-12-20 | Encargo de los valores de estilo: el titular pide su plan («Sí, tráelo») y aprueba el plan de la fase 9 («Sí, apruébalo»), con H-4 y el comentario de `show_copy_result` |
+| 2026-12-20 | Fase 9: el titular aprueba la propuesta técnica de Thiago («Sí, apruébala»), con seis respuestas a sus dudas: en las capturas del criterio 2, el azar fijo y el fondo apagado, escrito en el criterio («Azar fijo y fondo apagado»); la escala de espaciados por múltiplo de 2 px («Por múltiplo de 2 px»); capas, pesos, interlineado y escala al pulsar también en `:root` («También a :root»); los colores repetidos de `:root` se dejan («Dejarlos»); sin hoja de estilos no hay fondo 3D («Opción 1»); y el texto de la arquitectura antes de implementar («Opción 1»). Sobre ese texto, exige los tres casos de prueba del color de las partículas («Los tres casos de prueba») y guarda la propuesta como anexo del informe de cierre («Anexo del informe de cierre»). Se ajusta el criterio 2 de la fase 9 |
+| 2026-12-20 | Fase 9: el titular aprueba el texto de la arquitectura de Thiago, 27 cambios escritos antes de implementar («Aprobado») |
