@@ -247,7 +247,9 @@ function find_unknown_color_words(css) {
 // medium, thick...), which the search for digits does not see.
 function find_size_words(css) {
   return outside_root(parse_css(css).declarations).filter((declaration) =>
-    words_of(declaration).some((word) => SIZE_WORDS.includes(word))
+    words_of(declaration).some((word) =>
+      SIZE_WORDS.includes(word.toLowerCase())
+    )
   ).map(describe);
 }
 
@@ -473,6 +475,11 @@ test("la regla de las palabras de tamaño marca una medida escrita con palabra",
     ".a { border-width: thick; }",
     ".a { outline: thin solid var(--c); }",
     ".a { --space_2: large; }",
+    // CSS does not tell upper from lower case (E-013).
+    ".a { font-size: LARGE; }",
+    ".a { font-size: Large; }",
+    ".a { border-width: Thick; }",
+    ".a { FONT-SIZE: X-Large; }",
   ];
   for (const css of must_flag) {
     assert_equal(
