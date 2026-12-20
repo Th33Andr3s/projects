@@ -80,6 +80,7 @@ Lo que el PLAN.md original dejó fuera de forma expresa (decisiones D-03 y D-05)
 | 4 | Cierre: checklist de CLAUDE.md 2.11, tarjeta en el portal, prueba en celular y en GitHub Pages | Revisión técnica hecha; faltan las pruebas en celular y en GitHub Pages (sección 6) |
 | 5 | SRI: huella (`integrity`) en los dos recursos por CDN, Font Awesome y Three.js (D-14) | Hecha (cerrada el 2026-12-19) |
 | 6 | Prueba estadística del azar, fuera de la suite (D-15) | Hecha (cerrada el 2026-12-20) |
+| 7 | Arquitectura completa del producto (O-01) | Plan aprobado; texto pendiente |
 
 ### Fase 5: SRI en los recursos por CDN
 
@@ -137,6 +138,26 @@ Lo que el PLAN.md original dejó fuera de forma expresa (decisiones D-03 y D-05)
 4. Con el código real, la prueba pasa. Si no pasa, se presenta al titular como hallazgo, con el resultado.
 5. Se ejecuta con el comando documentado, y su tiempo queda medido y anotado.
 6. Si la prueba es JavaScript, `deno fmt` y `deno lint` terminan sin diferencias ni advertencias.
+
+### Fase 7: arquitectura completa del producto
+
+**Objetivo.** Que `docs/03-arquitectura.md` describa también cómo está hecho el producto, no solo sus pruebas: quien retome el proyecto encuentra ahí la estructura, la generación, la fortaleza, lo que se guarda, el portapapeles, la animación y el diseño visual, sin tener que leer el código (O-01).
+
+**Alcance.**
+
+1. Una sección nueva en `docs/03-arquitectura.md` sobre el producto tal como está hoy: los archivos y qué hace cada uno; cómo se genera la contraseña (alfabeto, muestreo por rechazo, un carácter de cada tipo y barajado); la entropía y los niveles; lo que se guarda en `localStorage` y cómo se valida; el portapapeles; la animación 3D; y el sistema de diseño (colores, tipografía, tamaños y foco).
+2. Lo que ya dicen las secciones 3.2 a 3.4 de este plan se cita, no se copia (`GUIA_PROYECTOS.md`, F.2).
+3. Al cerrar: la línea 5 de la arquitectura y la sección 5 de `CONTEXTO.md` al día, y O-01 cerrada en el registro de decisiones.
+
+**Queda fuera.** Cambiar código, estilos o pruebas. Decidir cambios de diseño: si al describir el producto aparece algo que no cumple este plan o `CLAUDE.md`, se presenta al titular como hallazgo. Otros proyectos.
+
+**Criterios de aceptación.**
+
+1. Cada afirmación sobre el producto coincide con el código de hoy, y nombra el archivo y la función o el selector donde se ve.
+2. Ninguna cifra (colores, tamaños, límites) se escribe sin comprobarla en el código.
+3. No repite lo que ya dicen este plan ni las secciones 1 a 3 de la arquitectura: lo cita.
+4. Violeta contrasta el texto con el código y no encuentra afirmaciones falsas.
+5. `js/`, `css/`, `index.html` y `tests/` no cambian, y la suite sigue en verde.
 
 ## 5. Riesgos
 
@@ -227,3 +248,4 @@ Además:
 | 2026-12-20 | Longitud con decimales: el titular decide que al salir del campo se corte al entero de abajo, como hace hoy el código («Cortar como hoy y escribirlo en el plan»; duda 3 del informe de Violeta `docs/pruebas/2026-12-19-correccion-e-010-e-011.md`). Se añade a la sección 3.2 |
 | 2026-12-20 | Longitud con un número demasiado grande para el navegador (`1e999`): el titular decide escribir en el plan el comportamiento de hoy, que deja la longitud anterior («Escribe el comportamiento de hoy en el plan»; duda 2 del informe de Violeta `docs/pruebas/2026-12-19-correccion-e-010-e-011.md`). Se añade a la sección 3.2 y sirve de resultado esperado para la prueba a mano 10 de `CONTEXTO.md` |
 | 2026-12-20 | Dudas 1 y 2 del informe del piloto (`docs/pruebas/2026-12-19-piloto-catalogo-bots.md`): el titular acepta que Violeta haya registrado `violeta_catalog.test.js` en `TEST_FILES`, como antes `violeta_extra.test.js`, y que las librerías se carguen por CDN, porque lo exige CLAUDE.md 2.3 y llevan huella desde la fase 5 (D-14) («Sí, acéptalas y apruébala») |
+| 2026-12-20 | O-01: el titular encarga la arquitectura completa del producto («Encarga O-01, la arquitectura completa de password_generator») y aprueba el plan de la fase 7 («Sí, apruébalo») |
