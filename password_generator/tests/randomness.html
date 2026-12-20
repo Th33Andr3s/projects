@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RUNNING</title>
+    <link rel="icon" href="../assets/icons/favicon.ico" sizes="any">
+    <style>
+    body {
+      font-family: system-ui, sans-serif;
+      margin: 16px;
+    }
+    #verdict {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    .results {
+      padding-left: 0;
+      list-style: none;
+      font-family: monospace;
+    }
+    .pass {
+      color: #166534;
+    }
+    .fail {
+      color: #b91c1c;
+      font-weight: 600;
+    }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Prueba estadística del azar de Generador de contraseñas</h1>
+      <p>
+        Genera cientos de miles de contraseñas con la página real y comprueba
+        que no tienen sesgo. Tarda decenas de minutos. No guarda ninguna
+        contraseña: solo cuenta. El resultado también queda en el título de la
+        pestaña: PASS, FAIL, TRIAL (ensayo con otra muestra) o ERROR.
+      </p>
+      <p id="verdict">Ejecutando…</p>
+      <p id="progress"></p>
+      <div id="results"></div>
+    </main>
+
+    <script type="module" src="./randomness.js"></script>
+  </body>
+</html>
