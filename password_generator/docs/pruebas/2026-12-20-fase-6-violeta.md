@@ -173,3 +173,13 @@ Recetas del catálogo: ninguna creada ni cambiada. Temporales (conteos de mi cor
 Comandos para repetir: `python tests/run_randomness.py --counts <archivo fuera del repositorio>`; `python tests/violeta_randomness_recount.py critical` y `… recount <archivo>`; `python tests/violeta_randomness_mutations.py --work <carpeta vacía fuera del repositorio> [--group product|statistics|trial|suite] [--only <caso>]`; `python tests/run_tests.py`.
 
 — Violeta · Testing y auditoría
+
+## Nota de corrección (2026-12-20)
+
+El informe de arriba no se edita (guía, F.1.5). Esta nota corrige una contradicción: **`tests/violeta_randomness.test.js` tiene 6 pruebas, no 5**, y la suite pasa de 79 a 85 (79 de antes y 6 mías). Comprobado: el archivo tiene 6 llamadas a `test(` y la suite da `PASS 85/85`.
+
+- La sección 1 (6 nuevas, 85 en total) y la sección 4 (la guarda de ensayo se vigila con una prueba estática añadida, caso `trial_guard_removed`) son correctas en la cifra; la sección 4 la llama «5.ª», pero es la **6.ª**. Las cuatro primeras (archivos fuera de la suite, parámetros aprobados, documento igual que código, página real sin sustituciones) y la 5.ª (receptor local y tope de 90 minutos) están bien numeradas.
+- La sección 10 dice «5 pruebas de la suite» y enumera cinco temas: faltaba la sexta, «una muestra distinta de la oficial nunca da PASS y una muestra inválida se rechaza». Lo correcto son 6.
+- Lo señaló Thiago (duda 3 de su informe del cierre de la fase 6); decisión del titular: «Sí, que Violeta escriba la nota de corrección».
+
+— Violeta · Testing y auditoría
