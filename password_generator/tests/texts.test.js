@@ -5,10 +5,16 @@
 //   from js/texts.js (CLAUDE.md 2.5, GUIA_PROYECTOS.md C.3).
 // - The initial text of the copy button in index.html is the one the
 //   JavaScript puts back.
+// - The privacy note says exactly the approved text, and the copy notice is in
+//   its place.
 //
 // The expected values are written here and not imported from the code under
 // test (lessons, 2026-12-07).
 import { assert_equal, assert_true, test } from "./test_runner.js";
+
+// Approved by the titular on 2026-12-20 (phase 8, option C).
+const PRIVACY_NOTE_TEXT =
+  "Ninguna contraseña se guarda ni sale de este dispositivo. Aquí solo se recuerdan las opciones que elegiste.";
 
 async function read_text(path) {
   const response = await fetch(path, { cache: "no-store" });
@@ -106,5 +112,15 @@ test("el aviso de copia va entre los botones y la barra de fortaleza, como statu
   assert_true(
     status.classList.contains("visually_hidden"),
     "#copy_status does not start hidden",
+  );
+});
+
+test("la nota de privacidad dice exactamente el texto aprobado", async () => {
+  const page = await load_page();
+  const note = page.querySelector(".privacy_note");
+  assert_true(note !== null, "index.html has no .privacy_note");
+  assert_equal(
+    note.textContent.replace(/\s+/g, " ").trim(),
+    PRIVACY_NOTE_TEXT,
   );
 });
