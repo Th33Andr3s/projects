@@ -82,6 +82,7 @@ Lo que el PLAN.md original dejó fuera de forma expresa (decisiones D-03 y D-05)
 | 6 | Prueba estadística del azar, fuera de la suite (D-15) | Hecha (cerrada el 2026-12-20) |
 | 7 | Arquitectura completa del producto (O-01) | Hecha (cerrada el 2026-12-20) |
 | 8 | Aviso de copia visible, nota de privacidad, textos en `js/texts.js` y consola sin WebGL (H-1, H-2, H-5 y E-005) | Hecha (cerrada el 2026-12-20) |
+| 9 | Valores de estilo en propiedades de `:root` (H-4) y comentario de `show_copy_result` | Plan aprobado; propuesta técnica pendiente |
 
 ### Fase 5: SRI en los recursos por CDN
 
@@ -183,6 +184,29 @@ Lo que el PLAN.md original dejó fuera de forma expresa (decisiones D-03 y D-05)
 5. Cada cambio tiene su prueba, con control negativo; la suite pasa entera, y `deno fmt` y `deno lint` terminan sin diferencias ni advertencias.
 6. La sección 4 de `docs/03-arquitectura.md` describe el producto nuevo, y la nota de E-005 de la sección 6 de este plan queda resuelta.
 7. Las frases de la arquitectura escritas antes de implementar (las que dicen que algo se contrasta o se comprueba al probar la fase, o que no se midió) quedan al día con el informe de Violeta.
+
+### Fase 9: valores de estilo en `:root`
+
+**Objetivo.** Que ningún color, tamaño, espaciado, radio, sombra ni duración se escriba suelto en las reglas de `css/styles.css`: todos salen de propiedades de `:root` (H-4; guía D.2, regla 1, y C.3), sin cambiar el aspecto de la página. De paso, el color de las partículas deja de repetirse en `js/animations.js`, y se corrige el comentario de `show_copy_result`, que dice «copy again» donde debe decir que solo una copia que sale bien quita el aviso.
+
+**Alcance.**
+
+1. Propiedades nuevas en `:root` para los valores que hoy están sueltos: radios, espaciados, tamaños de letra, sombra, fondo del aviso, duraciones y medidas fijas. Los nombres y la escala los propone la propuesta técnica.
+2. Las reglas de `css/styles.css` usan esas propiedades en lugar de los valores.
+3. El color de las partículas de `js/animations.js` sale de una sola fuente, la misma que `--color_accent`.
+4. El comentario de `show_copy_result`, en `js/main.js`, dice que el aviso lo quita una copia que sale bien.
+5. Las pruebas, y la arquitectura al día en el mismo paso.
+
+**Queda fuera.** Cambiar el aspecto: colores, tamaños o espaciados distintos. Un tema claro, `prefers-color-scheme` o `color-scheme`. Cambiar código que no sea de estilo, salvo el comentario y el color de las partículas. Otros proyectos.
+
+**Criterios de aceptación.**
+
+1. Fuera de `:root`, `css/styles.css` no escribe a mano ningún color, tamaño, espaciado, radio, sombra ni duración. Las excepciones (por ejemplo, `0` o `100%`) quedan escritas en la propuesta técnica aprobada.
+2. La página se ve exactamente igual: capturas idénticas píxel a píxel antes y después, en los cinco tamaños de la fase 8 (320 × 568, 360 × 740, 390 × 844, 768 × 1024 y 1440 × 900), con el texto al 100 % y al 200 %, en el estado inicial, con el aviso de las opciones y con el aviso de la copia fallida.
+3. El color de las partículas se define una sola vez.
+4. El comentario de `show_copy_result` dice que el aviso lo quita una copia que sale bien.
+5. Una prueba vigila el criterio 1, con control negativo; la suite pasa entera, y `deno fmt` y `deno lint` terminan sin diferencias ni advertencias.
+6. La arquitectura describe el resultado, y las frases escritas antes de implementar quedan al día con el informe de Violeta.
 
 ## 5. Riesgos
 
@@ -286,3 +310,4 @@ Además:
 | 2026-12-20 | Fase 8: el titular aprueba el texto de la arquitectura de Thiago, 22 cambios escritos antes de implementar («Aprobado») |
 | 2026-12-20 | Fase 8, prueba y cierre: el titular acepta los cambios de Damián en el plan y en `CONTEXTO.md` («Aceptarlos» y «Sí, acéptalas»); sobre el informe de Violeta, corrige «volver a copiar» por «copiar bien» en la sección 3.1 y en la arquitectura (O-3, «Corrígela»), deja «Ctrl + C» como está (O-1, «Dejarlo») y deja O-2 y O-4 como observaciones («Dejarlas»); aprueba la receta BotDeDetecciónDeRecursosFaltantes 1.1 («Sí, apruébala»; commit `7ecb458` de agents-work); añade a sus pruebas a mano la copia fallida en un celular real y el aviso con lectores de pantalla («Añádela», las dos); no hace la prueba en un equipo real sin WebGL («No hacerla»); suma el lanzador de la consola sin WebGL al encargo de pruebas permanente («Sumarlo al encargo»); guarda el informe de Damián en `docs/pruebas/` («Guárdalo»; commit `31bf788`); corrige el comentario de `show_copy_result` en el encargo de los valores de estilo («En el encargo siguiente»); y guarda la propuesta técnica como anexo del informe de cierre («Sí, guárdala») |
 | 2026-12-20 | Fase 8 (aviso de copia, nota de privacidad, textos y consola sin WebGL) cerrada por el titular («Sí, ciérrala»): cumple sus siete criterios, según los informes de Damián (`docs/pruebas/2026-12-20-fase-8-damian.md`) y de Violeta (`docs/pruebas/2026-12-20-fase-8-violeta.md`); E-005 queda corregido. Informe de cierre, con la propuesta técnica aprobada en su anexo: `docs/pruebas/2026-12-20-fase-8-cierre.md` |
+| 2026-12-20 | Encargo de los valores de estilo: el titular pide su plan («Sí, tráelo») y aprueba el plan de la fase 9 («Sí, apruébalo»), con H-4 y el comentario de `show_copy_result` |
