@@ -149,7 +149,7 @@ Consecuencia: los scripts propios se cargan con `<script type="module" src="./js
 
 Si se necesita subir la versión de alguna librería, se cambia aquí primero y luego en todos los proyectos a la vez.
 
-Al subir la versión de una librería, y al cerrar cada encargo, se consultan los avisos de seguridad publicados para cada librería con versión fija de esta sección, en más de una base (por ejemplo, GitHub Advisory Database, OSV y Snyk) y sin descargar nada. Si un aviso afecta a una versión en uso, se presenta al titular antes de seguir.
+Al subir la versión de una librería, y al cerrar cada encargo, se consultan los avisos de seguridad publicados para cada librería con versión fija de esta sección, en más de una base (por ejemplo, GitHub Advisory Database, OSV y Snyk) y sin descargar nada. Si un aviso afecta a una versión en uso, se presenta al titular antes de seguir. La búsqueda por paquete de la GitHub Advisory Database puede dar «0» en paquetes que sí tienen avisos: se cruza siempre con OSV y con la página de avisos del repositorio de la librería.
 
 Excepción: `password_generator` lleva además la huella (`integrity`) de Font Awesome y de Three.js, por decisión del titular (D-14 de ese proyecto). Al subir la versión de esas librerías, su huella se calcula de nuevo y se cambia en el mismo paso.
 
