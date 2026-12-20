@@ -28,9 +28,11 @@ password_generator/tests/
 ├── violeta_phase8.test.js      # Fase 8: js/texts.js como módulo y las palabras de antes de la fase, el aviso de copia dentro de la tarjeta en cinco anchos y dos tamaños de texto, la copia sin portapapeles, los temporizadores y que nada sale de la página
 ├── styles.test.js              # Fase 9 (H-4): ningún valor de estilo suelto fuera de :root en css/styles.css, propiedades definidas una vez y usadas, el color de las partículas leído de --color_accent e index.html sin estilos propios
 ├── violeta_phase9.test.js      # Fase 9 (H-4): los valores calculados de la página real son los de antes de la fase, en tres tamaños; el estilo de los avisos, los niveles de fortaleza, el foco y las duraciones; el color que recibe la escena con la hoja real; el comentario de show_copy_result y las dos pruebas de la fase en la lista del ejecutor
+├── architecture.test.js        # Fase 10: la sección 4 de este documento contra el producto: colores, tipografía y contrastes de 4.9, topes, lo guardado, textos de copiar, claves de TEXTS y nombres que existen
 ├── randomness.html             # Fase 6 (D-15): página de la prueba estadística del azar. Fuera de la suite (sección 3)
 ├── randomness.js               # Fase 6 (D-15): configuraciones, conteos, estadísticos, valores críticos y veredicto de esa prueba
 ├── run_randomness.py           # Fase 6 (D-15): lanzador de esa prueba, con su propio tope de tiempo
+├── run_console_without_webgl.py  # Fase 10: lanzador aparte de la suite. Abre la página real en Chrome sin WebGL y sale con error si la consola recibe algún mensaje (1.14)
 ├── violeta_randomness.test.js  # Fase 6 (D-15): dentro de la suite. Vigila que la prueba estadística sigue fuera de la suite, que sus parámetros son los aprobados en el código y en este documento, que usa la página real, que el receptor es solo este equipo y que un ensayo nunca da PASS
 ├── violeta_randomness_recount.py    # Fase 6 (D-15): recalcula aparte los valores críticos y los estadísticos de un archivo de conteos. Se ejecuta a mano
 └── violeta_randomness_mutations.py  # Fase 6 (D-15): control negativo de la prueba estadística, en copias fuera del repositorio. Se ejecuta a mano
@@ -39,6 +41,7 @@ password_generator/tests/
 - El ejecutor es propio y no usa ninguna librería de pruebas (CLAUDE.md 2.2). La página de pruebas no carga ninguna librería, así que `CREDITS.md` no cambia.
 - `test_runner.js` y `run_tests.py` son copias de los de la fase 3 del encargo, idénticas byte a byte a las de `financial_calculator`. El lanzador toma el nombre del proyecto de su carpeta, sin llevarlo escrito.
 - `randomness.html`, `randomness.js` y `run_randomness.py`, los tres archivos de la prueba estadística (sección 3), no están en `TEST_FILES`: `python tests/run_tests.py` no los ejecuta. `run_randomness.py` importa funciones de `run_tests.py`, sin cambiarlo.
+- `run_console_without_webgl.py`, el lanzador de la consola sin WebGL (1.14), tampoco corre con `python tests/run_tests.py`: tiene su propio comando. Importa funciones de `run_tests.py`, sin cambiarlo. `architecture.test.js` sí está en `TEST_FILES`.
 - `violeta_randomness.test.js` sí está en `TEST_FILES`: corre con la suite, sin red y sin ejecutar la prueba larga (1.4). Los dos programas de Python de Violeta no corren con ningún lanzador: se ejecutan a mano y solo usan la biblioteca estándar de Python (1.8 y 3.1).
 - No hay módulo de lógica que importar: toda la lógica está en `js/main.js`.
 - `js/main.js` no exporta nada y arranca al cargarse, así que no se puede importar. Se prueba por la página real (1.5), sin reorganizar el código.
@@ -86,7 +89,7 @@ Lo que hace `tests/run_tests.py`, solo con la biblioteca estándar de Python:
 
 ### 1.4 Qué se prueba y de dónde salen los valores
 
-Todo se prueba por la página, con estas excepciones. Leen los archivos como texto las dos pruebas de la fase 5, `violeta_randomness.test.js`, de la fase 6, `texts.test.js`, de la fase 8, y `styles.test.js`, de la fase 9. `animations.test.js`, de la fase 8, importa `js/animations.js` directamente. Una prueba de `violeta_phase8.test.js`, de la fase 8, importa `js/texts.js`; las demás de ese archivo van por la página. Y en `violeta_phase9.test.js`, de la fase 9, las pruebas de los valores, los avisos, los niveles y el foco van por la página; la del color importa `js/animations.js`; la del comentario lee `js/main.js` como texto, y la de la lista, `tests/index.html`. Las reglas son las de [01-plan-de-trabajo.md](./01-plan-de-trabajo.md), secciones 3.1 a 3.4, y las de la sección 2 de este documento.
+Todo se prueba por la página, con estas excepciones. Leen los archivos como texto las dos pruebas de la fase 5, `violeta_randomness.test.js`, de la fase 6, `texts.test.js`, de la fase 8, y `styles.test.js`, de la fase 9. `animations.test.js`, de la fase 8, importa `js/animations.js` directamente. Una prueba de `violeta_phase8.test.js`, de la fase 8, importa `js/texts.js`; las demás de ese archivo van por la página. Y en `violeta_phase9.test.js`, de la fase 9, las pruebas de los valores, los avisos, los niveles y el foco van por la página; la del color importa `js/animations.js`; la del comentario lee `js/main.js` como texto, y la de la lista, `tests/index.html`. `architecture.test.js`, de la fase 10, lee como texto este documento y los archivos del producto, importa `js/texts.js` y va por la página para los topes del formulario, lo guardado y los textos del botón de copiar. Las reglas son las de [01-plan-de-trabajo.md](./01-plan-de-trabajo.md), secciones 3.1 a 3.4, y las de la sección 2 de este documento.
 
 `tests/page.test.js` comprueba:
 
@@ -166,7 +169,7 @@ Varias de estas comprobaciones buscan una línea exacta de `tests/randomness.js`
 - **El nombre pedido y el recorte (fase 9).** Otro caso sustituye `getComputedStyle` en la página de pruebas por uno que anota el nombre que se le pide y devuelve el color con espacios y un salto de línea a los lados: se pide `--color_accent`, una sola vez, y el color llega a la escena sin espacios. Hace falta porque Chrome ya entrega la propiedad recortada: con el estilo real, quitar el recorte no hace caer nada. Decisión del titular, 2026-12-20: el caso se queda.
 - **Sin color no hay escena (fase 9).** Otro caso deja la página de pruebas sin `--color_accent`: la función de carga se llama una vez, la librería falsa no crea ningún color ni ningún material, y nada llega a la consola.
 - `start_scene` solo prepara la escena una vez por módulo. Cada caso importa el módulo con una dirección distinta (un parámetro al final de la ruta), para tener una copia nueva.
-- No comprueba la consola de la página real sin WebGL: la suite no puede apagarlo (1.13 y 4.10).
+- No comprueba la consola de la página real sin WebGL: la suite no puede apagarlo (1.13 y 4.10). Desde la fase 10 lo hace un lanzador aparte (1.14).
 
 `tests/violeta_phase8.test.js` (fase 8) añade lo que las pruebas anteriores de la fase no vigilaban:
 
@@ -202,6 +205,24 @@ Varias de estas comprobaciones buscan una línea exacta de `tests/randomness.js`
 - **Es una prueba permanente.** Decisión del titular, 2026-12-20: quien cambie a propósito un color o una medida actualiza los valores de esta prueba en el mismo paso.
 - **Lo que no ve:** los píxeles; los estados con el puntero encima, con el foco y al pulsar en la página real; la consulta de movimiento reducido; ni un valor que no esté en su tabla. Con el `iframe` de 360 px no distingue un cambio pequeño en el tope del tamaño del título, porque ahí manda el `5.2vw`.
 - No usa `page_driver.js`: abre su propio `iframe`, con el mismo título (`page under test`), y guarda y repone `localStorage` por su cuenta.
+
+`tests/architecture.test.js` (fase 10) compara con el producto lo que dice la sección 4 de este documento, sin conexión. No lleva escritos los valores esperados: saca cada dato del documento y lo compara con el producto. Un cambio hecho a la vez en los dos sitios no obliga a tocar la prueba; un cambio hecho en uno solo la hace caer. Qué compara lo decidió el titular el 2026-12-20:
+
+- **Cómo lee el documento.** Toma el texto desde el título de la sección 4 hasta el final. Busca cada dato por un ancla: el párrafo que abre una tabla o una frase concreta. Cada ancla debe aparecer exactamente una vez; si falta o se repite, la prueba falla y la nombra. Reescribir una frase anclada, aunque diga lo mismo, obliga a cambiar la prueba en el mismo paso.
+- **Colores.** Las filas de la tabla de colores de 4.9 y las propiedades `--color_…` del bloque `:root` de `css/styles.css`, leído como texto: los mismos nombres con los mismos valores. No puede faltar ni sobrar ninguno, ni en la tabla ni en `:root`.
+- **Tipografía.** En cada fila de la tabla de tipografía de 4.9, el primer valor escrito entre comillas invertidas es el que tiene en `:root` la propiedad de esa fila.
+- **Contrastes.** Recalcula cada fila de la tabla de contrastes de 4.9 con la fórmula de WCAG 2, sobre los colores de `:root`, cortada a dos decimales, y exige la cifra de la tabla. Donde la columna «Mínimo» trae un número, exige además que el contraste lo alcance.
+- **La fila del aviso.** Su fondo se calcula como la mezcla de `--color_notice_background` sobre `--color_card`, sin redondear: da 8,01, la cifra de la tabla. Con el color que la fila escribe, `#2e3134`, que es esa mezcla redondeada, daría 7,98. Decisión del titular, 2026-12-20: la fila se deja como está y la diferencia queda como observación.
+- **Topes.** El 8, el 64 y el 16 que 4.4 escribe junto a `MIN_LENGTH`, `MAX_LENGTH` y `DEFAULT_OPTIONS.length` son los de `js/main.js`, leído como texto, y los de los atributos `min`, `max` y `value` de `#length_input` y de `#length_slider` en la página real.
+- **Lo guardado.** El nombre que 4.5 escribe junto a `STORAGE_KEY` es el de `js/main.js`. Al abrir la página real sin nada guardado, `localStorage` queda con esa sola clave, y su objeto tiene los seis campos que nombra 4.5 y ninguno más.
+- **Textos de copiar.** «Copiar», «Copiada» y «Copia a mano», como los escribe 4.6, son los de `TEXTS` en `js/texts.js` y los que dice el botón en la página real: al abrirla, tras copiar y tras una copia bloqueada.
+- **Los 2.000 ms.** La cifra que 4.6 escribe junto a `COPIED_MILLISECONDS` es la de `js/main.js`. Lo que tarda de verdad lo miden otras pruebas (arriba).
+- **Claves de `TEXTS`.** Las claves de la tabla de 4.6 son las del objeto de `js/texts.js`: las mismas, sin faltar ni sobrar.
+- **Nombres que existen.** De 4.1 a 4.9, cada nombre escrito entre comillas invertidas que sea una propiedad `--…`, un `#id`, una `.clase`, una constante en mayúsculas o un nombre con guion bajo debe existir en el producto. Las propiedades se buscan en `css/styles.css`; los `id`, en `index.html`; las clases, en `index.html` o en `css/styles.css`; las constantes, en `js/`; y los demás nombres, en `js/`, `index.html` o `css/styles.css`. Los colores hexadecimales y `#rrggbb` no cuentan como `id`: es la única excepción, y está escrita en la prueba.
+- **Cuatro frases negativas.** `Math.random` e `innerHTML` no aparecen en el código de `js/main.js`, sin contar los comentarios (4.2 y 4.6). `prefers-color-scheme` y `color-scheme` no aparecen en `css/styles.css` (4.9).
+- **Las propias reglas.** Las funciones que leen las tablas, buscan las anclas, calculan el contraste y comparan se prueban aparte, con textos inventados: datos que deben marcar, datos que deben dejar pasar, un ancla que falta y un ancla repetida.
+- **Lo que no compara:** la tabla de tamaños y forma de 4.9 y los valores escritos en prosa, como «3 px» o «0,2 s»; las cifras de 4.7; de la tabla de eventos de 4.4, solo que sus nombres existan; la tabla de casillas y deslizador, que son colores medidos en el navegador; el color `#2e3134` de la fila del aviso; y 4.10. Que un nombre exista no demuestra que la frase que lo nombra sea cierta.
+- Usa `page_driver.js` (1.5), sin cambiarlo.
 
 ### 1.5 Pruebas por la página real
 
@@ -265,6 +286,9 @@ Para comprobar que las pruebas vigilan algo, se rompe la lógica a propósito (o
 - **Palabras de color, medidas con palabra e `index.html` (fase 9, E-012, O-1 y E-013):** debe hacer caer `styles.test.js` un color con nombre en una propiedad que la primera versión de la regla no miraba (`text-shadow`, `caret-color`, `fill`, `stroke` o `text-decoration-color`), en minúscula o en mayúscula; una medida con palabra, también en mayúscula (`large`, `LARGE`, `Thick`); una propiedad nueva con una palabra clave que no esté en las listas; quitar de la regla el paso a minúscula; y, en `index.html`, un atributo `style`, aunque esté vacío o no cambie el aspecto, o un bloque `<style>`.
 - **`violeta_phase9.test.js` (fase 9):** debe hacer caer ese archivo cambiar el valor de una propiedad de `:root` (un color, una medida, un peso, la sombra, una capa, una duración, la escala al pulsar o el contorno del foco), volver al comentario viejo de `show_copy_result` y quitar `styles.test.js` de `TEST_FILES`. Cambiar un valor de `:root` no hace caer `styles.test.js`, que vigila la forma.
 - Las líneas de la fase 9 se hicieron el 2026-12-20. Las alteraciones de quien implementó están en su [primera entrega](./pruebas/2026-12-20-fase-9-damian.md), sección 2, y en sus vueltas [1](./pruebas/2026-12-20-fase-9-damian-vuelta-1.md) y [2](./pruebas/2026-12-20-fase-9-damian-vuelta-2.md). Las de quien probó, en el [informe de la fase 9](./pruebas/2026-12-20-fase-9-violeta.md), sección 3, y en sus vueltas [1](./pruebas/2026-12-20-fase-9-violeta-vuelta-1.md) y [2](./pruebas/2026-12-20-fase-9-violeta-vuelta-2.md). El resumen está en 1.13.
+- **La sección 4 contra el producto (fase 10):** debe hacer caer `architecture.test.js` cada uno de estos cambios. En este documento: cambiar un color de la tabla de 4.9, quitarle una fila o añadirle una; cambiar un valor de la tabla de tipografía o una cifra de la de contrastes; cambiar el 8, el 64, el 16 o el 2.000, el nombre de la clave guardada, uno de sus campos, «Copiada» o una clave de la tabla de `TEXTS`; y reescribir una frase anclada. En el producto: cambiar un color de `:root` o añadirle una propiedad `--color_…`; mover cada tope en `js/main.js` solo, en `index.html` solo y en los dos a la vez; cambiar `COPIED_MILLISECONDS`, `STORAGE_KEY` o un texto de copiar de `TEXTS`, o quitarle una clave; renombrar una función, un `id` o una propiedad; y usar `innerHTML` en `js/main.js`. En los dos a la vez: cambiar un color y su cifra de contraste de modo que la fila baje de su mínimo. Varios de estos datos los vigilan también otras pruebas, con valores escritos: en cada caso se mira que entre las que caen esté `architecture.test.js`.
+- **El lanzador de la consola sin WebGL (fase 10):** se juzga con su propio lanzador, no con el de la suite (1.14). Debe salir con código 0 con la página actual. Debe salir con código 1 con la página anterior a la fase 8 (`index.html`, `css/` y `js/` del commit `32af4aa`, con el lanzador copiado a su `tests/`), que escribía 3 errores (E-005), y con una copia de la página actual que añada, uno cada vez, un `console.log`, un `console.warn`, un `console.error`, un error sin capturar o un recurso que no existe. Y debe salir con código 2 al quitar `--disable-3d-apis`, al quitar de `index.html` la etiqueta que carga `js/main.js` y, en una copia del lanzador, al dejar de escuchar los mensajes.
+- Las dos líneas de la fase 10 se escribieron antes de implementarla. Quién hizo cada alteración, y con qué resultado, se anota aquí y en 1.13 al cerrar la fase.
 
 ### 1.9 Formato y análisis estático
 
@@ -273,7 +297,7 @@ Las reglas y los comandos están en CLAUDE.md 2.17 (Deno 2.9.8, solo como herram
 - Se aplican a `js/` y a `tests/`. El `index.html` y el `css/` del proyecto quedan fuera.
 - El ancho de línea es el de fábrica, 80 caracteres.
 - No se desactiva ninguna regla de análisis.
-- Los cuatro archivos de Python de `tests/` quedan fuera de Deno, que no trata Python. Solo se comprueba que compilan, con `python -m py_compile tests/run_tests.py tests/run_randomness.py tests/violeta_randomness_recount.py tests/violeta_randomness_mutations.py`.
+- Los cinco archivos de Python de `tests/` quedan fuera de Deno, que no trata Python. Solo se comprueba que compilan, con `python -m py_compile tests/run_tests.py tests/run_randomness.py tests/run_console_without_webgl.py tests/violeta_randomness_recount.py tests/violeta_randomness_mutations.py`.
 - En el código se escribe `globalThis` en lugar de `window`. Eran 7 usos (6 en `animations.js` y 1 en `main.js`), que el análisis marcaba con 8 avisos (7 de `no-window` y 1 de `no-window-prefix`). En una página los dos nombres son el mismo objeto.
 - El análisis no marcaba nada más: no hay variables sin usar.
 - No hay ninguna excepción de formato.
@@ -329,15 +353,17 @@ No cubre:
 
 - **Otros navegadores y el celular.** Las pruebas solo se ejecutan en Chrome de escritorio. Las pruebas a mano siguen en la sección 3 de [CONTEXTO.md](../CONTEXTO.md).
 - **El toque real.** Las pruebas miden el alto del deslizador en Chrome de escritorio. El área táctil y el arrastre con el dedo solo se confirman en un celular.
-- **La consola de la página y el fondo 3D.** Se revisan aparte, al probar la fase. Tampoco la consola sin WebGL: el lanzador no puede apagarlo. La suite solo vigila que sin WebGL 2 no se cargue Three.js (`animations.test.js`, 1.4). En la fase 8 se comprobó aparte (abajo); hacia adelante no la vigila ninguna prueba de la suite.
+- **La consola de la página y el fondo 3D.** La suite no los vigila: su lanzador no apaga WebGL ni lee la consola de la página real. Solo vigila que sin WebGL 2 no se cargue Three.js (`animations.test.js`, 1.4). La consola sin WebGL se comprobó aparte en la fase 8 (abajo) y, desde la fase 10, la vigila un lanzador aparte, que no corre con la suite (1.14). La consola con WebGL y el fondo 3D se revisan aparte, al probar cada fase.
 - **La cobertura.** No se mide; la suplen la lista de 1.4 y el control negativo de 1.8.
 - **Que el azar sea uniforme.** Las reglas de la suite no lo demuestran (1.7). Lo mide aparte la prueba estadística, con los límites de 3.7.
 - **El almacenamiento bloqueado al cargar.**
 - **Otras zonas horarias.** Las pruebas pasan en siete: Bogotá, Nueva York, Londres, Auckland, Calcuta, Kiritimati y Pago Pago (informe del 2026-12-04). Las demás no se han probado.
 - **El bloqueo por huella.** La suite no usa internet, así que no ve si el navegador rechaza un archivo alterado. Se comprueba aparte, con red (2.3).
-- **Que `violeta_sri.test.js`, `violeta_randomness.test.js`, `texts.test.js`, `animations.test.js`, `violeta_phase8.test.js` y `violeta_phase9.test.js` sigan en `TEST_FILES`.** Un archivo fuera de la lista no corre y nada lo avisa, salvo que el total de pruebas baja. `styles.test.js` sí está vigilado desde la fase 9, por una prueba de `violeta_phase9.test.js` (1.4), que no puede vigilarse a sí misma.
+- **Que `violeta_sri.test.js`, `violeta_randomness.test.js`, `texts.test.js`, `animations.test.js`, `violeta_phase8.test.js`, `violeta_phase9.test.js` y `architecture.test.js` sigan en `TEST_FILES`.** Un archivo fuera de la lista no corre y nada lo avisa, salvo que el total de pruebas baja. `styles.test.js` sí está vigilado desde la fase 9, por una prueba de `violeta_phase9.test.js` (1.4), que no puede vigilarse a sí misma.
 - **Los píxeles.** La suite no compara capturas. Desde la fase 9 vigila los valores calculados que `violeta_phase9.test.js` tiene escritos (1.4), no lo que se dibuja. Las capturas de la fase 9 se hicieron aparte (abajo).
 - **Los estilos que el JavaScript escribe sobre un elemento** (`element.style`). `styles.test.js` no los lee.
+- **Que la sección 4 sea cierta entera.** `architecture.test.js` solo vigila lo que compara (1.4). El resto sigue siendo una lectura del código (4.10).
+- **Que el lanzador de la consola sin WebGL se ejecute.** No corre con la suite: si nadie lo lanza, nada avisa. Sus propios límites están en 1.14.
 
 Comprobado el 2026-12-04, antes de implementar, con prototipos temporales fuera del repositorio (Chrome 158, Python 3.14.7, Deno 2.9.8):
 
@@ -470,6 +496,47 @@ Sigue sin comprobar:
 - **Lo que tarda la lectura del color al armar la escena.** No se midió.
 - **Que la lista de propiedades sin color de `styles.test.js` esté completa para propiedades futuras.** Es cerrada a propósito: una propiedad nueva con una palabra hace caer la prueba hasta que se añade.
 - **La prueba estadística del azar tras la fase 9.** No se repitió: en `js/main.js` solo cambió un comentario, según el diff.
+
+### 1.14 Lanzador de la consola sin WebGL
+
+Fase 10. Vigila que E-005 no vuelva: que la página no escriba nada en la consola cuando el navegador no tiene WebGL (4.7 y 4.10). Está fuera de la suite: `python tests/run_tests.py` no lo ejecuta. Esta subsección se escribió antes de implementar la fase, a partir de la propuesta técnica aprobada por el titular el 2026-12-20. Lo que se compruebe al implementarla se anota en 1.13 al cerrar.
+
+Desde la carpeta del proyecto:
+
+    python tests/run_console_without_webgl.py [ruta de chrome.exe]
+
+Lo que hace `tests/run_console_without_webgl.py`, solo con la biblioteca estándar de Python:
+
+1. Arranca `../dev_server.py` en un puerto libre y Chrome sin ventana en `about:blank`, con `--disable-3d-apis`, un perfil temporal fuera del repositorio y `--remote-debugging-port=0`. Importa funciones de `run_tests.py`, sin cambiarlo.
+2. Se conecta a la pestaña por el puerto de depuración y empieza a escuchar la consola, los errores sin capturar, el registro del navegador y las peticiones, con la caché apagada. Ese puerto habla por WebSocket, que Python no trae: el lanzador lleva un cliente propio, mínimo, que solo sirve para esto.
+3. Comprueba que oye: escribe un mensaje de sonda en `about:blank` y exige recibirlo. Después vacía la consola, el registro del navegador y su propia lista.
+4. Abre la página real, `index.html`, servida por el servidor de desarrollo.
+5. Espera a que la página termine de cargar, no quede ninguna petición en curso y pasen 2 segundos sin mensajes ni peticiones. Las consultas `/__dev_status`, que hace el aviso de recarga del servidor de desarrollo, no cuentan.
+6. Deja de contar mensajes y comprueba dos cosas en la página: que pedir un contexto `webgl2` y un contexto `webgl` a un lienzo nuevo no da ninguno, y que `#password_output` ya no trae los puntos de relleno de `index.html`.
+7. Imprime el veredicto y cada mensaje recibido, con su tipo y su origen. Detiene Chrome y el servidor que él mismo arrancó, borra el perfil temporal y comprueba que terminaron.
+
+**Qué cuenta como mensaje.** Decisión del titular, 2026-12-20: todo. Cualquier llamada a `console`, también `log`, `info` y `debug`; cualquier error sin capturar; y cualquier entrada del registro del navegador, como un recurso que no carga o un aviso de seguridad.
+
+| Código de salida | Significado |
+|---|---|
+| 0 | Ningún mensaje |
+| 1 | Algún mensaje |
+| 2 | No pudo ejecutarse: la sonda no llegó, WebGL está disponible, la página no generó la contraseña, tiempo agotado (60 segundos), no se encontró Chrome o un proceso no terminó |
+
+- **Necesita internet,** a diferencia de la suite: la página pide Font Awesome a su CDN. Sin conexión, el navegador anota el recurso que falló, y el lanzador sale con código 1 y lo muestra. Decisión del titular, 2026-12-20.
+- **Las tres comprobaciones que dan código 2** evitan un «ningún mensaje» vacío: que el lanzador no oiga, que el navegador ignore `--disable-3d-apis` o que la página no haya arrancado.
+- Los puertos se eligen en cada corrida. Chrome se busca como en 1.3, y se puede pasar otra ruta como primer argumento. El lanzador solo detiene los procesos que arrancó.
+- No pasa por Deno: es Python (1.9).
+
+Lo que no cubre:
+
+- **Otros navegadores.** Solo el Chrome instalado.
+- **Un equipo sin WebGL de verdad.** Lo apaga con una opción del navegador, de una sola forma. La otra forma con que se probó la fase 8, `--disable-gpu --disable-software-rasterizer`, no la repite.
+- **WebGL 2 que existe al comprobar y falla al crear la escena** (4.7).
+- **Lo que pase después de la carga.** No pulsa ningún botón ni cambia ninguna opción: solo ve los mensajes de abrir la página.
+- **La consola con WebGL.**
+- **La página publicada.** Abre la del servidor local, que le añade su aviso de recarga.
+- **Que alguien lo ejecute.** No corre con la suite.
 
 ## 2. Integridad de los recursos por CDN (SRI)
 
@@ -652,6 +719,7 @@ Fase 7 (O-01), puesta al día en las fases 8 y 9. Describe el producto con la fa
 - Lo que cambia la fase 9 (las propiedades nuevas de `:root`, el color de las partículas leído de `--color_accent` y `tests/styles.test.js`) se escribió el 2026-12-20, antes de implementarla, a partir de la propuesta técnica aprobada por el titular. Al probar la fase se contrastó con el código, sin encontrar ninguna afirmación falsa ([informe de la fase 9](./pruebas/2026-12-20-fase-9-violeta.md), sección 3, comprobación 14). Las frases que quedaron cortas se pusieron al día al cerrar.
 - Si el código cambia, esta sección cambia en el mismo paso.
 - Una prueba de la suite lee este documento desde el título de la sección 3 hasta el final (1.4). En esta sección, ninguna tabla puede tener filas que empiecen por un entero y un número con cuatro decimales.
+- Desde la fase 10, otra prueba de la suite, `tests/architecture.test.js`, compara esta sección con el producto (1.4): las tablas de colores, de tipografía y de contrastes de 4.9, los topes de 4.4, lo guardado de 4.5, y los textos de copiar, los 2.000 ms y las claves de `TEXTS` de 4.6. Exige además que existan en el producto los nombres escritos entre comillas invertidas de 4.1 a 4.9. Busca cada dato por una frase o por el párrafo que abre su tabla: reescribir una de esas frases, o nombrar de 4.1 a 4.9 algo que el producto no tiene, hace caer la suite. No demuestra que la sección sea cierta: solo vigila lo que compara.
 
 ### 4.1 Archivos y arranque
 
@@ -991,10 +1059,10 @@ Pesos: `--font_weight_semibold` (600) en botones, etiquetas, leyenda y aviso; `-
 
 ### 4.10 Lo que esta sección no comprueba
 
-- **Es una lectura del código.** Nada de 4.1 a 4.8 se ejecutó para escribirla. Quien probó las fases 7, 8 y 9 contrastó con el código lo que cada una escribió aquí. Lo ejecutado está en 1.13.
+- **Es una lectura del código.** Nada de 4.1 a 4.8 se ejecutó para escribirla. Quien probó las fases 7, 8 y 9 contrastó con el código lo que cada una escribió aquí. Lo ejecutado está en 1.13. Desde la fase 10, `architecture.test.js` compara con el producto una parte de lo que dice (1.4).
 - **Los contrastes** de la tabla de 4.9 son un cálculo sobre los valores del CSS. Aparte, el 2026-12-20 se midieron en Chrome 159 los textos y los bordes de la página en dos estados, el inicial y el del aviso de las opciones, sin ningún fallo ([informe de la fase 7](./pruebas/2026-12-20-fase-7-violeta.md), secciones 1 y 6). En los demás estados no se midieron. El aviso de la copia fallida usa la misma clase sobre la misma tarjeta, así que le corresponde la fila del aviso de la tabla de 4.9. Se midió en Chrome 159 el 2026-12-20, junto con el estado de los dos avisos a la vez: 8,01, sin ningún fallo ([informe de la fase 8](./pruebas/2026-12-20-fase-8-violeta.md), sección 3, comprobación 12).
 - **Las casillas y el deslizador** los dibuja el navegador. Su contraste se midió solo en Chrome 159 de escritorio, en Windows (4.9). En otros navegadores, con el foco y con el puntero encima no se midió.
-- **Sin WebGL:** hasta la fase 8, Three.js escribía 3 errores en la consola. Es el error E-005 del [informe de la vuelta 1](./pruebas/2026-12-20-fase-7-violeta-vuelta-1.md), secciones 3 y 4, comprobado el 2026-12-20 en Chrome 159 con WebGL apagado por una opción del navegador. La fase 8 lo corrige: sin WebGL 2 no se carga Three.js (4.7). La suite no puede apagar WebGL, así que la consola limpia se comprobó aparte, al probar la fase, en Chrome 159: ningún mensaje y ninguna petición de Three.js, con WebGL apagado de dos formas, `--disable-3d-apis` y `--disable-gpu --disable-software-rasterizer` ([informe de la fase 8](./pruebas/2026-12-20-fase-8-violeta.md), sección 3, comprobaciones 1 y 2). En un equipo sin WebGL de verdad y en otros navegadores no se probó. Hacia adelante no lo vigila ninguna prueba de la suite (1.13).
+- **Sin WebGL:** hasta la fase 8, Three.js escribía 3 errores en la consola. Es el error E-005 del [informe de la vuelta 1](./pruebas/2026-12-20-fase-7-violeta-vuelta-1.md), secciones 3 y 4, comprobado el 2026-12-20 en Chrome 159 con WebGL apagado por una opción del navegador. La fase 8 lo corrige: sin WebGL 2 no se carga Three.js (4.7). La suite no puede apagar WebGL, así que la consola limpia se comprobó aparte, al probar la fase, en Chrome 159: ningún mensaje y ninguna petición de Three.js, con WebGL apagado de dos formas, `--disable-3d-apis` y `--disable-gpu --disable-software-rasterizer` ([informe de la fase 8](./pruebas/2026-12-20-fase-8-violeta.md), sección 3, comprobaciones 1 y 2). En un equipo sin WebGL de verdad y en otros navegadores no se probó. Hacia adelante no lo vigila ninguna prueba de la suite (1.13); desde la fase 10 lo vigila un lanzador aparte, que no corre con la suite (1.14).
 - **El aviso de la copia fallida:** en Chrome 159 de escritorio se comprobó que se ve, dónde queda, cuánto dura y que el árbol de accesibilidad lo da como `status` (1.13). No se probó con un lector de pantalla real ni en un celular. Que la contraseña quede seleccionada y que mantener pulsado sobre ella ofrezca copiar depende del navegador del celular.
 - **Que la fase 9 no cambió el aspecto** se comprobó al probarla, en Chrome 159: con capturas de antes y de después, con el azar fijado y el fondo 3D apagado (plan, fase 9, criterio 2), y con los estilos calculados de los estados que las capturas no muestran (1.13). Hacia adelante, la suite vigila los valores que `violeta_phase9.test.js` tiene escritos (1.4), no los píxeles.
 - **El color de las partículas en pantalla** se comprobó al probar la fase, en un solo cuadro: es igual antes y después, y sigue a `--color_accent` (1.13). La suite vigila qué color recibe la escena, no lo que se dibuja. El fondo en movimiento no se comparó fotograma a fotograma. Decisión del titular, 2026-12-20: no se hace.
