@@ -83,6 +83,7 @@ Lo que el PLAN.md original dejó fuera de forma expresa (decisiones D-03 y D-05)
 | 7 | Arquitectura completa del producto (O-01) | Hecha (cerrada el 2026-12-20) |
 | 8 | Aviso de copia visible, nota de privacidad, textos en `js/texts.js` y consola sin WebGL (H-1, H-2, H-5 y E-005) | Hecha (cerrada el 2026-12-20) |
 | 9 | Valores de estilo en propiedades de `:root` (H-4) y comentario de `show_copy_result` | Hecha (cerrada el 2026-12-20) |
+| 10 | Pruebas permanentes: la sección 4 de la arquitectura contra el producto, y la consola sin WebGL | Plan aprobado; propuesta técnica pendiente |
 
 ### Fase 5: SRI en los recursos por CDN
 
@@ -208,6 +209,26 @@ Lo que el PLAN.md original dejó fuera de forma expresa (decisiones D-03 y D-05)
 5. Una prueba vigila el criterio 1, con control negativo; la suite pasa entera, y `deno fmt` y `deno lint` terminan sin diferencias ni advertencias.
 6. La arquitectura describe el resultado, y las frases escritas antes de implementar quedan al día con el informe de Violeta.
 
+### Fase 10: pruebas permanentes de la arquitectura y de la consola sin WebGL
+
+**Objetivo.** Que dos comprobaciones que hoy solo se hacen a mano queden vigiladas por pruebas que se ejecutan siempre igual: que la sección 4 de `docs/03-arquitectura.md` sigue diciendo lo que hace el producto, para que no envejezca sin avisar (recomendación de Violeta en la fase 7), y que la página no escribe nada en la consola cuando el navegador no tiene WebGL, para que una fase futura no vuelva a traer E-005 (recomendación de Violeta en la fase 8).
+
+**Alcance.**
+
+1. Una prueba dentro de la suite que compara con el producto lo que dice la sección 4 de la arquitectura: como mínimo, la tabla de colores de 4.9 con las propiedades de `:root`, y las constantes que citan 4.4, 4.5 y 4.6 (topes, textos de copiar, los 2.000 ms y las claves guardadas) con la página real. Qué más compara, y cómo lee el documento, lo propone la propuesta técnica.
+2. Un lanzador aparte de la suite, en `tests/`, como `tests/run_tests.py`, que abre la página en Chrome sin WebGL y termina con error si la consola recibe algún mensaje.
+3. Las pruebas de cada cambio con su control negativo, y la arquitectura al día en el mismo paso.
+
+**Queda fuera.** Cambiar el producto: `index.html`, `css/` y `js/`. Cambiar el texto de la sección 4 de la arquitectura: si una prueba nueva encuentra una frase falsa, es un hallazgo que se presenta al titular. Probar otros navegadores o un equipo real sin WebGL. Ejecutar las pruebas solas al publicar. Otros proyectos.
+
+**Criterios de aceptación.**
+
+1. Una prueba de la suite falla si la tabla de colores de 4.9 no coincide con `:root`, o si una de las constantes que citan 4.4, 4.5 y 4.6 no coincide con la página real. Su control negativo cambia, en copias, tanto el documento como el producto.
+2. El lanzador de la consola sin WebGL termina con código 0 con la página actual, y con un código distinto de 0 con la página anterior a la fase 8, que escribía 3 errores sin WebGL (E-005), y con una copia que escribe un mensaje en la consola.
+3. La arquitectura dice cómo se ejecuta el lanzador y qué deja sin cubrir.
+4. La suite pasa entera, y `deno fmt` y `deno lint` terminan sin diferencias ni advertencias.
+5. La arquitectura describe las pruebas nuevas, y las frases escritas antes de implementar quedan al día con el informe de Violeta.
+
 ## 5. Riesgos
 
 | Riesgo | Manejo |
@@ -321,3 +342,4 @@ Además:
 | 2026-12-20 | Fase 9, cierre de la arquitectura y consulta de avisos: el titular registra la receta, el punto 16 y el fondo en movimiento antes del texto de Thiago («Sí, apruébalos»; commits `aad7c23` y `d0e406a`); deja el conteo de la vuelta 2 de Violeta como lo escribió Thiago («Opción 1») y sin cifra el total de alteraciones de la primera entrega de Damián («Opción 1»); aprueba los 17 cambios de Thiago en la arquitectura («Sí, apruébalos»; commit `974e602`); y, al ver que la consulta de avisos de CLAUDE.md 2.3 no se hizo al cerrar las fases 7 y 8, autoriza hacerla antes de este cierre («Sí, lanza a Violeta con la consulta de avisos»): ningún aviso afecta a las versiones fijadas (`docs/pruebas/2026-12-20-consulta-avisos-cierre-fase-9.md`, commit `34b8398`); en lectura de hoy, el resultado vale también para los cierres de las fases 7 y 8 |
 | 2026-12-20 | Fase 9 (valores de estilo en `:root`, H-4) cerrada por el titular («Sí, ciérrala»): cumple sus seis criterios, según los informes de Damián y de Violeta en `docs/pruebas/` (primera entrega y vueltas 1 y 2); E-012 y E-013 quedan corregidos. Informe de cierre, con la propuesta técnica aprobada en su anexo: `docs/pruebas/2026-12-20-fase-9-cierre.md` |
 | 2026-12-20 | Tras el cierre de la fase 9, el titular añade a CLAUDE.md 2.3 que la búsqueda por paquete de la GitHub Advisory Database se cruza siempre con OSV y con la página de avisos del repositorio de la librería (duda 2 de la consulta de avisos de Violeta; «Opción 1, añade la frase a CLAUDE.md»; commit `e922cbb`) |
+| 2026-12-20 | Encargo de las pruebas permanentes: el titular pide su plan («Sí, trae el plan de las pruebas permanentes») y aprueba el plan de la fase 10 («Sí, apruébalo»), con la prueba que vigila la sección 4 de la arquitectura (fase 7, «Después de los dos encargos») y el lanzador de la consola sin WebGL (fase 8, «Sumarlo al encargo») |
