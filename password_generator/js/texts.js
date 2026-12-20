@@ -1,8 +1,7 @@
 // Every text that the JavaScript writes on the screen (CLAUDE.md 2.5 and
 // GUIA_PROYECTOS.md C.3). Logic files import this object and carry no visible
-// text of their own. The fixed texts of the page live in index.html.
-//
-// The object is frozen so that no module can change a text by accident.
+// text of their own. The fixed texts of the page live in index.html. The object
+// is frozen so that no module can change a text by accident.
 
 export const TEXTS = Object.freeze({
   strength_very_strong: "Muy fuerte",
