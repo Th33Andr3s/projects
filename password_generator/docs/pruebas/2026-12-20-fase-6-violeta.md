@@ -49,7 +49,7 @@ Sin errores Críticos, Altos ni Medios. Todo lo que sigue está reproducido.
 
 ### O-3 — Informativo — Documentos que Antonella debe poner al día al cerrar
 Leído, no es un error de Damián:
-- La arquitectura 1.1 (árbol de `tests/`) y 1.8 no nombran mis cuatro archivos nuevos (sección 10).
+- La arquitectura 1.1 (árbol de `tests/`) y 1.8 no nombran mis tres archivos nuevos (sección 10).
 - El conteo de la suite es hoy 85, no 79 (sube porque registré `violeta_randomness.test.js` en `TEST_FILES`, como en la fase 5). Las cifras «PASS 79/79» de los informes de Damián quedan como histórico.
 - `CONTEXTO.md` sección 6 (el comando de la prueba) y la fila de la fase 6 del plan (hoy «Propuesta técnica y arquitectura aprobadas») están pendientes del cierre, como aprobó el titular.
 
