@@ -8,18 +8,18 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 
 ## 2. Estado actual
 
-- Fase en curso: fase 6, prueba estadística del azar (D-15). Plan, propuesta técnica y arquitectura aprobados el 2026-12-19; Damián la implementó y Violeta la probó el 2026-12-20: cumple sus seis criterios.
-- Último paso terminado: fase 4 (cierre), con la revisión técnica hecha. Después se agregaron el favicon y el pie de copyright (2026-10-10). El 2026-12-04 la documentación se migró desde `PLAN.md` (D-09).
-- Siguiente paso: el texto de la arquitectura de las dudas de Violeta y del cierre, y después el cierre de la fase 6. Siguen pendientes las pruebas a mano de la sección 3.
+- Fase en curso: ninguna. La fase 6, prueba estadística del azar (D-15), quedó cerrada el 2026-12-20.
+- Último paso terminado: el cierre de la fase 6, prueba estadística del azar (2026-12-20). La fase 4 cerró con la revisión técnica hecha; después se agregaron el favicon y el pie de copyright (2026-10-10). El 2026-12-04 la documentación se migró desde `PLAN.md` (D-09).
+- Siguiente paso: la auditoría de Violeta de los avisos de seguridad de Three.js 0.170.0 y Font Awesome 6.7.2, y las lecciones de los informes de la fase 6. Siguen pendientes las pruebas a mano de la sección 3.
 
 ### Estado de la cadena
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 6 (prueba estadística del azar, D-15): plan, propuesta técnica y arquitectura aprobados por el titular el 2026-12-19. Damián la implementó (commits `279efd2` y `44694fd`) y Violeta la probó el 2026-12-20, sin errores (commits `d8f6c01`, `a9fcba3` y `1e6e860`). La fase 5 (SRI) quedó cerrada el 2026-12-19 |
+| Paso actual | Ninguna fase en curso. La fase 6 (prueba estadística del azar, D-15) la cerró el titular el 2026-12-20 («Sí, ciérrala»), con el informe `docs/pruebas/2026-12-20-fase-6-cierre.md` |
 | Vuelta | — |
-| «Va» pendiente | El texto de la arquitectura de la fase 6 (dudas 1 y 3 de Violeta y cierre), y después el cierre de la fase. Siguen pendientes dos recomendaciones del informe del piloto (avisos de seguridad de las librerías y bots «Destructivo»), la observación de Thiago sobre los bits de entropía y las dudas de Thiago y de Violeta que siguen abiertas |
-| Último agente lanzado | Thiago (prepara el texto de la arquitectura de la fase 6, en curso). Antes, Violeta probó la fase 6 (commits `d8f6c01`, `a9fcba3` y `1e6e860`) |
+| «Va» pendiente | Las lecciones de los informes de la fase 6 y la auditoría de los avisos de seguridad de Three.js 0.170.0 y Font Awesome 6.7.2, a cargo de Violeta. Siguen pendientes las dudas de Thiago y de Violeta que siguen abiertas |
+| Último agente lanzado | Violeta (escribió la nota de corrección de su informe de la fase 6, commit `01a2fee`). Antes, Thiago preparó el texto del cierre de la arquitectura (commit `ae5d530`) |
 | Fecha | 2026-12-20 |
 
 ## 3. Pendiente del titular
@@ -61,7 +61,7 @@ Sin registro en el PLAN.md original. Ver [docs/02-decisiones-tecnicas.md](./docs
 | `CONTEXTO.md` | Este archivo: estado y cómo retomar |
 | [docs/01-plan-de-trabajo.md](./docs/01-plan-de-trabajo.md) | Visión, alcance, fases, riesgos, checklist de cierre y registro de cambios |
 | [docs/02-decisiones-tecnicas.md](./docs/02-decisiones-tecnicas.md) | Decisiones tomadas y abiertas |
-| [docs/03-arquitectura.md](./docs/03-arquitectura.md) | Por ahora solo la sección de calidad: pruebas, formato y análisis (el resto es O-01) |
+| [docs/03-arquitectura.md](./docs/03-arquitectura.md) | Calidad: pruebas, formato y análisis (sección 1); integridad de los recursos por CDN (sección 2); prueba estadística del azar (sección 3). El resto es O-01 |
 | [docs/pruebas/](./docs/pruebas/) | Informes de prueba, uno por fecha |
 
 Estructura de archivos según el PLAN.md original, con los documentos al día:
@@ -93,6 +93,8 @@ password_generator/
 Desde la carpeta del proyecto, `python ../dev_server.py` y abrir http://localhost:8080 (ver CLAUDE.md 2.8).
 
 Pruebas (no necesitan conexión): desde esta carpeta, `python tests/run_tests.py`. Termina con código 0 (todo en verde), 1 (alguna falla o no se ejecutó ninguna) o 2 (no pudo ejecutarse). Formateador y análisis (CLAUDE.md 2.17): Deno 2.9.8, solo como herramienta de desarrollo, en `C:/Users/ServidorTh3Andr3s/dev_tools/deno-2.9.8/deno.exe`: `deno fmt --no-config --check js tests` y `deno lint --no-config js tests`. Detalle en la sección 1 de `docs/03-arquitectura.md`.
+
+Prueba estadística del azar (D-15), fuera de la suite: desde esta carpeta, `python tests/run_randomness.py`. Tarda unos 28 minutos y termina con código 0 (las 60 pruebas pasan), 1 (alguna falla) o 2 (no pudo ejecutarse, o fue un ensayo). Detalle en la sección 3 de `docs/03-arquitectura.md`.
 
 ## 7. Notas técnicas que no son obvias
 
