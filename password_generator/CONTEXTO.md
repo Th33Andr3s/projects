@@ -10,7 +10,7 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 
 - Fase en curso: ninguna. La fase 6, prueba estadística del azar (D-15), quedó cerrada el 2026-12-20.
 - Último paso terminado: el cierre de la fase 6, prueba estadística del azar (2026-12-20). La fase 4 cerró con la revisión técnica hecha; después se agregaron el favicon y el pie de copyright (2026-10-10). El 2026-12-04 la documentación se migró desde `PLAN.md` (D-09).
-- Siguiente paso: ninguno en esta cadena. La prueba permanente del PDF con JavaScript sigue en `pdf_to_md` (ver su `CONTEXTO.md`). Siguen pendientes las pruebas a mano de la sección 3.
+- Siguiente paso: ninguno en esta cadena. Siguen pendientes las pruebas a mano de la sección 3.
 
 ### Estado de la cadena
 
@@ -19,7 +19,7 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 | Paso actual | Ninguna fase en curso. La fase 6 (prueba estadística del azar, D-15) la cerró el titular el 2026-12-20 («Sí, ciérrala»), con el informe `docs/pruebas/2026-12-20-fase-6-cierre.md` |
 | Vuelta | — |
 | «Va» pendiente | Ninguno en este proyecto. Siguen pendientes las dudas de Thiago y de Violeta que siguen abiertas |
-| Último agente lanzado | Thiago (prepara en `pdf_to_md` el texto de la arquitectura de la prueba del PDF con JavaScript, en curso). Antes, Violeta escribió esa prueba (commit `6afd1a4`) |
+| Último agente lanzado | Thiago (preparó en `pdf_to_md` el texto de la arquitectura y de D-61; escrito). Antes, Violeta escribió la prueba permanente del PDF con JavaScript (commit `6afd1a4`) y su nota de resultado (commit `6e34138`) |
 | Fecha | 2026-12-20 |
 
 ## 3. Pendiente del titular

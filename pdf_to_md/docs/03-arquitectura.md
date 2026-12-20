@@ -1,9 +1,9 @@
 # Arquitectura y sistema de diseño — Convertidor de PDF a Markdown
 
-Última actualización: 2026-12-04 (puesta al día de D-57: la prueba del libro en un celular al cierre de la fase 2, en las secciones 1, 8.5, 9 y 11; antes, puesta al día de D-56: la web publicada y los criterios 5 y 6 de la fase 3, en el estado y en las secciones 6, 8.2, 8.5 y 10; antes, puesta al día de D-51: frases de antes de implementar en 5.2, 5.9, 6, 8.1 y 10, y árbol de la sección 3 con `tests/e2e/` y `docs/pruebas/`; antes, propuesta de la fase 3, D-50: fondo 3D con Three.js, con las respuestas D-42 a D-49; antes, pulido de D-38: sección 5.9 y resultado de la política de seguridad en la sección 6; antes, propuesta de la fase 2: lectura ampliada de pdf.js, formato, índice, imágenes, tablas y notas al pie; avisos de D-31 a D-33)
-Estado: refleja la propuesta técnica y de diseño de la fase 1, aprobada el 2026-12-02 (D-07 en `02-decisiones-tecnicas.md`); la de la fase 2, aprobada el 2026-12-03 (D-24), con las respuestas del titular a sus dudas (D-25 a D-29 y D-31 a D-33); y la de la fase 3, aprobada el 2026-12-03 (D-50), con las respuestas del titular a sus dudas (D-42 a D-49). Las tres fases están implementadas y cerradas (D-22, D-37 y D-59), y el pulido terminó (D-40); sus resultados medidos están en los informes de `pruebas/`. En la fase 3, Violeta dio por buenos los criterios 1 a 4 (`pruebas/2026-12-03-fase-3.md`). El titular publicó la web el 2026-12-04 y dio su visto bueno a los tres `.md` (criterio 5). Con la web publicada, informó de que la consola no da ningún error y confirmó que, en un celular, Copiar funcionó (criterio 6) y el fondo se quedó quieto mientras convertía (D-49). Sus palabras están en `../CONTEXTO.md`, y el resumen, en 8.2. Lo que este documento dice de la fase 3 es el diseño aprobado, y el código lo sigue salvo lo anotado en el informe de Damián (`--color_scene` se define como `var(--color_accent)`, que vale lo mismo que la tabla de 7.8).
+Última actualización: 2026-12-20 (prueba permanente de un PDF con JavaScript incrustado, D-60, en el estado y en las secciones 3, 8.2 y 9, y D-61 en las secciones 6, 9 y 12; con dos frases puestas al día en las secciones 1 y 3; antes, puesta al día de D-57: la prueba del libro en un celular al cierre de la fase 2, en las secciones 1, 8.5, 9 y 11; antes, puesta al día de D-56: la web publicada y los criterios 5 y 6 de la fase 3, en el estado y en las secciones 6, 8.2, 8.5 y 10; antes, puesta al día de D-51: frases de antes de implementar en 5.2, 5.9, 6, 8.1 y 10, y árbol de la sección 3 con `tests/e2e/` y `docs/pruebas/`; antes, propuesta de la fase 3, D-50: fondo 3D con Three.js, con las respuestas D-42 a D-49; antes, pulido de D-38: sección 5.9 y resultado de la política de seguridad en la sección 6; antes, propuesta de la fase 2: lectura ampliada de pdf.js, formato, índice, imágenes, tablas y notas al pie; avisos de D-31 a D-33)
+Estado: refleja la propuesta técnica y de diseño de la fase 1, aprobada el 2026-12-02 (D-07 en `02-decisiones-tecnicas.md`); la de la fase 2, aprobada el 2026-12-03 (D-24), con las respuestas del titular a sus dudas (D-25 a D-29 y D-31 a D-33); y la de la fase 3, aprobada el 2026-12-03 (D-50), con las respuestas del titular a sus dudas (D-42 a D-49). Las tres fases están implementadas y cerradas (D-22, D-37 y D-59), y el pulido terminó (D-40); sus resultados medidos están en los informes de `pruebas/`. En la fase 3, Violeta dio por buenos los criterios 1 a 4 (`pruebas/2026-12-03-fase-3.md`). El titular publicó la web el 2026-12-04 y dio su visto bueno a los tres `.md` (criterio 5). Con la web publicada, informó de que la consola no da ningún error y confirmó que, en un celular, Copiar funcionó (criterio 6) y el fondo se quedó quieto mientras convertía (D-49). Sus palabras están en `../CONTEXTO.md`, y el resumen, en 8.2. Lo que este documento dice de la fase 3 es el diseño aprobado, y el código lo sigue salvo lo anotado en el informe de Damián (`--color_scene` se define como `var(--color_accent)`, que vale lo mismo que la tabla de 7.8). El 2026-12-20, con el plan ya cerrado, se añadió una prueba de extremo a extremo (D-60, sección 8.2) y se anotó que la página no activa los scripts de los PDF (D-61, sección 6); el producto no cambió.
 
-Fuentes: `01-plan-de-trabajo.md` (RF-01 a RF-16, RNF-01 a RNF-10), `02-decisiones-tecnicas.md` (D-01 a D-07, D-11 a D-16, D-21, D-22, D-24 a D-33, D-37 a D-51, D-56, D-57 y D-59) y `../../CLAUDE.md`.
+Fuentes: `01-plan-de-trabajo.md` (RF-01 a RF-16, RNF-01 a RNF-10), `02-decisiones-tecnicas.md` (D-01 a D-07, D-11 a D-16, D-21, D-22, D-24 a D-33, D-37 a D-51, D-56, D-57 y D-59 a D-61) y `../../CLAUDE.md`.
 
 En este documento, **comprobado** quiere decir que se ejecutó o se midió; **leído**, que se dedujo del código o de la documentación; **hipótesis**, que falta probarlo.
 
@@ -16,7 +16,7 @@ En este documento, **comprobado** quiere decir que se ejecutó o se midió; **le
 | Font Awesome Free | 6.7.2 | Iconos CC BY 4.0, fuentes OFL 1.1, código MIT | Iconos. Por cdnjs |
 | Three.js (`three`) | 0.170.0 | MIT | Fase 3: el fondo 3D. Por jsDelivr |
 | Deno | 2.9.8 | MIT | Solo desarrollo: formato y análisis. No se publica ni entra al repositorio |
-| Python | 3.14 (el del equipo) | — | Solo desarrollo: `../dev_server.py` y el lanzador de pruebas |
+| Python | 3.14 (el del equipo) | — | Solo desarrollo: `../dev_server.py`, el lanzador de pruebas y las pruebas de extremo a extremo de `tests/e2e/` |
 | Chrome | El del equipo (158 el 2026-12-02) | — | Solo desarrollo: ejecutar las pruebas sin ventana |
 
 Versiones y licencias verificadas el 2026-12-02 en el registro npm, en las publicaciones oficiales de GitHub de cada proyecto, en jsDelivr y en cdnjs.
@@ -214,7 +214,7 @@ El PDF sin texto no es un error de lectura: lo decide `main.js` con el resultado
 
 ## 3. Estructura de carpetas
 
-La de 2.5 de `../../CLAUDE.md`, con las dos carpetas que su excepción autoriza solo en este proyecto: `tests/e2e/` y `docs/pruebas/` (D-16). Archivos de las fases 1, 2 y 3:
+La de 2.5 de `../../CLAUDE.md`, que pide `docs/pruebas/` en todo proyecto con pruebas, más la carpeta que su excepción autoriza solo en este proyecto: `tests/e2e/` (D-16). Archivos de las fases 1, 2 y 3, y la prueba que se añadió el 2026-12-20 (D-60):
 
 ```
 pdf_to_md/
@@ -247,6 +247,11 @@ pdf_to_md/
 │   ├── *.test.js             # Pruebas
 │   ├── password_protected.pdf # Único PDF fijo: cifrado, para el aviso de clave
 │   └── e2e/                  # Pruebas de extremo a extremo, en Python (D-16)
+│       ├── cdp.py            # Arranca el servidor y Chrome sin ventana (puertos 8138 y 9238)
+│       ├── pdf_factory.py    # Arma PDF inventados para estas pruebas
+│       ├── test_acceptance.py           # La página real contra los criterios de aceptación
+│       ├── test_phase_three_outside.py  # Paso 3.3 y checklist 2.11
+│       └── test_embedded_javascript.py  # Un PDF con JavaScript no ejecuta nada (D-60)
 └── assets/
     └── icons/
         └── favicon.ico
@@ -458,6 +463,8 @@ Reglas que se añaden a 5.1, 5.4 y 5.6. Sus umbrales son constantes con nombre e
 - Las únicas peticiones son descargas desde dos servidores: `cdn.jsdelivr.net` (pdf.js y, desde la fase 3, Three.js) y `cdnjs.cloudflare.com` (Font Awesome).
 - El texto del PDF se muestra como valor de un área de texto, nunca como HTML (guía I.4, W-44).
 - pdf.js 6.5.438 no usa `eval` (leído en su código publicado).
+- **Los scripts de los PDF no se activan (D-61).** `pdf_reader.js` abre el documento con `getDocument` y solo lee el texto, la lista de operaciones y los nombres de las fuentes. La página no usa el visor de pdf.js ni la opción `enableScripting`. Leído el 2026-12-20: en `js/` y en `index.html` no aparecen `enableScripting`, `getJSActions`, `eval(` ni `new Function`. Comprobado por Violeta con un PDF inventado: se convierte y no ejecuta nada (8.2).
+- **Aviso GHSA-hq66-cqwq-w95j (CVE-2026-16633), alto:** afecta a `pdfjs-dist` desde 5.6.83 hasta antes de 6.2.108, con `enableScripting` activo y sin una política que restrinja `script-src`. No aplica a este proyecto: la versión fijada, 6.5.438, es posterior a la corrección, y la página no activa los scripts. Verificado el 2026-12-20 en GitHub Advisory Database y en OSV. La política de abajo no es la defensa: conserva `'unsafe-inline'` (D-39).
 
 ### Política de seguridad de contenido
 
@@ -769,6 +776,18 @@ Es lo que informó el titular; no consta otra comprobación de la web publicada.
 
 **Orden de entrega de la fase 3:** Damián hace los pasos 3.2 y 3.3 (sección 8.6) → Violeta prueba → el titular sube los commits (publica él) → el titular o el responsable técnico hacen las comprobaciones en la web publicada y el titular da el visto bueno a los tres `.md` → cierre. GitHub Pages puede tardar hasta 10 minutos en mostrar lo nuevo (2.8 de `../../CLAUDE.md`).
 
+**Después del cierre (2026-12-20, D-60):**
+
+| Tipo | Con qué |
+|---|---|
+| Un PDF con JavaScript incrustado no ejecuta nada | `tests/e2e/test_embedded_javascript.py`: la página real convierte un PDF inventado que lleva el mismo guion en 20 acciones `/S /JavaScript` (apertura y acciones del documento, árbol de nombres, eventos de la página, un campo de formulario y un enlace) |
+
+- Se ejecuta aparte, desde la carpeta del proyecto: `python tests/e2e/test_embedded_javascript.py`. No entra en `python tests/run_tests.py` (8.4). Usa `tests/e2e/cdp.py`, con los puertos 8138 y 9238, y necesita internet (D-10).
+- Son tres pruebas. La primera comprueba que el PDF lleva el guion y que pdf.js lo reconoce (`hasJSActions()`), para que un resultado limpio no se deba a un PDF mal formado. La segunda es el control: ejecuta el mismo guion a propósito en la página y comprueba que la prueba lo ve. La tercera convierte el PDF: el Markdown es el título y la frase del PDF, la página no cambia, no hay peticiones del guion ni diálogos, la consola no trae errores ni avisos (se descartan los mensajes que mencionan `beforeunload`) y solo hay peticiones GET al servidor local, a jsDelivr y a cdnjs.
+- El PDF se arma dentro de la prueba, en una carpeta temporal: no es un archivo de `tests/`.
+- Resultado de Violeta (2026-12-20, `pruebas/2026-12-20-prueba-permanente-js-incrustado.md`): 3 de 3 pasan, en dos corridas. Con una copia del proyecto alterada para ejecutar el JavaScript del PDF, la tercera cae y las otras dos siguen pasando (guía H.1).
+- No cubre: el exploit real del aviso GHSA-hq66-cqwq-w95j, otros navegadores, un celular, la web publicada ni otras vías de un PDF malicioso (`pruebas/2026-12-20-js-incrustado-en-pdf.md`, sección 5).
+
 ### 8.3 Contrato de la página de pruebas
 
 `tests/index.html` carga `tests/test_runner.js` y los archivos `*.test.js`. Al terminar:
@@ -951,6 +970,13 @@ Decisión importante: con qué se hace el fondo. Alternativas comparadas (planti
 
 Viabilidad de la fase 3 (guía C.5): **viable**. Coste inicial, mensual y anual: 0. Trabajo estimado: dentro de las 3 a 6 horas del plan (estimación).
 
+### Después del cierre (2026-12-20)
+
+| Decisión | Motivo | Consecuencia |
+|---|---|---|
+| Prueba permanente de un PDF con JavaScript incrustado (D-60) | Vigila que la conversión no ejecute nada de lo que trae el PDF | Un archivo más en `tests/e2e/`. Se ejecuta aparte y necesita internet |
+| La página no activa los scripts de los PDF (D-61) | pdf.js se usa solo para leer. Ejecutar el JavaScript de un PDF no aporta nada a la conversión y es la vía del aviso GHSA-hq66-cqwq-w95j | Usar el visor de pdf.js, activar `enableScripting` o bajar `pdfjs-dist` por debajo de 6.2.108 es una decisión nueva del titular |
+
 ## 10. Límites conocidos
 
 - **RF-03 no se puede garantizar al 100 %.** Si el celular cierra la pestaña por falta de memoria, ninguna página web puede mostrar un aviso. El aviso cubre los fallos que el navegador sí comunica.
@@ -1033,3 +1059,4 @@ El titular respondió las siete el 2026-12-03, antes de aprobar la propuesta (D-
 - Quitar `'unsafe-inline'` de la política: el titular decidió dejarlo (D-39, sección 6). E-003, E-004, E-007, E-012 y O-5 se corrigieron en el pulido de D-38 (sección 5.9).
 - Cualquier almacenamiento, cuentas o servidor.
 - OCR, varios PDF a la vez y lo demás de «Después» en el plan.
+- Activar los scripts de los PDF o usar el visor de pdf.js (D-61).
