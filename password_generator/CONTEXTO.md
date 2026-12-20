@@ -10,7 +10,7 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 
 - Fase en curso: fase 6, prueba estadística del azar (D-15). Plan, propuesta técnica y arquitectura aprobados el 2026-12-19; Damián la implementó y Violeta la probó el 2026-12-20: cumple sus seis criterios.
 - Último paso terminado: fase 4 (cierre), con la revisión técnica hecha. Después se agregaron el favicon y el pie de copyright (2026-10-10). El 2026-12-04 la documentación se migró desde `PLAN.md` (D-09).
-- Siguiente paso: las dudas y las pruebas recomendadas del informe de Violeta, y el cierre de la fase 6. Siguen pendientes las pruebas a mano de la sección 3.
+- Siguiente paso: el texto de la arquitectura de las dudas de Violeta y del cierre, y después el cierre de la fase 6. Siguen pendientes las pruebas a mano de la sección 3.
 
 ### Estado de la cadena
 
@@ -18,8 +18,8 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 |---|---|
 | Paso actual | Fase 6 (prueba estadística del azar, D-15): plan, propuesta técnica y arquitectura aprobados por el titular el 2026-12-19. Damián la implementó (commits `279efd2` y `44694fd`) y Violeta la probó el 2026-12-20, sin errores (commits `d8f6c01`, `a9fcba3` y `1e6e860`). La fase 5 (SRI) quedó cerrada el 2026-12-19 |
 | Vuelta | — |
-| «Va» pendiente | El cierre de la fase 6, después de las cuatro dudas y las tres pruebas recomendadas del informe de Violeta. Siguen pendientes dos recomendaciones del informe del piloto (avisos de seguridad de las librerías y bots «Destructivo»), la observación de Thiago sobre los bits de entropía y las dudas de Thiago y de Violeta que siguen abiertas |
-| Último agente lanzado | Violeta (probó la fase 6; informe presentado al titular). Antes, Damián implementó la fase 6 (commits `279efd2` y `44694fd`) |
+| «Va» pendiente | El texto de la arquitectura de la fase 6 (dudas 1 y 3 de Violeta y cierre), y después el cierre de la fase. Siguen pendientes dos recomendaciones del informe del piloto (avisos de seguridad de las librerías y bots «Destructivo»), la observación de Thiago sobre los bits de entropía y las dudas de Thiago y de Violeta que siguen abiertas |
+| Último agente lanzado | Thiago (prepara el texto de la arquitectura de la fase 6, en curso). Antes, Violeta probó la fase 6 (commits `d8f6c01`, `a9fcba3` y `1e6e860`) |
 | Fecha | 2026-12-20 |
 
 ## 3. Pendiente del titular
