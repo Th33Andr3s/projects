@@ -420,6 +420,7 @@ Abrir http://localhost:8080 en el navegador.
   `© 2026 Andres Felipe Olaya - Dev Layer`
 
 - Va dentro de un `<footer class="copyright">` con un `<p>`, al pie de la tarjeta (o de la pantalla de acceso, en `book_life`, donde el resto de las pantallas exigen sesión). Estilo: `.copyright` en el `styles.css` de cada proyecto, texto pequeño (0,8 rem), centrado y con el color de texto atenuado de ese proyecto, de modo que cumpla el contraste de 1.5.
+- Las páginas de `tests/` no lo llevan: son herramientas de desarrollo, no páginas para quien visita la web.
 - El año de los proyectos es el de la primera publicación y no se actualiza cada enero. El portal de la raíz, en cambio, muestra el año actual (lo escribe `js/main.js`), porque su pie ya lo hacía.
 - La línea es una señal de autoría; no reemplaza a la licencia.
 
