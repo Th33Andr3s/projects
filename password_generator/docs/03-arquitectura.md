@@ -24,8 +24,9 @@ password_generator/tests/
 ├── sri.test.js                 # Fase 5 (D-14): huellas de Font Awesome y de Three.js, crossorigin y clave del importmap, leídas de index.html
 ├── violeta_sri.test.js         # Fase 5 (D-14): ningún recurso externo fuera de los tres esperados, three importado por su nombre y las dos pruebas de la fase en la lista del ejecutor
 ├── texts.test.js               # Fase 8: ningún texto visible dentro de js/main.js, texto de la nota de privacidad y lugar de #copy_status, leídos de los archivos
-├── animations.test.js          # Fase 8 (E-005): sin WebGL 2 no se carga Three.js. Importa js/animations.js con el detector y la carga sustituidos
+├── animations.test.js          # Fase 8 (E-005): sin WebGL 2 no se carga Three.js. Importa js/animations.js con el detector y la carga sustituidos. Fase 9 (H-4): el color que recibe la escena es el de --color_accent
 ├── violeta_phase8.test.js      # Fase 8: js/texts.js como módulo y las palabras de antes de la fase, el aviso de copia dentro de la tarjeta en cinco anchos y dos tamaños de texto, la copia sin portapapeles, los temporizadores y que nada sale de la página
+├── styles.test.js              # Fase 9 (H-4): ningún valor de estilo suelto fuera de :root en css/styles.css, propiedades definidas una vez y usadas, y el color de las partículas leído de --color_accent
 ├── randomness.html             # Fase 6 (D-15): página de la prueba estadística del azar. Fuera de la suite (sección 3)
 ├── randomness.js               # Fase 6 (D-15): configuraciones, conteos, estadísticos, valores críticos y veredicto de esa prueba
 ├── run_randomness.py           # Fase 6 (D-15): lanzador de esa prueba, con su propio tope de tiempo
@@ -84,7 +85,7 @@ Lo que hace `tests/run_tests.py`, solo con la biblioteca estándar de Python:
 
 ### 1.4 Qué se prueba y de dónde salen los valores
 
-Todo se prueba por la página, con tres excepciones. Leen los archivos como texto las dos pruebas de la fase 5, `violeta_randomness.test.js`, de la fase 6, y `texts.test.js`, de la fase 8. `animations.test.js`, de la fase 8, importa `js/animations.js` directamente. Y una prueba de `violeta_phase8.test.js`, de la fase 8, importa `js/texts.js`; las demás de ese archivo van por la página. Las reglas son las de [01-plan-de-trabajo.md](./01-plan-de-trabajo.md), secciones 3.1 a 3.4, y las de la sección 2 de este documento.
+Todo se prueba por la página, con tres excepciones. Leen los archivos como texto las dos pruebas de la fase 5, `violeta_randomness.test.js`, de la fase 6, `texts.test.js`, de la fase 8, y `styles.test.js`, de la fase 9. `animations.test.js`, de la fase 8, importa `js/animations.js` directamente. Y una prueba de `violeta_phase8.test.js`, de la fase 8, importa `js/texts.js`; las demás de ese archivo van por la página. Las reglas son las de [01-plan-de-trabajo.md](./01-plan-de-trabajo.md), secciones 3.1 a 3.4, y las de la sección 2 de este documento.
 
 `tests/page.test.js` comprueba:
 
@@ -155,11 +156,13 @@ Varias de estas comprobaciones buscan una línea exacta de `tests/randomness.js`
 
 `tests/animations.test.js` (fase 8, E-005) importa `../js/animations.js` y llama a `start_scene` con sus dos piezas opcionales sustituidas (4.7). No usa red ni necesita WebGL:
 
-- **Sin WebGL 2 no se carga la librería.** Con el detector en falso, la función de carga no se llama. Con el detector en verdadero, se llama una vez; la librería de la prueba es un objeto vacío, así que armar la escena falla, y ese fallo no sale.
+- **Sin WebGL 2 no se carga la librería.** Con el detector en falso, la función de carga no se llama. Con el detector en verdadero, se llama una vez. Desde la fase 9, ese caso pone `--color_accent` en la raíz de la página de pruebas, para que `start_scene` llegue a armar la escena (4.7), y lo quita al terminar; la librería de la prueba es un objeto vacío, así que armar la escena falla, y ese fallo no sale.
 - **El detector de fábrica pide `webgl2`.** Con `getContext` sustituido para que solo `webgl` dé un contexto, la función de carga no se llama y el contexto pedido fue `webgl2`.
 - **El detector de fábrica suelta el contexto.** Con `getContext` sustituido para que `webgl2` dé un contexto, la función de carga se llama una vez, `webgl2` es lo único que se pidió y ese contexto se soltó.
 - **Si pedir el contexto lanza un error,** la función de carga no se llama.
-- **Nada llega a la consola** en tres de los cinco casos, que son los que la vigilan: los dos del detector sustituido y el del error. La consola se sustituye en la página de pruebas mientras dura el caso y se repone después.
+- **Nada llega a la consola** en tres casos, que son los que la vigilan: los dos del detector sustituido y el del error. La consola se sustituye en la página de pruebas mientras dura el caso y se repone después.
+- **El color de las partículas (fase 9, H-4).** Un caso pone `--color_accent` a un valor conocido en la raíz de la página de pruebas y da a `start_scene` una librería falsa que anota lo que recibe: el color con que se crean el color base y el material es ese valor. El valor está escrito en la prueba y no es el del acento de la página. Sustituye `matchMedia` para que responda «movimiento reducido», así no queda un bucle corriendo, y al terminar quita la propiedad y repone `matchMedia`.
+- **Sin color no hay escena (fase 9).** Otro caso deja la página de pruebas sin `--color_accent`: la función de carga se llama una vez y la librería falsa no recibe ninguna llamada.
 - `start_scene` solo prepara la escena una vez por módulo. Cada caso importa el módulo con una dirección distinta (un parámetro al final de la ruta), para tener una copia nueva.
 - No comprueba la consola de la página real sin WebGL: la suite no puede apagarlo (1.13 y 4.10).
 
@@ -173,6 +176,15 @@ Varias de estas comprobaciones buscan una línea exacta de `tests/randomness.js`
 - **Una longitud escrita que no vale** deja el aviso como está; una válida lo oculta.
 - **Tras un fallo y generar otra,** el botón, su icono y `#copy_status` quedan como al inicio.
 - **Nada sale de la página** al generar, cambiar opciones y copiar: sustituye dentro del `iframe` las vías de salida a la red (1.6) y ninguna se llama; `localStorage` solo tiene la clave de las opciones y no contiene la contraseña; `sessionStorage` y las cookies quedan vacíos.
+
+`tests/styles.test.js` (fase 9, H-4) lee `../css/styles.css` y `../js/animations.js` como texto, sin conexión:
+
+- **Ningún valor suelto fuera de `:root`.** Quita los comentarios, aparta el bloque `:root`, que debe ser uno solo, y mira el valor de cada declaración de las reglas, sin los `var(--…)`. No puede quedar ningún color hexadecimal, ninguna función de color ni ningún dígito, salvo las excepciones de 4.9, que están escritas en la prueba. No mira los selectores ni la condición de las consultas de medios.
+- **Colores con nombre.** En las propiedades que llevan color (`color`, `background`, `background-color`, las de `border`, `outline`, `box-shadow` y `accent-color`), toda palabra que no sea un `var(--…)` debe estar en una lista corta escrita en la prueba. Una palabra clave nueva en una de esas propiedades obliga a añadirla a la lista en el mismo paso.
+- **Propiedades sanas.** Toda propiedad usada con `var(--…)` está definida; ninguna se define dos veces en `:root`; ninguna se refiere a sí misma; y ninguna de `:root` queda sin usar.
+- **La propia regla.** Una prueba le da valores que debe marcar, uno de cada clase, y valores que debe dejar pasar, entre ellos cada excepción de 4.9.
+- **El color de las partículas.** `js/animations.js` no lleva escrito el color del acento y lee la propiedad `--color_accent`; y en `:root`, `--color_accent` está escrito como `#` y seis cifras hexadecimales, un formato que Three.js entiende (4.7).
+- No comprueba que el valor de cada propiedad sea el de antes de la fase: eso se comprueba aparte, al probar la fase, con capturas (4.10). Tampoco lee `index.html`: un atributo `style` escrito ahí no lo vería.
 
 ### 1.5 Pruebas por la página real
 
@@ -231,6 +243,7 @@ Para comprobar que las pruebas vigilan algo, se rompe la lógica a propósito (o
 - **WebGL (fase 8, E-005):** quitar la comprobación de `start_scene`, pedir `webgl` en lugar de `webgl2`, no soltar el contexto o devolver verdadero cuando pedirlo lanza un error debe hacer caer `animations.test.js`.
 - **`violeta_phase8.test.js` (fase 8):** debe hacer caer ese archivo cada uno de estos cambios: quitar el `clearTimeout` de `show_copy_result`; usar `navigator.clipboard?.writeText`; desplazar el aviso o sacarlo del flujo de la página en el CSS; quitar una tilde o cambiar un texto de `js/texts.js`, quitarle `Object.freeze` o añadirle una clave; enviar la contraseña con `sendBeacon`, con `fetch` o con `XMLHttpRequest`, o guardarla en `localStorage`; y que una longitud que no vale reinicie el aviso.
 - Las cuatro líneas de la fase 8 se hicieron el 2026-12-20. Las 17 alteraciones de quien implementó están en el [informe de quien implementó](./pruebas/2026-12-20-fase-8-damian.md), sección 3. Quien probó repitió 9 de ellas con la suite entera e hizo las 13 de su archivo: ver el [informe de la fase 8](./pruebas/2026-12-20-fase-8-violeta.md), sección 3, y 1.13.
+- **Los valores de estilo (fase 9, H-4):** debe hacer caer `styles.test.js` cada uno de estos cambios en `css/styles.css`: devolver a una regla un color hexadecimal, un `rgba`, un color con nombre, una medida en `px`, una en `rem`, una duración o un radio; usar una propiedad sin definir; hacer que una se refiera a sí misma; definir una dos veces; y dejar una sin usar. También devolver el color del acento a `js/animations.js`. Que `build_scene` use un color escrito en el JavaScript, en cualquier formato, en lugar del leído, debe hacer caer el caso del color de `animations.test.js`; y que la escena se arme sin `--color_accent`, el caso sin color.
 
 ### 1.9 Formato y análisis estático
 
@@ -301,7 +314,8 @@ No cubre:
 - **El almacenamiento bloqueado al cargar.**
 - **Otras zonas horarias.** Las pruebas pasan en siete: Bogotá, Nueva York, Londres, Auckland, Calcuta, Kiritimati y Pago Pago (informe del 2026-12-04). Las demás no se han probado.
 - **El bloqueo por huella.** La suite no usa internet, así que no ve si el navegador rechaza un archivo alterado. Se comprueba aparte, con red (2.3).
-- **Que `violeta_sri.test.js`, `violeta_randomness.test.js`, `texts.test.js`, `animations.test.js` y `violeta_phase8.test.js` sigan en `TEST_FILES`.** Un archivo fuera de la lista no corre y nada lo avisa, salvo que el total de pruebas baja.
+- **Que `violeta_sri.test.js`, `violeta_randomness.test.js`, `texts.test.js`, `animations.test.js`, `violeta_phase8.test.js` y `styles.test.js` sigan en `TEST_FILES`.** Un archivo fuera de la lista no corre y nada lo avisa, salvo que el total de pruebas baja.
+- **Que la página se vea igual tras la fase 9.** La suite no compara capturas. Se comprueba aparte, al probar la fase (4.10).
 
 Comprobado el 2026-12-04, antes de implementar, con prototipos temporales fuera del repositorio (Chrome 158, Python 3.14.7, Deno 2.9.8):
 
@@ -578,10 +592,11 @@ Quitar solo el rechazo, con los 32 bits de hoy, no hace caer la prueba (3.7).
 
 ## 4. El producto
 
-Fase 7 (O-01), puesta al día en la fase 8. Describe el producto tal como está en el código el 2026-12-20, con la fase 8 implementada. No fija reglas: las reglas están en [01-plan-de-trabajo.md](./01-plan-de-trabajo.md), secciones 3.1 a 3.5, y aquí se dice en qué archivo y en qué función o selector se cumple cada una.
+Fase 7 (O-01), puesta al día en las fases 8 y 9. Describe el producto con la fase 9 implementada. No fija reglas: las reglas están en [01-plan-de-trabajo.md](./01-plan-de-trabajo.md), secciones 3.1 a 3.5, y aquí se dice en qué archivo y en qué función o selector se cumple cada una.
 
 - Todo sale de leer `index.html`, `css/styles.css`, `js/main.js`, `js/animations.js` y `js/texts.js`. Los contrastes de 4.9 se calcularon aparte.
 - Lo que cambia la fase 8 (el aviso de la copia fallida, la nota de privacidad, `js/texts.js` y la comprobación de WebGL) se escribió el 2026-12-20, antes de implementarla, a partir de la propuesta técnica aprobada por el titular. Al probar la fase se contrastó con el código, sin encontrar ninguna afirmación falsa ([informe de la fase 8](./pruebas/2026-12-20-fase-8-violeta.md), sección 3). La frase corta que salió, en 4.6, se corrigió al cerrar.
+- Lo que cambia la fase 9 (las propiedades nuevas de `:root`, el color de las partículas leído de `--color_accent` y `tests/styles.test.js`) se escribió el 2026-12-20, antes de implementarla, a partir de la propuesta técnica aprobada por el titular. Hasta que la fase se implemente, el código no coincide con esas partes. Al probar la fase se contrasta con el código.
 - Si el código cambia, esta sección cambia en el mismo paso.
 - Una prueba de la suite lee este documento desde el título de la sección 3 hasta el final (1.4). En esta sección, ninguna tabla puede tener filas que empiecen por un entero y un número con cuatro decimales.
 
@@ -590,9 +605,9 @@ Fase 7 (O-01), puesta al día en la fase 8. Describe el producto tal como está 
 | Archivo | Qué hace |
 |---|---|
 | `index.html` | La única página: la tarjeta con el resultado, las opciones, la nota de privacidad y el pie. Carga Font Awesome y declara el `importmap` de Three.js, los dos con huella (sección 2) |
-| `css/styles.css` | Todos los estilos. Los colores, el radio de la tarjeta y las dos pilas de fuentes son propiedades de `:root` (4.9) |
+| `css/styles.css` | Todos los estilos. Los colores, las fuentes, los tamaños, los espaciados, los radios, la sombra, las duraciones y las capas son propiedades de `:root`; las reglas solo las usan (4.9) |
 | `js/main.js` | Módulo de entrada: opciones, generación, fortaleza, pantalla, copiar y eventos. No exporta nada y arranca al cargarse |
-| `js/animations.js` | El fondo 3D. Exporta `start_scene` y `flash_scene` |
+| `js/animations.js` | El fondo 3D. Exporta `start_scene` y `flash_scene`. Lee de la página el color de las partículas (4.7) |
 | `js/texts.js` | Los textos que el JavaScript escribe en pantalla. Exporta el objeto `TEXTS` (4.6). No importa nada |
 | `assets/icons/favicon.ico` | El favicon de la marca (CLAUDE.md 2.16) |
 
@@ -606,6 +621,7 @@ flowchart TD
     main --> animations[js/animations.js]
     main --> texts[js/texts.js]
     animations -. "import por el importmap, con huella" .-> three[Three.js 0.170.0]
+    animations -. "lee el color del acento" .-> styles
     main --> random[crypto.getRandomValues]
     main --> storage[localStorage]
     main --> clipboard[navigator.clipboard]
@@ -742,7 +758,7 @@ Las reglas están en el plan, sección 3.5, y en CLAUDE.md 2.10. La carga de Thr
 
 | Regla | Dónde se cumple |
 |---|---|
-| La página funciona sin el 3D | `start_scene`: primero comprueba WebGL 2 y, si no hay, termina sin cargar nada. La comprobación, `import("three")` y `build_scene` van dentro de `try/catch`. `is_started` impide prepararla dos veces |
+| La página funciona sin el 3D | `start_scene`: primero comprueba WebGL 2 y, si no hay, termina sin cargar nada. Tras cargar la librería lee el color de las partículas y, si llega vacío, termina sin armar la escena. La comprobación, `import("three")`, la lectura del color y `build_scene` van dentro de `try/catch`. `is_started` impide prepararla dos veces |
 | Tope de 30 cuadros por segundo | `frame`: salta el cuadro si pasaron menos de `MIN_FRAME_MILLISECONDS` (1000 / 30) menos 2 ms |
 | `pixelRatio` de 2 como máximo | `resize`: `MAX_PIXEL_RATIO` |
 | Se ajusta a la ventana | `resize`, conectado al evento `resize`: tamaño del lienzo, proporción de la cámara y escala del campo |
@@ -753,7 +769,12 @@ Las reglas están en el plan, sección 3.5, y en CLAUDE.md 2.10. La carga de Thr
 - **La escena:** un solo objeto `THREE.Points`, con mezcla aditiva y una textura de punto redondo que `make_dot_texture` dibuja en un lienzo de 64 × 64.
 - **Partículas:** 70 si la ventana mide menos de 700 px de ancho al preparar la escena, y 140 si no. No se recalculan al cambiar el tamaño.
 - **Campo:** las posiciones viven en un cubo de lado 2, que se estira hasta 1,15 veces la pantalla. En profundidad va de −9 a 9: `FIELD_DEPTH` vale 9 y es la distancia a cada lado del centro. Cámara con 60 grados de campo, a distancia 22.
-- **Aspecto:** color `PARTICLE_COLOR` (`0x2dd4bf`), opacidad 0,5 y tamaño 0,45. El color es el mismo de `--color_accent` y está escrito aparte, en el JavaScript.
+- **Aspecto:** el color de `--color_accent`, opacidad 0,5 y tamaño 0,45.
+- **El color se define una sola vez,** en `:root` de `css/styles.css` (4.9). `read_particle_color` lee la propiedad `--color_accent` del elemento raíz de la página con `getComputedStyle` y le quita los espacios de los lados. El nombre de la propiedad está en la constante `PARTICLE_COLOR_PROPERTY`. `start_scene` la llama después de cargar Three.js y pasa el texto a `build_scene`, que crea con él el color base y el material.
+- **Se lee una vez,** al armar la escena. Si `--color_accent` cambia con la página abierta, las partículas no cambian.
+- **Formato:** el texto llega tal como está escrito en el CSS. Three.js entiende `#rrggbb`, `rgb()`, `hsl()` y los nombres de color; con otro formato escribe un aviso en la consola. `styles.test.js` exige `#` y seis cifras hexadecimales (1.4).
+- **Sin hoja de estilos,** la propiedad llega vacía y no hay fondo: `start_scene` termina sin armar la escena, con Three.js ya descargado. Decisión del titular, 2026-12-20.
+- **Siguen escritos en el JavaScript,** porque no son el color de las partículas: el blanco hacia el que aclara el destello, el color de borrado del lienzo, que es transparente, y el blanco de la textura del punto.
 - **Movimiento:** cada partícula sube a su velocidad y, al salir por arriba, entra por abajo. El grupo gira un poco de lado a lado.
 - **Destello:** `flash_scene` pone el nivel en 1 y decae solo (`FLASH_DECAY_PER_SECOND`, 3,2). En su máximo suma 0,4 a la opacidad, multiplica el tamaño por 1,7 y la escala por 1,05, y aclara el color un 70 % hacia el blanco.
 - **La primera contraseña no destella:** el primer `refresh()` corre antes de que la escena exista.
@@ -779,6 +800,8 @@ Las reglas están en el plan, sección 3.5, y en CLAUDE.md 2.10. La carga de Thr
 
 Decisión D-07 y plan, sección 3.5. Todo está en `css/styles.css`. Hay un solo tema, oscuro: no hay tema claro, ni `prefers-color-scheme`, ni la propiedad `color-scheme`.
 
+Desde la fase 9 (H-4), todos los valores son propiedades de `:root`: las reglas solo escriben `var(--…)`, con las excepciones del final de esta sección. Lo vigila `styles.test.js` (1.4).
+
 **Colores** (propiedades de `:root`):
 
 | Propiedad | Valor | Uso |
@@ -791,20 +814,23 @@ Decisión D-07 y plan, sección 3.5. Todo está en `css/styles.css`. Hay un solo
 | `--color_field` | `#0f1720` | Fondo de la contraseña y del campo de longitud |
 | `--color_text` | `#e8eef4` | Texto |
 | `--color_text_muted` | `#9fb0c0` | Subtítulo, bits, ejemplos, nota de privacidad y pie |
-| `--color_accent` | `#2dd4bf` | Botón principal, enlace de salto, iconos del título y de la nota, casillas y deslizador (`accent-color`), y borde del botón secundario con el puntero encima |
+| `--color_accent` | `#2dd4bf` | Botón principal, enlace de salto, iconos del título y de la nota, casillas y deslizador (`accent-color`), borde del botón secundario con el puntero encima, y partículas del fondo 3D, que lo leen desde el JavaScript (4.7) |
 | `--color_accent_strong` | `#5eead4` | Botón principal con el puntero encima |
 | `--color_on_accent` | `#04201c` | Texto sobre el acento |
 | `--color_focus` | `#ffb020` | Contorno del foco |
 | `--color_digit` | `#7dd3fc` | Números de la contraseña |
 | `--color_symbol` | `#fbbf77` | Símbolos de la contraseña |
-| `--color_notice` | `#fbbf77` | Aviso de las opciones y aviso de la copia fallida (los dos con la clase `.notice`): texto y borde izquierdo. El fondo lleva el mismo color al 10 %, escrito aparte en su regla |
+| `--color_notice` | `#fbbf77` | Aviso de las opciones y aviso de la copia fallida (los dos con la clase `.notice`): texto y borde izquierdo |
+| `--color_notice_background` | `rgba(251, 191, 119, 0.1)` | Fondo de los dos avisos: el color del aviso al 10 %, escrito aparte |
 | `--color_strength_empty` | `#2b3a4a` | Segmentos vacíos de la barra |
 | `--color_strength_weak` | `#f87171` | Débil |
 | `--color_strength_fair` | `#fbbf24` | Aceptable |
 | `--color_strength_strong` | `#4ade80` | Fuerte |
 | `--color_strength_very_strong` | `#2dd4bf` | Muy fuerte |
 
-Fuera de esas propiedades hay dos colores escritos en su regla: la sombra de `.card` (`rgba(0, 0, 0, 0.35)`) y el fondo de `.notice` (`rgba(251, 191, 119, 0.1)`, el color del aviso al 10 %).
+Hay un color más, dentro de `--shadow_card`: el negro al 35 % de la sombra de la tarjeta (`rgba(0, 0, 0, 0.35)`). Fuera de `:root` no hay ningún color escrito, salvo la palabra `transparent`.
+
+Tres pares de propiedades tienen el mismo valor, porque son usos distintos: `--color_field` y `--color_background`, `--color_symbol` y `--color_notice`, y `--color_strength_very_strong` y `--color_accent`. Decisión del titular, 2026-12-20: se dejan así.
 
 **Contrastes.** Calculados aparte el 2026-12-20 (Python, fuera del repositorio) con la fórmula de WCAG 2, sobre los valores de la tabla anterior. Cortados a dos decimales, sin redondear hacia arriba. No están medidos en el navegador.
 
@@ -850,40 +876,63 @@ Fuera de esas propiedades hay dos colores escritos en su regla: la sombra de `.c
 - El interior sin llenar del carril da 1,45 contra la tarjeta. Al carril lo delimitan su línea (4,41) y la parte llena (8,74).
 - **Sin medir:** estos controles en otros navegadores, que los dibujan de otra forma, y su aspecto con el foco o con el puntero encima.
 
-**Tipografía.** Dos pilas de fuentes del sistema, sin ninguna fuente de texto descargada: `--font_ui` para la interfaz y `--font_code`, monoespaciada, para la contraseña y los ejemplos. La única tipografía que se descarga es la de los iconos, que carga la hoja de Font Awesome (2.5). El interlineado base es 1,5 (`body`).
+**Tipografía.** Dos pilas de fuentes del sistema, sin ninguna fuente de texto descargada: `--font_ui` para la interfaz y `--font_code`, monoespaciada, para la contraseña y los ejemplos. La única tipografía que se descarga es la de los iconos, que carga la hoja de Font Awesome (2.5). Interlineado: `--line_height_text` (1,5) en `body` y en la contraseña, `--line_height_title` (1,25) en el título y `--line_height_legal` (1,4) en el pie.
 
-| Elemento | Selector | Tamaño |
-|---|---|---|
-| Título | `.page_title` | `clamp(1.15rem, 5.2vw, 1.7rem)` |
-| Contraseña | `.password_output` | `clamp(1.15rem, 5.4vw, 1.5rem)`, con `letter-spacing: 0.04em` |
-| Campo de longitud | `.length_input` | `1rem`, para que iOS no amplíe la página al enfocarlo |
-| Subtítulo, etiquetas y leyenda | `.page_subtitle`, `label`, `legend` | `0.95rem` |
-| Fortaleza y aviso | `.strength_text`, `.notice` | `0.9rem` |
-| Ejemplos y nota de privacidad | `.option_example`, `.privacy_note` | `0.85rem` |
-| Pie | `.copyright` | `0.8rem` |
+| Elemento | Selector | Propiedad | Valor |
+|---|---|---|---|
+| Título | `.page_title` | `--font_size_title` | `clamp(1.15rem, 5.2vw, 1.7rem)` |
+| Contraseña | `.password_output` | `--font_size_password` | `clamp(1.15rem, 5.4vw, 1.5rem)`, con `--letter_spacing_password` (`0.04em`) |
+| Campo de longitud | `.length_input` | `--font_size_input` | `1rem`, para que iOS no amplíe la página al enfocarlo |
+| Subtítulo, etiquetas y leyenda | `.page_subtitle`, `label`, `legend` | `--font_size_label` | `0.95rem` |
+| Fortaleza y aviso | `.strength_text`, `.notice` | `--font_size_status` | `0.9rem` |
+| Ejemplos y nota de privacidad | `.option_example`, `.privacy_note` | `--font_size_note` | `0.85rem` |
+| Pie | `.copyright` | `--font_size_legal` | `0.8rem` |
 
-Pesos: 600 en botones, etiquetas, leyenda y aviso; 700 en el nombre del nivel; 400 en el texto de cada opción.
+Pesos: `--font_weight_semibold` (600) en botones, etiquetas, leyenda y aviso; `--font_weight_bold` (700) en el nombre del nivel; `--font_weight_regular` (400) en el texto de cada opción.
 
 **Tamaños y forma:**
 
-| Qué | Selector | Valor |
-|---|---|---|
-| Ancho máximo de la tarjeta | `.card` | 480 px |
-| Alto mínimo de los botones | `.button` | 48 px |
-| Alto mínimo de cada opción | `.option` | 48 px; 44 px si la ventana mide 880 px de alto o menos |
-| Casilla | `.option input` | 22 × 22 px, dentro de su etiqueta |
-| Campo de longitud | `.length_input` | 84 px de ancho y 44 px de alto mínimo |
-| Deslizador | `.length_slider` | 44 px de alto mínimo (D-11) |
-| Segmentos de la barra | `.strength_bar span` | 8 px de alto |
-| Radios | Varios | 16 px en la tarjeta (`--radius`); 12 px en la contraseña y los botones; 10 px en el campo de longitud y el enlace de salto; 8 px en el aviso; 4 px en la barra |
+| Qué | Selector | Propiedad | Valor |
+|---|---|---|---|
+| Ancho máximo de la tarjeta | `.card` | `--size_card_max_width` | 480 px |
+| Alto mínimo de los botones | `.button` | `--size_touch_target` | 48 px |
+| Base de cada botón | `.button` | `--size_button_basis` | 130 px, como base de `flex` |
+| Alto mínimo de cada opción | `.option` | `--size_touch_target`; `--size_touch_target_minimum` si la ventana mide 880 px de alto o menos | 48 px; 44 px |
+| Casilla | `.option input` | `--size_checkbox` | 22 × 22 px, dentro de su etiqueta |
+| Campo de longitud | `.length_input` | `--size_length_input_width` y `--size_touch_target_minimum` | 84 px de ancho y 44 px de alto mínimo |
+| Deslizador | `.length_slider` | `--size_touch_target_minimum` | 44 px de alto mínimo (D-11) |
+| Alto mínimo de la contraseña | `.password_output` | `--size_password_min_height` | `3.2em` |
+| Segmentos de la barra | `.strength_bar span` | `--size_strength_segment_height` | 8 px de alto |
+| Enlace de salto, fuera de la pantalla | `.skip_link` | `--offset_skip_link_hidden` | −100 px desde arriba |
+| Radios | Varios | De `--radius_extra_small` a `--radius_extra_large` | 16 px en la tarjeta (`--radius_extra_large`); 12 px en la contraseña y los botones (`--radius_large`); 10 px en el campo de longitud y el enlace de salto (`--radius_medium`); 8 px en el aviso (`--radius_small`); 4 px en la barra (`--radius_extra_small`) |
+| Bordes | Varios | `--border_width_thin`, `--border_width_control` y `--border_width_notice` | 1 px en la tarjeta y las líneas de separación; 1,5 px en la contraseña, el campo de longitud y los botones; 4 px en el borde izquierdo del aviso |
+| Sombra | `.card` | `--shadow_card` | `0 20px 50px rgba(0, 0, 0, 0.35)` |
+| Mancha del fondo | `body` | `--background_glow_position` y `--background_glow_reach` | Centro en `20% 10%`; se apaga al `45%` |
+| Capas | `#scene_canvas`, `.page` y `.skip_link` | `--layer_scene`, `--layer_page` y `--layer_skip_link` | 0, 1 y 20 |
 
-- **Foco:** una sola regla, con `:focus-visible`, para `.button`, `.length_input`, `.length_slider`, `.option input`, `.password_output` y `.skip_link`: `outline: 3px solid var(--color_focus)` y `outline-offset: 2px`.
+- **Foco:** una sola regla, con `:focus-visible`, para `.button`, `.length_input`, `.length_slider`, `.option input`, `.password_output` y `.skip_link`: un contorno de `--focus_outline_width` (3 px), continuo, de color `--color_focus`, separado `--focus_outline_offset` (2 px).
 - **Adaptación al ancho:** no hay puntos de corte por ancho. La página se adapta con `clamp` en los dos tamaños de letra grandes, `flex-wrap` en `.result_actions` y el ancho máximo de la tarjeta.
-- **Adaptación al alto:** una sola consulta, `(max-height: 880px)`, que reduce los espacios.
-- **Transiciones:** 0,2 s en el color de los botones, 0,1 s en su escala al pulsar y 0,25 s en la barra. Con `(prefers-reduced-motion: reduce)` se quitan.
-- **Espaciado:** no hay escala con nombre. Cada regla lleva su valor.
+- **Adaptación al alto:** una sola consulta, `(max-height: 880px)`, que reduce los espacios. El 880 va escrito en la consulta: es una de las excepciones de abajo.
+- **Transiciones:** `--duration_hover` (0,2 s) en el color de los botones, `--duration_press` (0,1 s) en su escala al pulsar, que es `--scale_pressed` (0,98), y `--duration_strength` (0,25 s) en la barra. Con `(prefers-reduced-motion: reduce)` se quitan.
+- **Espaciado:** una escala de once pasos, de `--space_2` (4 px) a `--space_12` (24 px), de 2 en 2 px: `--space_N` vale N veces 2 px. Todos los márgenes, rellenos y separaciones salen de ella. Los pasos son los valores que la página ya tenía. Decisión del titular, 2026-12-20: el nombre va por múltiplo de 2 px.
 - **Iconos:** solo Font Awesome: `fa-lock`, `fa-copy`, `fa-check`, `fa-rotate` y `fa-shield-halved`.
 - Las medidas hechas en el navegador (desplazamiento y alto táctil) están en el plan, sección 6, y en 1.4.
+
+**Lo que sigue escrito en las reglas.** Son las excepciones al criterio de la fase 9, aprobadas por el titular el 2026-12-20 con la propuesta técnica. Están escritas también en `styles.test.js` (1.4):
+
+| Excepción | Dónde | Por qué |
+|---|---|---|
+| `0` sin unidad | Reinicio de márgenes y rellenos, `inset` del lienzo y borde de `.types` | No es una medida de diseño |
+| `100%`, `100vh` y `100dvh` | Lienzo, `.card`, `.length_slider`, `body` y `.page` | Es todo el contenedor o toda la ventana |
+| `repeat(4, 1fr)` | `.strength_bar` | Son los cuatro segmentos del HTML |
+| Los dos factores de `flex` (`1 1` y `0 0`) | `.button` y `.option input` | Son reparto, no medida. La base sí es una propiedad |
+| `1px`, `1px` e `inset(50%)` | `.visually_hidden` | Es la técnica para ocultar un texto sin quitarlo a los lectores de pantalla |
+| `(max-height: 880px)` | La consulta de medios | CSS no admite `var()` en la condición de una consulta de medios |
+| Números dentro de los selectores | `nth-child(-n + 2)` y `data-level="1"`, entre otros | No son valores |
+| Palabras clave | `transparent`, `solid`, `dashed`, `ease`, `inherit` y `none`, entre otras | No son valores sueltos |
+
+- `--strength_color` se define en `.strength`, fuera de `:root`: su valor es solo un `var(--…)` y cambia con el nivel (4.3).
+- Las unidades `em` que van dentro de una propiedad (`3.2em` y `0.04em`) se resuelven donde se usan, con el tamaño de letra de ese elemento.
 
 ### 4.10 Lo que esta sección no comprueba
 
@@ -892,4 +941,6 @@ Pesos: 600 en botones, etiquetas, leyenda y aviso; 700 en el nombre del nivel; 4
 - **Las casillas y el deslizador** los dibuja el navegador. Su contraste se midió solo en Chrome 159 de escritorio, en Windows (4.9). En otros navegadores, con el foco y con el puntero encima no se midió.
 - **Sin WebGL:** hasta la fase 8, Three.js escribía 3 errores en la consola. Es el error E-005 del [informe de la vuelta 1](./pruebas/2026-12-20-fase-7-violeta-vuelta-1.md), secciones 3 y 4, comprobado el 2026-12-20 en Chrome 159 con WebGL apagado por una opción del navegador. La fase 8 lo corrige: sin WebGL 2 no se carga Three.js (4.7). La suite no puede apagar WebGL, así que la consola limpia se comprobó aparte, al probar la fase, en Chrome 159: ningún mensaje y ninguna petición de Three.js, con WebGL apagado de dos formas, `--disable-3d-apis` y `--disable-gpu --disable-software-rasterizer` ([informe de la fase 8](./pruebas/2026-12-20-fase-8-violeta.md), sección 3, comprobaciones 1 y 2). En un equipo sin WebGL de verdad y en otros navegadores no se probó. Hacia adelante no lo vigila ninguna prueba de la suite (1.13).
 - **El aviso de la copia fallida:** en Chrome 159 de escritorio se comprobó que se ve, dónde queda, cuánto dura y que el árbol de accesibilidad lo da como `status` (1.13). No se probó con un lector de pantalla real ni en un celular. Que la contraseña quede seleccionada y que mantener pulsado sobre ella ofrezca copiar depende del navegador del celular.
+- **Que la fase 9 no cambia el aspecto.** La suite no lo vigila. Se comprueba al probar la fase, con capturas de antes y de después, con el azar fijado y el fondo 3D apagado (plan, fase 9, criterio 2). Los estados que las capturas no muestran (con el puntero encima, con el foco, al pulsar y los niveles de fortaleza) se comprueban comparando las dos hojas de estilos, declaración por declaración, con los `var(--…)` resueltos.
+- **El color de las partículas en pantalla.** La suite vigila qué color recibe la escena, no lo que se dibuja. Se comprueba aparte, al probar la fase.
 - **Lectores de pantalla, otros navegadores y celulares:** siguen pendientes (sección 3 de [CONTEXTO.md](../CONTEXTO.md)).
