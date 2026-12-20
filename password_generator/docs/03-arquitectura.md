@@ -2,7 +2,7 @@
 
 Última actualización: 2026-12-20
 
-Este documento tiene la sección de calidad, creada en la fase 4 del encargo 2, la de integridad de los recursos por CDN, de la fase 5, y la de la prueba estadística del azar, de la fase 6. El resto de la arquitectura (estructura de archivos, generación, entropía y niveles) está pendiente: es la decisión abierta O-01 de [02-decisiones-tecnicas.md](./02-decisiones-tecnicas.md). Hasta entonces, eso está en [01-plan-de-trabajo.md](./01-plan-de-trabajo.md), secciones 3.2 a 3.4, y en la sección 5 de [CONTEXTO.md](../CONTEXTO.md).
+Este documento tiene la sección de calidad, creada en la fase 4 del encargo 2, la de integridad de los recursos por CDN, de la fase 5, la de la prueba estadística del azar, de la fase 6, y la del producto, de la fase 7 (O-01 de [02-decisiones-tecnicas.md](./02-decisiones-tecnicas.md)). Las reglas del producto siguen en [01-plan-de-trabajo.md](./01-plan-de-trabajo.md), secciones 3.1 a 3.5: la sección 4 dice en qué parte del código se cumple cada una.
 
 ## 1. Calidad: pruebas, formato y análisis
 
@@ -508,3 +508,279 @@ Quitar solo el rechazo, con los 32 bits de hoy, no hace caer la prueba (3.7).
 - **Otras longitudes y otras combinaciones de tipos.**
 - **Otros navegadores.** Solo Chrome de escritorio.
 - **Repetirla.** No hay semilla: cada corrida usa una muestra distinta. Lo que queda son los conteos.
+
+## 4. El producto
+
+Fase 7 (O-01). Describe el producto tal como está en el código el 2026-12-20. No fija reglas: las reglas están en [01-plan-de-trabajo.md](./01-plan-de-trabajo.md), secciones 3.1 a 3.5, y aquí se dice en qué archivo y en qué función o selector se cumple cada una.
+
+- Todo sale de leer `index.html`, `css/styles.css`, `js/main.js` y `js/animations.js`. Los contrastes de 4.9 se calcularon aparte.
+- Si el código cambia, esta sección cambia en el mismo paso.
+- Una prueba de la suite lee este documento desde el título de la sección 3 hasta el final (1.4). En esta sección, ninguna tabla puede tener filas que empiecen por un entero y un número con cuatro decimales.
+
+### 4.1 Archivos y arranque
+
+| Archivo | Qué hace |
+|---|---|
+| `index.html` | La única página: la tarjeta con el resultado, las opciones, la nota de privacidad y el pie. Carga Font Awesome y declara el `importmap` de Three.js, los dos con huella (sección 2) |
+| `css/styles.css` | Todos los estilos. Los colores, el radio de la tarjeta y las dos pilas de fuentes son propiedades de `:root` (4.9) |
+| `js/main.js` | Módulo de entrada: opciones, generación, fortaleza, pantalla, copiar y eventos. No exporta nada y arranca al cargarse |
+| `js/animations.js` | El fondo 3D. Exporta `start_scene` y `flash_scene` |
+| `assets/icons/favicon.ico` | El favicon de la marca (CLAUDE.md 2.16) |
+
+Los archivos de `tests/` están en 1.1. No existen `js/texts.js`, `js/config.js`, `assets/lottie/` ni `assets/img/`.
+
+```mermaid
+flowchart TD
+    page[index.html] --> styles[css/styles.css]
+    page --> main[js/main.js]
+    page -. "CDN, con huella" .-> font_awesome[Font Awesome 6.7.2]
+    main --> animations[js/animations.js]
+    animations -. "import por el importmap, con huella" .-> three[Three.js 0.170.0]
+    main --> random[crypto.getRandomValues]
+    main --> storage[localStorage]
+    main --> clipboard[navigator.clipboard]
+```
+
+Al cargarse, `js/main.js` hace esto, en este orden (sus cuatro últimas instrucciones):
+
+1. `apply_options_to_form(load_options())`: lee lo guardado y lo pone en el formulario.
+2. `setup_events()`: conecta los eventos de 4.4.
+3. `refresh()`: genera la primera contraseña.
+4. `start_scene(...)`: prepara el fondo sin esperarlo.
+
+`refresh()` es el único camino que genera una contraseña. Hace, en orden: `read_options`, `save_options`, `generate_password`, `render_password`, `render_strength`, `reset_copy_state` y `flash_scene`.
+
+- **Estado en memoria:** solo `current_password` y `copied_timer`. Las opciones no se guardan en ninguna variable: `read_options` las lee del formulario cada vez.
+- **La longitud se lee del deslizador** (`#length_slider`), no del campo numérico.
+- **Elementos de la página:** `main.js` los busca una vez, por su `id`, en el objeto `dom`. Las casillas de tipo son `#use_uppercase`, `#use_lowercase`, `#use_numbers` y `#use_symbols`. Las pruebas dependen de esos `id` (1.5).
+
+### 4.2 Generación de la contraseña
+
+Las reglas están en el plan, sección 3.4, puntos 1 a 3. Los tamaños de cada alfabeto, en 3.3 de este documento. Todo está en `js/main.js`.
+
+| Paso | Función | Cómo lo hace |
+|---|---|---|
+| Alfabetos | `get_active_alphabets` | Un texto por cada tipo activo, en el orden de `CHARACTER_SETS`: mayúsculas, minúsculas, números y símbolos. Con `avoid_confusing`, quita de cada uno los caracteres de `CONFUSING_CHARACTERS` |
+| Índice al azar | `random_index(limit)` | Pide un número de 32 bits a `crypto.getRandomValues`, en un `Uint32Array(1)`. `max_valid` es el mayor múltiplo de `limit` que cabe en 2^32. Mientras el número sea mayor o igual que `max_valid`, pide otro. Devuelve el resto de dividirlo por `limit` |
+| Un carácter | `pick_character` | El carácter que está en `random_index` del texto que recibe |
+| Armado | `generate_password` | Primero un carácter de cada alfabeto activo. Después completa la longitud con la unión de todos. Al final baraja |
+| Barajado | `generate_password` | Fisher-Yates: del último índice al 1, cambia cada posición con la de `random_index(index + 1)` |
+
+- **Números por contraseña:** uno por carácter y uno por intercambio. Son 2 × longitud − 1, más los descartados por el rechazo. Es lo que conoce la prueba del rechazo (1.7).
+- **`crypto.getRandomValues` se busca por su nombre en cada llamada.** Por eso las pruebas pueden sustituirlo dentro del `iframe` (1.6).
+- **`generate_password` no valida las opciones.** Supone que hay al menos un tipo activo. Lo aseguran `handle_type_change` (4.4) y `sanitize_options` (4.5).
+- **`Math.random` no aparece en `js/main.js`.** Solo lo usa la animación (4.7).
+
+### 4.3 Entropía y niveles
+
+La fórmula y los cuatro niveles están en el plan, sección 3.4, punto 4. Los valores de comprobación, en 1.4.
+
+- **`calculate_entropy_bits`:** `Math.round` de la longitud por `Math.log2` del tamaño de la unión de los alfabetos activos.
+- **`get_strength`:** recorre `STRENGTH_LEVELS`, que va del nivel más alto al más bajo, y toma el primero cuyo `min_bits` se alcanza. Compara con los bits ya redondeados.
+- **`render_strength`:** escribe el nivel, de 1 a 4, en el atributo `data-level` de `#strength`; el nombre, en `#strength_label`; y los bits, en `#strength_bits`.
+- **En `css/styles.css`:** `.strength[data-level="n"]` da color a los n primeros segmentos de `.strength_bar` y al nombre del nivel.
+- La fortaleza depende solo de las opciones, no de la contraseña que salió.
+- En `index.html`, `#strength` empieza con `data-level="0"` y el texto «Fortaleza», hasta el primer `refresh()`.
+- La barra lleva `aria-hidden="true"`: el nivel se lee en el texto.
+
+### 4.4 Opciones y formulario
+
+Las reglas están en el plan, sección 3.2. Los eventos se conectan en `setup_events`, en `js/main.js`.
+
+| Evento | Función | Qué hace |
+|---|---|---|
+| `input` en `#length_slider` | `handle_slider_input` | Copia el valor al campo numérico y genera |
+| `input` en `#length_input` | `handle_length_input` | Solo si lo escrito es un entero entre `MIN_LENGTH` y `MAX_LENGTH`: mueve el deslizador y genera. Si no, no hace nada |
+| `change` en `#length_input` | `handle_length_change` | Lee el valor con `Number` y lo corta con `Math.trunc`. Vacío o sin número: queda la longitud del deslizador. Fuera de rango: va al tope más cercano. Escribe el resultado en el campo y en el deslizador, y genera |
+| `change` en una casilla de tipo | `handle_type_change` | Si no queda ninguna marcada, vuelve a marcar la que se tocó, muestra el aviso en `#options_notice` y no genera. Si queda alguna, oculta el aviso y genera |
+| `change` en `#avoid_confusing` | `refresh` | Genera |
+| `click` en `#regenerate_button` | `refresh` | Genera |
+| `click` en `#copy_button` | `copy_password` | Copia (4.6) |
+| `submit` en `#options_form` | Función en línea | `preventDefault`: Enter en el campo no recarga la página |
+
+- **Los topes están escritos dos veces.** En `js/main.js`: `MIN_LENGTH` (8), `MAX_LENGTH` (64) y `DEFAULT_OPTIONS.length` (16). En `index.html`: los atributos `min`, `max` y `value` de `#length_input` y de `#length_slider`. Cambiar un tope obliga a cambiar los dos archivos.
+- **El aviso solo se oculta** con el siguiente cambio válido de una casilla de tipo: `hide_notice` solo se llama en `handle_type_change`.
+- Qué pasa con cada forma de escribir la longitud (decimales, exponente, números enormes) está en el plan, sección 3.2, comprobado en Chrome.
+
+### 4.5 Lo que se guarda
+
+Las reglas están en el plan, sección 3.3, y en D-02 y D-03.
+
+- **Una sola clave:** `STORAGE_KEY`, que vale `password_generator_options`.
+- **El valor:** un objeto en JSON con `length` (número) y cinco valores de sí o no: `uppercase`, `lowercase`, `numbers`, `symbols` y `avoid_confusing`.
+- **Se escribe** en `save_options`, dentro de `try/catch`, en cada `refresh()`. También en el del arranque: la clave se escribe al abrir la página.
+- **Se lee** una vez, al arrancar, en `load_options`, dentro de `try/catch`.
+- **La contraseña nunca se guarda.** `save_options` solo recibe lo que devuelve `read_options`.
+
+Qué queda al abrir, según lo guardado (`load_options` y `sanitize_options`):
+
+| Lo guardado | Resultado |
+|---|---|
+| Nada, un JSON que no se puede leer o el almacenamiento bloqueado | Todas las opciones iniciales (`DEFAULT_OPTIONS`) |
+| Algo que no es un objeto: `null`, un texto, un número o una lista | Todas las opciones iniciales |
+| `length` que no es un entero entre 8 y 64 | La longitud inicial. No se lleva al tope más cercano |
+| Un tipo o `avoid_confusing` que no es `true` ni `false` | Su valor inicial |
+| Los cuatro tipos en `false` | Los cuatro en `true` |
+| Otras claves | Se ignoran |
+
+Si la escritura falla, `save_options` no avisa: las opciones duran mientras la página está abierta.
+
+### 4.6 Resultado en pantalla y portapapeles
+
+Las reglas están en el plan, sección 3.1.
+
+- **`render_password`:** las letras van como texto; cada número, en un `span` con la clase `char_digit`; cualquier otro carácter, en un `span` con la clase `char_symbol`. Todo va dentro de un solo `span`, que reemplaza el contenido de `#password_output` con `replaceChildren`.
+- **Por qué un solo `span`:** `.password_output` usa `display: flex`. Sin él, cada carácter de color sería un bloque aparte y, al copiar a mano, entrarían saltos de línea.
+- **No se usa `innerHTML`:** los caracteres se escriben con `createTextNode` y `textContent`.
+- **`#password_output`** es un `div` con `role="textbox"`, `aria-readonly="true"`, `tabindex="0"` y `aria-label="Contraseña generada"`. En el CSS lleva `user-select: all`: un toque selecciona toda la contraseña.
+- En `index.html`, `#password_output` trae 16 puntos de relleno, que se ven hasta que `main.js` genera.
+
+`copy_password` copia la variable `current_password` con `navigator.clipboard.writeText`, no el texto de la pantalla.
+
+| Resultado | Texto del botón (`#copy_label`) | Icono | Además |
+|---|---|---|---|
+| Se copió | «Copiada» | `fa-solid fa-check` | Mensaje en `#copy_status` |
+| No se pudo | «Copia a mano» | `fa-regular fa-copy` | `select_password_text` deja la contraseña seleccionada, y hay mensaje en `#copy_status` |
+
+- A los 2.000 ms (`COPIED_MILLISECONDS`), `reset_copy_state` devuelve el botón a «Copiar» y vacía `#copy_status`. También lo hace cada `refresh()`.
+- **`#copy_status`** lleva `role="status"` y la clase `visually_hidden`: lo anuncian los lectores de pantalla y no se ve. En pantalla, el aviso es el texto del botón y, si falló, la selección.
+- Si `navigator.clipboard` no existe, el error cae en el mismo `catch` que un permiso negado.
+- **Textos:** los que escribe el JavaScript están dentro de `js/main.js`: los nombres de los niveles (`STRENGTH_LEVELS`), los del botón de copiar, los dos mensajes de `copy_password` y el aviso de `handle_type_change`. No hay `js/texts.js`: quedó fuera de la fase 4 del encargo 2 (plan, sección 7, 2026-12-04).
+
+### 4.7 Animación 3D
+
+Las reglas están en el plan, sección 3.5, y en CLAUDE.md 2.10. La carga de Three.js y su huella, en la sección 2. Todo está en `js/animations.js`.
+
+| Regla | Dónde se cumple |
+|---|---|
+| La página funciona sin el 3D | `start_scene`: `import("three")` y `build_scene` van dentro de `try/catch`. `is_started` impide prepararla dos veces |
+| Tope de 30 cuadros por segundo | `frame`: salta el cuadro si pasaron menos de `MIN_FRAME_MILLISECONDS` (1000 / 30) menos 2 ms |
+| `pixelRatio` de 2 como máximo | `resize`: `MAX_PIXEL_RATIO` |
+| Se ajusta a la ventana | `resize`, conectado al evento `resize`: tamaño del lienzo, proporción de la cámara y escala del campo |
+| Pausa con la pestaña oculta | Evento `visibilitychange`: `stop_loop` o `start_loop` |
+| Movimiento reducido | Consulta `(prefers-reduced-motion: reduce)`: el bucle no arranca, `render_once` dibuja una imagen quieta y `flash` no hace nada. Si la preferencia cambia con la página abierta, se aplica al momento |
+| Pérdida del contexto gráfico | Eventos `webglcontextlost` y `webglcontextrestored` del lienzo: para y reanuda |
+
+- **La escena:** un solo objeto `THREE.Points`, con mezcla aditiva y una textura de punto redondo que `make_dot_texture` dibuja en un lienzo de 64 × 64.
+- **Partículas:** 70 si la ventana mide menos de 700 px de ancho al preparar la escena, y 140 si no. No se recalculan al cambiar el tamaño.
+- **Campo:** las posiciones viven en un cubo de lado 2, que se estira hasta 1,15 veces la pantalla, con profundidad 9. Cámara con 60 grados de campo, a distancia 22.
+- **Aspecto:** color `PARTICLE_COLOR` (`0x2dd4bf`), opacidad 0,5 y tamaño 0,45. El color es el mismo de `--color_accent` y está escrito aparte, en el JavaScript.
+- **Movimiento:** cada partícula sube a su velocidad y, al salir por arriba, entra por abajo. El grupo gira un poco de lado a lado.
+- **Destello:** `flash_scene` pone el nivel en 1 y decae solo (`FLASH_DECAY_PER_SECOND`, 3,2). En su máximo suma 0,4 a la opacidad, multiplica el tamaño por 1,7 y la escala por 1,05, y aclara el color un 70 % hacia el blanco.
+- **La primera contraseña no destella:** el primer `refresh()` corre antes de que la escena exista.
+- **Dibujo:** fondo transparente, sin suavizado de bordes y con `powerPreference: "low-power"`.
+- **`Math.random`** solo fija las posiciones y las velocidades de las partículas.
+- **El lienzo** (`#scene_canvas`) lleva `aria-hidden="true"`. En el CSS es fijo, ocupa toda la ventana, va detrás de `.page` (`z-index` 0 y 1) y no recibe toques (`pointer-events: none`).
+- **No se comprueba WebGL antes de cargar Three.js.** Si falta, falla `build_scene` y el `try/catch` lo absorbe.
+
+### 4.8 Teclado y lectores de pantalla
+
+- **Enlace de salto:** `.skip_link`, hacia `#main_content`. Está fuera de la pantalla y aparece al recibir el foco.
+- **Orden de Tab:** el del HTML. Está en el plan, sección 6, fila «Teclado y foco visible».
+- **Nombres:** `aria-label` en `#password_output` y en `#length_input`; `<label for>` en el deslizador; `<fieldset>` con `<legend>` para los tipos; cada casilla va dentro de su `<label>`.
+- **Iconos:** todos llevan `aria-hidden="true"` y tienen texto al lado.
+- **Avisos:** `#copy_status` y `#options_notice` llevan `role="status"`.
+- **Foco y tamaños táctiles:** en 4.9.
+
+### 4.9 Sistema de diseño
+
+Decisión D-07 y plan, sección 3.5. Todo está en `css/styles.css`. Hay un solo tema, oscuro: no hay tema claro, ni `prefers-color-scheme`, ni la propiedad `color-scheme`.
+
+**Colores** (propiedades de `:root`):
+
+| Propiedad | Valor | Uso |
+|---|---|---|
+| `--color_background` | `#0f1720` | Fondo de la página |
+| `--color_background_glow` | `#14303a` | Mancha del degradado del fondo, arriba a la izquierda |
+| `--color_card` | `#17212c` | Tarjeta |
+| `--color_card_edge` | `#263443` | Borde de la tarjeta y líneas de separación |
+| `--color_control_edge` | `#6a8094` | Borde de la contraseña, del campo de longitud y del botón secundario |
+| `--color_field` | `#0f1720` | Fondo de la contraseña y del campo de longitud |
+| `--color_text` | `#e8eef4` | Texto |
+| `--color_text_muted` | `#9fb0c0` | Subtítulo, bits, ejemplos, nota de privacidad y pie |
+| `--color_accent` | `#2dd4bf` | Botón principal, enlace de salto, iconos del título y de la nota, casillas y deslizador (`accent-color`), y borde del botón secundario con el puntero encima |
+| `--color_accent_strong` | `#5eead4` | Botón principal con el puntero encima |
+| `--color_on_accent` | `#04201c` | Texto sobre el acento |
+| `--color_focus` | `#ffb020` | Contorno del foco |
+| `--color_digit` | `#7dd3fc` | Números de la contraseña |
+| `--color_symbol` | `#fbbf77` | Símbolos de la contraseña |
+| `--color_notice` | `#fbbf77` | Aviso de las opciones: texto, borde y fondo al 10 % |
+| `--color_strength_empty` | `#2b3a4a` | Segmentos vacíos de la barra |
+| `--color_strength_weak` | `#f87171` | Débil |
+| `--color_strength_fair` | `#fbbf24` | Aceptable |
+| `--color_strength_strong` | `#4ade80` | Fuerte |
+| `--color_strength_very_strong` | `#2dd4bf` | Muy fuerte |
+
+Fuera de esas propiedades hay dos colores escritos en su regla: la sombra de `.card` (`rgba(0, 0, 0, 0.35)`) y el fondo de `.notice` (`rgba(251, 191, 119, 0.1)`, el color del aviso al 10 %).
+
+**Contrastes.** Calculados aparte el 2026-12-20 (Python, fuera del repositorio) con la fórmula de WCAG 2, sobre los valores de la tabla anterior. Cortados a dos decimales, sin redondear hacia arriba. No están medidos en el navegador.
+
+| Primer color | Segundo color | Contraste | Mínimo |
+|---|---|---|---|
+| `--color_text` | `--color_card` | 13,92 | 4,5 |
+| `--color_text` | `--color_field` | 15,43 | 4,5 |
+| `--color_text_muted` | `--color_card` | 7,32 | 4,5 |
+| `--color_digit` | `--color_field` | 10,82 | 4,5 |
+| `--color_symbol` | `--color_field` | 11,01 | 4,5 |
+| `--color_on_accent` | `--color_accent` | 9,18 | 4,5 |
+| `--color_on_accent` | `--color_accent_strong` | 11,55 | 4,5 |
+| `--color_accent` (iconos y «Muy fuerte») | `--color_card` | 8,74 | 4,5 |
+| `--color_strength_weak` | `--color_card` | 5,88 | 4,5 |
+| `--color_strength_fair` | `--color_card` | 9,74 | 4,5 |
+| `--color_strength_strong` | `--color_card` | 9,33 | 4,5 |
+| `--color_notice` (texto) | Fondo del aviso sobre la tarjeta (`#2e3134`) | 8,01 | 4,5 |
+| `--color_control_edge` | `--color_card` | 3,97 | 3 |
+| `--color_control_edge` | `--color_field` | 4,40 | 3 |
+| `--color_focus` | `--color_card` | 8,89 | 3 |
+| `--color_focus` | `--color_background` | 9,86 | 3 |
+| `--color_focus` | `--color_background_glow` | 7,58 | 3 |
+| `--color_strength_empty` | `--color_card` | 1,40 | Ninguno: a propósito |
+| `--color_card_edge` | `--color_card` | 1,28 | Ninguno: decoración |
+
+- El texto más bajo es «Débil», con 5,88. El borde de control más bajo, 3,97.
+- Los segmentos vacíos de la barra son tenues a propósito: el nivel también está escrito (plan, sección 6).
+- El contorno del foco va separado 2 px de su control: lo que tiene al lado es la tarjeta o el fondo de la página, no el control.
+- **Sin calcular:** las casillas y el deslizador, que dibuja el navegador con `accent-color`, y los puntos intermedios del degradado del fondo.
+
+**Tipografía.** Dos pilas de fuentes del sistema, sin ninguna fuente descargada: `--font_ui` para la interfaz y `--font_code`, monoespaciada, para la contraseña y los ejemplos. El interlineado base es 1,5 (`body`).
+
+| Elemento | Selector | Tamaño |
+|---|---|---|
+| Título | `.page_title` | `clamp(1.15rem, 5.2vw, 1.7rem)` |
+| Contraseña | `.password_output` | `clamp(1.15rem, 5.4vw, 1.5rem)`, con `letter-spacing: 0.04em` |
+| Campo de longitud | `.length_input` | `1rem`, para que iOS no amplíe la página al enfocarlo |
+| Subtítulo, etiquetas y leyenda | `.page_subtitle`, `label`, `legend` | `0.95rem` |
+| Fortaleza y aviso | `.strength_text`, `.notice` | `0.9rem` |
+| Ejemplos y nota de privacidad | `.option_example`, `.privacy_note` | `0.85rem` |
+| Pie | `.copyright` | `0.8rem` |
+
+Pesos: 600 en botones, etiquetas, leyenda y aviso; 700 en el nombre del nivel; 400 en el texto de cada opción.
+
+**Tamaños y forma:**
+
+| Qué | Selector | Valor |
+|---|---|---|
+| Ancho máximo de la tarjeta | `.card` | 480 px |
+| Alto mínimo de los botones | `.button` | 48 px |
+| Alto mínimo de cada opción | `.option` | 48 px; 44 px si la ventana mide 880 px de alto o menos |
+| Casilla | `.option input` | 22 × 22 px, dentro de su etiqueta |
+| Campo de longitud | `.length_input` | 84 px de ancho y 44 px de alto mínimo |
+| Deslizador | `.length_slider` | 44 px de alto mínimo (D-11) |
+| Segmentos de la barra | `.strength_bar span` | 8 px de alto |
+| Radios | Varios | 16 px en la tarjeta (`--radius`); 12 px en la contraseña y los botones; 10 px en el campo de longitud y el enlace de salto; 8 px en el aviso; 4 px en la barra |
+
+- **Foco:** una sola regla, con `:focus-visible`, para `.button`, `.length_input`, `.length_slider`, `.option input`, `.password_output` y `.skip_link`: `outline: 3px solid var(--color_focus)` y `outline-offset: 2px`.
+- **Adaptación al ancho:** no hay puntos de corte por ancho. La página se adapta con `clamp` en los dos tamaños de letra grandes, `flex-wrap` en `.result_actions` y el ancho máximo de la tarjeta.
+- **Adaptación al alto:** una sola consulta, `(max-height: 880px)`, que reduce los espacios.
+- **Transiciones:** 0,2 s en el color de los botones, 0,1 s en su escala al pulsar y 0,25 s en la barra. Con `(prefers-reduced-motion: reduce)` se quitan.
+- **Espaciado:** no hay escala con nombre. Cada regla lleva su valor.
+- **Iconos:** solo Font Awesome: `fa-lock`, `fa-copy`, `fa-check`, `fa-rotate` y `fa-shield-halved`.
+- Las medidas hechas en el navegador (desplazamiento y alto táctil) están en el plan, sección 6, y en 1.4.
+
+### 4.10 Lo que esta sección no comprueba
+
+- **Es una lectura del código.** Nada de 4.1 a 4.8 se ejecutó para escribirla. Lo ejecutado está en 1.13.
+- **Los contrastes** son un cálculo sobre los valores del CSS, no una medida en pantalla.
+- **Las casillas y el deslizador** los dibuja el navegador: su aspecto y su contraste no se calcularon.
+- **Sin WebGL:** no se probó si Three.js escribe errores en la consola antes de que el `try/catch` absorba el fallo.
+- **Lectores de pantalla, otros navegadores y celulares:** siguen pendientes (sección 3 de [CONTEXTO.md](../CONTEXTO.md)).
