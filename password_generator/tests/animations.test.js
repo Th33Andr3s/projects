@@ -254,18 +254,34 @@ test("las partículas se crean con el color de --color_accent de la página", ()
       );
     })));
 
-test("el color se lee tal como está escrito, sin los espacios de los lados", () =>
-  with_accent(`  ${KNOWN_ACCENT}  `, () =>
-    with_reduced_motion(async () => {
+test("el color se pide a getComputedStyle con el nombre --color_accent y se le quitan los espacios de los lados", () =>
+  with_reduced_motion(async () => {
+    // Chrome already hands the value back trimmed, so the real style cannot
+    // show whether the code trims it. Browsers have returned custom property
+    // values with a space in front, so getComputedStyle is replaced here by a
+    // stand-in that does.
+    const original = globalThis.getComputedStyle;
+    const asked = [];
+    globalThis.getComputedStyle = () => ({
+      getPropertyValue: (name) => {
+        asked.push(name);
+        return `  ${KNOWN_ACCENT} \n`;
+      },
+    });
+    try {
       const { start_scene } = await fresh_module();
       const { record, load_library } = make_recording_library();
       await start_scene(document.createElement("canvas"), {
         is_webgl_available: () => true,
         load_library,
       });
+      assert_equal(asked.join(","), ACCENT_PROPERTY, "properties asked for:");
       assert_equal(record.colors[0], KNOWN_ACCENT, "base color:");
       assert_equal(record.material_colors[0], KNOWN_ACCENT, "material color:");
-    })));
+    } finally {
+      globalThis.getComputedStyle = original;
+    }
+  }));
 
 test("sin --color_accent no se arma la escena: la librería se pide y no recibe ninguna llamada", () =>
   with_accent(null, () =>
