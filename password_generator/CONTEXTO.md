@@ -10,7 +10,7 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 
 - Fase en curso: ninguna. La fase 6, prueba estadística del azar (D-15), quedó cerrada el 2026-12-20.
 - Último paso terminado: el cierre de la fase 6, prueba estadística del azar (2026-12-20). La fase 4 cerró con la revisión técnica hecha; después se agregaron el favicon y el pie de copyright (2026-10-10). El 2026-12-04 la documentación se migró desde `PLAN.md` (D-09).
-- Siguiente paso: la auditoría de Violeta de los avisos de seguridad de Three.js 0.170.0 y Font Awesome 6.7.2, y las lecciones de los informes de la fase 6. Siguen pendientes las pruebas a mano de la sección 3.
+- Siguiente paso: el informe de la auditoría de Violeta de los avisos de seguridad de Three.js 0.170.0 y Font Awesome 6.7.2. Siguen pendientes las pruebas a mano de la sección 3.
 
 ### Estado de la cadena
 
@@ -18,8 +18,8 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 |---|---|
 | Paso actual | Ninguna fase en curso. La fase 6 (prueba estadística del azar, D-15) la cerró el titular el 2026-12-20 («Sí, ciérrala»), con el informe `docs/pruebas/2026-12-20-fase-6-cierre.md` |
 | Vuelta | — |
-| «Va» pendiente | Las lecciones de los informes de la fase 6 y la auditoría de los avisos de seguridad de Three.js 0.170.0 y Font Awesome 6.7.2, a cargo de Violeta. Siguen pendientes las dudas de Thiago y de Violeta que siguen abiertas |
-| Último agente lanzado | Violeta (escribió la nota de corrección de su informe de la fase 6, commit `01a2fee`). Antes, Thiago preparó el texto del cierre de la arquitectura (commit `ae5d530`) |
+| «Va» pendiente | Las decisiones sobre el informe de la auditoría de los avisos de seguridad de Three.js 0.170.0 y Font Awesome 6.7.2. Siguen pendientes las dudas de Thiago y de Violeta que siguen abiertas |
+| Último agente lanzado | Violeta (audita los avisos de seguridad de Three.js 0.170.0 y Font Awesome 6.7.2, en curso). Antes, escribió la nota de corrección de su informe de la fase 6 (commit `01a2fee`) |
 | Fecha | 2026-12-20 |
 
 ## 3. Pendiente del titular
