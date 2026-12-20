@@ -9,6 +9,7 @@
   --color_field: #0f1720;
   --color_text: #e8eef4;
   --color_text_muted: #9fb0c0;
+  /* Also the color of the 3D particles: js/animations.js reads it from here */
   --color_accent: #2dd4bf;
   --color_accent_strong: #5eead4;
   --color_on_accent: #04201c;
@@ -16,14 +17,85 @@
   --color_digit: #7dd3fc;
   --color_symbol: #fbbf77;
   --color_notice: #fbbf77;
+  /* --color_notice at 10 % */
+  --color_notice_background: rgba(251, 191, 119, 0.1);
   --color_strength_empty: #2b3a4a;
   --color_strength_weak: #f87171;
   --color_strength_fair: #fbbf24;
   --color_strength_strong: #4ade80;
   --color_strength_very_strong: #2dd4bf;
-  --radius: 16px;
   --font_ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font_code: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* Font sizes by role, line heights and weights */
+  --font_size_title: clamp(1.15rem, 5.2vw, 1.7rem);
+  --font_size_password: clamp(1.15rem, 5.4vw, 1.5rem);
+  --font_size_input: 1rem;
+  --font_size_label: 0.95rem;
+  --font_size_status: 0.9rem;
+  --font_size_note: 0.85rem;
+  --font_size_legal: 0.8rem;
+  --line_height_text: 1.5;
+  --line_height_title: 1.25;
+  --line_height_legal: 1.4;
+  --font_weight_regular: 400;
+  --font_weight_semibold: 600;
+  --font_weight_bold: 700;
+  --letter_spacing_password: 0.04em;
+
+  /* Spacing scale: --space_N is N times 2 px */
+  --space_2: 4px;
+  --space_3: 6px;
+  --space_4: 8px;
+  --space_5: 10px;
+  --space_6: 12px;
+  --space_7: 14px;
+  --space_8: 16px;
+  --space_9: 18px;
+  --space_10: 20px;
+  --space_11: 22px;
+  --space_12: 24px;
+
+  /* Corner radii */
+  --radius_extra_small: 4px;
+  --radius_small: 8px;
+  --radius_medium: 10px;
+  --radius_large: 12px;
+  --radius_extra_large: 16px;
+
+  /* Borders and focus outline */
+  --border_width_thin: 1px;
+  --border_width_control: 1.5px;
+  --border_width_notice: 4px;
+  --focus_outline_width: 3px;
+  --focus_outline_offset: 2px;
+
+  /* Fixed measures */
+  --size_card_max_width: 480px;
+  --size_touch_target: 48px;
+  --size_touch_target_minimum: 44px;
+  --size_button_basis: 130px;
+  --size_length_input_width: 84px;
+  --size_checkbox: 22px;
+  --size_strength_segment_height: 8px;
+  --size_password_min_height: 3.2em;
+  --offset_skip_link_hidden: -100px;
+
+  /* Shadow and background glow */
+  --shadow_card: 0 20px 50px rgba(0, 0, 0, 0.35);
+  --background_glow_position: 20% 10%;
+  --background_glow_reach: 45%;
+
+  /* Motion */
+  --duration_press: 0.1s;
+  --duration_hover: 0.2s;
+  --duration_strength: 0.25s;
+  --scale_pressed: 0.98;
+
+  /* Stacking order */
+  --layer_scene: 0;
+  --layer_page: 1;
+  --layer_skip_link: 20;
 }
 
 *,
@@ -43,10 +115,10 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   font-family: var(--font_ui);
-  line-height: 1.5;
+  line-height: var(--line_height_text);
   color: var(--color_text);
   background:
-    radial-gradient(circle at 20% 10%, var(--color_background_glow), transparent 45%),
+    radial-gradient(circle at var(--background_glow_position), var(--color_background_glow), transparent var(--background_glow_reach)),
     var(--color_background);
 }
 
@@ -56,24 +128,24 @@ body {
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 0;
+  z-index: var(--layer_scene);
   pointer-events: none;
 }
 
 .skip_link {
   position: absolute;
-  top: -100px;
-  left: 16px;
-  z-index: 20;
-  padding: 10px 16px;
-  border-radius: 10px;
+  top: var(--offset_skip_link_hidden);
+  left: var(--space_8);
+  z-index: var(--layer_skip_link);
+  padding: var(--space_5) var(--space_8);
+  border-radius: var(--radius_medium);
   color: var(--color_on_accent);
   background: var(--color_accent);
   text-decoration: none;
 }
 
 .skip_link:focus {
-  top: 16px;
+  top: var(--space_8);
 }
 
 /* Text for screen readers only */
@@ -88,67 +160,67 @@ body {
 
 .page {
   position: relative;
-  z-index: 1;
+  z-index: var(--layer_page);
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;
   place-items: center;
-  padding: 24px 16px;
+  padding: var(--space_12) var(--space_8);
 }
 
 .card {
   width: 100%;
-  max-width: 480px;
-  padding: 24px 20px 20px;
+  max-width: var(--size_card_max_width);
+  padding: var(--space_12) var(--space_10) var(--space_10);
   background: var(--color_card);
-  border: 1px solid var(--color_card_edge);
-  border-radius: var(--radius);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  border: var(--border_width_thin) solid var(--color_card_edge);
+  border-radius: var(--radius_extra_large);
+  box-shadow: var(--shadow_card);
 }
 
 .card_header {
-  margin-bottom: 20px;
+  margin-bottom: var(--space_10);
   text-align: center;
 }
 
 .page_title {
-  font-size: clamp(1.15rem, 5.2vw, 1.7rem);
-  line-height: 1.25;
+  font-size: var(--font_size_title);
+  line-height: var(--line_height_title);
 }
 
 .page_title .fa-lock {
-  margin-right: 6px;
+  margin-right: var(--space_3);
   color: var(--color_accent);
 }
 
 .page_subtitle {
-  margin-top: 4px;
-  font-size: 0.95rem;
+  margin-top: var(--space_2);
+  font-size: var(--font_size_label);
   color: var(--color_text_muted);
 }
 
 /* Result */
 .result {
-  margin-bottom: 22px;
+  margin-bottom: var(--space_11);
 }
 
 .password_output {
-  min-height: 3.2em;
+  min-height: var(--size_password_min_height);
   display: flex;
   align-items: center;
-  padding: 14px 16px;
+  padding: var(--space_7) var(--space_8);
   font-family: var(--font_code);
-  font-size: clamp(1.15rem, 5.4vw, 1.5rem);
-  line-height: 1.5;
-  letter-spacing: 0.04em;
+  font-size: var(--font_size_password);
+  line-height: var(--line_height_text);
+  letter-spacing: var(--letter_spacing_password);
   /* One touch selects the whole password, to copy it by hand if needed */
   user-select: all;
   -webkit-user-select: all;
   overflow-wrap: anywhere;
   word-break: break-all;
   background: var(--color_field);
-  border: 1.5px solid var(--color_control_edge);
-  border-radius: 12px;
+  border: var(--border_width_control) solid var(--color_control_edge);
+  border-radius: var(--radius_large);
 }
 
 /* Numbers and symbols in another color to tell similar characters apart */
@@ -163,28 +235,28 @@ body {
 .result_actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 12px;
+  gap: var(--space_5);
+  margin-top: var(--space_6);
 }
 
 .button {
-  flex: 1 1 130px;
-  min-height: 48px;
+  flex: 1 1 var(--size_button_basis);
+  min-height: var(--size_touch_target);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 10px 16px;
+  gap: var(--space_4);
+  padding: var(--space_5) var(--space_8);
   font: inherit;
-  font-weight: 600;
+  font-weight: var(--font_weight_semibold);
   cursor: pointer;
-  border: 1.5px solid transparent;
-  border-radius: 12px;
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
+  border: var(--border_width_control) solid transparent;
+  border-radius: var(--radius_large);
+  transition: background-color var(--duration_hover) ease, border-color var(--duration_hover) ease, transform var(--duration_press) ease;
 }
 
 .button:active {
-  transform: scale(0.98);
+  transform: scale(var(--scale_pressed));
 }
 
 .button_primary {
@@ -213,14 +285,14 @@ body {
 .option input:focus-visible,
 .password_output:focus-visible,
 .skip_link:focus-visible {
-  outline: 3px solid var(--color_focus);
-  outline-offset: 2px;
+  outline: var(--focus_outline_width) solid var(--color_focus);
+  outline-offset: var(--focus_outline_offset);
 }
 
 /* Strength: four segments that fill according to the level (data-level from 0 to 4) */
 .strength {
   --strength_color: var(--color_strength_empty);
-  margin-top: 16px;
+  margin-top: var(--space_8);
 }
 
 .strength[data-level="1"] {
@@ -242,14 +314,14 @@ body {
 .strength_bar {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+  gap: var(--space_3);
 }
 
 .strength_bar span {
-  height: 8px;
+  height: var(--size_strength_segment_height);
   background: var(--color_strength_empty);
-  border-radius: 4px;
-  transition: background-color 0.25s ease;
+  border-radius: var(--radius_extra_small);
+  transition: background-color var(--duration_strength) ease;
 }
 
 .strength[data-level="1"] .strength_bar span:nth-child(-n + 1),
@@ -262,13 +334,13 @@ body {
 .strength_text {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
-  margin-top: 8px;
-  font-size: 0.9rem;
+  gap: var(--space_6);
+  margin-top: var(--space_4);
+  font-size: var(--font_size_status);
 }
 
 .strength_label {
-  font-weight: 700;
+  font-weight: var(--font_weight_bold);
   color: var(--strength_color);
 }
 
@@ -282,73 +354,73 @@ body {
 
 /* Options */
 .options {
-  padding-top: 20px;
-  border-top: 1px solid var(--color_card_edge);
+  padding-top: var(--space_10);
+  border-top: var(--border_width_thin) solid var(--color_card_edge);
 }
 
 .length_group {
-  margin-bottom: 18px;
+  margin-bottom: var(--space_9);
 }
 
 .length_header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 6px;
+  gap: var(--space_6);
+  margin-bottom: var(--space_3);
 }
 
 label,
 legend {
-  font-size: 0.95rem;
-  font-weight: 600;
+  font-size: var(--font_size_label);
+  font-weight: var(--font_weight_semibold);
 }
 
 .length_input {
-  width: 84px;
-  min-height: 44px;
-  padding: 6px 10px;
+  width: var(--size_length_input_width);
+  min-height: var(--size_touch_target_minimum);
+  padding: var(--space_3) var(--space_5);
   font: inherit;
   /* 16px keeps iOS from zooming when the field is focused */
-  font-size: 1rem;
+  font-size: var(--font_size_input);
   text-align: center;
   color: var(--color_text);
   background: var(--color_field);
-  border: 1.5px solid var(--color_control_edge);
-  border-radius: 10px;
+  border: var(--border_width_control) solid var(--color_control_edge);
+  border-radius: var(--radius_medium);
 }
 
 .length_slider {
   width: 100%;
   /* 44 px is the minimum touch target for the web (E-009, D-11) */
-  min-height: 44px;
+  min-height: var(--size_touch_target_minimum);
   accent-color: var(--color_accent);
   cursor: pointer;
 }
 
 .types {
-  margin-bottom: 4px;
+  margin-bottom: var(--space_2);
   border: 0;
 }
 
 .types legend {
-  margin-bottom: 4px;
+  margin-bottom: var(--space_2);
 }
 
 /* Each option is at least 48 px tall so it can be tapped with a finger */
 .option {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 48px;
-  font-weight: 400;
+  gap: var(--space_6);
+  min-height: var(--size_touch_target);
+  font-weight: var(--font_weight_regular);
   cursor: pointer;
 }
 
 .option input {
-  flex: 0 0 22px;
-  width: 22px;
-  height: 22px;
+  flex: 0 0 var(--size_checkbox);
+  width: var(--size_checkbox);
+  height: var(--size_checkbox);
   accent-color: var(--color_accent);
   cursor: pointer;
 }
@@ -357,77 +429,77 @@ legend {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  column-gap: 10px;
+  column-gap: var(--space_5);
 }
 
 .option_example {
   font-family: var(--font_code);
-  font-size: 0.85rem;
+  font-size: var(--font_size_note);
   color: var(--color_text_muted);
 }
 
 /* "Avoid confusing" is different from the character types: it goes apart */
 .option_apart {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px dashed var(--color_card_edge);
+  margin-top: var(--space_4);
+  padding-top: var(--space_4);
+  border-top: var(--border_width_thin) dashed var(--color_card_edge);
 }
 
 .notice {
-  margin-top: 10px;
-  padding: 10px 14px;
-  font-size: 0.9rem;
-  font-weight: 600;
+  margin-top: var(--space_5);
+  padding: var(--space_5) var(--space_7);
+  font-size: var(--font_size_status);
+  font-weight: var(--font_weight_semibold);
   color: var(--color_notice);
-  background: rgba(251, 191, 119, 0.1);
-  border-left: 4px solid var(--color_notice);
-  border-radius: 8px;
+  background: var(--color_notice_background);
+  border-left: var(--border_width_notice) solid var(--color_notice);
+  border-radius: var(--radius_small);
 }
 
 .privacy_note {
-  margin-top: 18px;
-  font-size: 0.85rem;
+  margin-top: var(--space_9);
+  font-size: var(--font_size_note);
   text-align: center;
   color: var(--color_text_muted);
 }
 
 .privacy_note .fa-shield-halved {
-  margin-right: 4px;
+  margin-right: var(--space_2);
   color: var(--color_accent);
 }
 
 /* Short screens (laptops, phones): less spacing so everything fits without extra scrolling */
 @media (max-height: 880px) {
   .page {
-    padding-block: 12px;
+    padding-block: var(--space_6);
   }
 
   .card {
-    padding-block: 16px 14px;
+    padding-block: var(--space_8) var(--space_7);
   }
 
   .card_header {
-    margin-bottom: 12px;
+    margin-bottom: var(--space_6);
   }
 
   .result {
-    margin-bottom: 14px;
+    margin-bottom: var(--space_7);
   }
 
   .options {
-    padding-top: 12px;
+    padding-top: var(--space_6);
   }
 
   .length_group {
-    margin-bottom: 8px;
+    margin-bottom: var(--space_4);
   }
 
   .option {
-    min-height: 44px;
+    min-height: var(--size_touch_target_minimum);
   }
 
   .privacy_note {
-    margin-top: 10px;
+    margin-top: var(--space_5);
   }
 }
 
@@ -445,9 +517,9 @@ legend {
 
 /* Copyright: a discreet line at the foot of the card */
 .copyright {
-  margin-top: 12px;
-  font-size: 0.8rem;
-  line-height: 1.4;
+  margin-top: var(--space_6);
+  font-size: var(--font_size_legal);
+  line-height: var(--line_height_legal);
   text-align: center;
   color: var(--color_text_muted);
 }
