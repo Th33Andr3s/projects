@@ -8,7 +8,8 @@
 //
 // Three.js is loaded with import() inside start_scene, not with a static import
 // at the top: if the CDN fails or the browser has no WebGL, the generator keeps
-// working and this file does not break it.
+// working and this file does not break it. WebGL is checked first, so that a
+// browser without it does not even request the library.
 
 const MIN_FRAME_MILLISECONDS = 1000 / 30;
 const MAX_DELTA_SECONDS = 0.1;
@@ -37,13 +38,37 @@ const FLASH_WHITENING = 0.7;
 let scene_state = null;
 let is_started = false;
 
+// Whether the browser can give a WebGL 2 context. Three.js 0.170.0 only works
+// with WebGL 2, and without it the library writes errors to the console before
+// failing, so this is checked before loading it (E-005). The context is asked
+// from a canvas that is not in the page and let go at once, because browsers
+// limit how many contexts a page may hold.
+function detect_webgl2() {
+  try {
+    const context = document.createElement("canvas").getContext("webgl2");
+    if (!context) return false;
+    context.getExtension("WEBGL_lose_context")?.loseContext();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // Prepares the scene on the given canvas. If anything fails, nothing happens:
-// the page looks and works without the background.
-export async function start_scene(canvas) {
+// the page looks and works without the background. Without WebGL 2 it ends
+// before Three.js is requested. The two optional pieces replace the WebGL check
+// and the loading of the library: only the tests pass them, so they need
+// neither WebGL nor network (GUIA_PROYECTOS.md C.3).
+export async function start_scene(canvas, options = {}) {
   if (is_started || !canvas) return;
   is_started = true;
+  const {
+    is_webgl_available = detect_webgl2,
+    load_library = () => import("three"),
+  } = options;
   try {
-    const THREE = await import("three");
+    if (!is_webgl_available()) return;
+    const THREE = await load_library();
     scene_state = build_scene(THREE, canvas);
   } catch {
     scene_state = null;
