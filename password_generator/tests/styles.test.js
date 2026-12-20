@@ -1,5 +1,5 @@
-// Tests of phase 9 (H-4). They read css/styles.css and js/animations.js as
-// text, without network:
+// Tests of phase 9 (H-4) and of its round 1 (E-012, O-1). They read
+// css/styles.css, js/animations.js and index.html as text, without network:
 //
 // - Outside :root, css/styles.css writes no color, size, spacing, radius,
 //   shadow or duration by hand: every value is a var(--...) of :root, apart
@@ -8,10 +8,12 @@
 //   defined twice, none refers to itself, and none of :root is left unused.
 // - The color of the 3D particles has a single source, --color_accent, which
 //   js/animations.js reads.
+// - index.html has no style attribute and no <style> block, which would write
+//   a style outside the style sheet.
 //
 // What they do not check: that the value of each property is the right one
-// (that is checked with screenshots when the phase is tested), nor index.html,
-// where a style attribute would go unseen.
+// (that is checked with screenshots when the phase is tested), nor a style
+// that the JavaScript writes on an element.
 //
 // The expected values are written here and not imported from the code under
 // test (lessons, 2026-12-07).
@@ -51,10 +53,74 @@ const ALLOWED_VALUES = [
   },
 ];
 
-// The properties that carry a color, and the only words they may write that are
-// not a var(--...).
-const COLOR_PROPERTY_PATTERN =
-  /^(?:color|background|background-color|border(?:-[a-z]+)*|outline(?:-[a-z]+)*|box-shadow|accent-color)$/;
+// The properties that carry no color and no size in a word: any other property
+// may carry one (text-shadow, caret-color, fill...), so it can only write the
+// words of ALLOWED_WORDS besides var(--...). A property that is not in this list
+// is checked: adding a keyword property to the style sheet obliges to add it
+// here in the same step, knowing it carries no color.
+const NON_COLOR_PROPERTIES = [
+  "-webkit-user-select",
+  "align-items",
+  "border-radius",
+  "box-sizing",
+  "clip-path",
+  "column-gap",
+  "cursor",
+  "display",
+  "flex",
+  "flex-wrap",
+  "font",
+  "font-family",
+  "font-size",
+  "font-weight",
+  "gap",
+  "grid-template-columns",
+  "height",
+  "inset",
+  "justify-content",
+  "left",
+  "letter-spacing",
+  "line-height",
+  "margin",
+  "margin-bottom",
+  "margin-right",
+  "margin-top",
+  "max-width",
+  "min-height",
+  "overflow",
+  "overflow-wrap",
+  "padding",
+  "padding-block",
+  "padding-top",
+  "place-items",
+  "pointer-events",
+  "position",
+  "text-align",
+  "top",
+  "transform",
+  "transition",
+  "user-select",
+  "white-space",
+  "width",
+  "word-break",
+  "z-index",
+];
+// The size words CSS has for a font size or a border width: a measure written
+// by hand without a digit.
+const SIZE_WORDS = [
+  "xx-small",
+  "x-small",
+  "small",
+  "medium",
+  "large",
+  "x-large",
+  "xx-large",
+  "xxx-large",
+  "smaller",
+  "larger",
+  "thin",
+  "thick",
+];
 const ALLOWED_COLOR_WORDS = [
   "solid",
   "dashed",
@@ -160,15 +226,41 @@ function find_loose_values(css) {
     .map(describe);
 }
 
-// The declarations outside :root, in a property that carries a color, with a
-// word that is neither a var(--...) nor one of the allowed ones.
+function words_of(declaration) {
+  return declaration.value.replace(VAR_PATTERN, "").match(/[a-z][a-z-]*/gi) ??
+    [];
+}
+
+// The declarations outside :root, in a property that is not listed as carrying
+// no color, with a word that is neither a var(--...) nor one of the allowed
+// ones.
 function find_unknown_color_words(css) {
   return outside_root(parse_css(css).declarations).filter((declaration) => {
-    if (!COLOR_PROPERTY_PATTERN.test(declaration.property)) return false;
-    const words = declaration.value.replace(VAR_PATTERN, "")
-      .match(/[a-z][a-z-]*/gi) ?? [];
-    return words.some((word) => !ALLOWED_COLOR_WORDS.includes(word));
+    if (NON_COLOR_PROPERTIES.includes(declaration.property)) return false;
+    return words_of(declaration).some((word) =>
+      !ALLOWED_COLOR_WORDS.includes(word)
+    );
   }).map(describe);
+}
+
+// The declarations outside :root that write a size with a word (large,
+// medium, thick...), which the search for digits does not see.
+function find_size_words(css) {
+  return outside_root(parse_css(css).declarations).filter((declaration) =>
+    words_of(declaration).some((word) => SIZE_WORDS.includes(word))
+  ).map(describe);
+}
+
+// What index.html writes as a style of its own: every element with a style
+// attribute and every <style> block.
+function find_inline_styles(html) {
+  const page = new DOMParser().parseFromString(html, "text/html");
+  return [
+    ...[...page.querySelectorAll("[style]")].map((element) =>
+      `<${element.localName} style="${element.getAttribute("style")}">`
+    ),
+    ...[...page.querySelectorAll("style")].map(() => "<style> block"),
+  ];
 }
 
 // The problems of the custom properties: used and never defined, defined twice
@@ -311,6 +403,15 @@ test("la regla de los colores con nombre deja pasar solo las palabras permitidas
     ".a { box-shadow: var(--b) gray; }",
     ".a { accent-color: green; }",
     ".a { background: radial-gradient(circle at var(--p), red, transparent); }",
+    // Every other property that can carry a color (E-012).
+    ".a { text-shadow: 0 0 var(--space_2) red; }",
+    ".a { caret-color: red; }",
+    ".a { fill: red; }",
+    ".a { stroke: red; }",
+    ".a { text-decoration-color: red; }",
+    ".a { text-decoration: underline red; }",
+    ".a { column-rule: var(--b) solid red; }",
+    ".a { --strength_color: red; }",
   ];
   for (const css of must_flag) {
     assert_equal(
@@ -327,9 +428,14 @@ test("la regla de los colores con nombre deja pasar solo las palabras permitidas
     ".a { outline: var(--b) solid var(--c); }",
     ".a { background: none; }",
     ".a { color: inherit; }",
+    ".a { text-shadow: var(--shadow_a); caret-color: var(--c); fill: var(--c); }",
+    ".a { text-decoration: none; }",
+    ".a { border-radius: var(--radius_a); }",
     ".a { background: radial-gradient(circle at var(--p), var(--c), transparent var(--r)), var(--d); }",
-    // A word in a property that carries no color is not this rule's business.
+    // A word in a property listed as carrying no color is not this rule's
+    // business.
     ".a { display: flex; align-items: center; cursor: pointer; }",
+    ".a { transition: transform var(--d) ease; font: inherit; }",
   ];
   for (const css of must_allow) {
     assert_equal(
@@ -346,6 +452,97 @@ test("css/styles.css solo usa palabras de color permitidas fuera de :root", asyn
     find_unknown_color_words(css).join(" | "),
     "",
     "color words outside the allowed list:",
+  );
+  // Guard: the list of properties without color must not hide the whole sheet.
+  const checked = outside_root(parse_css(css).declarations).filter(
+    (declaration) => !NON_COLOR_PROPERTIES.includes(declaration.property),
+  );
+  assert_true(
+    checked.length > 20,
+    `only ${checked.length} declarations are checked for color words`,
+  );
+});
+
+test("la regla de las palabras de tamaño marca una medida escrita con palabra", () => {
+  const must_flag = [
+    ".a { font-size: large; }",
+    ".a { font-size: medium; }",
+    ".a { font-size: xx-small; }",
+    ".a { font-size: smaller; }",
+    ".a { border: medium solid var(--c); }",
+    ".a { border-width: thick; }",
+    ".a { outline: thin solid var(--c); }",
+    ".a { --space_2: large; }",
+  ];
+  for (const css of must_flag) {
+    assert_equal(
+      find_size_words(css).length,
+      1,
+      `${css} was not flagged exactly once:`,
+    );
+  }
+  const must_allow = [
+    ".a { font-size: var(--font_size_note); }",
+    ".a { font: inherit; }",
+    ".a { display: flex; text-align: center; }",
+    ".a { font-variant: small-caps; }",
+    ".a { padding: var(--space_2); }",
+  ];
+  for (const css of must_allow) {
+    assert_equal(find_size_words(css).join(" | "), "", `${css} was flagged:`);
+  }
+});
+
+test("css/styles.css no escribe ninguna medida con palabra fuera de :root", async () => {
+  const css = await read_text("../css/styles.css");
+  assert_equal(
+    find_size_words(css).join(" | "),
+    "",
+    "size words outside :root:",
+  );
+});
+
+test("la regla de los estilos de index.html marca un atributo style y un bloque style", () => {
+  const must_flag = [
+    '<p style="color:red">x</p>',
+    '<p style="">x</p>',
+    "<style>p { color: red; }</style>",
+    '<style media="print">p { margin: 0; }</style>',
+    '<svg><g style="fill:red"></g></svg>',
+    '<body style="margin:0"><p>x</p></body>',
+  ];
+  for (const html of must_flag) {
+    assert_true(
+      find_inline_styles(html).length >= 1,
+      `${html} was not flagged`,
+    );
+  }
+  // Two on one page are two findings.
+  assert_equal(
+    find_inline_styles('<p style="a:b"></p><style></style>').length,
+    2,
+  );
+  const must_allow = [
+    '<link rel="stylesheet" href="./css/styles.css"><p class="notice">x</p>',
+    '<p data-style="x">x</p>',
+    '<p class="style">x</p>',
+    '<script type="module" src="./js/main.js"></script>',
+  ];
+  for (const html of must_allow) {
+    assert_equal(find_inline_styles(html).join(" | "), "", `${html} flagged:`);
+  }
+});
+
+test("index.html no tiene atributos style ni bloques style", async () => {
+  const html = await read_text("../index.html");
+  assert_true(
+    html.includes('href="./css/styles.css"'),
+    "index.html does not link the style sheet: the rule reads nothing",
+  );
+  assert_equal(
+    find_inline_styles(html).join(" | "),
+    "",
+    "styles written in index.html:",
   );
 });
 
