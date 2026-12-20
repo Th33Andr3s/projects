@@ -30,7 +30,7 @@ Todo vive en un solo `index.html`, en una sola pantalla. De arriba abajo:
 
 ### 3.1 Resultado
 - La contraseña generada, en letra monoespaciada grande, con los números y símbolos en colores distintos para leerla sin confundirse.
-- Botón **Copiar** que copia al portapapeles y durante dos segundos dice "Copiada". Si el navegador no permite copiar, se selecciona el texto para copiarlo a mano y se avisa.
+- Botón **Copiar** que copia al portapapeles y durante dos segundos dice "Copiada". Si el navegador no permite copiar, se selecciona el texto para copiarlo a mano y se avisa en pantalla, junto al botón, hasta la siguiente acción: generar otra, cambiar una opción o volver a copiar.
 - Botón **Generar otra** (icono de refrescar).
 - Barra de fortaleza con cuatro niveles: **Débil**, **Aceptable**, **Fuerte** y **Muy fuerte**, con color y texto, y los bits de entropía a su lado.
 
@@ -81,7 +81,7 @@ Lo que el PLAN.md original dejó fuera de forma expresa (decisiones D-03 y D-05)
 | 5 | SRI: huella (`integrity`) en los dos recursos por CDN, Font Awesome y Three.js (D-14) | Hecha (cerrada el 2026-12-19) |
 | 6 | Prueba estadística del azar, fuera de la suite (D-15) | Hecha (cerrada el 2026-12-20) |
 | 7 | Arquitectura completa del producto (O-01) | Hecha (cerrada el 2026-12-20) |
-| 8 | Aviso de copia visible, nota de privacidad, textos en `js/texts.js` y consola sin WebGL (H-1, H-2, H-5 y E-005) | Plan aprobado; propuesta técnica pendiente |
+| 8 | Aviso de copia visible, nota de privacidad, textos en `js/texts.js` y consola sin WebGL (H-1, H-2, H-5 y E-005) | Propuesta técnica y arquitectura aprobadas |
 
 ### Fase 5: SRI en los recursos por CDN
 
@@ -167,7 +167,7 @@ Lo que el PLAN.md original dejó fuera de forma expresa (decisiones D-03 y D-05)
 **Alcance.**
 
 1. Cuando la copia falla, el mensaje que dice qué pasó y qué hacer se ve en pantalla junto al botón de copiar, y los lectores de pantalla lo siguen anunciando.
-2. La nota de privacidad dice que no se guarda ninguna contraseña ni se envía nada a ningún servidor. El texto exacto lo aprueba el titular antes de escribirlo.
+2. La nota de privacidad dice exactamente lo que pasa: que ninguna contraseña se guarda ni sale del dispositivo, y que solo se recuerdan las opciones. El texto exacto lo aprueba el titular antes de escribirlo.
 3. Los textos visibles que escribe el JavaScript pasan a `js/texts.js`, sin cambiar ninguna palabra salvo las que apruebe el titular en los puntos 1 y 2.
 4. `js/animations.js` comprueba si hay WebGL antes de cargar Three.js; si no lo hay, la página funciona igual, sin fondo 3D y sin errores en la consola.
 5. Las pruebas de cada cambio, y la arquitectura (sección 4) y la nota de E-005 de la sección 6 de este plan al día en el mismo paso.
@@ -182,6 +182,7 @@ Lo que el PLAN.md original dejó fuera de forma expresa (decisiones D-03 y D-05)
 4. Sin WebGL, en Chrome, la consola queda sin errores y la contraseña se genera; con WebGL, el fondo 3D se ve como antes.
 5. Cada cambio tiene su prueba, con control negativo; la suite pasa entera, y `deno fmt` y `deno lint` terminan sin diferencias ni advertencias.
 6. La sección 4 de `docs/03-arquitectura.md` describe el producto nuevo, y la nota de E-005 de la sección 6 de este plan queda resuelta.
+7. Las frases de la arquitectura escritas antes de implementar (las que dicen que algo se contrasta o se comprueba al probar la fase, o que no se midió) quedan al día con el informe de Violeta.
 
 ## 5. Riesgos
 
@@ -279,3 +280,5 @@ Además:
 | 2026-12-20 | Fase 7, vuelta 1 y cierre: el titular encarga a Thiago corregir los cuatro errores de Violeta («Sí, encárgale a Thiago las cuatro correcciones»), añade la frase del lienzo («Sí, añade la frase del lienzo») y aprueba las correcciones («Sí, apruébalas»; commit `1ff4aed`); aprueba la receta BotDeContraste 1.1 («Sí, apruébala»; commit `e904dbe` de agents-work); E-005, los 3 errores de consola sin WebGL, se corrige en el encargo del aviso de copia («En el encargo del aviso de copia»); encarga poner al día 4.9 y 4.10 («Sí, encárgale a Thiago esas frases»), con los dos añadidos de Thiago («Los dos añadidos opcionales») y una nota bajo la tabla de la sección 6 («Nota con fecha bajo la tabla»); deja O-1 y O-2 de Violeta como están («Déjalas como están»); la prueba que vigile la sección 4 se hará después de los encargos del aviso de copia y de los valores de estilo («Después de los dos encargos»); no se hacen ahora la prueba de E-005 en un equipo real («Opción 1») ni la medición en Firefox y Safari («No la hagas ahora, solo Chrome»); y la receta BotDeContraste no se amplía («No la amplíes por ahora») |
 | 2026-12-20 | Fase 7 (arquitectura completa del producto) cerrada por el titular («Sí, ciérrala»): cumple sus cinco criterios, según los informes de Violeta (`docs/pruebas/2026-12-20-fase-7-violeta.md` y `docs/pruebas/2026-12-20-fase-7-violeta-vuelta-1.md`). O-01 queda cerrada (D-16). Informe de cierre: `docs/pruebas/2026-12-20-fase-7-cierre.md` |
 | 2026-12-20 | Encargo del aviso de copia: el titular pide su plan («Sí, trae el plan del encargo del aviso de copia») y aprueba el plan de la fase 8 («Sí, apruébalo»), con H-1, H-2, H-5 y E-005 |
+| 2026-12-20 | Fase 8: el titular aprueba la propuesta técnica de Thiago («Sí, apruébala»), con seis respuestas a sus dudas: el aviso nuevo de la copia fallida («Opción 2»); que se quede hasta la siguiente acción («Hasta la siguiente acción»); la nota de privacidad C («Opción C, la más estricta»); el texto de la arquitectura antes de implementar («Antes de implementar»); las muestras en la carpeta temporal («Opción 1»); y los textos legales de la guía (F.7) como encargo aparte para todo el repositorio, después de los encargos de este proyecto («Sí, autorízalo después de los encargos de password_generator»). Añade a la fase el criterio de poner al día las frases de la arquitectura escritas antes de implementar («Opción 1»). Se ajustan la sección 3.1 y el punto 2 del alcance de la fase 8 |
+| 2026-12-20 | Fase 8: el titular aprueba el texto de la arquitectura de Thiago, 22 cambios escritos antes de implementar («Aprobado») |
