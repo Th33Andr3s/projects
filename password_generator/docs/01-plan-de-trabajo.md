@@ -81,6 +81,7 @@ Lo que el PLAN.md original dejó fuera de forma expresa (decisiones D-03 y D-05)
 | 5 | SRI: huella (`integrity`) en los dos recursos por CDN, Font Awesome y Three.js (D-14) | Hecha (cerrada el 2026-12-19) |
 | 6 | Prueba estadística del azar, fuera de la suite (D-15) | Hecha (cerrada el 2026-12-20) |
 | 7 | Arquitectura completa del producto (O-01) | Hecha (cerrada el 2026-12-20) |
+| 8 | Aviso de copia visible, nota de privacidad, textos en `js/texts.js` y consola sin WebGL (H-1, H-2, H-5 y E-005) | Plan aprobado; propuesta técnica pendiente |
 
 ### Fase 5: SRI en los recursos por CDN
 
@@ -158,6 +159,29 @@ Lo que el PLAN.md original dejó fuera de forma expresa (decisiones D-03 y D-05)
 3. No repite lo que ya dicen este plan ni las secciones 1 a 3 de la arquitectura: lo cita.
 4. Violeta contrasta el texto con el código y no encuentra afirmaciones falsas.
 5. `js/`, `css/`, `index.html` y `tests/` no cambian, y la suite sigue en verde.
+
+### Fase 8: aviso de copia, nota de privacidad, textos y consola sin WebGL
+
+**Objetivo.** Corregir lo que salió al describir el producto en la fase 7: que el mensaje de la copia fallida se vea en pantalla (H-1, guía D.2, regla 5), que la nota de privacidad diga exactamente lo que pasa (H-2), que los textos que escribe el JavaScript vivan en `js/texts.js` (H-5, CLAUDE.md 2.5 y guía C.3) y que la consola quede sin errores cuando el equipo no tiene WebGL (E-005, CLAUDE.md 1.5).
+
+**Alcance.**
+
+1. Cuando la copia falla, el mensaje que dice qué pasó y qué hacer se ve en pantalla junto al botón de copiar, y los lectores de pantalla lo siguen anunciando.
+2. La nota de privacidad dice que no se guarda ninguna contraseña ni se envía nada a ningún servidor. El texto exacto lo aprueba el titular antes de escribirlo.
+3. Los textos visibles que escribe el JavaScript pasan a `js/texts.js`, sin cambiar ninguna palabra salvo las que apruebe el titular en los puntos 1 y 2.
+4. `js/animations.js` comprueba si hay WebGL antes de cargar Three.js; si no lo hay, la página funciona igual, sin fondo 3D y sin errores en la consola.
+5. Las pruebas de cada cambio, y la arquitectura (sección 4) y la nota de E-005 de la sección 6 de este plan al día en el mismo paso.
+
+**Queda fuera.** Pasar los valores de estilo a propiedades de `:root` (H-4: es el encargo siguiente). La prueba que vigile la sección 4 de la arquitectura. Cambiar el aspecto de la página más allá de lo que pide el punto 1. Otros proyectos.
+
+**Criterios de aceptación.**
+
+1. Con la copia bloqueada, el mensaje se ve en pantalla junto al botón de copiar, y `#copy_status` lo sigue anunciando a los lectores de pantalla.
+2. La nota de privacidad dice el texto que aprobó el titular.
+3. `js/main.js` no contiene textos visibles para la persona: todos salen de `js/texts.js`, y la página dice las mismas palabras que antes, salvo las de los criterios 1 y 2.
+4. Sin WebGL, en Chrome, la consola queda sin errores y la contraseña se genera; con WebGL, el fondo 3D se ve como antes.
+5. Cada cambio tiene su prueba, con control negativo; la suite pasa entera, y `deno fmt` y `deno lint` terminan sin diferencias ni advertencias.
+6. La sección 4 de `docs/03-arquitectura.md` describe el producto nuevo, y la nota de E-005 de la sección 6 de este plan queda resuelta.
 
 ## 5. Riesgos
 
@@ -254,3 +278,4 @@ Además:
 | 2026-12-20 | Fase 7: el titular decide escribir la línea 5 de la arquitectura junto con la sección 4 («Junto con la sección 4»), registrar los hallazgos solo en este registro («Solo en el registro del plan») y aprueba el texto de Thiago («Sí, apruébalos»; commit `e367aab`). Sobre los hallazgos que salieron al describir el producto: el mensaje de la copia fallida se mostrará en pantalla (H-1, guía D.2, regla 5; «Sí, autorízalo tras cerrar la fase 7»), en el mismo encargo se corrige la nota de privacidad (H-2; «Cámbiala, en el mismo encargo del aviso de copia») y los textos del JavaScript pasan a `js/texts.js` (H-5, CLAUDE.md 2.5 y guía C.3; «Sí, autorízalo en el encargo del aviso de copia»); después, en otro encargo, los valores de estilo sueltos pasan a propiedades de `:root` (H-4, guía D.2, regla 1; «Sí, autorízalo después del aviso de copia»); y Violeta comprobará la página sin WebGL (H-3; «Que Violeta lo reproduzca con WebGL apagado») y medirá en Chrome el contraste de las casillas y del deslizador (H-6; «Que Violeta mida su contraste en Chrome») |
 | 2026-12-20 | Fase 7, vuelta 1 y cierre: el titular encarga a Thiago corregir los cuatro errores de Violeta («Sí, encárgale a Thiago las cuatro correcciones»), añade la frase del lienzo («Sí, añade la frase del lienzo») y aprueba las correcciones («Sí, apruébalas»; commit `1ff4aed`); aprueba la receta BotDeContraste 1.1 («Sí, apruébala»; commit `e904dbe` de agents-work); E-005, los 3 errores de consola sin WebGL, se corrige en el encargo del aviso de copia («En el encargo del aviso de copia»); encarga poner al día 4.9 y 4.10 («Sí, encárgale a Thiago esas frases»), con los dos añadidos de Thiago («Los dos añadidos opcionales») y una nota bajo la tabla de la sección 6 («Nota con fecha bajo la tabla»); deja O-1 y O-2 de Violeta como están («Déjalas como están»); la prueba que vigile la sección 4 se hará después de los encargos del aviso de copia y de los valores de estilo («Después de los dos encargos»); no se hacen ahora la prueba de E-005 en un equipo real («Opción 1») ni la medición en Firefox y Safari («No la hagas ahora, solo Chrome»); y la receta BotDeContraste no se amplía («No la amplíes por ahora») |
 | 2026-12-20 | Fase 7 (arquitectura completa del producto) cerrada por el titular («Sí, ciérrala»): cumple sus cinco criterios, según los informes de Violeta (`docs/pruebas/2026-12-20-fase-7-violeta.md` y `docs/pruebas/2026-12-20-fase-7-violeta-vuelta-1.md`). O-01 queda cerrada (D-16). Informe de cierre: `docs/pruebas/2026-12-20-fase-7-cierre.md` |
+| 2026-12-20 | Encargo del aviso de copia: el titular pide su plan («Sí, trae el plan del encargo del aviso de copia») y aprueba el plan de la fase 8 («Sí, apruébalo»), con H-1, H-2, H-5 y E-005 |
