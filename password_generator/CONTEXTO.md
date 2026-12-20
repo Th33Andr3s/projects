@@ -54,6 +54,10 @@ Del cierre de la fase 8 (2026-12-20):
 14. En un iPhone y en un Android, con la página abierta por `http` desde la red local, tocar **Copiar**: la copia debe fallar, la contraseña quedar seleccionada, el aviso leerse a 360 px y «mantén pulsado → Copiar» funcionar.
 15. Con VoiceOver, TalkBack y NVDA, provocar la copia fallida y comprobar que el aviso se anuncia, también al repetir el fallo.
 
+De la prueba de la fase 9 (2026-12-20):
+
+16. En un iPhone y en un Android reales, y en Firefox y Safari de escritorio, abrir la web y comprobar que el fondo 3D sale con el color del acento (verde azulado), que la consola queda sin errores y que la página se ve como antes de la fase 9.
+
 ## 4. Decisiones abiertas
 
 Sin registro en el PLAN.md original. Ver [docs/02-decisiones-tecnicas.md](./docs/02-decisiones-tecnicas.md).
