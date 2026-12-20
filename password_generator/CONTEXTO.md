@@ -20,7 +20,7 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 | Vuelta | — |
 | «Va» pendiente | El cierre de la fase 6, después de la prueba de Violeta. Siguen pendientes dos recomendaciones del informe del piloto (avisos de seguridad de las librerías y bots «Destructivo»), la observación de Thiago sobre los bits de entropía y las dudas de Thiago y de Violeta que siguen abiertas |
 | Último agente lanzado | Violeta (prueba la fase 6, en curso). Antes, Damián implementó la fase 6 (commits `279efd2` y `44694fd`) |
-| Fecha | 2026-12-19 |
+| Fecha | 2026-12-20 |
 
 ## 3. Pendiente del titular
 
