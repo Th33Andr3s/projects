@@ -8,18 +8,18 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 
 ## 2. Estado actual
 
-- Fase en curso: fase 6, prueba estadística del azar (D-15). Plan, propuesta técnica y arquitectura aprobados el 2026-12-19; Damián implementa.
+- Fase en curso: fase 6, prueba estadística del azar (D-15). Plan, propuesta técnica y arquitectura aprobados el 2026-12-19; Damián la implementó y Violeta la prueba.
 - Último paso terminado: fase 4 (cierre), con la revisión técnica hecha. Después se agregaron el favicon y el pie de copyright (2026-10-10). El 2026-12-04 la documentación se migró desde `PLAN.md` (D-09).
-- Siguiente paso: la prueba de Violeta de la fase 6, cuando Damián entregue. Siguen pendientes las pruebas a mano de la sección 3.
+- Siguiente paso: el cierre de la fase 6, cuando Violeta entregue. Siguen pendientes las pruebas a mano de la sección 3.
 
 ### Estado de la cadena
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 6 (prueba estadística del azar, D-15): plan, propuesta técnica y arquitectura aprobados por el titular el 2026-12-19. Damián implementa. La fase 5 (SRI) quedó cerrada el 2026-12-19 |
+| Paso actual | Fase 6 (prueba estadística del azar, D-15): plan, propuesta técnica y arquitectura aprobados por el titular el 2026-12-19. Damián la implementó (commits `279efd2` y `44694fd`); Violeta la prueba. La fase 5 (SRI) quedó cerrada el 2026-12-19 |
 | Vuelta | — |
 | «Va» pendiente | El cierre de la fase 6, después de la prueba de Violeta. Siguen pendientes dos recomendaciones del informe del piloto (avisos de seguridad de las librerías y bots «Destructivo»), la observación de Thiago sobre los bits de entropía y las dudas de Thiago y de Violeta que siguen abiertas |
-| Último agente lanzado | Damián (implementa la fase 6, en curso). Antes, Thiago entregó la propuesta técnica de la fase 6 y la arquitectura, que escribí yo con su texto (commit `6f911e9`) |
+| Último agente lanzado | Violeta (prueba la fase 6, en curso). Antes, Damián implementó la fase 6 (commits `279efd2` y `44694fd`) |
 | Fecha | 2026-12-19 |
 
 ## 3. Pendiente del titular
