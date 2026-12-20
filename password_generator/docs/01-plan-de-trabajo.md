@@ -82,7 +82,7 @@ Lo que el PLAN.md original dejó fuera de forma expresa (decisiones D-03 y D-05)
 | 6 | Prueba estadística del azar, fuera de la suite (D-15) | Hecha (cerrada el 2026-12-20) |
 | 7 | Arquitectura completa del producto (O-01) | Hecha (cerrada el 2026-12-20) |
 | 8 | Aviso de copia visible, nota de privacidad, textos en `js/texts.js` y consola sin WebGL (H-1, H-2, H-5 y E-005) | Hecha (cerrada el 2026-12-20) |
-| 9 | Valores de estilo en propiedades de `:root` (H-4) y comentario de `show_copy_result` | Propuesta técnica y arquitectura aprobadas |
+| 9 | Valores de estilo en propiedades de `:root` (H-4) y comentario de `show_copy_result` | Hecha (cerrada el 2026-12-20) |
 
 ### Fase 5: SRI en los recursos por CDN
 
@@ -318,3 +318,5 @@ Además:
 | 2026-12-20 | Fase 9, prueba de Violeta: el titular mantiene `tests/violeta_phase9.test.js` como prueba permanente; quien cambie el aspecto actualiza sus valores en el mismo paso, y Thiago lo escribe en la arquitectura en el cierre («Opción 1») |
 | 2026-12-20 | Fase 9, prueba de la vuelta 1 de Violeta (`docs/pruebas/2026-12-20-fase-9-violeta-vuelta-1.md`): E-012 y O-1 corregidos; el titular aprueba una segunda vuelta de corrección para E-013, la regla de medidas con palabra de `tests/styles.test.js`, que distingue mayúsculas («Sí, apruébala y lanza a Damián») |
 | 2026-12-20 | Fase 9, prueba de Violeta: el titular aprueba la receta BotDeComparaciónDeCapturas 1.0 («Sí, apruébala»; commit `c328644` de agents-work); añade a sus pruebas a mano la prueba recomendada 1 de Violeta, en iPhone, Android, Firefox y Safari («Añádela como punto 16»); y no hace la comparación de capturas con el fondo 3D en movimiento, que queda escrita en el informe de cierre («No hacerla, déjala escrita en el cierre») |
+| 2026-12-20 | Fase 9, cierre de la arquitectura y consulta de avisos: el titular registra la receta, el punto 16 y el fondo en movimiento antes del texto de Thiago («Sí, apruébalos»; commits `aad7c23` y `d0e406a`); deja el conteo de la vuelta 2 de Violeta como lo escribió Thiago («Opción 1») y sin cifra el total de alteraciones de la primera entrega de Damián («Opción 1»); aprueba los 17 cambios de Thiago en la arquitectura («Sí, apruébalos»; commit `974e602`); y, al ver que la consulta de avisos de CLAUDE.md 2.3 no se hizo al cerrar las fases 7 y 8, autoriza hacerla antes de este cierre («Sí, lanza a Violeta con la consulta de avisos»): ningún aviso afecta a las versiones fijadas (`docs/pruebas/2026-12-20-consulta-avisos-cierre-fase-9.md`, commit `34b8398`); en lectura de hoy, el resultado vale también para los cierres de las fases 7 y 8 |
+| 2026-12-20 | Fase 9 (valores de estilo en `:root`, H-4) cerrada por el titular («Sí, ciérrala»): cumple sus seis criterios, según los informes de Damián y de Violeta en `docs/pruebas/` (primera entrega y vueltas 1 y 2); E-012 y E-013 quedan corregidos. Informe de cierre, con la propuesta técnica aprobada en su anexo: `docs/pruebas/2026-12-20-fase-9-cierre.md` |
