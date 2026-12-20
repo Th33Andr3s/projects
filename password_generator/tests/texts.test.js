@@ -91,3 +91,20 @@ test("«Copiar» está en index.html como texto inicial del botón", async () =>
     "Copiar",
   );
 });
+
+test("el aviso de copia va entre los botones y la barra de fortaleza, como status", async () => {
+  const page = await load_page();
+  const status = page.getElementById("copy_status");
+  assert_true(status !== null, "index.html has no #copy_status");
+  assert_equal(status.getAttribute("role"), "status");
+  assert_true(
+    status.previousElementSibling?.classList.contains("result_actions"),
+    "#copy_status does not follow .result_actions",
+  );
+  assert_equal(status.nextElementSibling?.id, "strength");
+  // Hidden until a copy fails: main.js swaps this class.
+  assert_true(
+    status.classList.contains("visually_hidden"),
+    "#copy_status does not start hidden",
+  );
+});

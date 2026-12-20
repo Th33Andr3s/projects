@@ -81,6 +81,9 @@ function make_page(frame) {
     block_clipboard() {
       clipboard_blocked = true;
     },
+    allow_clipboard() {
+      clipboard_blocked = false;
+    },
     text: (id) => element(id).textContent,
     value: (id) => element(id).value,
     is_checked: (id) => element(id).checked,

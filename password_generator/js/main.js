@@ -9,6 +9,10 @@ const STORAGE_KEY = "password_generator_options";
 const MIN_LENGTH = 8;
 const MAX_LENGTH = 64;
 const COPIED_MILLISECONDS = 2000;
+// #copy_status is always in the page for screen readers. It is only seen when
+// the copy failed, with the same look as the notice of the options.
+const COPY_STATUS_HIDDEN_CLASS = "visually_hidden";
+const COPY_STATUS_VISIBLE_CLASS = "notice";
 // Characters that get mixed up when read or dictated
 const CONFUSING_CHARACTERS = "0Oo1lI|";
 
@@ -226,6 +230,7 @@ function reset_copy_state() {
   dom.copy_label.textContent = TEXTS.copy_idle_label;
   dom.copy_icon.className = "fa-regular fa-copy";
   dom.copy_status.textContent = "";
+  dom.copy_status.className = COPY_STATUS_HIDDEN_CLASS;
 }
 
 function show_notice(message) {
@@ -262,12 +267,19 @@ function select_password_text() {
   selection.addRange(range);
 }
 
-function show_copy_result(label, icon_class, status) {
+function show_copy_result(label, icon_class, status, is_failure) {
   dom.copy_label.textContent = label;
   dom.copy_icon.className = icon_class;
   dom.copy_status.textContent = status;
+  dom.copy_status.className = is_failure
+    ? COPY_STATUS_VISIBLE_CLASS
+    : COPY_STATUS_HIDDEN_CLASS;
   clearTimeout(copied_timer);
-  copied_timer = setTimeout(reset_copy_state, COPIED_MILLISECONDS);
+  // A failure stays until the next action (generate, change an option or copy
+  // again): two seconds are not enough to read what to do and then do it.
+  if (!is_failure) {
+    copied_timer = setTimeout(reset_copy_state, COPIED_MILLISECONDS);
+  }
 }
 
 async function copy_password() {
@@ -277,6 +289,7 @@ async function copy_password() {
       TEXTS.copy_done_label,
       "fa-solid fa-check",
       TEXTS.copy_done_status,
+      false,
     );
   } catch {
     // The browser does not allow copying (for example, a page without https):
@@ -286,6 +299,7 @@ async function copy_password() {
       TEXTS.copy_failed_label,
       "fa-regular fa-copy",
       TEXTS.copy_failed_status,
+      true,
     );
   }
 }

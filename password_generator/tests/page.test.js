@@ -20,6 +20,17 @@ const CONFUSING = "0Oo1lI|";
 
 const PASSWORDS_PER_CONFIGURATION = 200;
 const NOTICE_TEXT = "Debe quedar al menos un tipo de caracteres.";
+// Approved by the titular on 2026-12-20 (phase 8, option 2).
+const FAILED_COPY_TEXT =
+  "No se pudo copiar. La contraseña quedó seleccionada: cópiala con Ctrl + C o, en el celular, mantén pulsado sobre ella y elige Copiar.";
+// How long the success message lasts (plan, 3.1), and the box of a text hidden
+// with .visually_hidden.
+const COPIED_MILLISECONDS = 2000;
+const HIDDEN_BOX_PX = 1;
+
+function wait(milliseconds) {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
 
 const TYPE_CHARACTERS = {
   use_uppercase: UPPERCASE,
@@ -402,10 +413,67 @@ test("si el navegador no deja copiar, queda seleccionada y se avisa", () =>
     assert_equal(page.copied.length, 0);
     assert_equal(page.selection(), password);
     assert_equal(page.text("copy_label"), "Copia a mano");
-    assert_true(
-      page.text("copy_status").startsWith("No se pudo copiar solo."),
+    assert_equal(page.text("copy_status"), FAILED_COPY_TEXT);
+  }));
+
+// The text is hidden with a box of 1 x 1 px (.visually_hidden); seen, it is as
+// wide as the card.
+function is_seen(page, id) {
+  const { width, height } = page.box(id);
+  return width > HIDDEN_BOX_PX && height > HIDDEN_BOX_PX;
+}
+
+test("copia fallida: el aviso se ve en pantalla, sigue como status y no desaparece solo", () =>
+  with_page(async (page) => {
+    assert_true(!is_seen(page, "copy_status"), "hidden before copying");
+    page.block_clipboard();
+    await page.click("copy_button");
+    assert_equal(page.text("copy_status"), FAILED_COPY_TEXT);
+    assert_true(is_seen(page, "copy_status"), "seen after the copy failed");
+    assert_equal(page.attribute("copy_status", "role"), "status");
+    // More than the 2 seconds the success message lasts: it stays, and so
+    // does the button text.
+    await wait(COPIED_MILLISECONDS + 500);
+    assert_equal(page.text("copy_status"), FAILED_COPY_TEXT);
+    assert_true(is_seen(page, "copy_status"), "still seen after 2.5 seconds");
+    assert_equal(page.text("copy_label"), "Copia a mano");
+    // Copying again keeps it seen.
+    await page.click("copy_button");
+    assert_true(is_seen(page, "copy_status"), "seen after a second attempt");
+  }));
+
+test("copia fallida: generar otra, cambiar una opción o copiar bien ocultan el aviso", () =>
+  with_page(async (page) => {
+    page.block_clipboard();
+    await page.click("copy_button");
+    assert_true(is_seen(page, "copy_status"), "seen after the copy failed");
+    await page.click("regenerate_button");
+    assert_true(!is_seen(page, "copy_status"), "hidden after generating");
+    assert_equal(page.text("copy_status"), "");
+    assert_equal(page.text("copy_label"), "Copiar");
+
+    await page.click("copy_button");
+    assert_true(is_seen(page, "copy_status"), "seen after failing again");
+    await page.click("avoid_confusing");
+    assert_true(!is_seen(page, "copy_status"), "hidden after an option");
+
+    await page.click("copy_button");
+    assert_true(is_seen(page, "copy_status"), "seen after failing once more");
+    page.allow_clipboard();
+    await page.click("copy_button");
+    assert_equal(page.text("copy_label"), "Copiada");
+    assert_equal(
       page.text("copy_status"),
+      "Contraseña copiada al portapapeles.",
     );
+    assert_true(!is_seen(page, "copy_status"), "hidden after copying well");
+  }));
+
+test("copia correcta: el mensaje sigue oculto a la vista", () =>
+  with_page(async (page) => {
+    await page.click("copy_button");
+    assert_equal(page.text("copy_label"), "Copiada");
+    assert_true(!is_seen(page, "copy_status"), "the success message is hidden");
   }));
 
 test("la contraseña mostrada es la que se copia, con símbolos y números", () =>
