@@ -8,18 +8,18 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 
 ## 2. Estado actual
 
-- Fase en curso: ninguna. La fase 6, prueba estadística del azar (D-15), quedó cerrada el 2026-12-20.
+- Fase en curso: fase 7, arquitectura completa del producto (O-01). Plan aprobado el 2026-12-20; Thiago prepara el texto.
 - Último paso terminado: el cierre de la fase 6, prueba estadística del azar (2026-12-20). La fase 4 cerró con la revisión técnica hecha; después se agregaron el favicon y el pie de copyright (2026-10-10). El 2026-12-04 la documentación se migró desde `PLAN.md` (D-09).
-- Siguiente paso: ninguno en esta cadena. Siguen pendientes las pruebas a mano de la sección 3.
+- Siguiente paso: el texto de la arquitectura de la fase 7, que prepara Thiago. Siguen pendientes las pruebas a mano de la sección 3.
 
 ### Estado de la cadena
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Ninguna fase en curso. La fase 6 (prueba estadística del azar, D-15) la cerró el titular el 2026-12-20 («Sí, ciérrala»), con el informe `docs/pruebas/2026-12-20-fase-6-cierre.md` |
+| Paso actual | Fase 7 (arquitectura completa del producto, O-01): plan aprobado por el titular el 2026-12-20 («Sí, apruébalo»). Thiago prepara el texto |
 | Vuelta | — |
-| «Va» pendiente | Ninguno |
-| Último agente lanzado | Thiago (preparó en `pdf_to_md` el texto de la arquitectura y de D-61; escrito). Antes, Violeta escribió la prueba permanente del PDF con JavaScript (commit `6afd1a4`) y su nota de resultado (commit `6e34138`) |
+| «Va» pendiente | El texto de la arquitectura de la fase 7 |
+| Último agente lanzado | Thiago (prepara el texto de la arquitectura de la fase 7, en curso). Antes, preparó en `pdf_to_md` el texto de la arquitectura y de D-61 (commit `5d3df71`) |
 | Fecha | 2026-12-20 |
 
 ## 3. Pendiente del titular
