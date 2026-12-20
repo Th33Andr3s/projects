@@ -17,7 +17,7 @@ Cambios en `tests/styles.test.js`:
 
 ## 2. Comprobado
 
-- Suite: `PASS 138/138` (133 antes + 5 pruebas nuevas). `deno fmt --check` 21 archivos y `deno lint` 19 archivos, sin diferencias ni advertencias.
+- Suite: `PASS 138/138` (4 pruebas nuevas en `styles.test.js`, que pasa de 7 a 11; no medí el total anterior, Violeta anotó 133). `deno fmt --check` 21 archivos y `deno lint` 19 archivos, sin diferencias ni advertencias.
 - Control negativo, una alteración cada vez, en copia completa fuera del repositorio, con el lanzador. Sin alterar: código 0, `PASS 138/138`. Las 14 alteraciones dieron código 1:
 
 | Alteración | Prueba que cayó (además de las que el cambio visual hizo caer) |
@@ -53,7 +53,7 @@ Las cuatro alteraciones de Violeta (`text-shadow`, `caret-color`, `fill`, `font-
 
 ## 5. Para poner al día en la arquitectura (no la toqué)
 
-1.4: la viñeta de colores con nombre (ahora «todas las propiedades salvo las de una lista sin color»), una viñeta nueva de palabras de tamaño y otra de `index.html`, y el final «Tampoco lee `index.html`», que ya no es cierto. 1.8: las alteraciones de arriba. 1.13: las pruebas de `styles.test.js` son 12, no 7.
+1.4: la viñeta de colores con nombre (ahora «todas las propiedades salvo las de una lista sin color»), una viñeta nueva de palabras de tamaño y otra de `index.html`, y el final «Tampoco lee `index.html`», que ya no es cierto. 1.8: las alteraciones de arriba. 1.13: las pruebas de `styles.test.js` son 11, no 7.
 
 ## 6. Commits locales
 
