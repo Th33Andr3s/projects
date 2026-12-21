@@ -164,6 +164,8 @@ projects/
 ├── LICENSE                # Licencia MIT de todo el repositorio
 ├── dev_server.py          # Servidor local de desarrollo: sin caché y con recarga al reiniciar
 ├── index.html             # Portal: lista y enlaza todos los proyectos
+├── terms.html             # Condiciones del servicio del portal (2.18)
+├── privacy.html           # Política de privacidad del portal (2.18)
 ├── assets/
 │   └── favicon.ico        # Favicon de la marca: copia original. Cada proyecto lleva su propia copia (ver 2.16)
 ├── css/
@@ -194,7 +196,9 @@ Todos los proyectos tienen **exactamente** esta estructura. Solo cambia el conte
 
 ```
 nombre_del_proyecto/
-├── index.html             # Única página. GitHub Pages la sirve automáticamente
+├── index.html             # Página principal. GitHub Pages la sirve automáticamente
+├── terms.html             # Condiciones del servicio (2.18)
+├── privacy.html           # Política de privacidad (2.18)
 ├── README.md              # Título, descripción y ejecución local
 ├── CONTEXTO.md            # Estado actual, fase en curso, pendientes y cómo retomar
 ├── CREDITS.md             # Librerías y recursos de terceros, con su licencia
@@ -317,6 +321,7 @@ Un proyecto no se considera terminado hasta cumplir **todo** esto:
 - [ ] Agregado al portal `index.html` de la raíz
 - [ ] Favicon de la marca en `assets/icons/favicon.ico` y enlazado en el `<head>` (2.16)
 - [ ] Pie de copyright al final de la página, con el texto exacto de 2.16
+- [ ] `terms.html` y `privacy.html` dicen lo que hace hoy el proyecto y están enlazados desde el pie (2.18)
 - [ ] Una persona sin contexto entiende cómo usarlo sin explicación
 
 ## 2.12 Proyectos del repositorio
@@ -344,7 +349,7 @@ Un proyecto no se considera terminado hasta cumplir **todo** esto:
 1. Crear la carpeta en la raíz con nombre en snake_case.
 2. Crear la estructura completa de 2.5.
 3. Escribir el `README.md` según 1.6.
-4. Copiar el favicon de la marca a `assets/icons/favicon.ico`, enlazarlo en el `<head>` y agregar el pie de copyright (2.16).
+4. Copiar el favicon de la marca a `assets/icons/favicon.ico`, enlazarlo en el `<head>`, agregar el pie de copyright (2.16) y escribir `terms.html` y `privacy.html`, enlazados desde el pie (2.18).
 5. Agregar la fila en la tabla 2.12 de este archivo.
 6. Agregar la tarjeta correspondiente en el portal `index.html` de la raíz.
 7. Verificar el checklist 2.11 antes de darlo por terminado.
@@ -381,6 +386,7 @@ Todo proyecto parte de esta plantilla. Se eliminan las líneas de librerías que
     <!-- Al final del contenido de la página, dentro de la tarjeta si la hay -->
     <footer class="copyright">
       <p>© 2026 Andres Felipe Olaya - Dev Layer</p>
+      <p class="legal_links"><a href="./terms.html">Términos</a> · <a href="./privacy.html">Privacidad</a></p>
     </footer>
   </main>
 
@@ -425,6 +431,7 @@ Abrir http://localhost:8080 en el navegador.
 - Las páginas de `tests/` no lo llevan: son herramientas de desarrollo, no páginas para quien visita la web.
 - El año de los proyectos es el de la primera publicación y no se actualiza cada enero. El portal de la raíz, en cambio, muestra el año actual (lo escribe `js/main.js`), porque su pie ya lo hacía.
 - La línea es una señal de autoría; no reemplaza a la licencia.
+- Debajo de esa línea, dentro del mismo pie, va la de los textos legales: «Términos · Privacidad» (2.18).
 
 ### Licencia
 
@@ -442,3 +449,13 @@ Abrir http://localhost:8080 en el navegador.
 - La única excepción de formato es `// deno-fmt-ignore` sobre una tabla de datos cuyas columnas tienen sentido, como las tablas de anchos de `quotes_and_bills/js/pdf_writer.js`.
 - En el código se escribe `globalThis`, no `window`.
 - `pdf_to_md` incluye además `index.html` y `css` en el comando de formato.
+
+## 2.18 Textos legales
+
+- Cada proyecto y el portal tienen, en su raíz, `terms.html` (condiciones del servicio) y `privacy.html` (política de privacidad), en español, como pide `GUIA_PROYECTOS.md` (F.7). Cada proyecto lleva su propia copia (2.6).
+- Dicen exactamente lo que hace el proyecto: qué guarda y dónde, a qué servicios de terceros pide recursos, qué no hace y sus avisos propios. Usan los datos del titular de `GUIA_PROYECTOS.md` (F.6) y la Ley 1581 de 2012 de Colombia.
+- Mientras un proyecto no use cookies, no lleva página de cookies; su política de privacidad lo dice. Si un proyecto empieza a usarlas, se añade la suya.
+- Se enlazan desde el pie de `index.html`, con la línea «Términos · Privacidad» bajo el copyright (2.16) y rutas relativas `./`. Cada página legal lleva el mismo pie y un enlace de vuelta a su web.
+- Se revisan, y se cambian en el mismo paso, cuando el proyecto cambie lo que guarda, las librerías o servicios que carga, o lo que hace con los datos de la persona.
+- Son una base técnica, no asesoría legal: la revisión legal es del titular (F.7).
+- Las páginas de `tests/` no los llevan, como el pie de copyright.
