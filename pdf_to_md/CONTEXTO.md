@@ -88,7 +88,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 | Vía | Ligera (encargo de textos legales; decisión del titular del 2026-12-21, «Opción 1») |
 | Paso actual | Encargo de textos legales: plan aprobado por el titular el 2026-12-21 («Sí, apruébalo»); fase 1 (reglas del repositorio y textos), a cargo de Antonella |
 | Vuelta | — |
-| «va» pendiente | Los cambios de `CLAUDE.md` y los textos legales de la fase 1 |
+| «va» pendiente | Los textos legales de la fase 1 (los cambios de `CLAUDE.md` están aprobados desde el 2026-12-21, «Sí, apruébalos») |
 | Último agente lanzado | Thiago (aw:thiago), texto de `docs/03-arquitectura.md` y de D-61 para la prueba permanente del PDF con JavaScript, 2026-12-20; terminado. Antes, Violeta escribió esa prueba (commit `6afd1a4`) y su nota de resultado (commit `6e34138`) |
 | Fecha | 2026-12-21 |
 

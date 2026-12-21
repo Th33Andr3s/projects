@@ -19,7 +19,7 @@ Una agenda personal: calendario de mes con eventos por día (título, hora, colo
 | Vía | Ligera (encargo de textos legales; decisión del titular del 2026-12-21, «Opción 1») |
 | Paso actual | Encargo de textos legales: plan aprobado por el titular el 2026-12-21 («Sí, apruébalo»); fase 1 (reglas del repositorio y textos), a cargo de Antonella |
 | Vuelta | — |
-| «Va» pendiente | Los cambios de `CLAUDE.md` y los textos legales de la fase 1 |
+| «Va» pendiente | Los textos legales de la fase 1 (los cambios de `CLAUDE.md` están aprobados desde el 2026-12-21, «Sí, apruébalos») |
 | Último agente lanzado | Violeta |
 | Fecha | 2026-12-21 |
 

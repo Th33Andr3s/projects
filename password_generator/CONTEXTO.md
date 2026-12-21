@@ -19,7 +19,7 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 | Vía | Ligera (encargo de textos legales; decisión del titular del 2026-12-21, «Opción 1») |
 | Paso actual | Encargo de textos legales: plan aprobado por el titular el 2026-12-21 («Sí, apruébalo»); fase 1 (reglas del repositorio y textos), a cargo de Antonella |
 | Vuelta | — |
-| «Va» pendiente | Los cambios de `CLAUDE.md` y los textos legales de la fase 1 |
+| «Va» pendiente | Los textos legales de la fase 1 (los cambios de `CLAUDE.md` están aprobados desde el 2026-12-21, «Sí, apruébalos») |
 | Último agente lanzado | Violeta (consultó los avisos de seguridad antes del cierre de la fase 10, commit `7478627`). Antes, Thiago preparó el cierre de la arquitectura (aplicado en el commit `33220c7`) |
 | Fecha | 2026-12-21 |
 
