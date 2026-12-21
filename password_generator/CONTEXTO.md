@@ -16,11 +16,11 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 10 (pruebas permanentes de la arquitectura y de la consola sin WebGL): plan, propuesta técnica y arquitectura aprobados por el titular el 2026-12-20 (arquitectura escrita en el commit `33f4ca4`). Damián la implementó (commits `ee33fe4` a `2f33c75`) y Violeta la prueba. La fase 9 quedó cerrada el 2026-12-20 |
+| Paso actual | Fase 10 (pruebas permanentes de la arquitectura y de la consola sin WebGL): plan, propuesta técnica y arquitectura aprobados por el titular el 2026-12-20 (arquitectura escrita en el commit `33f4ca4`). Damián la implementó (commits `ee33fe4` a `2f33c75`) y Violeta la dio por buena (commits `b962756` y `b22ee16`; E-014 y E-015 quedan sin corregir por decisión del titular). Thiago pone al día las frases de la arquitectura (criterio 5) y Violeta consulta los avisos de seguridad (CLAUDE.md 2.3). La fase 9 quedó cerrada el 2026-12-20 |
 | Vuelta | — |
-| «Va» pendiente | El cierre de la fase 10, después de la prueba de Violeta |
-| Último agente lanzado | Violeta (prueba la fase 10, en curso). Antes, Damián implementó la fase 10 (commits `ee33fe4` a `2f33c75`) |
-| Fecha | 2026-12-20 |
+| «Va» pendiente | El texto de Thiago para la arquitectura y, después, el cierre de la fase 10 |
+| Último agente lanzado | Thiago (frases de la arquitectura de la fase 10, en curso) y Violeta (consulta de avisos de seguridad antes del cierre de la fase 10, en curso). Antes, Violeta probó la fase 10 (commits `b962756` y `b22ee16`) |
+| Fecha | 2026-12-21 |
 
 ## 3. Pendiente del titular
 
