@@ -1,6 +1,6 @@
 # Decisiones técnicas — Formateador de JSON (`json_formatter`)
 
-Última actualización: 2026-12-04
+Última actualización: 2026-12-21
 
 D-01 viene del aviso «Nombre de la carpeta» del principio del `PLAN.md` original, y D-02 a D-14 de su sección «Decisiones tomadas», en su orden y con su redacción. El PLAN.md no les ponía fecha: se usa la del commit que lo introdujo (`6eab36e`, 2026-10-09). Cuando el PLAN.md daba el motivo o la consecuencia, van en su columna.
 
@@ -24,6 +24,7 @@ D-01 viene del aviso «Nombre de la carpeta» del principio del `PLAN.md` origin
 | D-14 | 2026-10-09 (commit; sin fecha en el PLAN.md) | **Idioma:** interfaz en español. Los mensajes de error son propios | Así se leen igual en cualquier navegador | Sin registro en el PLAN.md original | — |
 | D-15 | 2026-12-04 | **Migración de la documentación:** el `PLAN.md` se reparte en `CONTEXTO.md`, `docs/01-plan-de-trabajo.md`, `docs/02-decisiones-tecnicas.md` y `docs/03-arquitectura.md`, y se borra. El titular eligió migrar los 14 proyectos con `PLAN.md` a la vez: «Opcion 3». Después aprobó el plan del encargo: «Sí, apruebo» | Auditoría del repositorio del 2026-12-04: faltaban `CONTEXTO.md` y el registro de decisiones, obligatorios según la guía (F.4) | El `PLAN.md` deja de existir; git conserva el original | `PLAN.md` |
 | D-16 | 2026-12-04 | **Encargo 2: pruebas en `tests/` y `CREDITS.md`.** Plan aprobado por el titular el 2026-12-04: «Sí, apruebo». Fase 1: `CREDITS.md` en los 14 proyectos. Las pruebas de la lógica de este proyecto van en la fase 5 del encargo. Cada fase se aprueba por separado | Auditoría del repositorio del 2026-12-04: pruebas fuera del repositorio y sin `CREDITS.md` (`GUIA_PROYECTOS.md` H.1.1 y F.5; `CLAUDE.md` 2.5) | Si una prueba descubre un fallo real, se presenta al titular como hallazgo; reorganizar el código para poder probarlo necesita su aprobación (guía G.1.3) | — |
+| D-17 | 2026-12-21 | **Encargo de textos legales.** Plan aprobado por el titular el 2026-12-21: «Sí, apruébalo». Vía ligera para este proyecto («Opción 1»). Fase 1: los cambios de `CLAUDE.md` y los textos, que el titular aprueba con su texto exacto. Fase 2: `terms.html` y `privacy.html` en la raíz del proyecto, enlazados desde el pie. El plan está en la sección 4 de `docs/01-plan-de-trabajo.md` | La guía, F.7, pide condiciones del servicio y política de privacidad a todo proyecto que se publica, y este no las tenía | Los textos dicen exactamente lo que hace el proyecto, se revisan cuando cambie, y son una base técnica, no asesoría legal (F.7) | — |
 
 ## Decisiones abiertas
 

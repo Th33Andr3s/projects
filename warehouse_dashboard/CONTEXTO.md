@@ -1,6 +1,6 @@
 # CONTEXTO — Simulador 3D de un centro de distribución (`warehouse_dashboard`)
 
-Última actualización: 2026-12-07
+Última actualización: 2026-12-21
 
 ## 1. Qué es
 
@@ -8,19 +8,20 @@ Un simulador animado en 3D isométrico de un centro de distribución que empieza
 
 ## 2. Estado actual
 
-- Fase en curso: ninguna.
+- Fase en curso: encargo de textos legales, fase 1 (reglas del repositorio y textos), con el plan aprobado por el titular el 2026-12-21.
 - Último paso terminado: las fases 1 a 8 están hechas y después hubo rondas de ajustes; la última registrada es la sección original 29 (economía, productos reales, muelles y llegadas, OTD solo de entregas), del 2026-10-12 (commit da328f7). El 2026-12-04 la documentación se migró desde `PLAN.md` (D-36). El 2026-12-07, en la fase 7 del encargo 2, se añadieron las pruebas en `tests/`, `globalThis` en lugar de `window`, el formato y el análisis con Deno y los comentarios en inglés (sección 30 de [docs/03-arquitectura.md](./docs/03-arquitectura.md)).
-- Siguiente paso: sin registro en el PLAN.md original.
+- Siguiente paso: la fase 2 del encargo de textos legales (`terms.html` y `privacy.html` de este proyecto), después de la fase 1.
 
 ### Estado de la cadena
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Ninguna fase en curso: fase 7 del encargo 2 cerrada («Opción 1») |
-| Vuelta | 2 |
-| «Va» pendiente | Ninguno |
+| Vía | Ligera (encargo de textos legales; decisión del titular del 2026-12-21, «Opción 1») |
+| Paso actual | Encargo de textos legales: plan aprobado por el titular el 2026-12-21 («Sí, apruébalo»); fase 1 (reglas del repositorio y textos), a cargo de Antonella |
+| Vuelta | — |
+| «Va» pendiente | Los cambios de `CLAUDE.md` y los textos legales de la fase 1 |
 | Último agente lanzado | Thiago (corrección D-02) |
-| Fecha | 2026-12-07 |
+| Fecha | 2026-12-21 |
 
 ## 3. Pendiente del titular
 

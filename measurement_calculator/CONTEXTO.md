@@ -1,6 +1,6 @@
 # CONTEXTO — Calculadora de medidas (`measurement_calculator`)
 
-Última actualización: 2026-12-04
+Última actualización: 2026-12-21
 
 ## 1. Qué es
 
@@ -8,19 +8,20 @@ Una página para convertir un valor entre unidades de medida (longitud, masa, vo
 
 ## 2. Estado actual
 
-- Fase en curso: ninguna.
+- Fase en curso: encargo de textos legales, fase 1 (reglas del repositorio y textos), con el plan aprobado por el titular el 2026-12-21.
 - Último paso terminado: fase 4 (cierre), con la revisión técnica hecha. Después se agregaron el favicon y el pie de copyright (2026-10-10). El 2026-12-04 la documentación se migró desde `PLAN.md` (D-11).
-- Siguiente paso: las pruebas a mano de la fase 4 (sección 3). Sin registro en el PLAN.md original de otro trabajo previsto.
+- Siguiente paso: la fase 2 del encargo de textos legales (`terms.html` y `privacy.html` de este proyecto), después de la fase 1. Siguen pendientes las pruebas a mano de la sección 3.
 
 ### Estado de la cadena
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Ninguna fase en curso: fase 3 del encargo 2 cerrada («Si») |
+| Vía | Ligera (encargo de textos legales; decisión del titular del 2026-12-21, «Opción 1») |
+| Paso actual | Encargo de textos legales: plan aprobado por el titular el 2026-12-21 («Sí, apruébalo»); fase 1 (reglas del repositorio y textos), a cargo de Antonella |
 | Vuelta | — |
-| «Va» pendiente | Ninguno |
+| «Va» pendiente | Los cambios de `CLAUDE.md` y los textos legales de la fase 1 |
 | Último agente lanzado | Violeta |
-| Fecha | 2026-12-04 |
+| Fecha | 2026-12-21 |
 
 ## 3. Pendiente del titular
 

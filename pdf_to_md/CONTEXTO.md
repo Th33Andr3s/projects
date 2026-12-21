@@ -1,6 +1,6 @@
 # CONTEXTO — Convertidor de PDF a Markdown
 
-Última actualización: 2026-12-20
+Última actualización: 2026-12-21
 
 ## 1. Qué es
 
@@ -8,7 +8,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 ## 2. Estado actual
 
-- Fase en curso: ninguna. Las tres fases del plan están cerradas: la 1 (D-22), la 2 (D-37) y la 3 (D-59). El pulido terminó el 2026-12-03 (D-40).
+- Fase en curso: encargo de textos legales, fase 1 (reglas del repositorio y textos), con el plan aprobado por el titular el 2026-12-21. Las tres fases del plan están cerradas: la 1 (D-22), la 2 (D-37) y la 3 (D-59). El pulido terminó el 2026-12-03 (D-40).
 - Último paso terminado: vuelta 1 de Damián: E-001 corregido (commit 0d4fd4d) y E-002 corregido (commit 2549567); 59 de 59 pruebas en verde. Antes, Violeta probó la fase 1 (informe en `docs/pruebas/2026-12-02-fase-1.md`, commit 470be95).
 - Último paso terminado (2026-12-03): nueva prueba de Violeta (informe en `docs/pruebas/2026-12-03-fase-1-vuelta-1.md`, commit c11d185). E-001 y E-002 corregidos; criterios 1 a 8 PASAN (el celular sigue pendiente del titular). Nuevo defecto E-005 (Medio): una línea de continuación que empieza por letra con punto o por guion sale como elemento de lista (muestras B y C).
 - Vuelta 2 (D-17): Damián corrigió E-005 (commits 1407888 y 7c6a237, este último de formato); 61 de 61 pruebas en verde y Deno sin diferencias ni avisos.
@@ -55,7 +55,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 - Visto bueno del titular a los tres `.md` (2026-12-04), criterio 5: a «¿Das tu visto bueno a los tres `.md` de las muestras A, B y C?» respondió «Visto bueno».
 - Textos P1 a P8 para `03-arquitectura.md` aprobados (D-56) y escritos por Thiago (commit ba155b8, 2026-12-04). Textos F1 a F4 y C1 sobre la prueba del celular de la fase 2 aprobados (D-58) y escritos por Thiago (commit a99ba09).
 - Último paso terminado (2026-12-04): cierre de la fase 3, aprobado por el titular (D-59). Termina el plan aprobado.
-- Siguiente paso: ninguno. Cualquier trabajo nuevo es un encargo aparte del titular.
+- Siguiente paso: la fase 2 del encargo de textos legales (`terms.html` y `privacy.html` de este proyecto), después de la fase 1.
 - Nota (2026-12-02): la sesión «Agents Work», como responsable técnico por delegación (D-70 de `agents-work`), respondió «opción 1» a las carpetas y pidió lanzar a Violeta. No se tomó como «va»: solo cuenta la respuesta del titular en la conversación del proyecto. El titular respondió el 2026-12-03 (D-16).
 - Evidencia para el cierre (2026-12-02), del responsable técnico, que el plan asigna (sección «Criterios que no comprueba Violeta»). Probado sobre el commit 0d4fd4d, servido como sitio estático: RNF-01 (pestaña de red) PASA, solo GET sin cuerpo a la propia página, jsDelivr y cdnjs, incluido el hilo de lectura, con las muestras A y C; RNF-09 (consola) PASA, cero errores y avisos; RF-07 (aviso al salir) PASA con clic real. Si la nueva prueba de Violeta lleva a cambiar el código, se repiten. Falta el celular (titular). Pulido propuesto: quitar `'unsafe-inline'` de `script-src` en la CSP usando el hash del importmap.
 
@@ -85,11 +85,12 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 3 cerrada (D-59); ninguna fase en curso. El encargo del 2026-12-20 (prueba permanente de un PDF con JavaScript incrustado, D-60, y scripts de los PDF sin activar, D-61) quedó terminado ese día |
+| Vía | Ligera (encargo de textos legales; decisión del titular del 2026-12-21, «Opción 1») |
+| Paso actual | Encargo de textos legales: plan aprobado por el titular el 2026-12-21 («Sí, apruébalo»); fase 1 (reglas del repositorio y textos), a cargo de Antonella |
 | Vuelta | — |
-| «va» pendiente | Ninguno |
+| «va» pendiente | Los cambios de `CLAUDE.md` y los textos legales de la fase 1 |
 | Último agente lanzado | Thiago (aw:thiago), texto de `docs/03-arquitectura.md` y de D-61 para la prueba permanente del PDF con JavaScript, 2026-12-20; terminado. Antes, Violeta escribió esa prueba (commit `6afd1a4`) y su nota de resultado (commit `6e34138`) |
-| Fecha | 2026-12-20 |
+| Fecha | 2026-12-21 |
 
 ## 3. Pendiente del titular
 

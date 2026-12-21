@@ -1,6 +1,6 @@
 # Decisiones técnicas — Simulador 3D de un centro de distribución (`warehouse_dashboard`)
 
-Última actualización: 2026-12-07
+Última actualización: 2026-12-21
 
 Registro de decisiones (plantilla 20.3 de `GUIA_PROYECTOS.md`). D-01 a D-24 vienen de la sección 2 del `PLAN.md` original («Decisiones tomadas» y «Decisiones confirmadas por la persona dueña»), en su orden y con su redacción. D-25 a D-35 recogen las decisiones que el PLAN.md registró dentro de sus rondas de ajustes; el detalle completo está en el [plan](./01-plan-de-trabajo.md), sección 7. El PLAN.md no fecha las decisiones: la fecha es la del commit que las introdujo. Lo que una decisión posterior cambió se marca «REEMPLAZADA en parte» sin borrar el texto original.
 
@@ -47,6 +47,7 @@ Sobre las decisiones confirmadas (D-17 a D-24), el PLAN.md decía: «Algunas sal
 | D-35 | 2026-10-12 (commit da328f7) | Economía y productos reales: el dinero es solo seguimiento (no limita la simulación) y se mantienen 20 productos; para el OTD la persona no tuvo preferencia y se tomó la opción recomendada (sección original 29) | Respuestas de la persona a lo que se le preguntó | La interpretación del OTD queda abierta (A-01) | — |
 | D-36 | 2026-12-04 | La documentación pasa de `PLAN.md` a `CONTEXTO.md` y `docs/` (estructura de CLAUDE.md 2.5 y guía F.4), en un solo encargo para los 14 proyectos antiguos. Textos literales del titular: «Opcion 3» (migrar los 14 a la vez) y «Sí, apruebo» (plan del encargo) | Auditoría del repositorio del 2026-12-04: faltaban `CONTEXTO.md` y el registro de decisiones, obligatorios en la guía | Se borra `PLAN.md`; su contenido está en estos documentos y el original queda en el historial de git | `PLAN.md` |
 | D-37 | 2026-12-04 | **Encargo 2: pruebas en `tests/` y `CREDITS.md`.** Plan aprobado por el titular el 2026-12-04: «Sí, apruebo». Fase 1: `CREDITS.md` en los 14 proyectos. Las pruebas de la lógica de este proyecto van en la fase 7 del encargo. Cada fase se aprueba por separado | Auditoría del repositorio del 2026-12-04: pruebas fuera del repositorio y sin `CREDITS.md` (`GUIA_PROYECTOS.md` H.1.1 y F.5; `CLAUDE.md` 2.5) | Si una prueba descubre un fallo real, se presenta al titular como hallazgo; reorganizar el código para poder probarlo necesita su aprobación (guía G.1.3) | — |
+| D-38 | 2026-12-21 | **Encargo de textos legales.** Plan aprobado por el titular el 2026-12-21: «Sí, apruébalo». Vía ligera para este proyecto («Opción 1»). Fase 1: los cambios de `CLAUDE.md` y los textos, que el titular aprueba con su texto exacto. Fase 2: `terms.html` y `privacy.html` en la raíz del proyecto, enlazados desde el pie. El plan está en la sección 4 de `docs/01-plan-de-trabajo.md` | La guía, F.7, pide condiciones del servicio y política de privacidad a todo proyecto que se publica, y este no las tenía | Los textos dicen exactamente lo que hace el proyecto, se revisan cuando cambie, y son una base técnica, no asesoría legal (F.7) | — |
 
 Nota de D-20 (texto original del PLAN.md):
 

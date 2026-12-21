@@ -1,6 +1,6 @@
 # CONTEXTO — Calendario
 
-Última actualización: 2026-12-06
+Última actualización: 2026-12-21
 
 ## 1. Qué es
 
@@ -8,19 +8,20 @@ Una agenda personal: calendario de mes con eventos por día (título, hora, colo
 
 ## 2. Estado actual
 
-- Fase en curso: ninguna. Las fases 1 a 4 figuran como hechas y la fase 5 como «Hecha (las pruebas en celular, de descarga y en GitHub Pages quedan para la persona dueña)» en el `PLAN.md` original (`docs/01-plan-de-trabajo.md`, sección 4).
+- Fase en curso: encargo de textos legales, fase 1 (reglas del repositorio y textos), con el plan aprobado por el titular el 2026-12-21. Las fases 1 a 4 figuran como hechas y la fase 5 como «Hecha (las pruebas en celular, de descarga y en GitHub Pages quedan para la persona dueña)» en el `PLAN.md` original (`docs/01-plan-de-trabajo.md`, sección 4).
 - Último paso terminado (2026-12-04): documentación migrada desde `PLAN.md` a este archivo y a `docs/` (D-14).
-- Siguiente paso: sin registro en el PLAN.md original. Lo decide el titular.
+- Siguiente paso: la fase 2 del encargo de textos legales (`terms.html` y `privacy.html` de este proyecto), después de la fase 1.
 
 ### Estado de la cadena
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Ninguna fase en curso: fase 4 del encargo 2 cerrada («Aprobado») |
+| Vía | Ligera (encargo de textos legales; decisión del titular del 2026-12-21, «Opción 1») |
+| Paso actual | Encargo de textos legales: plan aprobado por el titular el 2026-12-21 («Sí, apruébalo»); fase 1 (reglas del repositorio y textos), a cargo de Antonella |
 | Vuelta | — |
-| «Va» pendiente | Ninguno |
+| «Va» pendiente | Los cambios de `CLAUDE.md` y los textos legales de la fase 1 |
 | Último agente lanzado | Violeta |
-| Fecha | 2026-12-06 |
+| Fecha | 2026-12-21 |
 
 ## 3. Pendiente del titular
 

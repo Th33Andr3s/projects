@@ -1,6 +1,6 @@
 # CONTEXTO — Comparador de textos
 
-Última actualización: 2026-12-06
+Última actualización: 2026-12-21
 
 ## 1. Qué es
 
@@ -8,19 +8,20 @@ Una página para pegar dos textos (o abrir dos archivos) y ver qué cambió: lí
 
 ## 2. Estado actual
 
-- Fase en curso: ninguna. Las fases 1 a 5 figuran como hechas en el `PLAN.md` original (`docs/01-plan-de-trabajo.md`, sección 4).
+- Fase en curso: encargo de textos legales, fase 1 (reglas del repositorio y textos), con el plan aprobado por el titular el 2026-12-21. Las fases 1 a 5 figuran como hechas en el `PLAN.md` original (`docs/01-plan-de-trabajo.md`, sección 4).
 - Último paso terminado (2026-12-04): documentación migrada desde `PLAN.md` a este archivo y a `docs/` (D-16).
-- Siguiente paso: sin registro en el PLAN.md original. Lo decide el titular.
+- Siguiente paso: la fase 2 del encargo de textos legales (`terms.html` y `privacy.html` de este proyecto), después de la fase 1.
 
 ### Estado de la cadena
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Ninguna fase en curso: fase 5 del encargo 2 cerrada («Aprobado») |
+| Vía | Ligera (encargo de textos legales; decisión del titular del 2026-12-21, «Opción 1») |
+| Paso actual | Encargo de textos legales: plan aprobado por el titular el 2026-12-21 («Sí, apruébalo»); fase 1 (reglas del repositorio y textos), a cargo de Antonella |
 | Vuelta | — |
-| «Va» pendiente | Ninguno |
+| «Va» pendiente | Los cambios de `CLAUDE.md` y los textos legales de la fase 1 |
 | Último agente lanzado | Violeta |
-| Fecha | 2026-12-06 |
+| Fecha | 2026-12-21 |
 
 ## 3. Pendiente del titular
 

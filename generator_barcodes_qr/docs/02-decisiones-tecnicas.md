@@ -1,6 +1,6 @@
 # Decisiones técnicas — Generador de códigos QR y de barras
 
-Última actualización: 2026-12-04
+Última actualización: 2026-12-21
 
 Registro de decisiones y aprobaciones del titular (guía F.4, plantilla 20.3). Las decisiones D-01 a D-11 vienen del `PLAN.md` original (sección 2, «Decisiones tomadas»), con su redacción. Su fecha es la del único commit que introdujo el proyecto (f602aa5, 2026-10-10), porque el `PLAN.md` no fecha cada decisión. El `PLAN.md` no registraba motivo ni consecuencia por separado: donde la redacción original los incluía, se conservan.
 
@@ -23,6 +23,7 @@ Las «Desviaciones del plan original» que el `PLAN.md` anotó al cierre (Code 1
 | D-11 | 2026-10-10 | **Idioma:** Interfaz en español. Nombres de los tipos como los conoce la gente: "Code 128", "EAN‑13", "Wi‑Fi", "WhatsApp" | Sin registro en el PLAN.md original | Sin registro en el PLAN.md original | — |
 | D-12 | 2026-12-04 | **Migración de la documentación.** El contenido de `PLAN.md` pasa a `CONTEXTO.md`, `docs/01-plan-de-trabajo.md`, `docs/02-decisiones-tecnicas.md` y `docs/03-arquitectura.md`, y `PLAN.md` se borra (git conserva el original). Se migran los 14 proyectos antiguos a la vez. Elección del titular el 2026-12-04: «Opcion 3». Aprobación del plan del encargo el 2026-12-04: «Sí, apruebo» | Auditoría del repositorio del 2026-12-04: faltaban `CONTEXTO.md` y registro de decisiones, obligatorios según `GUIA_PROYECTOS.md` F.4 | Las secciones 4.1 a 4.6 conservan su número en `03-arquitectura.md` | — |
 | D-13 | 2026-12-04 | **Encargo 2: pruebas en `tests/` y `CREDITS.md`.** Plan aprobado por el titular el 2026-12-04: «Sí, apruebo». Fase 1: `CREDITS.md` en los 14 proyectos. Las pruebas de la lógica de este proyecto van en la fase 5 del encargo. Cada fase se aprueba por separado | Auditoría del repositorio del 2026-12-04: pruebas fuera del repositorio y sin `CREDITS.md` (`GUIA_PROYECTOS.md` H.1.1 y F.5; `CLAUDE.md` 2.5) | Si una prueba descubre un fallo real, se presenta al titular como hallazgo; reorganizar el código para poder probarlo necesita su aprobación (guía G.1.3) | — |
+| D-14 | 2026-12-21 | **Encargo de textos legales.** Plan aprobado por el titular el 2026-12-21: «Sí, apruébalo». Vía ligera para este proyecto («Opción 1»). Fase 1: los cambios de `CLAUDE.md` y los textos, que el titular aprueba con su texto exacto. Fase 2: `terms.html` y `privacy.html` en la raíz del proyecto, enlazados desde el pie. El plan está en la sección 4 de `docs/01-plan-de-trabajo.md` | La guía, F.7, pide condiciones del servicio y política de privacidad a todo proyecto que se publica, y este no las tenía | Los textos dicen exactamente lo que hace el proyecto, se revisan cuando cambie, y son una base técnica, no asesoría legal (F.7) | — |
 
 ## Decisiones abiertas
 

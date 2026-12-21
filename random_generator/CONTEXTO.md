@@ -1,6 +1,6 @@
 # CONTEXTO — Generador aleatorio (`random_generator`)
 
-Última actualización: 2026-12-06
+Última actualización: 2026-12-21
 
 ## 1. Qué es
 
@@ -8,19 +8,20 @@ Página para dejar algo al azar de forma justa: números en un rango, elegir de 
 
 ## 2. Estado actual
 
-- Fase en curso: ninguna. Las fases 1 a 5 del plan están hechas ([01-plan-de-trabajo.md](./docs/01-plan-de-trabajo.md), sección 4).
+- Fase en curso: encargo de textos legales, fase 1 (reglas del repositorio y textos), con el plan aprobado por el titular el 2026-12-21. Las fases 1 a 5 del plan están hechas ([01-plan-de-trabajo.md](./docs/01-plan-de-trabajo.md), sección 4).
 - Último paso terminado: migración de la documentación desde `PLAN.md` (2026-12-04, D-13).
-- Siguiente paso: sin definir. Lo decide el titular.
+- Siguiente paso: la fase 2 del encargo de textos legales (`terms.html` y `privacy.html` de este proyecto), después de la fase 1.
 
 ### Estado de la cadena
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Ninguna fase en curso: fase 4 del encargo 2 cerrada («Aprobado») |
+| Vía | Ligera (encargo de textos legales; decisión del titular del 2026-12-21, «Opción 1») |
+| Paso actual | Encargo de textos legales: plan aprobado por el titular el 2026-12-21 («Sí, apruébalo»); fase 1 (reglas del repositorio y textos), a cargo de Antonella |
 | Vuelta | — |
-| «Va» pendiente | Ninguno |
+| «Va» pendiente | Los cambios de `CLAUDE.md` y los textos legales de la fase 1 |
 | Último agente lanzado | Violeta |
-| Fecha | 2026-12-06 |
+| Fecha | 2026-12-21 |
 
 ## 3. Pendiente del titular
 

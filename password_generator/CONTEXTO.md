@@ -8,18 +8,18 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 
 ## 2. Estado actual
 
-- Fase en curso: ninguna. La fase 10, pruebas permanentes de la arquitectura y de la consola sin WebGL, quedó cerrada el 2026-12-21.
+- Fase en curso: encargo de textos legales, fase 1 (reglas del repositorio y textos), con el plan aprobado por el titular el 2026-12-21. La fase 10, pruebas permanentes de la arquitectura y de la consola sin WebGL, quedó cerrada el 2026-12-21.
 - Último paso terminado: el cierre de la fase 10, pruebas permanentes de la arquitectura y de la consola sin WebGL (2026-12-21). La fase 4 cerró con la revisión técnica hecha; después se agregaron el favicon y el pie de copyright (2026-10-10). El 2026-12-04 la documentación se migró desde `PLAN.md` (D-09).
-- Siguiente paso: los textos legales de todo el repositorio. Siguen pendientes las pruebas a mano de la sección 3.
+- Siguiente paso: la fase 2 del encargo de textos legales (`terms.html` y `privacy.html` de este proyecto), después de la fase 1. Siguen pendientes las pruebas a mano de la sección 3.
 
 ### Estado de la cadena
 
 | Campo | Valor |
 |---|---|
-| Vía | Completa (el proyecto no tiene vía anotada) |
-| Paso actual | Ninguna fase en curso. La fase 10 (pruebas permanentes de la arquitectura y de la consola sin WebGL) la cerró el titular el 2026-12-21 («Sí, ciérrala»), con el informe `docs/pruebas/2026-12-21-fase-10-cierre.md` |
+| Vía | Ligera (encargo de textos legales; decisión del titular del 2026-12-21, «Opción 1») |
+| Paso actual | Encargo de textos legales: plan aprobado por el titular el 2026-12-21 («Sí, apruébalo»); fase 1 (reglas del repositorio y textos), a cargo de Antonella |
 | Vuelta | — |
-| «Va» pendiente | Las lecciones de los informes de la fase 10 y el plan del encargo de los textos legales |
+| «Va» pendiente | Los cambios de `CLAUDE.md` y los textos legales de la fase 1 |
 | Último agente lanzado | Violeta (consultó los avisos de seguridad antes del cierre de la fase 10, commit `7478627`). Antes, Thiago preparó el cierre de la arquitectura (aplicado en el commit `33220c7`) |
 | Fecha | 2026-12-21 |
 

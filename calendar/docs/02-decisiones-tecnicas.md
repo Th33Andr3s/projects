@@ -1,6 +1,6 @@
 # Decisiones técnicas — Calendario
 
-Última actualización: 2026-12-04
+Última actualización: 2026-12-21
 
 Registro de decisiones y aprobaciones del titular (guía F.4, plantilla 20.3). Las decisiones D-01 a D-13 vienen del `PLAN.md` original (sección 2, «Decisiones tomadas»), con su redacción. Su fecha es la del commit que introdujo el `PLAN.md` (16e9251, 2026-10-08), porque el `PLAN.md` no fecha cada decisión. El `PLAN.md` no registraba motivo ni consecuencia por separado: donde la redacción original los daba, quedan dentro de la celda de la decisión.
 
@@ -23,6 +23,7 @@ Registro de decisiones y aprobaciones del titular (guía F.4, plantilla 20.3). L
 | D-13 | 2026-10-08 | **Idioma:** Interfaz en español. Nombres de meses y días escritos en el código, sin depender del idioma del navegador | Sin registro en el PLAN.md original como campo aparte | Sin registro en el PLAN.md original como campo aparte | — |
 | D-14 | 2026-12-04 | **Migración de la documentación.** El contenido de `PLAN.md` pasa a `CONTEXTO.md`, `docs/01-plan-de-trabajo.md`, `docs/02-decisiones-tecnicas.md` y `docs/03-arquitectura.md`, y `PLAN.md` se borra (git conserva el original). Se migran los 14 proyectos antiguos a la vez. Elección del titular el 2026-12-04: «Opcion 3». Aprobación del plan del encargo el 2026-12-04: «Sí, apruebo» | Auditoría del repositorio del 2026-12-04: faltaban `CONTEXTO.md` y registro de decisiones, obligatorios según `GUIA_PROYECTOS.md` F.4 | Los comentarios de `js/dates.js` y `js/events.js` citan «PLAN.md, sección 4.4»; ese texto está en `03-arquitectura.md`, que conserva los números 4.1 a 4.4 | — |
 | D-15 | 2026-12-04 | **Encargo 2: pruebas en `tests/` y `CREDITS.md`.** Plan aprobado por el titular el 2026-12-04: «Sí, apruebo». Fase 1: `CREDITS.md` en los 14 proyectos. Las pruebas de la lógica de este proyecto van en la fase 4 del encargo. Cada fase se aprueba por separado | Auditoría del repositorio del 2026-12-04: pruebas fuera del repositorio y sin `CREDITS.md` (`GUIA_PROYECTOS.md` H.1.1 y F.5; `CLAUDE.md` 2.5) | Si una prueba descubre un fallo real, se presenta al titular como hallazgo; reorganizar el código para poder probarlo necesita su aprobación (guía G.1.3) | — |
+| D-16 | 2026-12-21 | **Encargo de textos legales.** Plan aprobado por el titular el 2026-12-21: «Sí, apruébalo». Vía ligera para este proyecto («Opción 1»). Fase 1: los cambios de `CLAUDE.md` y los textos, que el titular aprueba con su texto exacto. Fase 2: `terms.html` y `privacy.html` en la raíz del proyecto, enlazados desde el pie. El plan está en la sección 4 de `docs/01-plan-de-trabajo.md` | La guía, F.7, pide condiciones del servicio y política de privacidad a todo proyecto que se publica, y este no las tenía | Los textos dicen exactamente lo que hace el proyecto, se revisan cuando cambie, y son una base técnica, no asesoría legal (F.7) | — |
 
 ## Decisiones abiertas
 
