@@ -56,7 +56,11 @@ Del cierre de la fase 8 (2026-12-20):
 
 De la prueba de la fase 9 (2026-12-20):
 
-16. En un iPhone y en un Android reales, y en Firefox y Safari de escritorio, abrir la web y comprobar que el fondo 3D sale con el color del acento (verde azulado), que la consola queda sin errores y que la página se ve como antes de la fase 9.
+16. En un iPhone y en un Android reales, y en Firefox y Safari de escritorio, abrir la web y comprobar que el fondo 3D sale con el color del acento (verde azulado), que la consola queda sin errores y que la página se ve como antes de la fase 9. Después, en Firefox y Safari de escritorio, repetirlo con WebGL desactivado y comprobar que la consola sigue sin mensajes. En Firefox: escribir `about:config` en la barra de direcciones, buscar `webgl.disabled` y ponerlo en `true`; al terminar, devolverlo a `false`. En Safari: mirar en el menú Desarrollo, en Feature Flags, si hay un interruptor de WebGL; si no lo hay, anotar que en Safari no se pudo comprobar. (Ampliado al cerrar la fase 10, decisión del titular del 2026-12-21.)
+
+Del cierre de la fase 10 (2026-12-21):
+
+17. Con la red apagada de verdad (Wi-Fi y cable desconectados), desde la carpeta del proyecto, ejecutar `python tests/run_console_without_webgl.py` y comprobar que termina con código 1 y muestra el recurso del CDN que no cargó (sección 1.14 de [docs/03-arquitectura.md](./docs/03-arquitectura.md)).
 
 ## 4. Decisiones abiertas
 
@@ -105,6 +109,8 @@ Desde la carpeta del proyecto, `python ../dev_server.py` y abrir http://localhos
 Pruebas (no necesitan conexión): desde esta carpeta, `python tests/run_tests.py`. Termina con código 0 (todo en verde), 1 (alguna falla o no se ejecutó ninguna) o 2 (no pudo ejecutarse). Formateador y análisis (CLAUDE.md 2.17): Deno 2.9.8, solo como herramienta de desarrollo, en `C:/Users/ServidorTh3Andr3s/dev_tools/deno-2.9.8/deno.exe`: `deno fmt --no-config --check js tests` y `deno lint --no-config js tests`. Detalle en la sección 1 de `docs/03-arquitectura.md`.
 
 Prueba estadística del azar (D-15), fuera de la suite: desde esta carpeta, `python tests/run_randomness.py`. Tarda unos 28 minutos y termina con código 0 (las 60 pruebas pasan), 1 (alguna falla) o 2 (no pudo ejecutarse, o fue un ensayo). Detalle en la sección 3 de `docs/03-arquitectura.md`.
+
+Lanzador de la consola sin WebGL, fuera de la suite: desde esta carpeta, `python tests/run_console_without_webgl.py`. Necesita Chrome e internet, tarda unos 5 segundos y termina con código 0 (la consola quedó sin mensajes), 1 (hubo algún mensaje) o 2 (no pudo ejecutarse). Se ejecuta una vez al cerrar cada fase (plan, sección 6). Detalle en la sección 1.14 de `docs/03-arquitectura.md`.
 
 ## 7. Notas técnicas que no son obvias
 

@@ -278,6 +278,10 @@ Además:
 2. En **GitHub Pages**, tras publicar: abrir `https://<usuario>.github.io/projects/password_generator/` y comprobar que carga sin errores, con iconos y fondo, y que Copiar funciona (el portapapeles solo funciona con https).
 3. Activar "reducir movimiento" en el sistema y comprobar que el fondo queda quieto.
 
+### Paso fijo del cierre de cada fase
+
+Desde la fase 10 (decisión del titular, 2026-12-21), al cerrar cada fase se ejecuta una vez, desde la carpeta del proyecto, el lanzador de la consola sin WebGL: `python tests/run_console_without_webgl.py`. Debe terminar con código 0, y el resultado se anota en el informe de cierre. Necesita Chrome e internet (sección 1.14 de `docs/03-arquitectura.md`).
+
 ## 7. Registro de cambios
 
 | Fecha | Cambio |
