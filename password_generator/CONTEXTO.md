@@ -1,6 +1,6 @@
 # CONTEXTO — Generador de contraseñas (`password_generator`)
 
-Última actualización: 2026-12-20
+Última actualización: 2026-12-21
 
 ## 1. Qué es
 
@@ -8,18 +8,19 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 
 ## 2. Estado actual
 
-- Fase en curso: fase 10, pruebas permanentes de la arquitectura y de la consola sin WebGL. Plan y propuesta técnica aprobados el 2026-12-20; Thiago prepara el texto de la arquitectura, antes de implementar.
-- Último paso terminado: el cierre de la fase 9, valores de estilo en `:root` (2026-12-20). La fase 4 cerró con la revisión técnica hecha; después se agregaron el favicon y el pie de copyright (2026-10-10). El 2026-12-04 la documentación se migró desde `PLAN.md` (D-09).
-- Siguiente paso: el texto de la arquitectura de la fase 10, que prepara Thiago, y después la implementación de Damián. Después, los textos legales de todo el repositorio. Siguen pendientes las pruebas a mano de la sección 3.
+- Fase en curso: ninguna. La fase 10, pruebas permanentes de la arquitectura y de la consola sin WebGL, quedó cerrada el 2026-12-21.
+- Último paso terminado: el cierre de la fase 10, pruebas permanentes de la arquitectura y de la consola sin WebGL (2026-12-21). La fase 4 cerró con la revisión técnica hecha; después se agregaron el favicon y el pie de copyright (2026-10-10). El 2026-12-04 la documentación se migró desde `PLAN.md` (D-09).
+- Siguiente paso: los textos legales de todo el repositorio. Siguen pendientes las pruebas a mano de la sección 3.
 
 ### Estado de la cadena
 
 | Campo | Valor |
 |---|---|
-| Paso actual | Fase 10 (pruebas permanentes de la arquitectura y de la consola sin WebGL): plan, propuesta técnica y arquitectura aprobados por el titular el 2026-12-20 (arquitectura escrita en el commit `33f4ca4`). Damián la implementó (commits `ee33fe4` a `2f33c75`) y Violeta la dio por buena (commits `b962756` y `b22ee16`; E-014 y E-015 quedan sin corregir por decisión del titular). Thiago pone al día las frases de la arquitectura (criterio 5) y Violeta consulta los avisos de seguridad (CLAUDE.md 2.3). La fase 9 quedó cerrada el 2026-12-20 |
+| Vía | Completa (el proyecto no tiene vía anotada) |
+| Paso actual | Ninguna fase en curso. La fase 10 (pruebas permanentes de la arquitectura y de la consola sin WebGL) la cerró el titular el 2026-12-21 («Sí, ciérrala»), con el informe `docs/pruebas/2026-12-21-fase-10-cierre.md` |
 | Vuelta | — |
-| «Va» pendiente | El texto de Thiago para la arquitectura y, después, el cierre de la fase 10 |
-| Último agente lanzado | Thiago (frases de la arquitectura de la fase 10, en curso) y Violeta (consulta de avisos de seguridad antes del cierre de la fase 10, en curso). Antes, Violeta probó la fase 10 (commits `b962756` y `b22ee16`) |
+| «Va» pendiente | Las lecciones de los informes de la fase 10 y el plan del encargo de los textos legales |
+| Último agente lanzado | Violeta (consultó los avisos de seguridad antes del cierre de la fase 10, commit `7478627`). Antes, Thiago preparó el cierre de la arquitectura (aplicado en el commit `33220c7`) |
 | Fecha | 2026-12-21 |
 
 ## 3. Pendiente del titular
