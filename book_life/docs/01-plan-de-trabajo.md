@@ -1,6 +1,6 @@
 # Plan de trabajo — Libro de vida
 
-Última actualización: 2026-12-07
+Última actualización: 2026-12-21
 
 Se rige por las reglas de [CLAUDE.md](../../CLAUDE.md). Cada fase termina con una revisión en el navegador y la aprobación de la persona dueña antes de pasar a la siguiente. Migrado desde `PLAN.md` el 2026-12-04 (D-16). Las referencias a las secciones 4, 5.1, 5.2 y 9 del PLAN.md original están ahora en [03-arquitectura.md](./03-arquitectura.md).
 
@@ -196,3 +196,4 @@ Las pruebas que solo se pueden hacer a mano están en [CONTEXTO.md](../CONTEXTO.
 | 2026-12-07 | El titular aprueba («Aprobado, opción 1») dos textos exactos más para `docs/03-arquitectura.md` en el cierre de la fase 6 del encargo 2, propuestos por Thiago al escribir: en 10.1, que el número de pruebas no se escribe en esa sección y que la cifra del cierre está en 10.14; en 10.8, que `matchMedia` se sustituye antes de que la página arranque. La tabla de 10.7 no se amplía con los archivos de Violeta |
 | 2026-12-07 | El titular aprueba («Aprobado, opción 1») dos textos más del cierre de la fase 6 del encargo 2, por las observaciones O-2 y O-3 del cierre documental de Violeta: en la sección 3 de `CONTEXTO.md`, el hallazgo del aviso «Y 1 problemas más.» para una fase futura (lo escribe Antonella); en 10.13 de la arquitectura, los commits añadidos al probar la fase (lo escribe Thiago) |
 | 2026-12-07 | El titular aprueba («Aprobado») el cierre de la fase 6 del encargo 2 para book_life, con el informe de cierre (plantilla 20.6): 246 pruebas en verde, los 10 criterios con evidencia en los informes de `docs/pruebas/`, E-001 y Reintentar corregidos, el aviso en singular para una fase futura y dos huecos sin prueba anotados en la arquitectura 10.14. La fase 7 del encargo (warehouse_dashboard) se aprueba aparte |
+| 2026-12-21 | Encargo de textos legales de todo el repositorio: el titular aprueba el plan («Sí, apruébalo»), con la vía completa para este proyecto («Opción 1»). Las fases 1 y 2 del encargo no cambian este proyecto; sus textos legales son la fase 3, con su propia entrevista y su propio plan, que el titular aprueba aparte. El plan, tal como se aprobó, está en el plan de cada una de las 14 webs de la vía ligera (sección 4, «Encargo de textos legales (2026-12-21)»). Desde el 2026-12-21, `CLAUDE.md` (2.5, 2.11 y 2.18) pide `terms.html` y `privacy.html`; este proyecto no los tiene, y queda pendiente hasta la fase 3 |
