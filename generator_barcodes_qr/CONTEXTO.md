@@ -17,10 +17,10 @@ Una página para crear códigos QR (texto o enlace, Wi-Fi, contacto y WhatsApp) 
 | Campo | Valor |
 |---|---|
 | Vía | Ligera (encargo de textos legales; decisión del titular del 2026-12-21, «Opción 1») |
-| Paso actual | Encargo de textos legales, fase 2 (autorizada por el titular el 2026-12-21; propuesta técnica de Thiago aprobada el 2026-12-22): prueba de Violeta |
+| Paso actual | Encargo de textos legales, fase 2 (autorizada por el titular el 2026-12-21; propuesta técnica de Thiago aprobada el 2026-12-22): prueba de Violeta terminada; decisiones del titular sobre sus hallazgos |
 | Vuelta | — |
-| «Va» pendiente | — |
-| Último agente lanzado | Damián (aw:damian), implementación de la fase 2 del encargo de textos legales, 2026-12-22; terminado, 15 commits (de b1de631 a 90d2698), uno por web y otro del portal |
+| «Va» pendiente | Tres decisiones: la viñeta de terceros del portal, E-001 (desborde a 320 px con el texto al 200 %) y E-002 (defecto previo de `pdf_to_md`) |
+| Último agente lanzado | Violeta (aw:violeta), prueba de la fase 2 del encargo de textos legales, 2026-12-22; terminado, commits 58bf818 y 396a5df, informe en `calendar/docs/pruebas/2026-12-22-textos-legales-fase-2-prueba.md`. Informe presentado al titular |
 | Fecha | 2026-12-22 |
 
 ## 3. Pendiente del titular
