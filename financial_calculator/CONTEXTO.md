@@ -8,18 +8,18 @@ Una página para resolver las cuentas de dinero de todos los días: la cuota de 
 
 ## 2. Estado actual
 
-- Fase en curso: encargo de textos legales, fase 1 (reglas del repositorio y textos), con el plan aprobado por el titular el 2026-12-21.
+- Fase en curso: encargo de textos legales, con el plan aprobado por el titular el 2026-12-21; la fase 1 (reglas del repositorio y textos) se cerró el 2026-12-21 («Todo ok»), con su informe en `docs/pruebas/2026-12-21-textos-legales-fase-1-cierre.md`, y la fase 2 espera la autorización del titular.
 - Último paso terminado: fases 1 a 4 hechas; de la fase 5 (cierre) está hecha la revisión técnica. Después se agregaron el favicon y el pie de copyright (ver el registro de cambios del plan).
-- Siguiente paso: la fase 2 del encargo de textos legales (`terms.html` y `privacy.html` de este proyecto), después de la fase 1. Siguen pendientes las pruebas a mano de la sección 3.
+- Siguiente paso: la fase 2 del encargo de textos legales (`terms.html` y `privacy.html` de este proyecto), cuando el titular la autorice. Siguen pendientes las pruebas a mano de la sección 3.
 
 ### Estado de la cadena
 
 | Campo | Valor |
 |---|---|
 | Vía | Ligera (encargo de textos legales; decisión del titular del 2026-12-21, «Opción 1») |
-| Paso actual | Encargo de textos legales, fase 1: `CLAUDE.md` y los textos legales aprobados por el titular el 2026-12-21; textos guardados en el anexo del plan; falta cerrar la fase, a cargo de Antonella |
+| Paso actual | Encargo de textos legales: fase 1 cerrada por el titular el 2026-12-21 («Todo ok»); la fase 2 espera su autorización |
 | Vuelta | — |
-| «Va» pendiente | El cierre de la fase 1 |
+| «Va» pendiente | El inicio de la fase 2 |
 | Último agente lanzado | Violeta |
 | Fecha | 2026-12-21 |
 

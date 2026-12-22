@@ -8,18 +8,18 @@ Un simulador animado en 3D isométrico de un centro de distribución que empieza
 
 ## 2. Estado actual
 
-- Fase en curso: encargo de textos legales, fase 1 (reglas del repositorio y textos), con el plan aprobado por el titular el 2026-12-21.
+- Fase en curso: encargo de textos legales, con el plan aprobado por el titular el 2026-12-21; la fase 1 (reglas del repositorio y textos) se cerró el 2026-12-21 («Todo ok»), con su informe en `docs/pruebas/2026-12-21-textos-legales-fase-1-cierre.md`, y la fase 2 espera la autorización del titular.
 - Último paso terminado: las fases 1 a 8 están hechas y después hubo rondas de ajustes; la última registrada es la sección original 29 (economía, productos reales, muelles y llegadas, OTD solo de entregas), del 2026-10-12 (commit da328f7). El 2026-12-04 la documentación se migró desde `PLAN.md` (D-36). El 2026-12-07, en la fase 7 del encargo 2, se añadieron las pruebas en `tests/`, `globalThis` en lugar de `window`, el formato y el análisis con Deno y los comentarios en inglés (sección 30 de [docs/03-arquitectura.md](./docs/03-arquitectura.md)).
-- Siguiente paso: la fase 2 del encargo de textos legales (`terms.html` y `privacy.html` de este proyecto), después de la fase 1.
+- Siguiente paso: la fase 2 del encargo de textos legales (`terms.html` y `privacy.html` de este proyecto), cuando el titular la autorice.
 
 ### Estado de la cadena
 
 | Campo | Valor |
 |---|---|
 | Vía | Ligera (encargo de textos legales; decisión del titular del 2026-12-21, «Opción 1») |
-| Paso actual | Encargo de textos legales, fase 1: `CLAUDE.md` y los textos legales aprobados por el titular el 2026-12-21; textos guardados en el anexo del plan; falta cerrar la fase, a cargo de Antonella |
+| Paso actual | Encargo de textos legales: fase 1 cerrada por el titular el 2026-12-21 («Todo ok»); la fase 2 espera su autorización |
 | Vuelta | — |
-| «Va» pendiente | El cierre de la fase 1 |
+| «Va» pendiente | El inicio de la fase 2 |
 | Último agente lanzado | Thiago (corrección D-02) |
 | Fecha | 2026-12-21 |
 
