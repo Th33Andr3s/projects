@@ -17,10 +17,10 @@ Lista de tareas personal de una sola pantalla: título y, si se quiere, fecha l�
 | Campo | Valor |
 |---|---|
 | Vía | Ligera (encargo de textos legales; decisión del titular del 2026-12-21, «Opción 1») |
-| Paso actual | Encargo de textos legales, fase 2 (autorizada por el titular el 2026-12-21; propuesta técnica de Thiago aprobada el 2026-12-22): prueba de Violeta de la vuelta 2 terminada, sin errores abiertos de la fase; vuelta 3 de Damián (correcciones C-1 a C-8 de los textos legales y dos ajustes de CSS), la última |
+| Paso actual | Encargo de textos legales, fase 2 (autorizada por el titular el 2026-12-21; propuesta técnica de Thiago aprobada el 2026-12-22): prueba de Violeta de la vuelta 2 terminada, sin errores abiertos de la fase; nueva prueba de Violeta de la vuelta 3, la última |
 | Vuelta | 3, la última (decisión del titular del 2026-12-22, «Lo que los agentes recomiendan y aprobado el texto») |
 | «Va» pendiente | — |
-| Último agente lanzado | Dos revisores independientes en solo lectura, de código y de seguridad (guía, H.6), 2026-12-22; terminados, sin cambios en el repositorio. Informes presentados al titular |
+| Último agente lanzado | Damián (aw:damian), vuelta 3 de la fase 2 del encargo de textos legales (correcciones C-1 a C-8 y los Bajos de CSS B-2 y B-3), 2026-12-22; terminado, commits 1926afd, ee6c84c y b5af39e |
 | Fecha | 2026-12-22 |
 
 ## 3. Pendiente del titular
