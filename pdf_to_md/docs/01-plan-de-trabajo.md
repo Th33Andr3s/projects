@@ -1,6 +1,6 @@
 # Plan de trabajo — Convertidor de PDF a Markdown
 
-Última actualización: 2026-12-21
+Última actualización: 2026-12-22
 Estado: aprobado el 2026-12-02 (D-06). Fases 1, 2 y 3 cerradas (D-22, D-37 y D-59).
 
 Fuente: entrevista del 2026-12-02 (respuestas literales en `../CONTEXTO.md`) y resumen de entendimiento confirmado (D-05 en `02-decisiones-tecnicas.md`).
@@ -311,6 +311,7 @@ Las muestras están en el equipo del titular y no entran al repositorio.
 | 2026-12-21 | Encargo de textos legales: el titular cierra la fase 1 («Todo ok»), aprueba sus dos lecciones y que su informe de cierre se guarde en `docs/pruebas/2026-12-21-textos-legales-fase-1-cierre.md`. Cerrar la fase 1 no autoriza la fase 2 | 2026-12-21 |
 | 2026-12-21 | Encargo de textos legales: el titular autoriza la fase 2 y que Thiago prepare su propuesta técnica («Sí, autorizo la fase 2 y lanza a Thiago») | 2026-12-21 |
 | 2026-12-21 | Encargo de textos legales, fase 2, dudas de la propuesta técnica de Thiago. El titular decide («Sí, 1a, apruebo Volver a {Nombre} y el cambio de 2.17»): la sección 1 de la política de privacidad termina sin la marca `{lo que guarda — una frase}`, que se quita del anexo (A.1); el enlace de vuelta de las páginas legales dice «Volver a {Nombre}»; y `CLAUDE.md` 2.17 incluye `terms.html` y `privacy.html` en el comando de formato de `pdf_to_md` (commit c7f335f) | 2026-12-21 |
+| 2026-12-22 | Encargo de textos legales, fase 2: el titular aprueba la propuesta técnica de Thiago, con las tres decisiones anteriores y las suposiciones de su informe («Aprobado») | 2026-12-22 |
 
 ## Anexo. Textos legales aprobados (2026-12-21)
 

@@ -86,11 +86,11 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 | Campo | Valor |
 |---|---|
 | Vía | Ligera (encargo de textos legales; decisión del titular del 2026-12-21, «Opción 1») |
-| Paso actual | Encargo de textos legales, fase 2 (autorizada por el titular el 2026-12-21): propuesta técnica de Thiago |
+| Paso actual | Encargo de textos legales, fase 2 (autorizada por el titular el 2026-12-21; propuesta técnica de Thiago aprobada el 2026-12-22): implementación de Damián |
 | Vuelta | — |
-| «va» pendiente | La propuesta técnica de la fase 2 |
+| «va» pendiente | — |
 | Último agente lanzado | Thiago (aw:thiago), propuesta técnica de la fase 2 del encargo de textos legales, 2026-12-21; terminado, sin cambios en el repositorio. Informe presentado al titular |
-| Fecha | 2026-12-21 |
+| Fecha | 2026-12-22 |
 
 ## 3. Pendiente del titular
 
