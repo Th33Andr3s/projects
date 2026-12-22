@@ -6,8 +6,10 @@
 // What they check: the shape of both pages, the footer links in index.html and
 // in the two pages, that the pages ask for nothing outside the site, that the
 // privacy page names every server index.html talks to, and, at 320 and 360 px,
-// that nothing overflows sideways, that every link is at least 44 x 44 px and
-// that the text has contrast AA against its real background.
+// that no line of text leaves its card (html and body of this web set
+// `overflow-x: clip`, so `scrollWidth` never shows an overflow and the lines
+// are measured one by one), that every link is at least 44 x 44 px and that the
+// text has contrast AA against its real background.
 //
 // What they do not check: that the text says what the web does (a separate
 // program compares it with the approved annex of the plan), the printing of the
@@ -46,6 +48,13 @@ const TOLERANCE = 1e-9;
 // The development server (dev_server.py) adds a small script to every HTML page
 // it serves, to reload open tabs. It is not part of the page.
 const DEV_SERVER_SCRIPT_MARK = "/__dev_status";
+const CARD_SELECTOR = "article";
+// A paragraph: its size follows the root with a delay in this web, so the
+// zoom is awaited on a descendant and not only on the root.
+const SIZE_PROBE_SELECTOR = "article p";
+const SETTLE_TIMEOUT_MS = 3000;
+// Sub-pixel rounding of the layout; a real leak is several pixels.
+const LEAK_TOLERANCE_PX = 0.5;
 
 async function read_text(path) {
   const response = await fetch(path, { cache: "no-store" });
@@ -196,6 +205,82 @@ function check_footer(doc, where) {
   return links;
 }
 
+function next_frame(win) {
+  return new Promise((resolve) => win.requestAnimationFrame(() => resolve()));
+}
+
+// Lines of text whose right edge is beyond the content box of the card or the
+// window. `scrollWidth` cannot see them because the page clips the sideways
+// overflow of html and body.
+function leaked_lines(win, doc) {
+  const card = doc.querySelector(CARD_SELECTOR);
+  const style = win.getComputedStyle(card);
+  const content_right = card.getBoundingClientRect().right -
+    parseFloat(style.paddingRight) - parseFloat(style.borderRightWidth);
+  const limit = Math.min(content_right, doc.documentElement.clientWidth) +
+    LEAK_TOLERANCE_PX;
+  const leaked = [];
+  const walker = doc.createTreeWalker(card, win.NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (node.textContent.trim() === "") continue;
+    const range = doc.createRange();
+    range.selectNodeContents(node);
+    for (const rect of range.getClientRects()) {
+      if (rect.right > limit) {
+        leaked.push(
+          `<${node.parentElement.tagName.toLowerCase()}> "${
+            clean(node.textContent).slice(0, 30)
+          }" reaches ${rect.right.toFixed(1)} px, limit ${limit.toFixed(1)} px`,
+        );
+        break;
+      }
+    }
+  }
+  return leaked;
+}
+
+// Sets the letter size of the root and waits until a paragraph of the page has
+// the new size, because the text follows the root with a delay here.
+async function set_text_zoom(win, doc, percent) {
+  const probe = doc.querySelector(SIZE_PROBE_SELECTOR);
+  const normal_size = parseFloat(win.getComputedStyle(probe).fontSize);
+  doc.documentElement.style.setProperty(
+    "font-size",
+    `${percent}%`,
+    "important",
+  );
+  const wanted = normal_size * (percent / 100);
+  const deadline = Date.now() + SETTLE_TIMEOUT_MS;
+  while (
+    Math.abs(parseFloat(win.getComputedStyle(probe).fontSize) - wanted) >
+      0.01 && Date.now() < deadline
+  ) {
+    await next_frame(win);
+  }
+  assert_equal(
+    parseFloat(win.getComputedStyle(probe).fontSize),
+    wanted,
+    `the text did not reach ${percent} % in ${SETTLE_TIMEOUT_MS} ms`,
+  );
+  // One more frame, so the layout that follows the new size is settled.
+  await next_frame(win);
+}
+
+test("leaked_lines: sees a line of text placed outside the card", async () => {
+  await with_frame(PAGES[0].file, NARROW_WIDTHS_PX[0], (win, doc) => {
+    assert_equal(leaked_lines(win, doc).length, 0, "the page leaks by itself");
+    const probe = doc.createElement("span");
+    probe.textContent = "probe";
+    probe.style.display = "inline-block";
+    probe.style.marginLeft = "900px";
+    doc.querySelector(SIZE_PROBE_SELECTOR).append(probe);
+    assert_true(
+      leaked_lines(win, doc).some((line) => line.includes("probe")),
+      "the detector did not see the probe",
+    );
+  });
+});
+
 test("contrast_ratio: black on white is 21 and a color on itself is 1", () => {
   const black = [0, 0, 0, 1];
   const white = [255, 255, 255, 1];
@@ -321,12 +406,14 @@ test("privacy: every server index.html talks to is named in privacy.html", async
 for (const width of NARROW_WIDTHS_PX) {
   test(`legal pages at ${width} px: no horizontal overflow`, async () => {
     for (const page of PAGES) {
-      await with_frame(page.file, width, (_win, doc) => {
+      await with_frame(page.file, width, (win, doc) => {
         const root = doc.documentElement;
         assert_true(
           root.scrollWidth <= root.clientWidth,
           `${page.file}: scrollWidth ${root.scrollWidth} > clientWidth ${root.clientWidth}`,
         );
+        const leaked = leaked_lines(win, doc);
+        assert_equal(leaked.length, 0, `${page.file}: ${leaked.join("; ")}`);
       });
     }
   });
@@ -379,28 +466,13 @@ test("legal pages at 320 px with the text at 200 %: no horizontal overflow", asy
       Math.min(...NARROW_WIDTHS_PX),
       async (win, doc) => {
         const root = doc.documentElement;
-        const normal_size = parseFloat(win.getComputedStyle(root).fontSize);
-        root.style.setProperty(
-          "font-size",
-          `${TEXT_ZOOM_PERCENT}%`,
-          "important",
-        );
-        // A page may animate the change of size; it is measured once it settles.
-        await Promise.all(
-          doc.getAnimations().filter((animation) =>
-            animation instanceof win.CSSTransition
-          ).map((animation) => animation.finished),
-        );
-        const zoomed_size = parseFloat(win.getComputedStyle(root).fontSize);
-        assert_equal(
-          zoomed_size,
-          normal_size * (TEXT_ZOOM_PERCENT / 100),
-          `${page.file}: the text was not doubled`,
-        );
+        await set_text_zoom(win, doc, TEXT_ZOOM_PERCENT);
         assert_true(
           root.scrollWidth <= root.clientWidth,
           `${page.file}: scrollWidth ${root.scrollWidth} > clientWidth ${root.clientWidth}`,
         );
+        const leaked = leaked_lines(win, doc);
+        assert_equal(leaked.length, 0, `${page.file}: ${leaked.join("; ")}`);
       },
     );
   }

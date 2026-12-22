@@ -2670,6 +2670,7 @@ kbd {
 .legal_title {
   margin-top: var(--space_2);
   font-size: var(--text_xl);
+  overflow-wrap: anywhere;
 }
 
 .legal_updated {
@@ -2681,6 +2682,7 @@ kbd {
 .legal_card h2 {
   margin-top: var(--space_5);
   font-size: var(--text_lg);
+  overflow-wrap: anywhere;
 }
 
 .legal_card h2 + p,
