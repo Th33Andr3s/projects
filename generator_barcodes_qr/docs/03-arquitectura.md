@@ -1,6 +1,6 @@
 # Arquitectura — Generador de códigos QR y de barras
 
-Última actualización: 2026-12-19
+Última actualización: 2026-12-22
 
 Contenido tomado del `PLAN.md` original (secciones 4, 6 y 8), con su redacción. Las secciones conservan su número original. La sección 9 es nueva (fase 5 del encargo 2).
 
@@ -68,7 +68,9 @@ Según CLAUDE.md 2.5:
 
 ```
 generator_barcodes_qr/
-├── index.html             # Única página
+├── index.html             # Página de la herramienta
+├── terms.html             # Condiciones del servicio (sección 10)
+├── privacy.html           # Política de privacidad (sección 10)
 ├── README.md              # Título, descripción y ejecución local
 ├── CONTEXTO.md            # Estado y cómo retomar
 ├── CREDITS.md             # Librerías y recursos de terceros, con su licencia
@@ -112,6 +114,7 @@ generator_barcodes_qr/tests/
 ├── barcode_encoder.test.js     # Valores fijos y reglas de las tablas de js/barcode_encoder.js
 ├── code_renderer.test.js       # Dibujo de js/code_renderer.js: SVG y PNG módulo por módulo
 ├── page.test.js                # Lo que hace js/main.js: pestañas, tipos, avisos, descargas, copiar, imprimir y Varios a la vez
+├── legal_pages.test.js         # Las páginas legales: forma, pie, rutas, servidores y, a 320 y 360 px, desborde, enlaces de 44 px y contraste
 └── storage_and_limits.test.js  # Lo guardado, la privacidad y los topes, por la página
 ```
 
@@ -364,3 +367,45 @@ Sigue sin comprobar:
 - **El texto «(hasta 200)» de las dos etiquetas de `index.html`.** Es una copia visible del tope de 200 líneas; no es un tope. Cambiado a «(hasta 199)», ninguna prueba cae: `PASS 166/166` (informe del 2026-12-19, alteración 20 y observación O-1). El informe propone una prueba que lea las dos etiquetas y no la escribe.
 
 **REEMPLAZADO (2026-12-19)** por los tres bloques de arriba. Nota (2026-12-06): comprobado en la implementación y en las pruebas de Violeta (`docs/pruebas/2026-12-06-encargo-2-fase-5.md` y `docs/pruebas/2026-12-06-encargo-2-fase-5-vuelta-1.md`). Las pruebas sin conexión se emularon con Chrome sin red externa; la desconexión física de la red queda para el titular.
+
+## 10. Páginas legales
+
+Encargo de textos legales, fase 2 (2026-12-22). `terms.html` (condiciones del servicio) y `privacy.html` (política de privacidad) están en la raíz del proyecto, como piden `../../CLAUDE.md` 2.5 y 2.18 y la guía (F.7). El texto es el que el titular aprobó el 2026-12-21; está copiado en el anexo de [01-plan-de-trabajo.md](./01-plan-de-trabajo.md) y no se repite aquí. Esta sección dice cómo están hechas las páginas, no qué dicen.
+
+### 10.1 Cómo están hechas
+
+- Son dos páginas HTML estáticas. No cargan JavaScript ni nada de terceros (ni Font Awesome, ni Three.js): solo piden `./css/styles.css` y `./assets/icons/favicon.ico`, del propio proyecto.
+- Marcado: `main` con la clase `page` y dentro un `article` con las clases `card` y `legal_card`, las que ya trae la hoja.
+- Orden dentro de la tarjeta: el enlace de vuelta («Volver a Generador de códigos QR y de barras», `href="./"`), el `h1`, la fecha de la última actualización en un `time`, los `h2` numerados del texto y el pie, igual al de `index.html` (el copyright y, debajo, «Términos · Privacidad»), con `aria-current="page"` en el enlace de la página abierta. No hay enlace de salto ni `meta description`.
+- El `title` es igual al `h1`, y los dos terminan en el `title` de `index.html`.
+- Los estilos son un bloque de clases `legal_*` al final de `css/styles.css`: `legal_links` y `legal_back` (enlaces de 44 × 44 px como mínimo), `legal_card` (ancho de lectura de 680 px como máximo), `legal_title`, `legal_updated` y las reglas de `h2`, listas y `code` dentro de la tarjeta. Los enlaces dentro del texto (el correo y el de la política) llevan un relleno vertical que alarga el área tocable sin mover las líneas.
+- El pie de `index.html` lleva, bajo el copyright, `<p class="legal_links">` con los dos enlaces (`./terms.html` y `./privacy.html`, misma pestaña). Con la altura de 44 px de cada enlace, el pie de `index.html` es más alto que antes.
+
+### 10.2 Contrastes medidos
+
+Medidos el 2026-12-22 en la página real abierta a 360 px (Chrome 159 sin ventana), con la fórmula de WCAG 2 y cortados a dos decimales. El mínimo es 4,5 para el texto y 3 para el anillo de foco. Las pruebas de 10.3 vuelven a comprobar el del texto en cada corrida; los demás valores son de esta medición.
+
+| Modo | Texto sobre la tarjeta | Atenuado sobre la tarjeta | Enlace sobre la tarjeta | Foco sobre la tarjeta |
+|---|---|---|---|---|
+| Único | 14,74 | 7,84 | 5,68 | 10,16 |
+
+### 10.3 Pruebas
+
+`tests/legal_pages.test.js`, registrado en `tests/index.html` (la lista de `tests/` está en 9.1). Lee las páginas como archivos y las abre en un `iframe`; no necesita red. Comprueba:
+
+- Que las dos páginas existen, tienen `lang="es"`, un solo `h1` y un `title` igual al `h1`, y que el `h1` termina en el `title` de `index.html`.
+- El enlace de vuelta (`href="./"`, «Volver a …») y que la sección 3 de las condiciones enlaza `./privacy.html`.
+- El pie de `index.html` y de las dos páginas: copyright exacto, los dos enlaces con sus rutas `./` y `aria-current="page"` solo en el de la página abierta. Compara el DOM, no el texto del marcado.
+- Que las páginas no llevan `script` (se ignora el que `../dev_server.py` añade en local), ni `style` ni atributo `style`, que cada ruta es `./` o `mailto:` y que no hay ninguna dirección con esquema escrita.
+- Que cada servidor que `index.html` nombra en un enlace, un script, su `importmap` o su política de contenido aparece en `privacy.html`: si la web empieza a pedir algo a otro sitio, la política deja de coincidir y la prueba cae.
+- A 320 y 360 px: sin desborde horizontal, cada enlace de 44 × 44 px o más, y contraste AA de cada texto contra su fondo real (colores calculados por el navegador).
+- Que la fórmula de contraste de la propia prueba da 21 para negro sobre blanco y 1 para un color sobre sí mismo.
+
+### 10.4 Lo que no cubre
+
+- **Que el texto diga lo que aprobó el titular.** Esa comparación está prevista como un programa aparte del tester contra el anexo del plan (propuesta técnica del 2026-12-21); un cambio de texto en las páginas no hace caer esta suite.
+- **Que el texto diga lo que hace la web hoy.** La prueba de los servidores es lo único que lo vigila. Si la web cambia lo que guarda, `CLAUDE.md` 2.18 pide revisar las dos páginas en el mismo paso.
+- **Impresión: no está preparada.** La hoja trae un `@media print` de la herramienta que se aplica también a estas páginas: fuerza texto negro sobre blanco, quita la tarjeta y oculta el pie. Leído en el CSS, no probado. Queda en «Posterior» del plan.
+- **El teclado.** El foco visible sale de las reglas `:focus-visible` de la hoja (`.legal_links a` y `.legal_card a`); la suite no pulsa teclas.
+- **La medida de 44 px de los enlaces dentro del texto depende de la letra del navegador.** Se midió con Chrome en Windows; con otra tipografía el alto de la línea podría ser menor y la prueba lo diría.
+- **Texto al 200 %, lector de pantalla, Firefox y celular real.** No se probaron.
