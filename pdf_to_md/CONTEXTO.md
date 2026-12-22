@@ -86,9 +86,9 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 | Campo | Valor |
 |---|---|
 | Vía | Ligera (encargo de textos legales; decisión del titular del 2026-12-21, «Opción 1») |
-| Paso actual | Encargo de textos legales, fase 2 (autorizada por el titular el 2026-12-21; propuesta técnica de Thiago aprobada el 2026-12-22): prueba de Violeta de la vuelta 2 terminada, sin errores abiertos de la fase; revisión independiente de código y de seguridad (guía, H.6 y L.2) terminada; decisiones del titular sobre sus hallazgos |
+| Paso actual | Encargo de textos legales, fase 2 (autorizada por el titular el 2026-12-21; propuesta técnica de Thiago aprobada el 2026-12-22): prueba de Violeta de la vuelta 2 terminada, sin errores abiertos de la fase; corrección de los textos legales tras la revisión independiente: Antonella redacta el texto exacto |
 | Vuelta | 2 (aprobada por el titular el 2026-12-22, «Aprobado») |
-| «va» pendiente | Las decisiones sobre los hallazgos de la revisión independiente |
+| «va» pendiente | El texto exacto de las correcciones de los textos legales |
 | Último agente lanzado | Dos revisores independientes en solo lectura, de código y de seguridad (guía, H.6), 2026-12-22; terminados, sin cambios en el repositorio. Informes presentados al titular |
 | Fecha | 2026-12-22 |
 
