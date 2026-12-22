@@ -20,7 +20,7 @@ Página para pegar un JSON y dejarlo legible: lo formatea con sangría o lo mini
 | Paso actual | Encargo de textos legales, fase 2 (autorizada por el titular el 2026-12-21): propuesta técnica de Thiago |
 | Vuelta | — |
 | «Va» pendiente | La propuesta técnica de la fase 2 |
-| Último agente lanzado | Violeta |
+| Último agente lanzado | Thiago (aw:thiago), propuesta técnica de la fase 2 del encargo de textos legales, lanzado el 2026-12-21; trabajando |
 | Fecha | 2026-12-21 |
 
 ## 3. Pendiente del titular

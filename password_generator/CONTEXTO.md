@@ -20,7 +20,7 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 | Paso actual | Encargo de textos legales, fase 2 (autorizada por el titular el 2026-12-21): propuesta técnica de Thiago |
 | Vuelta | — |
 | «Va» pendiente | La propuesta técnica de la fase 2 |
-| Último agente lanzado | Violeta (consultó los avisos de seguridad antes del cierre de la fase 10, commit `7478627`). Antes, Thiago preparó el cierre de la arquitectura (aplicado en el commit `33220c7`) |
+| Último agente lanzado | Thiago (aw:thiago), propuesta técnica de la fase 2 del encargo de textos legales, lanzado el 2026-12-21; trabajando |
 | Fecha | 2026-12-21 |
 
 ## 3. Pendiente del titular

@@ -89,7 +89,7 @@ Una web estática que convierte archivos PDF a Markdown (`.md`). Es un proyecto 
 | Paso actual | Encargo de textos legales, fase 2 (autorizada por el titular el 2026-12-21): propuesta técnica de Thiago |
 | Vuelta | — |
 | «va» pendiente | La propuesta técnica de la fase 2 |
-| Último agente lanzado | Thiago (aw:thiago), texto de `docs/03-arquitectura.md` y de D-61 para la prueba permanente del PDF con JavaScript, 2026-12-20; terminado. Antes, Violeta escribió esa prueba (commit `6afd1a4`) y su nota de resultado (commit `6e34138`) |
+| Último agente lanzado | Thiago (aw:thiago), propuesta técnica de la fase 2 del encargo de textos legales, lanzado el 2026-12-21; trabajando |
 | Fecha | 2026-12-21 |
 
 ## 3. Pendiente del titular

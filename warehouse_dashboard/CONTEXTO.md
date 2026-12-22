@@ -20,7 +20,7 @@ Un simulador animado en 3D isométrico de un centro de distribución que empieza
 | Paso actual | Encargo de textos legales, fase 2 (autorizada por el titular el 2026-12-21): propuesta técnica de Thiago |
 | Vuelta | — |
 | «Va» pendiente | La propuesta técnica de la fase 2 |
-| Último agente lanzado | Thiago (corrección D-02) |
+| Último agente lanzado | Thiago (aw:thiago), propuesta técnica de la fase 2 del encargo de textos legales, lanzado el 2026-12-21; trabajando |
 | Fecha | 2026-12-21 |
 
 ## 3. Pendiente del titular
