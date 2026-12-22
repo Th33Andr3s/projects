@@ -1,6 +1,6 @@
 # Arquitectura — Lista de tareas (`to_do_list`)
 
-Última actualización: 2026-12-19
+Última actualización: 2026-12-22
 
 Viene de las secciones «Cómo funciona por dentro» y «Estructura de archivos del proyecto» del `PLAN.md` original, migrado el 2026-12-04 (D-16). El stack y el modelo de una tarea están en [02-decisiones-tecnicas.md](./02-decisiones-tecnicas.md) (D-01 a D-03).
 
@@ -40,7 +40,9 @@ Según CLAUDE.md 2.5:
 
 ```
 to_do_list/
-├── index.html             # Única página
+├── index.html             # Página de la herramienta
+├── terms.html             # Condiciones del servicio (sección 4)
+├── privacy.html           # Política de privacidad (sección 4)
 ├── README.md              # Título, descripción y ejecución local
 ├── CONTEXTO.md            # Estado actual y cómo retomar
 ├── CREDITS.md             # Librerías y recursos de terceros, con su licencia
@@ -79,6 +81,7 @@ to_do_list/tests/
 ├── page_driver.js              # Ayudante: abre la página real en un iframe y la maneja por sus id
 ├── task_tools.test.js          # Fechas, grupos, orden, búsqueda, validación y respaldo de js/task_tools.js
 ├── page.test.js                # Lo que hace js/main.js: agregar, grupos, editar, borrar, buscar y respaldo
+├── legal_pages.test.js         # Las páginas legales: forma, pie, rutas, servidores y, a 320 y 360 px, desborde, enlaces de 44 px y contraste
 ├── storage_and_limits.test.js  # Lo guardado en localStorage y los topes, por la página
 └── violeta_extra.test.js       # Semana con cambio de año y 29 de febrero, año en la fecha y claves de fecha válidas
 ```
@@ -284,3 +287,45 @@ Sigue sin comprobar:
 
 - **Las pruebas sin conexión real, desconectando la red.** Solo se ejecutaron con los CDN bloqueados desde Chrome, y pasan (informe del 2026-12-04, secciones 1 y 4). Es un pendiente del titular: ver el cierre de la fase 4 del encargo 2 en la sección 8 de [01-plan-de-trabajo.md](./01-plan-de-trabajo.md).
 - **El `maxlength` del HTML de título y nota.** Es la copia en `index.html` de los topes de 200 y de 2.000 caracteres, en los cuatro campos (título y nota, al agregar y al editar). Movido solo en una unidad, sin tocar el código, ninguna prueba cae: `PASS 120/120` en las 12 alteraciones (informe del 2026-12-19, sección 3 y hallazgo C-1). El informe propone una prueba que lea ese atributo y no la escribe.
+
+## 4. Páginas legales
+
+Encargo de textos legales, fase 2 (2026-12-22). `terms.html` (condiciones del servicio) y `privacy.html` (política de privacidad) están en la raíz del proyecto, como piden `../../CLAUDE.md` 2.5 y 2.18 y la guía (F.7). El texto es el que el titular aprobó el 2026-12-21; está copiado en el anexo de [01-plan-de-trabajo.md](./01-plan-de-trabajo.md) y no se repite aquí. Esta sección dice cómo están hechas las páginas, no qué dicen.
+
+### 4.1 Cómo están hechas
+
+- Son dos páginas HTML estáticas. No cargan JavaScript ni nada de terceros (ni Font Awesome, ni Three.js): solo piden `./css/styles.css` y `./assets/icons/favicon.ico`, del propio proyecto.
+- Marcado: `main` con la clase `page` y dentro un `article` con las clases `card` y `legal_card`, las que ya trae la hoja.
+- Orden dentro de la tarjeta: el enlace de vuelta («Volver a Lista de tareas», `href="./"`), el `h1`, la fecha de la última actualización en un `time`, los `h2` numerados del texto y el pie, igual al de `index.html` (el copyright y, debajo, «Términos · Privacidad»), con `aria-current="page"` en el enlace de la página abierta. No hay enlace de salto ni `meta description`.
+- El `title` es igual al `h1`, y los dos terminan en el `title` de `index.html`.
+- Los estilos son un bloque de clases `legal_*` al final de `css/styles.css`: `legal_links` y `legal_back` (enlaces de 44 × 44 px como mínimo), `legal_card` (ancho de lectura de 680 px como máximo), `legal_title`, `legal_updated` y las reglas de `h2`, listas y `code` dentro de la tarjeta. Los enlaces dentro del texto (el correo y el de la política) llevan un relleno vertical que alarga el área tocable sin mover las líneas.
+- El pie de `index.html` lleva, bajo el copyright, `<p class="legal_links">` con los dos enlaces (`./terms.html` y `./privacy.html`, misma pestaña). Con la altura de 44 px de cada enlace, el pie de `index.html` es más alto que antes.
+
+### 4.2 Contrastes medidos
+
+Medidos el 2026-12-22 en la página real abierta a 360 px (Chrome 159 sin ventana), con la fórmula de WCAG 2 y cortados a dos decimales. El mínimo es 4,5 para el texto y 3 para el anillo de foco. Las pruebas de 4.3 vuelven a comprobar el del texto en cada corrida; los demás valores son de esta medición.
+
+| Modo | Texto sobre la tarjeta | Atenuado sobre la tarjeta | Enlace sobre la tarjeta | Foco sobre la tarjeta |
+|---|---|---|---|---|
+| Único | 13,92 | 7,32 | 7,19 | 8,46 |
+
+### 4.3 Pruebas
+
+`tests/legal_pages.test.js`, registrado en `tests/index.html` (la lista de `tests/` está en 3.1). Lee las páginas como archivos y las abre en un `iframe`; no necesita red. Comprueba:
+
+- Que las dos páginas existen, tienen `lang="es"`, un solo `h1` y un `title` igual al `h1`, y que el `h1` termina en el `title` de `index.html`.
+- El enlace de vuelta (`href="./"`, «Volver a …») y que la sección 3 de las condiciones enlaza `./privacy.html`.
+- El pie de `index.html` y de las dos páginas: copyright exacto, los dos enlaces con sus rutas `./` y `aria-current="page"` solo en el de la página abierta. Compara el DOM, no el texto del marcado.
+- Que las páginas no llevan `script` (se ignora el que `../dev_server.py` añade en local), ni `style` ni atributo `style`, que cada ruta es `./` o `mailto:` y que no hay ninguna dirección con esquema escrita.
+- Que cada servidor que `index.html` nombra en un enlace, un script, su `importmap` o su política de contenido aparece en `privacy.html`: si la web empieza a pedir algo a otro sitio, la política deja de coincidir y la prueba cae.
+- A 320 y 360 px: sin desborde horizontal, cada enlace de 44 × 44 px o más, y contraste AA de cada texto contra su fondo real (colores calculados por el navegador).
+- Que la fórmula de contraste de la propia prueba da 21 para negro sobre blanco y 1 para un color sobre sí mismo.
+
+### 4.4 Lo que no cubre
+
+- **Que el texto diga lo que aprobó el titular.** Esa comparación está prevista como un programa aparte del tester contra el anexo del plan (propuesta técnica del 2026-12-21); un cambio de texto en las páginas no hace caer esta suite.
+- **Que el texto diga lo que hace la web hoy.** La prueba de los servidores es lo único que lo vigila. Si la web cambia lo que guarda, `CLAUDE.md` 2.18 pide revisar las dos páginas en el mismo paso.
+- **Impresión: no está preparada.** La hoja no trae reglas de impresión y las páginas usan los colores oscuros de la web: sin fondos, el papel podría salir con texto claro. Es una hipótesis leída en el CSS, no probada. Queda en «Posterior» del plan.
+- **El teclado.** El foco visible sale de las reglas `:focus-visible` de la hoja (`.legal_links a` y `.legal_card a`); la suite no pulsa teclas.
+- **La medida de 44 px de los enlaces dentro del texto depende de la letra del navegador.** Se midió con Chrome en Windows; con otra tipografía el alto de la línea podría ser menor y la prueba lo diría.
+- **Texto al 200 %, lector de pantalla, Firefox y celular real.** No se probaron.
