@@ -17,9 +17,9 @@ Una página que genera contraseñas seguras al azar, con la longitud y los tipos
 | Campo | Valor |
 |---|---|
 | Vía | Ligera (encargo de textos legales; decisión del titular del 2026-12-21, «Opción 1») |
-| Paso actual | Encargo de textos legales, fase 2 (autorizada por el titular el 2026-12-21; propuesta técnica de Thiago aprobada el 2026-12-22): prueba de Violeta de la vuelta 2 terminada, sin errores abiertos de la fase; nueva prueba de Violeta de la vuelta 3 terminada; queda E-005 (Bajo) en `pdf_to_md`, con su suite en `FAIL 1/215` hasta corregirlo, y no quedan vueltas |
-| Vuelta | 3, la última (decisión del titular del 2026-12-22, «Lo que los agentes recomiendan y aprobado el texto») |
-| «Va» pendiente | Una corrección de E-005 fuera del tope de tres vueltas |
+| Paso actual | Encargo de textos legales, fase 2 (autorizada por el titular el 2026-12-21; propuesta técnica de Thiago aprobada el 2026-12-22): nueva prueba de Violeta de la vuelta 3 terminada, con E-005 (Bajo) en `pdf_to_md`. El titular autorizó el 2026-12-22 su corrección fuera del tope de tres vueltas: toca la corrección de Damián y después una nueva prueba de Violeta solo de `pdf_to_md` |
+| Vuelta | 3, la última, más una corrección de E-005 fuera del tope (autorizada por el titular el 2026-12-22, «Sí, autorizo la corrección de E-005») |
+| «Va» pendiente | Ninguno hasta el informe de Violeta |
 | Último agente lanzado | Violeta (aw:violeta), nueva prueba de la vuelta 3 de la fase 2 del encargo de textos legales, 2026-12-22; terminado, commits d497468 y 8152ff2, informe en `calendar/docs/pruebas/2026-12-22-textos-legales-fase-2-vuelta-3-prueba.md`. Informe presentado al titular |
 | Fecha | 2026-12-22 |
 
