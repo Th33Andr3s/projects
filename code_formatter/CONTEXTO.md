@@ -17,10 +17,10 @@ Una página para pegar código y dejarlo ordenado: CSS, HTML y SQL formateados o
 | Campo | Valor |
 |---|---|
 | Vía | Ligera (encargo de textos legales; decisión del titular del 2026-12-21, «Opción 1») |
-| Paso actual | Encargo de textos legales, fase 2 (autorizada por el titular el 2026-12-21; propuesta técnica de Thiago aprobada el 2026-12-22): prueba de Violeta de la vuelta 2 terminada, sin errores abiertos de la fase; nueva prueba de Violeta de la vuelta 3, la última |
+| Paso actual | Encargo de textos legales, fase 2 (autorizada por el titular el 2026-12-21; propuesta técnica de Thiago aprobada el 2026-12-22): prueba de Violeta de la vuelta 2 terminada, sin errores abiertos de la fase; nueva prueba de Violeta de la vuelta 3 terminada; queda E-005 (Bajo) en `pdf_to_md`, con su suite en `FAIL 1/215` hasta corregirlo, y no quedan vueltas |
 | Vuelta | 3, la última (decisión del titular del 2026-12-22, «Lo que los agentes recomiendan y aprobado el texto») |
-| «Va» pendiente | — |
-| Último agente lanzado | Damián (aw:damian), vuelta 3 de la fase 2 del encargo de textos legales (correcciones C-1 a C-8 y los Bajos de CSS B-2 y B-3), 2026-12-22; terminado, commits 1926afd, ee6c84c y b5af39e |
+| «Va» pendiente | Una corrección de E-005 fuera del tope de tres vueltas |
+| Último agente lanzado | Violeta (aw:violeta), nueva prueba de la vuelta 3 de la fase 2 del encargo de textos legales, 2026-12-22; terminado, commits d497468 y 8152ff2, informe en `calendar/docs/pruebas/2026-12-22-textos-legales-fase-2-vuelta-3-prueba.md`. Informe presentado al titular |
 | Fecha | 2026-12-22 |
 
 ## 3. Pendiente del titular
