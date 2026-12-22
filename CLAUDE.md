@@ -448,7 +448,7 @@ Abrir http://localhost:8080 en el navegador.
 - No hay archivo de configuración: `--no-config` usa las reglas de fábrica, que aceptan snake_case. No se desactiva ninguna regla.
 - La única excepción de formato es `// deno-fmt-ignore` sobre una tabla de datos cuyas columnas tienen sentido, como las tablas de anchos de `quotes_and_bills/js/pdf_writer.js`.
 - En el código se escribe `globalThis`, no `window`.
-- `pdf_to_md` incluye además `index.html` y `css` en el comando de formato.
+- `pdf_to_md` incluye además `index.html`, `terms.html`, `privacy.html` y `css` en el comando de formato.
 
 ## 2.18 Textos legales
 
