@@ -384,7 +384,3 @@ main {
   background: var(--color_background);
   overflow-wrap: anywhere;
 }
-
-.legal_card .copyright {
-  margin-top: 28px;
-}
