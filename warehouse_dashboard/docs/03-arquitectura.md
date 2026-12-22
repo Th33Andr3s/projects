@@ -93,7 +93,8 @@ warehouse_dashboard/
 │   ├── yard.test.js                # Muelles cerrados, llegadas detenidas y camiones ya
 │   ├── disruptions.test.js         # Las cuatro disrupciones
 │   ├── page.test.js                # La página carga sin errores, sin 3D y con el e-commerce apagado
-│   ├── legal_pages.test.js         # Las páginas legales: forma, pie, rutas, servidores y, a 320 y 360 px, desborde, enlaces de 44 px y contraste
+│   ├── legal_pages.test.js         # Las páginas legales: forma, pie, rutas, servidores y, a 320 y 360 px, desborde, enlaces de 44 px y contraste; a 320 px con el texto al 200 %, desborde
+│   ├── violeta_legal_claims.test.js  # Lo que dice privacy.html contra el código (de Violeta): sin API de red ni cookies, formularios sin action, localStorage solo si la política lo dice, claves con el prefijo del proyecto y cada botón citado entre « » existe
 │   ├── storage_and_limits.test.js  # Lo guardado en el equipo y los topes
 │   ├── merchandise.test.js         # Validación de precios en Mercancía
 │   └── downloads.test.js           # Descargas CSV
@@ -266,7 +267,8 @@ warehouse_dashboard/tests/
 ├── yard.test.js                # Muelles cerrados, llegadas detenidas y camiones ya
 ├── disruptions.test.js         # Las cuatro disrupciones
 ├── page.test.js                # La página carga sin errores, sin 3D y con el e-commerce apagado
-├── legal_pages.test.js         # Las páginas legales: forma, pie, rutas, servidores y, a 320 y 360 px, desborde, enlaces de 44 px y contraste
+├── legal_pages.test.js         # Las páginas legales: forma, pie, rutas, servidores y, a 320 y 360 px, desborde, enlaces de 44 px y contraste; a 320 px con el texto al 200 %, desborde
+├── violeta_legal_claims.test.js  # Lo que dice privacy.html contra el código (de Violeta): sin API de red ni cookies, formularios sin action, localStorage solo si la política lo dice, claves con el prefijo del proyecto y cada botón citado entre « » existe
 ├── storage_and_limits.test.js  # Lo guardado en el equipo y los topes
 ├── merchandise.test.js         # Validación de precios en Mercancía
 └── downloads.test.js           # Descargas CSV
@@ -545,7 +547,7 @@ Encargo de textos legales, fase 2 (2026-12-22). `terms.html` (condiciones del se
 - Marcado: `main` con la clase `legal_page` y dentro un `article` con la clase `legal_card`. Este proyecto no tiene `page` ni `card`: `legal_page` (una columna centrada) y `legal_card` (superficie blanca con borde suave) son clases nuevas.
 - Orden dentro de la tarjeta: el enlace de vuelta («Volver a Simulador de centro de distribución», `href="./"`), el `h1`, la fecha de la última actualización en un `time`, los `h2` numerados del texto y el pie, igual al de `index.html` (el copyright y, debajo, «Términos · Privacidad»), con `aria-current="page"` en el enlace de la página abierta. No hay enlace de salto ni `meta description`.
 - El `title` es igual al `h1`, y los dos terminan en el `title` de `index.html`.
-- Los estilos son un bloque de clases `legal_*` al final de `css/styles.css`: `legal_links` y `legal_back` (enlaces de 44 × 44 px como mínimo), `legal_card` (ancho de lectura de 680 px como máximo), `legal_title`, `legal_updated` y las reglas de `h2`, listas y `code` dentro de la tarjeta. Los enlaces dentro del texto (el correo y el de la política) llevan un relleno vertical que alarga el área tocable sin mover las líneas (14 px arriba y abajo: aquí el texto mide 14 px y con 12 px el correo medía 43 px de alto).
+- Los estilos son un bloque de clases `legal_*` al final de `css/styles.css`: `legal_links` y `legal_back` (enlaces de 44 × 44 px como mínimo), `legal_card` (ancho de lectura de 680 px como máximo), `legal_title`, `legal_updated` y las reglas de `h2`, listas y `code` dentro de la tarjeta. Los enlaces dentro del texto (el correo y el de la política) llevan un relleno vertical que alarga el área tocable sin mover las líneas (14 px arriba y abajo: aquí el texto mide 14 px y con 12 px el correo medía 43 px de alto). `legal_title` y los `h2` de la tarjeta llevan `overflow-wrap: anywhere`: con el texto al 200 % y 320 px de ancho, una palabra del título o de un `h2` («Responsabilidad», «Condiciones») no cabía y empujaba la tarjeta hacia el lado (E-001).
 - El pie de `index.html` lleva, bajo el copyright, `<p class="legal_links">` con los dos enlaces (`./terms.html` y `./privacy.html`, misma pestaña). Con la altura de 44 px de cada enlace, el pie de `index.html` es más alto que antes.
 
 ### 31.2 Contrastes medidos
@@ -566,13 +568,16 @@ Medidos el 2026-12-22 en la página real abierta a 360 px (Chrome 159 sin ventan
 - Que las páginas no llevan `script` (se ignora el que `../dev_server.py` añade en local), ni `style` ni atributo `style`, que cada ruta es `./` o `mailto:` y que no hay ninguna dirección con esquema escrita.
 - Que cada servidor que `index.html` nombra en un enlace, un script, su `importmap` o su política de contenido aparece en `privacy.html`: si la web empieza a pedir algo a otro sitio, la política deja de coincidir y la prueba cae.
 - A 320 y 360 px: sin desborde horizontal, cada enlace de 44 × 44 px o más, y contraste AA de cada texto contra su fondo real (colores calculados por el navegador).
+- A 320 px con la letra de la raíz al 200 % (D.3 de la guía; E-001): sin desborde horizontal. El tamaño se pone por el objeto de estilo de la raíz y no con un `<style>`, porque una política de contenido estricta lo ignora; la prueba espera a que terminen las transiciones y comprueba que la letra se duplicó, para no medir en vacío.
 - Que la fórmula de contraste de la propia prueba da 21 para negro sobre blanco y 1 para un color sobre sí mismo.
+
+`tests/violeta_legal_claims.test.js` (8 pruebas, de Violeta, registrado en `tests/index.html`) compara lo que dice `privacy.html` con el código de la web: que no hay ninguna API de red, que no se crean cookies, que ningún formulario de `index.html` tiene `action`, que `localStorage` solo aparece si la política lo dice, que cada clave guardada empieza por el nombre del proyecto y que cada botón que la política cita entre « » existe. Lee `index.html` y los módulos que importa `js/main.js` como texto; no ejecuta la web ni necesita red. No comprueba que el texto entero diga lo que hace la web, ni lo que hacen por su cuenta las librerías que se cargan por CDN.
 
 ### 31.4 Lo que no cubre
 
 - **Que el texto diga lo que aprobó el titular.** Esa comparación está prevista como un programa aparte del tester contra el anexo del plan (propuesta técnica del 2026-12-21); un cambio de texto en las páginas no hace caer esta suite.
-- **Que el texto diga lo que hace la web hoy.** La prueba de los servidores es lo único que lo vigila. Si la web cambia lo que guarda, `CLAUDE.md` 2.18 pide revisar las dos páginas en el mismo paso.
+- **Que el texto diga lo que hace la web hoy.** Lo vigilan la prueba de los servidores y `violeta_legal_claims.test.js`. Si la web cambia lo que guarda, `CLAUDE.md` 2.18 pide revisar las dos páginas en el mismo paso.
 - **Impresión: no está preparada.** La hoja no trae reglas de impresión. La web es clara y las páginas legales no deberían tener problemas en papel, pero no se probó. Queda en «Posterior» del plan.
 - **El teclado.** El foco visible sale de las reglas `:focus-visible` de la hoja (la regla global); la suite no pulsa teclas.
 - **La medida de 44 px de los enlaces dentro del texto depende de la letra del navegador.** Se midió con Chrome en Windows; con otra tipografía el alto de la línea podría ser menor y la prueba lo diría.
-- **Texto al 200 %, lector de pantalla, Firefox y celular real.** No se probaron.
+- **Lector de pantalla, Firefox y celular real.** No se probaron. El texto al 200 % se probó solo a 320 px de ancho y poniendo el tamaño de la letra de la raíz; un navegador real con el zoom del texto o de la página no se probó.
