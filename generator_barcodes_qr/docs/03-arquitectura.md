@@ -407,7 +407,7 @@ Medidos el 2026-12-22 en la página real abierta a 360 px (Chrome 159 sin ventan
 
 ### 10.4 Lo que no cubre
 
-- **Que el texto diga lo que aprobó el titular.** Esa comparación está prevista como un programa aparte del tester contra el anexo del plan (propuesta técnica del 2026-12-21); un cambio de texto en las páginas no hace caer esta suite.
+- **Que el texto diga lo que aprobó el titular.** Esa comparación la hizo Violeta, en sus dos pruebas de la fase 2, con un programa suyo fuera del repositorio: las 30 páginas legales (las de las 14 webs y las del portal) salieron iguales al anexo del plan, en las dos. Ese programa no se versiona, así que no es una vigilancia permanente: un cambio de texto en las páginas no hace caer esta suite.
 - **Que el texto diga lo que hace la web hoy.** Lo vigilan la prueba de los servidores y `violeta_legal_claims.test.js`. Si la web cambia lo que guarda, `CLAUDE.md` 2.18 pide revisar las dos páginas en el mismo paso.
 - **Impresión: no está preparada.** La hoja trae un `@media print` de la herramienta que se aplica también a estas páginas: fuerza texto negro sobre blanco, quita la tarjeta y oculta el pie. Leído en el CSS, no probado. Queda en «Posterior» del plan.
 - **El teclado.** El foco visible sale de las reglas `:focus-visible` de la hoja (`.legal_links a` y `.legal_card a`); la suite no pulsa teclas.

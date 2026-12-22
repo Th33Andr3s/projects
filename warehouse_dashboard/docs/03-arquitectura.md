@@ -93,8 +93,9 @@ warehouse_dashboard/
 │   ├── yard.test.js                # Muelles cerrados, llegadas detenidas y camiones ya
 │   ├── disruptions.test.js         # Las cuatro disrupciones
 │   ├── page.test.js                # La página carga sin errores, sin 3D y con el e-commerce apagado
-│   ├── legal_pages.test.js         # Las páginas legales: forma, pie, rutas, servidores y, a 320 y 360 px, desborde, enlaces de 44 px y contraste; a 320 px con el texto al 200 %, desborde
+│   ├── legal_pages.test.js         # Las páginas legales: forma, pie, rutas, servidores y, a 320 y 360 px, texto dentro de su tarjeta, enlaces de 44 px y contraste; a 320 px con el texto al 200 %, texto dentro de su tarjeta
 │   ├── violeta_legal_claims.test.js  # Lo que dice privacy.html contra el código (de Violeta): sin API de red ni cookies, formularios sin action, localStorage solo si la política lo dice, claves con el prefijo del proyecto y cada botón citado entre « » existe
+│   ├── violeta_text_zoom.test.js     # El texto de las páginas legales dentro de su tarjeta a 320 y 360 px, al 100 % y al 200 % (de Violeta, E-003 y E-004)
 │   ├── storage_and_limits.test.js  # Lo guardado en el equipo y los topes
 │   ├── merchandise.test.js         # Validación de precios en Mercancía
 │   └── downloads.test.js           # Descargas CSV
@@ -267,8 +268,9 @@ warehouse_dashboard/tests/
 ├── yard.test.js                # Muelles cerrados, llegadas detenidas y camiones ya
 ├── disruptions.test.js         # Las cuatro disrupciones
 ├── page.test.js                # La página carga sin errores, sin 3D y con el e-commerce apagado
-├── legal_pages.test.js         # Las páginas legales: forma, pie, rutas, servidores y, a 320 y 360 px, desborde, enlaces de 44 px y contraste; a 320 px con el texto al 200 %, desborde
+├── legal_pages.test.js         # Las páginas legales: forma, pie, rutas, servidores y, a 320 y 360 px, texto dentro de su tarjeta, enlaces de 44 px y contraste; a 320 px con el texto al 200 %, texto dentro de su tarjeta
 ├── violeta_legal_claims.test.js  # Lo que dice privacy.html contra el código (de Violeta): sin API de red ni cookies, formularios sin action, localStorage solo si la política lo dice, claves con el prefijo del proyecto y cada botón citado entre « » existe
+├── violeta_text_zoom.test.js     # El texto de las páginas legales dentro de su tarjeta a 320 y 360 px, al 100 % y al 200 % (de Violeta, E-003 y E-004)
 ├── storage_and_limits.test.js  # Lo guardado en el equipo y los topes
 ├── merchandise.test.js         # Validación de precios en Mercancía
 └── downloads.test.js           # Descargas CSV
@@ -567,15 +569,17 @@ Medidos el 2026-12-22 en la página real abierta a 360 px (Chrome 159 sin ventan
 - El pie de `index.html` y de las dos páginas: copyright exacto, los dos enlaces con sus rutas `./` y `aria-current="page"` solo en el de la página abierta. Compara el DOM, no el texto del marcado.
 - Que las páginas no llevan `script` (se ignora el que `../dev_server.py` añade en local), ni `style` ni atributo `style`, que cada ruta es `./` o `mailto:` y que no hay ninguna dirección con esquema escrita.
 - Que cada servidor que `index.html` nombra en un enlace, un script, su `importmap` o su política de contenido aparece en `privacy.html`: si la web empieza a pedir algo a otro sitio, la política deja de coincidir y la prueba cae.
-- A 320 y 360 px: sin desborde horizontal, cada enlace de 44 × 44 px o más, y contraste AA de cada texto contra su fondo real (colores calculados por el navegador).
-- A 320 px con la letra de la raíz al 200 % (D.3 de la guía; E-001): sin desborde horizontal. El tamaño se pone por el objeto de estilo de la raíz y no con un `<style>`, porque una política de contenido estricta lo ignora; la prueba espera a que terminen las transiciones y comprueba que la letra se duplicó, para no medir en vacío.
+- A 320 y 360 px: ninguna línea de texto sale de su tarjeta ni de la ventana, cada enlace de 44 × 44 px o más, y contraste AA de cada texto contra su fondo real (colores calculados por el navegador). El desborde se mide línea a línea (`Range.getClientRects()` contra el borde derecho del contenido de la tarjeta) además de con `scrollWidth`, porque `html` y `body` de esta web llevan `overflow-x: clip` y `scrollWidth` nunca ve un desborde (E-004). Una prueba aparte pone un texto fuera a propósito para comprobar que el detector lo ve.
+- A 320 px con la letra de la raíz al 200 % (D.3 de la guía; E-001, E-003): ninguna línea de texto sale de su tarjeta. El tamaño se pone por el objeto de estilo de la raíz y no con un `<style>`, porque una política de contenido estricta lo ignora. La prueba espera a que un párrafo de la tarjeta tenga el tamaño duplicado, y no solo la raíz, porque en esta web el texto sigue a la raíz con retraso (a los 400 ms, no al instante); y comprueba que la letra se duplicó, para no medir en vacío (E-004).
 - Que la fórmula de contraste de la propia prueba da 21 para negro sobre blanco y 1 para un color sobre sí mismo.
+
+`tests/violeta_text_zoom.test.js` (5 pruebas, de Violeta, registrado en `tests/index.html`) mide, a 320 y 360 px y con la letra al 100 % y al 200 %, que el borde derecho de cada línea de texto de las dos páginas queda dentro del contenido de la tarjeta y de la ventana (cuatro pruebas), y una quinta de control que pone un texto fuera y comprueba que el detector lo ve. No mide otros anchos ni texto fuera de la tarjeta.
 
 `tests/violeta_legal_claims.test.js` (8 pruebas, de Violeta, registrado en `tests/index.html`) compara lo que dice `privacy.html` con el código de la web: que no hay ninguna API de red, que no se crean cookies, que ningún formulario de `index.html` tiene `action`, que `localStorage` solo aparece si la política lo dice, que cada clave guardada empieza por el nombre del proyecto y que cada botón que la política cita entre « » existe. Lee `index.html` y los módulos que importa `js/main.js` como texto; no ejecuta la web ni necesita red. No comprueba que el texto entero diga lo que hace la web, ni lo que hacen por su cuenta las librerías que se cargan por CDN.
 
 ### 31.4 Lo que no cubre
 
-- **Que el texto diga lo que aprobó el titular.** Esa comparación está prevista como un programa aparte del tester contra el anexo del plan (propuesta técnica del 2026-12-21); un cambio de texto en las páginas no hace caer esta suite.
+- **Que el texto diga lo que aprobó el titular.** Esa comparación la hizo Violeta, en sus dos pruebas de la fase 2, con un programa suyo fuera del repositorio: las 30 páginas legales (las de las 14 webs y las del portal) salieron iguales al anexo del plan, en las dos. Ese programa no se versiona, así que no es una vigilancia permanente: un cambio de texto en las páginas no hace caer esta suite.
 - **Que el texto diga lo que hace la web hoy.** Lo vigilan la prueba de los servidores y `violeta_legal_claims.test.js`. Si la web cambia lo que guarda, `CLAUDE.md` 2.18 pide revisar las dos páginas en el mismo paso.
 - **Impresión: no está preparada.** La hoja no trae reglas de impresión. La web es clara y las páginas legales no deberían tener problemas en papel, pero no se probó. Queda en «Posterior» del plan.
 - **El teclado.** El foco visible sale de las reglas `:focus-visible` de la hoja (la regla global); la suite no pulsa teclas.

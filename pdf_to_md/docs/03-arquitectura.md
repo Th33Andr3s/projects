@@ -1108,7 +1108,7 @@ El orden de `TEST_FILES` importa en este proyecto: `legal_pages.test.js` y `viol
 
 ### 13.4 Lo que no cubre
 
-- **Que el texto diga lo que aprobó el titular.** Esa comparación está prevista como un programa aparte del tester contra el anexo del plan (propuesta técnica del 2026-12-21); un cambio de texto en las páginas no hace caer esta suite.
+- **Que el texto diga lo que aprobó el titular.** Esa comparación la hizo Violeta, en sus dos pruebas de la fase 2, con un programa suyo fuera del repositorio: las 30 páginas legales (las de las 14 webs y las del portal) salieron iguales al anexo del plan, en las dos. Ese programa no se versiona, así que no es una vigilancia permanente: un cambio de texto en las páginas no hace caer esta suite.
 - **Que el texto diga lo que hace la web hoy.** Lo vigilan la prueba de los servidores y `violeta_legal_claims.test.js`. Si la web cambia lo que guarda, `CLAUDE.md` 2.18 pide revisar las dos páginas en el mismo paso.
 - **Impresión: no está preparada.** La hoja no trae reglas de impresión. Las páginas son claras por defecto, pero con el modo oscuro del equipo el papel podría salir con texto claro: es una hipótesis leída en el CSS, no probada. Queda en «Posterior» del plan.
 - **El teclado.** El foco visible sale de las reglas `:focus-visible` de la hoja (la regla global); la suite no pulsa teclas.
