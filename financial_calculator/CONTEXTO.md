@@ -8,18 +8,18 @@ Una página para resolver las cuentas de dinero de todos los días: la cuota de 
 
 ## 2. Estado actual
 
-- Fase en curso: encargo de textos legales, con el plan aprobado por el titular el 2026-12-21; la fase 1 (reglas del repositorio y textos) se cerró el 2026-12-21 («Todo ok»), con su informe en `docs/pruebas/2026-12-21-textos-legales-fase-1-cierre.md`, y la fase 2 espera la autorización del titular.
+- Fase en curso: encargo de textos legales, con el plan aprobado por el titular el 2026-12-21; la fase 1 (reglas del repositorio y textos) se cerró el 2026-12-21 («Todo ok»), con su informe en `docs/pruebas/2026-12-21-textos-legales-fase-1-cierre.md`, y la fase 2 está autorizada desde el 2026-12-21, empezando por la propuesta técnica de Thiago.
 - Último paso terminado: fases 1 a 4 hechas; de la fase 5 (cierre) está hecha la revisión técnica. Después se agregaron el favicon y el pie de copyright (ver el registro de cambios del plan).
-- Siguiente paso: la fase 2 del encargo de textos legales (`terms.html` y `privacy.html` de este proyecto), cuando el titular la autorice. Siguen pendientes las pruebas a mano de la sección 3.
+- Siguiente paso: la fase 2 del encargo de textos legales (`terms.html` y `privacy.html` de este proyecto): la propuesta técnica de Thiago, que el titular aprueba antes de que Damián empiece. Siguen pendientes las pruebas a mano de la sección 3.
 
 ### Estado de la cadena
 
 | Campo | Valor |
 |---|---|
 | Vía | Ligera (encargo de textos legales; decisión del titular del 2026-12-21, «Opción 1») |
-| Paso actual | Encargo de textos legales: fase 1 cerrada por el titular el 2026-12-21 («Todo ok»); la fase 2 espera su autorización |
+| Paso actual | Encargo de textos legales, fase 2 (autorizada por el titular el 2026-12-21): propuesta técnica de Thiago |
 | Vuelta | — |
-| «Va» pendiente | El inicio de la fase 2 |
+| «Va» pendiente | La propuesta técnica de la fase 2 |
 | Último agente lanzado | Violeta |
 | Fecha | 2026-12-21 |
 

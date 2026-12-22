@@ -8,18 +8,18 @@ Página para pegar un JSON y dejarlo legible: lo formatea con sangría o lo mini
 
 ## 2. Estado actual
 
-- Fase en curso: encargo de textos legales, con el plan aprobado por el titular el 2026-12-21; la fase 1 (reglas del repositorio y textos) se cerró el 2026-12-21 («Todo ok»), con su informe en `docs/pruebas/2026-12-21-textos-legales-fase-1-cierre.md`, y la fase 2 espera la autorización del titular. Las fases 1 a 5 del plan están hechas ([01-plan-de-trabajo.md](./docs/01-plan-de-trabajo.md), sección 4).
+- Fase en curso: encargo de textos legales, con el plan aprobado por el titular el 2026-12-21; la fase 1 (reglas del repositorio y textos) se cerró el 2026-12-21 («Todo ok»), con su informe en `docs/pruebas/2026-12-21-textos-legales-fase-1-cierre.md`, y la fase 2 está autorizada desde el 2026-12-21, empezando por la propuesta técnica de Thiago. Las fases 1 a 5 del plan están hechas ([01-plan-de-trabajo.md](./docs/01-plan-de-trabajo.md), sección 4).
 - Último paso terminado: migración de la documentación desde `PLAN.md` (2026-12-04, D-15).
-- Siguiente paso: la fase 2 del encargo de textos legales (`terms.html` y `privacy.html` de este proyecto), cuando el titular la autorice.
+- Siguiente paso: la fase 2 del encargo de textos legales (`terms.html` y `privacy.html` de este proyecto): la propuesta técnica de Thiago, que el titular aprueba antes de que Damián empiece.
 
 ### Estado de la cadena
 
 | Campo | Valor |
 |---|---|
 | Vía | Ligera (encargo de textos legales; decisión del titular del 2026-12-21, «Opción 1») |
-| Paso actual | Encargo de textos legales: fase 1 cerrada por el titular el 2026-12-21 («Todo ok»); la fase 2 espera su autorización |
+| Paso actual | Encargo de textos legales, fase 2 (autorizada por el titular el 2026-12-21): propuesta técnica de Thiago |
 | Vuelta | — |
-| «Va» pendiente | El inicio de la fase 2 |
+| «Va» pendiente | La propuesta técnica de la fase 2 |
 | Último agente lanzado | Violeta |
 | Fecha | 2026-12-21 |
 
