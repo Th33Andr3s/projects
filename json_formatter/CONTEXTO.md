@@ -17,9 +17,9 @@ Página para pegar un JSON y dejarlo legible: lo formatea con sangría o lo mini
 | Campo | Valor |
 |---|---|
 | Vía | Ligera (encargo de textos legales; decisión del titular del 2026-12-21, «Opción 1») |
-| Paso actual | Encargo de textos legales, fase 2 (autorizada por el titular el 2026-12-21; propuesta técnica de Thiago aprobada el 2026-12-22): prueba de Violeta de la vuelta 2 terminada, sin errores abiertos de la fase; corrección de los textos legales tras la revisión independiente: Antonella redacta el texto exacto |
-| Vuelta | 2 (aprobada por el titular el 2026-12-22, «Aprobado») |
-| «Va» pendiente | El texto exacto de las correcciones de los textos legales |
+| Paso actual | Encargo de textos legales, fase 2 (autorizada por el titular el 2026-12-21; propuesta técnica de Thiago aprobada el 2026-12-22): prueba de Violeta de la vuelta 2 terminada, sin errores abiertos de la fase; vuelta 3 de Damián (correcciones C-1 a C-8 de los textos legales y dos ajustes de CSS), la última |
+| Vuelta | 3, la última (decisión del titular del 2026-12-22, «Lo que los agentes recomiendan y aprobado el texto») |
+| «Va» pendiente | — |
 | Último agente lanzado | Dos revisores independientes en solo lectura, de código y de seguridad (guía, H.6), 2026-12-22; terminados, sin cambios en el repositorio. Informes presentados al titular |
 | Fecha | 2026-12-22 |
 
