@@ -220,3 +220,66 @@ test("every name privacy.html quotes between « » exists in the web", async () 
     );
   }
 });
+
+// The support files that pdf.js asks the CDN for while it reads a PDF: the
+// option of getDocument and the folder of the library it points to. The
+// privacy page says the browser asks for them (C-7 of the corrections).
+const PDFJS_SUPPORT_FILES = [
+  ["cMapUrl", "cmaps/"],
+  ["standardFontDataUrl", "standard_fonts/"],
+  ["wasmUrl", "wasm/"],
+];
+const SUPPORT_FILE_PHRASES = [
+  "archivos de apoyo",
+  "tablas de caracteres, fuentes o decodificadores",
+  "nunca se envía tu PDF",
+];
+
+function supportFilePattern(option, folder) {
+  return new RegExp(`${option}:\\s*new URL\\("${folder}",\\s*base\\)`);
+}
+
+test("the support files pdf_reader.js asks pdf.js for come from the library, as privacy.html says", async () => {
+  const sources = await readModuleGraph();
+  const readerUrl = [...sources.keys()].find((url) =>
+    url.endsWith("/js/pdf_reader.js")
+  );
+  assertTrue(readerUrl !== undefined, "js/pdf_reader.js was not reached");
+  const code = withoutCommentLines(sources.get(readerUrl));
+  assertTrue(
+    code.includes('const base = import.meta.resolve("pdfjs/");'),
+    "the base of the support files is not the pdfjs/ import",
+  );
+  for (const [option, folder] of PDFJS_SUPPORT_FILES) {
+    assertTrue(
+      supportFilePattern(option, folder).test(code),
+      `${option} no longer points to ${folder} of the library`,
+    );
+  }
+  const index = await readText("../index.html");
+  assertTrue(
+    index.includes('"pdfjs/": "https://cdn.jsdelivr.net/'),
+    "the pdfjs/ import no longer points to jsDelivr",
+  );
+  const privacyText = clean(
+    parseHtml(await readText("../privacy.html")).body.textContent,
+  );
+  for (const phrase of SUPPORT_FILE_PHRASES) {
+    assertTrue(privacyText.includes(phrase), `privacy.html lacks: ${phrase}`);
+  }
+});
+
+test("the detector of support files sees an option and misses a changed one (control)", () => {
+  const sample = 'cMapUrl: new URL("cmaps/", base).href,';
+  assertTrue(supportFilePattern("cMapUrl", "cmaps/").test(sample), "missed");
+  assertTrue(
+    !supportFilePattern("cMapUrl", "cmaps/").test(
+      'cMapUrl: new URL("cmaps/", other).href,',
+    ),
+    "matched a changed base",
+  );
+  assertTrue(
+    !supportFilePattern("wasmUrl", "wasm/").test(sample),
+    "matched another option",
+  );
+});
