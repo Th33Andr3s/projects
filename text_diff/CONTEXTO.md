@@ -17,9 +17,9 @@ Una página para pegar dos textos (o abrir dos archivos) y ver qué cambió: lí
 | Campo | Valor |
 |---|---|
 | Vía | Ligera (encargo de textos legales; decisión del titular del 2026-12-21, «Opción 1») |
-| Paso actual | Encargo de textos legales: plan aprobado por el titular el 2026-12-21 («Sí, apruébalo»); fase 1 (reglas del repositorio y textos), a cargo de Antonella |
+| Paso actual | Encargo de textos legales, fase 1: `CLAUDE.md` y los textos legales aprobados por el titular el 2026-12-21; falta guardar los textos en el proyecto y cerrar la fase, a cargo de Antonella |
 | Vuelta | — |
-| «Va» pendiente | Los textos legales de la fase 1 (los cambios de `CLAUDE.md` están aprobados desde el 2026-12-21, «Sí, apruébalos») |
+| «Va» pendiente | El cierre de la fase 1 |
 | Último agente lanzado | Violeta |
 | Fecha | 2026-12-21 |
 
