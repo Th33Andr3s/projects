@@ -17,10 +17,10 @@ Calculadora de cuánto material comprar para obras pequeñas con las presentacio
 | Campo | Valor |
 |---|---|
 | Vía | Ligera (encargo de textos legales; decisión del titular del 2026-12-21, «Opción 1») |
-| Paso actual | Encargo de textos legales, fase 2 (autorizada por el titular el 2026-12-21; propuesta técnica de Thiago aprobada el 2026-12-22): implementación de Damián |
+| Paso actual | Encargo de textos legales, fase 2 (autorizada por el titular el 2026-12-21; propuesta técnica de Thiago aprobada el 2026-12-22): prueba de Violeta |
 | Vuelta | — |
 | «Va» pendiente | — |
-| Último agente lanzado | Thiago (aw:thiago), propuesta técnica de la fase 2 del encargo de textos legales, 2026-12-21; terminado, sin cambios en el repositorio. Informe presentado al titular |
+| Último agente lanzado | Damián (aw:damian), implementación de la fase 2 del encargo de textos legales, 2026-12-22; terminado, 15 commits (de b1de631 a 90d2698), uno por web y otro del portal |
 | Fecha | 2026-12-22 |
 
 ## 3. Pendiente del titular
