@@ -2621,3 +2621,103 @@ kbd {
     transition: none;
   }
 }
+
+/* Legal links under the copyright line (CLAUDE.md 2.18) */
+.legal_links {
+  margin-top: var(--space_1);
+}
+
+.legal_links a,
+.legal_back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--space_2);
+  border-radius: var(--radius_sm);
+  color: inherit;
+}
+
+.legal_links a:hover,
+.legal_back:hover {
+  color: var(--text);
+}
+
+/* Legal pages: terms.html and privacy.html. They have no 3D scene and no sidebar: one centered column. */
+.legal_page {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: var(--space_4);
+}
+
+.legal_card {
+  width: 100%;
+  max-width: 680px;
+  padding: var(--card_padding);
+  background: var(--surface_1);
+  border: 1px solid var(--border_soft);
+  border-radius: var(--radius_lg);
+  box-shadow: var(--shadow_1);
+}
+
+.legal_back {
+  margin-left: calc(var(--space_2) * -1);
+  color: var(--accent);
+}
+
+.legal_title {
+  margin-top: var(--space_2);
+  font-size: var(--text_xl);
+}
+
+.legal_updated {
+  margin-top: var(--space_1);
+  font-size: var(--text_sm);
+  color: var(--text_muted);
+}
+
+.legal_card h2 {
+  margin-top: var(--space_5);
+  font-size: var(--text_lg);
+}
+
+.legal_card h2 + p,
+.legal_card h2 + ul,
+.legal_card p + p,
+.legal_card p + ul,
+.legal_card ul + p {
+  margin-top: var(--space_3);
+}
+
+.legal_card ul {
+  margin: 0;
+  padding-left: 22px;
+}
+
+.legal_card li + li {
+  margin-top: var(--space_2);
+}
+
+/* The vertical padding widens the touch target without moving the lines. The text here is 14 px, so it
+   takes 14 px above and below: 19 px of text plus 28 px is 47 px, over the 44 px minimum. */
+.legal_card p a:not(.legal_back),
+.legal_card li a {
+  padding: 14px 0;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+
+.legal_card code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-family: ui-monospace, Consolas, "Liberation Mono", monospace;
+  font-size: 0.9em;
+  background: var(--surface_2);
+  overflow-wrap: anywhere;
+}
+
+.legal_card .copyright {
+  margin-top: var(--space_5);
+}

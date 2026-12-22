@@ -1,6 +1,6 @@
 # Arquitectura — Simulador 3D de un centro de distribución (`warehouse_dashboard`)
 
-Última actualización: 2026-12-07
+Última actualización: 2026-12-22
 
 Contenido migrado desde las secciones 4, 5, 6 y 8 del `PLAN.md` original el 2026-12-04, con su numeración. Describe el diseño del plan inicial; las rondas de ajustes del [plan](./01-plan-de-trabajo.md) (sección 7, secciones originales 13 a 29) cambian partes y dicen expresamente qué reemplazan (por ejemplo, la 13 reemplaza 4.3, 4.5 y 5 donde se contradigan, y la 21 el reparto 70/30). No se reescribió el texto original. La sección 30 (calidad) se escribió el 2026-12-07, en la fase 7 del encargo 2, y describe lo que hay hoy.
 
@@ -12,7 +12,9 @@ Según CLAUDE.md 2.5 (la división de `main.js` y `animations.js` en más archiv
 
 ```
 warehouse_dashboard/
-├── index.html             # Única página
+├── index.html             # Página de la herramienta
+├── terms.html             # Condiciones del servicio (sección 31)
+├── privacy.html           # Política de privacidad (sección 31)
 ├── README.md              # Título, descripción y ejecución local
 ├── CONTEXTO.md            # Estado y cómo retomar
 ├── CREDITS.md             # Librerías y recursos de terceros, con su licencia
@@ -91,6 +93,7 @@ warehouse_dashboard/
 │   ├── yard.test.js                # Muelles cerrados, llegadas detenidas y camiones ya
 │   ├── disruptions.test.js         # Las cuatro disrupciones
 │   ├── page.test.js                # La página carga sin errores, sin 3D y con el e-commerce apagado
+│   ├── legal_pages.test.js         # Las páginas legales: forma, pie, rutas, servidores y, a 320 y 360 px, desborde, enlaces de 44 px y contraste
 │   ├── storage_and_limits.test.js  # Lo guardado en el equipo y los topes
 │   ├── merchandise.test.js         # Validación de precios en Mercancía
 │   └── downloads.test.js           # Descargas CSV
@@ -263,6 +266,7 @@ warehouse_dashboard/tests/
 ├── yard.test.js                # Muelles cerrados, llegadas detenidas y camiones ya
 ├── disruptions.test.js         # Las cuatro disrupciones
 ├── page.test.js                # La página carga sin errores, sin 3D y con el e-commerce apagado
+├── legal_pages.test.js         # Las páginas legales: forma, pie, rutas, servidores y, a 320 y 360 px, desborde, enlaces de 44 px y contraste
 ├── storage_and_limits.test.js  # Lo guardado en el equipo y los topes
 ├── merchandise.test.js         # Validación de precios en Mercancía
 └── downloads.test.js           # Descargas CSV
@@ -530,3 +534,45 @@ Queda sin vigilar, aceptado o para una fase futura:
 - Las formas de `Math.random` que 30.7 dice que la búsqueda no reconoce (E-005). Hoy `js/` no usa ninguna.
 - Mover `DOCK_PALLET_FLUSH_SECONDS` en 1 no hace caer ninguna prueba.
 - La economía se vigila hasta las 3,5 h simuladas.
+
+## 31. Páginas legales
+
+Encargo de textos legales, fase 2 (2026-12-22). `terms.html` (condiciones del servicio) y `privacy.html` (política de privacidad) están en la raíz del proyecto, como piden `../../CLAUDE.md` 2.5 y 2.18 y la guía (F.7). El texto es el que el titular aprobó el 2026-12-21; está copiado en el anexo de [01-plan-de-trabajo.md](./01-plan-de-trabajo.md) y no se repite aquí. Esta sección dice cómo están hechas las páginas, no qué dicen.
+
+### 31.1 Cómo están hechas
+
+- Son dos páginas HTML estáticas. No cargan JavaScript ni nada de terceros (ni Font Awesome, ni Three.js, ni Inter): solo piden `./css/styles.css` y `./assets/icons/favicon.ico`, del propio proyecto. La tipografía de las páginas legales es la de respaldo del sistema, no Inter.
+- Marcado: `main` con la clase `legal_page` y dentro un `article` con la clase `legal_card`. Este proyecto no tiene `page` ni `card`: `legal_page` (una columna centrada) y `legal_card` (superficie blanca con borde suave) son clases nuevas.
+- Orden dentro de la tarjeta: el enlace de vuelta («Volver a Simulador de centro de distribución», `href="./"`), el `h1`, la fecha de la última actualización en un `time`, los `h2` numerados del texto y el pie, igual al de `index.html` (el copyright y, debajo, «Términos · Privacidad»), con `aria-current="page"` en el enlace de la página abierta. No hay enlace de salto ni `meta description`.
+- El `title` es igual al `h1`, y los dos terminan en el `title` de `index.html`.
+- Los estilos son un bloque de clases `legal_*` al final de `css/styles.css`: `legal_links` y `legal_back` (enlaces de 44 × 44 px como mínimo), `legal_card` (ancho de lectura de 680 px como máximo), `legal_title`, `legal_updated` y las reglas de `h2`, listas y `code` dentro de la tarjeta. Los enlaces dentro del texto (el correo y el de la política) llevan un relleno vertical que alarga el área tocable sin mover las líneas (14 px arriba y abajo: aquí el texto mide 14 px y con 12 px el correo medía 43 px de alto).
+- El pie de `index.html` lleva, bajo el copyright, `<p class="legal_links">` con los dos enlaces (`./terms.html` y `./privacy.html`, misma pestaña). Con la altura de 44 px de cada enlace, el pie de `index.html` es más alto que antes.
+
+### 31.2 Contrastes medidos
+
+Medidos el 2026-12-22 en la página real abierta a 360 px (Chrome 159 sin ventana), con la fórmula de WCAG 2 y cortados a dos decimales. El mínimo es 4,5 para el texto y 3 para el anillo de foco. Las pruebas de 31.3 vuelven a comprobar el del texto en cada corrida; los demás valores son de esta medición.
+
+| Modo | Texto sobre la tarjeta | Atenuado sobre la tarjeta | Enlace sobre la tarjeta | Foco sobre la tarjeta |
+|---|---|---|---|---|
+| Único | 17,74 | 7,68 | 5,66 | 5,02 |
+
+### 31.3 Pruebas
+
+`tests/legal_pages.test.js`, registrado en `tests/index.html` (la lista de `tests/` está en 30.1). Lee las páginas como archivos y las abre en un `iframe`; no necesita red. Comprueba:
+
+- Que las dos páginas existen, tienen `lang="es"`, un solo `h1` y un `title` igual al `h1`, y que el `h1` termina en el `title` de `index.html`.
+- El enlace de vuelta (`href="./"`, «Volver a …») y que la sección 3 de las condiciones enlaza `./privacy.html`.
+- El pie de `index.html` y de las dos páginas: copyright exacto, los dos enlaces con sus rutas `./` y `aria-current="page"` solo en el de la página abierta. Compara el DOM, no el texto del marcado.
+- Que las páginas no llevan `script` (se ignora el que `../dev_server.py` añade en local), ni `style` ni atributo `style`, que cada ruta es `./` o `mailto:` y que no hay ninguna dirección con esquema escrita.
+- Que cada servidor que `index.html` nombra en un enlace, un script, su `importmap` o su política de contenido aparece en `privacy.html`: si la web empieza a pedir algo a otro sitio, la política deja de coincidir y la prueba cae.
+- A 320 y 360 px: sin desborde horizontal, cada enlace de 44 × 44 px o más, y contraste AA de cada texto contra su fondo real (colores calculados por el navegador).
+- Que la fórmula de contraste de la propia prueba da 21 para negro sobre blanco y 1 para un color sobre sí mismo.
+
+### 31.4 Lo que no cubre
+
+- **Que el texto diga lo que aprobó el titular.** Esa comparación está prevista como un programa aparte del tester contra el anexo del plan (propuesta técnica del 2026-12-21); un cambio de texto en las páginas no hace caer esta suite.
+- **Que el texto diga lo que hace la web hoy.** La prueba de los servidores es lo único que lo vigila. Si la web cambia lo que guarda, `CLAUDE.md` 2.18 pide revisar las dos páginas en el mismo paso.
+- **Impresión: no está preparada.** La hoja no trae reglas de impresión. La web es clara y las páginas legales no deberían tener problemas en papel, pero no se probó. Queda en «Posterior» del plan.
+- **El teclado.** El foco visible sale de las reglas `:focus-visible` de la hoja (la regla global); la suite no pulsa teclas.
+- **La medida de 44 px de los enlaces dentro del texto depende de la letra del navegador.** Se midió con Chrome en Windows; con otra tipografía el alto de la línea podría ser menor y la prueba lo diría.
+- **Texto al 200 %, lector de pantalla, Firefox y celular real.** No se probaron.
