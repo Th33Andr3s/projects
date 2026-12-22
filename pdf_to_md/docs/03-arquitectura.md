@@ -1,6 +1,6 @@
 # Arquitectura y sistema de diseño — Convertidor de PDF a Markdown
 
-Última actualización: 2026-12-20 (prueba permanente de un PDF con JavaScript incrustado, D-60, en el estado y en las secciones 3, 8.2 y 9, y D-61 en las secciones 6, 9 y 12; con dos frases puestas al día en las secciones 1 y 3; antes, puesta al día de D-57: la prueba del libro en un celular al cierre de la fase 2, en las secciones 1, 8.5, 9 y 11; antes, puesta al día de D-56: la web publicada y los criterios 5 y 6 de la fase 3, en el estado y en las secciones 6, 8.2, 8.5 y 10; antes, puesta al día de D-51: frases de antes de implementar en 5.2, 5.9, 6, 8.1 y 10, y árbol de la sección 3 con `tests/e2e/` y `docs/pruebas/`; antes, propuesta de la fase 3, D-50: fondo 3D con Three.js, con las respuestas D-42 a D-49; antes, pulido de D-38: sección 5.9 y resultado de la política de seguridad en la sección 6; antes, propuesta de la fase 2: lectura ampliada de pdf.js, formato, índice, imágenes, tablas y notas al pie; avisos de D-31 a D-33)
+Última actualización: 2026-12-22 (páginas legales del encargo de textos legales, en las secciones 3, 6, 8.1 y 13; antes, prueba permanente de un PDF con JavaScript incrustado, D-60, en el estado y en las secciones 3, 8.2 y 9, y D-61 en las secciones 6, 9 y 12; con dos frases puestas al día en las secciones 1 y 3; antes, puesta al día de D-57: la prueba del libro en un celular al cierre de la fase 2, en las secciones 1, 8.5, 9 y 11; antes, puesta al día de D-56: la web publicada y los criterios 5 y 6 de la fase 3, en el estado y en las secciones 6, 8.2, 8.5 y 10; antes, puesta al día de D-51: frases de antes de implementar en 5.2, 5.9, 6, 8.1 y 10, y árbol de la sección 3 con `tests/e2e/` y `docs/pruebas/`; antes, propuesta de la fase 3, D-50: fondo 3D con Three.js, con las respuestas D-42 a D-49; antes, pulido de D-38: sección 5.9 y resultado de la política de seguridad en la sección 6; antes, propuesta de la fase 2: lectura ampliada de pdf.js, formato, índice, imágenes, tablas y notas al pie; avisos de D-31 a D-33)
 Estado: refleja la propuesta técnica y de diseño de la fase 1, aprobada el 2026-12-02 (D-07 en `02-decisiones-tecnicas.md`); la de la fase 2, aprobada el 2026-12-03 (D-24), con las respuestas del titular a sus dudas (D-25 a D-29 y D-31 a D-33); y la de la fase 3, aprobada el 2026-12-03 (D-50), con las respuestas del titular a sus dudas (D-42 a D-49). Las tres fases están implementadas y cerradas (D-22, D-37 y D-59), y el pulido terminó (D-40); sus resultados medidos están en los informes de `pruebas/`. En la fase 3, Violeta dio por buenos los criterios 1 a 4 (`pruebas/2026-12-03-fase-3.md`). El titular publicó la web el 2026-12-04 y dio su visto bueno a los tres `.md` (criterio 5). Con la web publicada, informó de que la consola no da ningún error y confirmó que, en un celular, Copiar funcionó (criterio 6) y el fondo se quedó quieto mientras convertía (D-49). Sus palabras están en `../CONTEXTO.md`, y el resumen, en 8.2. Lo que este documento dice de la fase 3 es el diseño aprobado, y el código lo sigue salvo lo anotado en el informe de Damián (`--color_scene` se define como `var(--color_accent)`, que vale lo mismo que la tabla de 7.8). El 2026-12-20, con el plan ya cerrado, se añadió una prueba de extremo a extremo (D-60, sección 8.2) y se anotó que la página no activa los scripts de los PDF (D-61, sección 6); el producto no cambió.
 
 Fuentes: `01-plan-de-trabajo.md` (RF-01 a RF-16, RNF-01 a RNF-10), `02-decisiones-tecnicas.md` (D-01 a D-07, D-11 a D-16, D-21, D-22, D-24 a D-33, D-37 a D-51, D-56, D-57 y D-59 a D-61) y `../../CLAUDE.md`.
@@ -219,6 +219,8 @@ La de 2.5 de `../../CLAUDE.md`, que pide `docs/pruebas/` en todo proyecto con pr
 ```
 pdf_to_md/
 ├── index.html
+├── terms.html
+├── privacy.html
 ├── README.md
 ├── CONTEXTO.md
 ├── CREDITS.md
@@ -461,6 +463,7 @@ Reglas que se añaden a 5.1, 5.4 y 5.6. Sus umbrales son constantes con nombre e
 
 - El PDF se lee con `file.arrayBuffer()` y se entrega a pdf.js. No hay ninguna petición de red con datos del PDF.
 - Las únicas peticiones son descargas desde dos servidores: `cdn.jsdelivr.net` (pdf.js y, desde la fase 3, Three.js) y `cdnjs.cloudflare.com` (Font Awesome).
+- `terms.html` y `privacy.html` no piden nada a ninguno de los dos: solo su hoja de estilos y su favicon. Llevan la misma política de contenido (13).
 - El texto del PDF se muestra como valor de un área de texto, nunca como HTML (guía I.4, W-44).
 - pdf.js 6.5.438 no usa `eval` (leído en su código publicado).
 - **Los scripts de los PDF no se activan (D-61).** `pdf_reader.js` abre el documento con `getDocument` y solo lee el texto, la lista de operaciones y los nombres de las fuentes. La página no usa el visor de pdf.js ni la opción `enableScripting`. Leído el 2026-12-20: en `js/` y en `index.html` no aparecen `enableScripting`, `getJSActions`, `eval(` ni `new Function`. Comprobado por Violeta con un PDF inventado: se convierte y no ejecuta nada (8.2).
@@ -581,7 +584,7 @@ Estos son los contrastes del diseño. Violeta los mide de nuevo sobre la página
 
 ### 7.5 Mapa de pantallas
 
-Una sola página con cuatro estados.
+Una sola página con cuatro estados (las dos páginas legales, sección 13, no forman parte de este mapa).
 
 ```mermaid
 stateDiagram-v2
@@ -700,7 +703,7 @@ Quien lo descargue comprueba el hash antes de usarlo y anota la ruta de instalac
 Comandos, desde la carpeta del proyecto:
 
 ```
-deno fmt --no-config --check index.html css js tests
+deno fmt --no-config --check index.html terms.html privacy.html css js tests
 deno lint --no-config js tests
 ```
 
@@ -1060,3 +1063,51 @@ El titular respondió las siete el 2026-12-03, antes de aprobar la propuesta (D-
 - Cualquier almacenamiento, cuentas o servidor.
 - OCR, varios PDF a la vez y lo demás de «Después» en el plan.
 - Activar los scripts de los PDF o usar el visor de pdf.js (D-61).
+
+## 13. Páginas legales
+
+Encargo de textos legales, fase 2 (2026-12-22). `terms.html` (condiciones del servicio) y `privacy.html` (política de privacidad) están en la raíz del proyecto, como piden `../../CLAUDE.md` 2.5 y 2.18 y la guía (F.7). El texto es el que el titular aprobó el 2026-12-21; está copiado en el anexo de [01-plan-de-trabajo.md](./01-plan-de-trabajo.md) y no se repite aquí. Esta sección dice cómo están hechas las páginas, no qué dicen.
+
+### 13.1 Cómo están hechas
+
+- Son dos páginas HTML estáticas. No cargan JavaScript ni nada de terceros (ni Font Awesome, ni Three.js): solo piden `./css/styles.css` y `./assets/icons/favicon.ico`, del propio proyecto.
+- Marcado: `main` con la clase `page` y dentro un `article` con las clases `card` y `legal_card`, las que ya trae la hoja.
+- Orden dentro de la tarjeta: el enlace de vuelta («Volver a Convertidor de PDF a Markdown», `href="./"`), el `h1`, la fecha de la última actualización en un `time`, los `h2` numerados del texto y el pie, igual al de `index.html` (el copyright y, debajo, «Términos · Privacidad»), con `aria-current="page"` en el enlace de la página abierta. No hay enlace de salto ni `meta description`.
+- El `title` es igual al `h1`, y los dos terminan en el `title` de `index.html`.
+- Las dos páginas repiten la etiqueta `meta` de la política de seguridad de contenido y la de `color-scheme` de `index.html` (sección 6): una sola política por proyecto. Siguen el modo claro u oscuro del equipo con los tokens de `:root`; la hoja no restablece los márgenes del texto, así que el bloque lo hace con `:where` para no subir la especificidad. `deno fmt` también las formatea (`CLAUDE.md` 2.17, 8.1).
+- Los estilos son un bloque de clases `legal_*` al final de `css/styles.css`: `legal_links` y `legal_back` (enlaces de 44 × 44 px como mínimo), `legal_card` (ancho de lectura de 680 px como máximo), `legal_title`, `legal_updated` y las reglas de `h2`, listas y `code` dentro de la tarjeta. Los enlaces dentro del texto (el correo y el de la política) llevan un relleno vertical que alarga el área tocable sin mover las líneas.
+- El pie de `index.html` lleva, bajo el copyright, `<p class="legal_links">` con los dos enlaces (`./terms.html` y `./privacy.html`, misma pestaña). Con la altura de 44 px de cada enlace, el pie de `index.html` es más alto que antes.
+
+### 13.2 Contrastes medidos
+
+Medidos el 2026-12-22 en la página real abierta a 360 px (Chrome 159 sin ventana), con la fórmula de WCAG 2 y cortados a dos decimales. El mínimo es 4,5 para el texto y 3 para el anillo de foco. Las pruebas de 13.3 vuelven a comprobar el del texto en cada corrida; los demás valores son de esta medición.
+
+| Modo | Texto sobre la tarjeta | Atenuado sobre la tarjeta | Enlace sobre la tarjeta | Foco sobre la tarjeta |
+|---|---|---|---|---|
+| Claro | 18,04 | 6,98 | 6,70 | 5,02 |
+| Oscuro | 13,92 | 7,32 | 6,40 | 9,74 |
+
+### 13.3 Pruebas
+
+`tests/legal_pages.test.js`, registrado en `tests/index.html` (la estructura de `tests/` está en la sección 3). Lee las páginas como archivos y las abre en un `iframe`; no necesita red. Comprueba:
+
+- Que las dos páginas existen, tienen `lang="es"`, un solo `h1` y un `title` igual al `h1`, y que el `h1` termina en el `title` de `index.html`.
+- El enlace de vuelta (`href="./"`, «Volver a …») y que la sección 3 de las condiciones enlaza `./privacy.html`.
+- El pie de `index.html` y de las dos páginas: copyright exacto, los dos enlaces con sus rutas `./` y `aria-current="page"` solo en el de la página abierta. Compara el DOM, no el texto del marcado.
+- Que las páginas no llevan `script` (se ignora el que `../dev_server.py` añade en local), ni `style` ni atributo `style`, que cada ruta es `./` o `mailto:` y que no hay ninguna dirección con esquema escrita fuera de la política de seguridad de contenido.
+- Que cada servidor que `index.html` nombra en un enlace, un script, su `importmap` o su política de contenido aparece en `privacy.html`: si la web empieza a pedir algo a otro sitio, la política deja de coincidir y la prueba cae.
+- A 320 y 360 px: sin desborde horizontal, cada enlace de 44 × 44 px o más, y contraste AA de cada texto contra su fondo real (colores calculados por el navegador).
+- Que la fórmula de contraste de la propia prueba da 21 para negro sobre blanco y 1 para un color sobre sí mismo.
+
+Dos pruebas de `tests/e2e/test_phase_three_outside.py` (no entran en `run_tests.py`) se llevaron a la estructura y al pie aprobados, sin aflojar nada: `test_structure_of_2_5` exige y admite `terms.html` y `privacy.html` en la raíz, y `test_copyright_footer_is_exact_and_at_the_end_of_the_card` espera el pie de dos párrafos (copyright y enlaces, con cualquier salto de línea entre `<p` y `class`, porque `deno fmt` lo parte).
+
+El orden de `TEST_FILES` importa en este proyecto: `legal_pages.test.js` va en su sitio alfabético, antes de `pdf_reader.test.js`. Con la prueba al final, la suite termina en «FAIL 1: uncaught: aborted» (reproducido dos veces), porque la prueba «cancelling while reading graphics is not hidden» deja una promesa rechazada sin atender, que el navegador avisa cuando algo tarda después. Es un hallazgo previo a este encargo, no corregido aquí (ver el informe de entrega).
+
+### 13.4 Lo que no cubre
+
+- **Que el texto diga lo que aprobó el titular.** Esa comparación está prevista como un programa aparte del tester contra el anexo del plan (propuesta técnica del 2026-12-21); un cambio de texto en las páginas no hace caer esta suite.
+- **Que el texto diga lo que hace la web hoy.** La prueba de los servidores es lo único que lo vigila. Si la web cambia lo que guarda, `CLAUDE.md` 2.18 pide revisar las dos páginas en el mismo paso.
+- **Impresión: no está preparada.** La hoja no trae reglas de impresión. Las páginas son claras por defecto, pero con el modo oscuro del equipo el papel podría salir con texto claro: es una hipótesis leída en el CSS, no probada. Queda en «Posterior» del plan.
+- **El teclado.** El foco visible sale de las reglas `:focus-visible` de la hoja (la regla global); la suite no pulsa teclas.
+- **La medida de 44 px de los enlaces dentro del texto depende de la letra del navegador.** Se midió con Chrome en Windows; con otra tipografía el alto de la línea podría ser menor y la prueba lo diría.
+- **Texto al 200 %, lector de pantalla, Firefox y celular real.** No se probaron. Del modo claro y oscuro, la suite solo ve el que toma el navegador.

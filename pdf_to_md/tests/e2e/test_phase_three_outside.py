@@ -151,11 +151,15 @@ class Checklist211Static(unittest.TestCase):
             "index.html", "README.md", "CONTEXTO.md", "CREDITS.md", "docs/01-plan-de-trabajo.md",
             "docs/02-decisiones-tecnicas.md", "docs/03-arquitectura.md", "tests", "css/styles.css",
             "js/main.js", "js/animations.js", "js/texts.js", "assets/icons/favicon.ico",
+            "terms.html", "privacy.html",
         ]
         for name in required:
             self.assertTrue((PROJECT_DIR / name).exists(), name)
         self.assertFalse((PROJECT_DIR / "js" / "config.js").exists(), "config.js is only for Supabase")
-        allowed_top = {"index.html", "README.md", "CONTEXTO.md", "CREDITS.md", "docs", "tests", "css", "js", "assets"}
+        allowed_top = {
+            "index.html", "terms.html", "privacy.html", "README.md", "CONTEXTO.md", "CREDITS.md",
+            "docs", "tests", "css", "js", "assets",
+        }
         found = {p.name for p in PROJECT_DIR.iterdir() if not p.name.startswith(".")}
         self.assertEqual(found - allowed_top, set(), "folders or files outside 2.5")
         self.assertEqual({p.name for p in (PROJECT_DIR / "assets").iterdir()}, {"icons"})
@@ -218,9 +222,16 @@ class Checklist211Static(unittest.TestCase):
 
     def test_copyright_footer_is_exact_and_at_the_end_of_the_card(self):
         self.assertIn(f'<footer class="copyright">', PROJECT_HTML)
-        footer = re.search(r'<footer class="copyright">\s*<p>(.*?)</p>\s*</footer>', PROJECT_HTML, re.S)
+        # CLAUDE.md 2.14 and 2.18: the copyright line, and under it the legal links. The formatter may
+        # break the second <p> across lines, so the markup is matched with any white space.
+        footer = re.search(
+            r'<footer class="copyright">\s*<p>(.*?)</p>\s*<p\s+class="legal_links">(.*?)</p>\s*</footer>',
+            PROJECT_HTML, re.S)
         self.assertIsNotNone(footer)
         self.assertEqual(footer.group(1).strip(), COPYRIGHT_TEXT)
+        self.assertEqual(
+            footer.group(2).strip(),
+            '<a href="./terms.html">Términos</a> · <a href="./privacy.html">Privacidad</a>')
         self.assertEqual(PROJECT_HTML.count("copyright"), 1)
         # The footer is the last thing inside the card: only the card's own closing tag follows it.
         tail = PROJECT_HTML[PROJECT_HTML.index("</footer>") + len("</footer>"):]
