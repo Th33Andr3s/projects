@@ -421,9 +421,9 @@ select:focus-visible,
 /* Legal pages: terms.html and privacy.html */
 .legal_card { max-width: 680px; }
 .legal_back { margin-left: -8px; color: var(--color_accent); }
-.legal_title { margin-top: 8px; font-size: clamp(1.15rem, 5.2vw, 1.7rem); line-height: 1.25; }
+.legal_title { margin-top: 8px; font-size: clamp(1.15rem, 5.2vw, 1.7rem); line-height: 1.25; overflow-wrap: anywhere; }
 .legal_updated { margin-top: 4px; font-size: 0.9rem; color: var(--color_text_muted); }
-.legal_card h2 { margin-top: 24px; font-size: 1.1rem; line-height: 1.3; }
+.legal_card h2 { margin-top: 24px; font-size: 1.1rem; line-height: 1.3; overflow-wrap: anywhere; }
 .legal_card h2 + p, .legal_card h2 + ul, .legal_card p + p,
 .legal_card p + ul, .legal_card ul + p { margin-top: 10px; }
 .legal_card ul { padding-left: 22px; }

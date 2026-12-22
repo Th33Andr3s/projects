@@ -569,6 +569,7 @@ legend {
   margin-top: var(--space_4);
   font-size: var(--font_size_title);
   line-height: var(--line_height_title);
+  overflow-wrap: anywhere;
 }
 
 .legal_updated {
@@ -581,6 +582,7 @@ legend {
   margin-top: var(--space_12);
   font-size: var(--font_size_legal_heading);
   line-height: var(--line_height_title);
+  overflow-wrap: anywhere;
 }
 
 .legal_card h2 + p,

@@ -34,6 +34,7 @@ const PAGES = [
   },
 ];
 const NARROW_WIDTHS_PX = [320, 360];
+const TEXT_ZOOM_PERCENT = 200;
 const FRAME_HEIGHT_PX = 800;
 const MIN_TARGET_PX = 44;
 const MIN_CONTRAST = 4.5;
@@ -367,3 +368,40 @@ for (const width of NARROW_WIDTHS_PX) {
     }
   });
 }
+
+// D.3 of the guide: the text scales to 200 % without breaking the page. The
+// zoom is set through the style object of the root, because a strict content
+// policy ignores an injected <style>.
+test("legal pages at 320 px with the text at 200 %: no horizontal overflow", async () => {
+  for (const page of PAGES) {
+    await withFrame(
+      page.file,
+      Math.min(...NARROW_WIDTHS_PX),
+      async (win, doc) => {
+        const root = doc.documentElement;
+        const normalSize = parseFloat(win.getComputedStyle(root).fontSize);
+        root.style.setProperty(
+          "font-size",
+          `${TEXT_ZOOM_PERCENT}%`,
+          "important",
+        );
+        // A page may animate the change of size; it is measured once it settles.
+        await Promise.all(
+          doc.getAnimations().filter((animation) =>
+            animation instanceof win.CSSTransition
+          ).map((animation) => animation.finished),
+        );
+        const zoomedSize = parseFloat(win.getComputedStyle(root).fontSize);
+        assertEqual(
+          zoomedSize,
+          normalSize * (TEXT_ZOOM_PERCENT / 100),
+          `${page.file}: the text was not doubled`,
+        );
+        assertTrue(
+          root.scrollWidth <= root.clientWidth,
+          `${page.file}: scrollWidth ${root.scrollWidth} > clientWidth ${root.clientWidth}`,
+        );
+      },
+    );
+  }
+});
