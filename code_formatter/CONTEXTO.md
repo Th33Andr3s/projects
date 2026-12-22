@@ -17,10 +17,10 @@ Una página para pegar código y dejarlo ordenado: CSS, HTML y SQL formateados o
 | Campo | Valor |
 |---|---|
 | Vía | Ligera (encargo de textos legales; decisión del titular del 2026-12-21, «Opción 1») |
-| Paso actual | Encargo de textos legales, fase 2 (autorizada por el titular el 2026-12-21; propuesta técnica de Thiago aprobada el 2026-12-22): vuelta 2 de Damián (E-003 y E-004 en `warehouse_dashboard`) |
+| Paso actual | Encargo de textos legales, fase 2 (autorizada por el titular el 2026-12-21; propuesta técnica de Thiago aprobada el 2026-12-22): nueva prueba de Violeta de la vuelta 2 |
 | Vuelta | 2 (aprobada por el titular el 2026-12-22, «Aprobado») |
 | «Va» pendiente | — |
-| Último agente lanzado | Violeta (aw:violeta), nueva prueba de la vuelta 1 de la fase 2 del encargo de textos legales, 2026-12-22; terminado, commit e96bda4 (la suite de `warehouse_dashboard` queda en `FAIL 1/235` hasta corregir E-003), informe en `calendar/docs/pruebas/2026-12-22-textos-legales-fase-2-vuelta-1-prueba.md`. Informe presentado al titular |
+| Último agente lanzado | Damián (aw:damian), vuelta 2 de la fase 2 del encargo de textos legales (E-003 y E-004 en `warehouse_dashboard`, y la frase de la comparación del texto en las 14 arquitecturas), 2026-12-22; terminado, commits e990d45 y cdddf61 |
 | Fecha | 2026-12-22 |
 
 ## 3. Pendiente del titular
