@@ -35,6 +35,7 @@
   --font_size_status: 0.9rem;
   --font_size_note: 0.85rem;
   --font_size_legal: 0.8rem;
+  --font_size_legal_heading: 1.1rem;
   --line_height_text: 1.5;
   --line_height_title: 1.25;
   --line_height_legal: 1.4;
@@ -72,6 +73,7 @@
 
   /* Fixed measures */
   --size_card_max_width: 480px;
+  --size_legal_card_max_width: 680px;
   --size_touch_target: 48px;
   --size_touch_target_minimum: 44px;
   --size_button_basis: 130px;
@@ -522,4 +524,98 @@ legend {
   line-height: var(--line_height_legal);
   text-align: center;
   color: var(--color_text_muted);
+}
+
+/* Legal links under the copyright line (CLAUDE.md 2.18) */
+.legal_links {
+  margin-top: var(--space_2);
+}
+
+.legal_links a,
+.legal_back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--size_touch_target_minimum);
+  min-height: var(--size_touch_target_minimum);
+  padding: 0 var(--space_4);
+  border-radius: var(--radius_small);
+  color: inherit;
+}
+
+.legal_links a:hover,
+.legal_back:hover {
+  color: var(--color_text);
+}
+
+.legal_links a:focus-visible,
+.legal_card a:focus-visible {
+  outline: var(--focus_outline_width) solid var(--color_focus);
+  outline-offset: var(--focus_outline_offset);
+}
+
+/* Legal pages: terms.html and privacy.html */
+.legal_card {
+  max-width: var(--size_legal_card_max_width);
+}
+
+/* No side padding: the text of the link starts where the card text starts */
+.legal_back {
+  padding: 0;
+  color: var(--color_accent);
+}
+
+.legal_title {
+  margin-top: var(--space_4);
+  font-size: var(--font_size_title);
+  line-height: var(--line_height_title);
+}
+
+.legal_updated {
+  margin-top: var(--space_2);
+  font-size: var(--font_size_status);
+  color: var(--color_text_muted);
+}
+
+.legal_card h2 {
+  margin-top: var(--space_12);
+  font-size: var(--font_size_legal_heading);
+  line-height: var(--line_height_title);
+}
+
+.legal_card h2 + p,
+.legal_card h2 + ul,
+.legal_card p + p,
+.legal_card p + ul,
+.legal_card ul + p {
+  margin-top: var(--space_5);
+}
+
+.legal_card ul {
+  padding-left: var(--space_11);
+}
+
+.legal_card li + li {
+  margin-top: var(--space_3);
+}
+
+/* The vertical padding widens the touch target without moving the lines */
+.legal_card p a:not(.legal_back),
+.legal_card li a {
+  padding: var(--space_6) 0;
+  color: var(--color_accent);
+  overflow-wrap: anywhere;
+}
+
+.legal_card code {
+  padding: 0 var(--space_2);
+  border-radius: var(--radius_extra_small);
+  font-family: var(--font_code);
+  font-size: var(--font_size_note);
+  background: var(--color_field);
+  overflow-wrap: anywhere;
+}
+
+.legal_card .copyright {
+  margin-top: var(--space_12);
 }

@@ -1,6 +1,6 @@
 # Arquitectura — Generador de contraseñas (`password_generator`)
 
-Última actualización: 2026-12-21
+Última actualización: 2026-12-22
 
 Este documento tiene la sección de calidad, creada en la fase 4 del encargo 2, la de integridad de los recursos por CDN, de la fase 5, la de la prueba estadística del azar, de la fase 6, y la del producto, de la fase 7 (O-01 de [02-decisiones-tecnicas.md](./02-decisiones-tecnicas.md)). Las reglas del producto siguen en [01-plan-de-trabajo.md](./01-plan-de-trabajo.md), secciones 3.1 a 3.5: la sección 4 dice en qué parte del código se cumple cada una.
 
@@ -17,6 +17,7 @@ password_generator/tests/
 ├── run_tests.py                # Lanzador: ejecuta la página sin abrir un navegador a mano
 ├── page_driver.js              # Ayudante: abre la página real en un iframe, la maneja por sus id y mide sus elementos
 ├── page.test.js                # Lo que hace js/main.js: generación, fortaleza, opciones y copiar
+├── legal_pages.test.js         # Las páginas legales: forma, pie, rutas, servidores y, a 320 y 360 px, desborde, enlaces de 44 px y contraste
 ├── storage_and_limits.test.js  # Lo guardado en localStorage y los topes, por la página
 ├── violeta_extra.test.js       # Redondeo de la entropía (E-002), longitud con decimales, opciones mal guardadas y texto copiado
 ├── violeta_catalog.test.js     # Piloto del catálogo de bots: entropía y nivel en todas las combinaciones, recorrido al azar con semilla fija, barajado, casos extremos (E-010, E-011), duración de «Copiada» y sin desplazamiento horizontal (D-11)
@@ -593,6 +594,49 @@ Lo que no cubre:
 - **La página publicada.** Abre la del servidor local, que le añade su aviso de recarga.
 - **Que alguien lo ejecute.** No corre con la suite. Una pasada es un paso fijo del cierre de cada fase (plan, sección 6).
 
+### 1.15 Páginas legales
+
+Encargo de textos legales, fase 2 (2026-12-22). `terms.html` (condiciones del servicio) y `privacy.html` (política de privacidad) están en la raíz del proyecto, como piden `../../CLAUDE.md` 2.5 y 2.18 y la guía (F.7). El texto es el que el titular aprobó el 2026-12-21; está copiado en el anexo de [01-plan-de-trabajo.md](./01-plan-de-trabajo.md) y no se repite aquí. Esta sección dice cómo están hechas las páginas, no qué dicen.
+
+#### 1.15.1 Cómo están hechas
+
+- Son dos páginas HTML estáticas. No cargan JavaScript ni nada de terceros (ni Font Awesome, ni Three.js): solo piden `./css/styles.css` y `./assets/icons/favicon.ico`, del propio proyecto.
+- Marcado: `main` con la clase `page` y dentro un `article` con las clases `card` y `legal_card`, las que ya trae la hoja.
+- Orden dentro de la tarjeta: el enlace de vuelta («Volver a Generador de contraseñas», `href="./"`), el `h1`, la fecha de la última actualización en un `time`, los `h2` numerados del texto y el pie, igual al de `index.html` (el copyright y, debajo, «Términos · Privacidad»), con `aria-current="page"` en el enlace de la página abierta. No hay enlace de salto ni `meta description`.
+- El `title` es igual al `h1`, y los dos terminan en el `title` de `index.html`.
+- Todo valor del bloque sale de un token de `:root`, como exige `tests/styles.test.js`. Se añadieron dos: `--font_size_legal_heading` (1,1 rem) y `--size_legal_card_max_width` (680 px). El bloque no declara `text-decoration`: esa prueba rechaza las palabras de color y el subrayado de los enlaces es el de fábrica del navegador (`underline`, medido).
+- Los estilos son un bloque de clases `legal_*` al final de `css/styles.css`: `legal_links` y `legal_back` (enlaces de 44 × 44 px como mínimo), `legal_card` (ancho de lectura de 680 px como máximo), `legal_title`, `legal_updated` y las reglas de `h2`, listas y `code` dentro de la tarjeta. Los enlaces dentro del texto (el correo y el de la política) llevan un relleno vertical que alarga el área tocable sin mover las líneas.
+- El pie de `index.html` lleva, bajo el copyright, `<p class="legal_links">` con los dos enlaces (`./terms.html` y `./privacy.html`, misma pestaña). Con la altura de 44 px de cada enlace, el pie de `index.html` es más alto que antes.
+
+#### 1.15.2 Contrastes medidos
+
+Medidos el 2026-12-22 en la página real abierta a 360 px (Chrome 159 sin ventana), con la fórmula de WCAG 2 y cortados a dos decimales. El mínimo es 4,5 para el texto y 3 para el anillo de foco. Las pruebas de 1.15.3 vuelven a comprobar el del texto en cada corrida; los demás valores son de esta medición.
+
+| Modo | Texto sobre la tarjeta | Atenuado sobre la tarjeta | Enlace sobre la tarjeta | Foco sobre la tarjeta |
+|---|---|---|---|---|
+| Único | 13,92 | 7,32 | 8,74 | 8,89 |
+
+#### 1.15.3 Pruebas
+
+`tests/legal_pages.test.js`, registrado en `tests/index.html` (la lista de `tests/` está en 1.1). Lee las páginas como archivos y las abre en un `iframe`; no necesita red. Comprueba:
+
+- Que las dos páginas existen, tienen `lang="es"`, un solo `h1` y un `title` igual al `h1`, y que el `h1` termina en el `title` de `index.html`.
+- El enlace de vuelta (`href="./"`, «Volver a …») y que la sección 3 de las condiciones enlaza `./privacy.html`.
+- El pie de `index.html` y de las dos páginas: copyright exacto, los dos enlaces con sus rutas `./` y `aria-current="page"` solo en el de la página abierta. Compara el DOM, no el texto del marcado.
+- Que las páginas no llevan `script` (se ignora el que `../dev_server.py` añade en local), ni `style` ni atributo `style`, que cada ruta es `./` o `mailto:` y que no hay ninguna dirección con esquema escrita.
+- Que cada servidor que `index.html` nombra en un enlace, un script, su `importmap` o su política de contenido aparece en `privacy.html`: si la web empieza a pedir algo a otro sitio, la política deja de coincidir y la prueba cae.
+- A 320 y 360 px: sin desborde horizontal, cada enlace de 44 × 44 px o más, y contraste AA de cada texto contra su fondo real (colores calculados por el navegador).
+- Que la fórmula de contraste de la propia prueba da 21 para negro sobre blanco y 1 para un color sobre sí mismo.
+
+#### 1.15.4 Lo que no cubre
+
+- **Que el texto diga lo que aprobó el titular.** Esa comparación está prevista como un programa aparte del tester contra el anexo del plan (propuesta técnica del 2026-12-21); un cambio de texto en las páginas no hace caer esta suite.
+- **Que el texto diga lo que hace la web hoy.** La prueba de los servidores es lo único que lo vigila. Si la web cambia lo que guarda, `CLAUDE.md` 2.18 pide revisar las dos páginas en el mismo paso.
+- **Impresión: no está preparada.** La hoja no trae reglas de impresión y las páginas usan los colores oscuros de la web: sin fondos, el papel podría salir con texto claro. Es una hipótesis leída en el CSS, no probada. Queda en «Posterior» del plan.
+- **El teclado.** El foco visible sale de las reglas `:focus-visible` de la hoja (`.legal_links a` y `.legal_card a`); la suite no pulsa teclas.
+- **La medida de 44 px de los enlaces dentro del texto depende de la letra del navegador.** Se midió con Chrome en Windows; con otra tipografía el alto de la línea podría ser menor y la prueba lo diría.
+- **Texto al 200 %, lector de pantalla, Firefox y celular real.** No se probaron.
+
 ## 2. Integridad de los recursos por CDN (SRI)
 
 Decisión D-14, fase 5. Solo este proyecto lleva huellas; `CLAUDE.md` 2.3 marca la excepción.
@@ -781,11 +825,12 @@ Fase 7 (O-01), puesta al día en las fases 8 y 9. Describe el producto con la fa
 
 | Archivo | Qué hace |
 |---|---|
-| `index.html` | La única página: la tarjeta con el resultado, las opciones, la nota de privacidad y el pie. Carga Font Awesome y declara el `importmap` de Three.js, los dos con huella (sección 2) |
+| `index.html` | La página del generador: la tarjeta con el resultado, las opciones, la nota de privacidad y el pie. Carga Font Awesome y declara el `importmap` de Three.js, los dos con huella (sección 2) |
 | `css/styles.css` | Todos los estilos. Los colores, las fuentes, los tamaños, los espaciados, los radios, la sombra, las duraciones y las capas son propiedades de `:root`; las reglas solo las usan (4.9) |
 | `js/main.js` | Módulo de entrada: opciones, generación, fortaleza, pantalla, copiar y eventos. No exporta nada y arranca al cargarse |
 | `js/animations.js` | El fondo 3D. Exporta `start_scene` y `flash_scene`. Lee de la página el color de las partículas (4.7) |
 | `js/texts.js` | Los textos que el JavaScript escribe en pantalla. Exporta el objeto `TEXTS` (4.6). No importa nada |
+| `terms.html`, `privacy.html` | Las condiciones del servicio y la política de privacidad (1.15). Sin JavaScript y sin nada de terceros |
 | `assets/icons/favicon.ico` | El favicon de la marca (CLAUDE.md 2.16) |
 
 Los archivos de `tests/` están en 1.1. No existen `js/config.js`, `assets/lottie/` ni `assets/img/`.
