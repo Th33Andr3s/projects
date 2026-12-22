@@ -19,8 +19,8 @@ Un simulador animado en 3D isométrico de un centro de distribución que empieza
 | Vía | Ligera (encargo de textos legales; decisión del titular del 2026-12-21, «Opción 1») |
 | Paso actual | Encargo de textos legales, fase 2 (autorizada por el titular el 2026-12-21): propuesta técnica de Thiago |
 | Vuelta | — |
-| «Va» pendiente | La propuesta técnica de la fase 2 |
-| Último agente lanzado | Thiago (aw:thiago), propuesta técnica de la fase 2 del encargo de textos legales, lanzado el 2026-12-21; trabajando |
+| «Va» pendiente | Tres dudas de la propuesta técnica de la fase 2 (texto de la sección 1 de la privacidad, enlace de vuelta y comando de formato de `pdf_to_md`) y después la propuesta |
+| Último agente lanzado | Thiago (aw:thiago), propuesta técnica de la fase 2 del encargo de textos legales, 2026-12-21; terminado, sin cambios en el repositorio. Informe presentado al titular |
 | Fecha | 2026-12-21 |
 
 ## 3. Pendiente del titular
