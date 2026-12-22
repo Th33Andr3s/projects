@@ -17,10 +17,10 @@ Calculadora de cuánto material comprar para obras pequeñas con las presentacio
 | Campo | Valor |
 |---|---|
 | Vía | Ligera (encargo de textos legales; decisión del titular del 2026-12-21, «Opción 1») |
-| Paso actual | Encargo de textos legales, fase 2 (autorizada por el titular el 2026-12-21; propuesta técnica de Thiago aprobada el 2026-12-22): nueva prueba de Violeta de la vuelta 1 |
+| Paso actual | Encargo de textos legales, fase 2 (autorizada por el titular el 2026-12-21; propuesta técnica de Thiago aprobada el 2026-12-22): nueva prueba de Violeta de la vuelta 1 terminada; quedan E-003 (Bajo) y E-004 (Medio) en `warehouse_dashboard` |
 | Vuelta | 1 (automática) |
-| «Va» pendiente | — |
-| Último agente lanzado | Damián (aw:damian), vuelta 1 de la fase 2 del encargo de textos legales (E-001 y árboles de `tests/` de las arquitecturas), 2026-12-22; terminado, commits ce81495, a8c42fa y 3714f20 |
+| «Va» pendiente | La segunda vuelta de corrección de la fase 2 |
+| Último agente lanzado | Violeta (aw:violeta), nueva prueba de la vuelta 1 de la fase 2 del encargo de textos legales, 2026-12-22; terminado, commit e96bda4 (la suite de `warehouse_dashboard` queda en `FAIL 1/235` hasta corregir E-003), informe en `calendar/docs/pruebas/2026-12-22-textos-legales-fase-2-vuelta-1-prueba.md`. Informe presentado al titular |
 | Fecha | 2026-12-22 |
 
 ## 3. Pendiente del titular
