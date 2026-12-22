@@ -249,3 +249,337 @@ El `PLAN.md` original no registra el resultado de estas seis pruebas.
 | 2026-12-21 | Encargo de textos legales: el titular aprueba el plan («Sí, apruébalo»), con la vía ligera para este proyecto («Opción 1») y las nueve decisiones de la entrevista; el plan está en la sección 4, «Encargo de textos legales (2026-12-21)» |
 | 2026-12-21 | Encargo de textos legales, fase 1: el titular aprueba los siete cambios de `CLAUDE.md` («Sí, apruébalos»): la sección 2.18 nueva y sus menciones en 2.4, 2.5, 2.11, 2.13, 2.14 y 2.16 (commit 53fead6) |
 | 2026-12-21 | Encargo de textos legales, fase 1: el titular aprueba los textos legales de las 14 webs y del portal («Sí, 1,1»): la base común de las condiciones del servicio y de la política de privacidad, y lo propio de cada web, con su evidencia en el código |
+| 2026-12-21 | Encargo de textos legales, fase 1: anexo «Textos legales aprobados (2026-12-21)» al final de este plan, con los dos archivos aprobados copiados tal cual, por decisión del titular («Opción 1, el anexo en cada plan») |
+
+## Anexo. Textos legales aprobados (2026-12-21)
+
+Los dos archivos que el titular aprobó el 2026-12-21 («Sí, 1,1»), copiados tal cual dentro de un bloque de código para que sus títulos no se mezclen con los de este plan. Se guardan aquí por su decisión del 2026-12-21 («Opción 1, el anexo en cada plan»). Son la fuente de `terms.html` y `privacy.html` en la fase 2.
+
+### A.1 Base común (`2026-12-21-textos-legales-base.md`)
+
+````markdown
+# Textos legales: base común (borrador de Antonella, sin aprobar)
+
+Marcas que se cambian en cada web: `{Nombre}` (el título de la web), `{qué hace}`, `{lo que guarda}`, `{terceros}`, `{enlaces que salen}`, `{avisos propios}`. Lo propio de cada web va en el archivo de fichas.
+
+`{fecha}`: la fecha en que Damián escribe la página en la fase 2, en formato AAAA-MM-DD.
+
+---
+
+## terms.html — Condiciones del servicio
+
+# Condiciones del servicio — {Nombre}
+
+Última actualización: {fecha}
+
+## 1. Quién ofrece esta web
+
+{Nombre} es una web gratuita de Andrés Felipe Olaya Cadena (en adelante, «el titular»), publicada en GitHub Pages. {qué hace}
+
+## 2. Uso de la web
+
+- Es gratuita y no pide registro ni cuenta.
+- Al usarla aceptas estas condiciones. Si no estás de acuerdo con ellas, no la uses.
+- Puedes usarla para fines personales o de trabajo, siempre de forma lícita y sin intentar dañarla ni dañar a otras personas.
+
+## 3. Tus datos
+
+Lo que escribes o abres en esta web se procesa en tu navegador. La [Política de privacidad](./privacy.html) explica qué se guarda, dónde y cómo borrarlo.
+
+## 4. Sin garantía
+
+La web se ofrece «tal cual», sin garantía de ningún tipo, igual que su código, publicado bajo la licencia MIT. Puede tener errores, cambiar o dejar de estar disponible sin aviso.
+
+## 5. Resultados orientativos
+
+Los resultados de esta web son orientativos. No son asesoría financiera, legal ni técnica: revísalos antes de tomar una decisión con ellos. {avisos propios}
+
+## 6. Responsabilidad
+
+Tú eres responsable de lo que escribes en la web y de cómo usas sus resultados. En la medida en que la ley colombiana lo permita, el titular no responde por daños que se deriven del uso de la web o de no poder usarla.
+
+## 7. Código abierto
+
+El código de esta web se publica bajo la licencia MIT, cuyo texto está en el archivo `LICENSE` del repositorio. Esa licencia rige el código; estas condiciones rigen el uso de la web publicada.
+
+## 8. Cambios
+
+El titular puede cambiar estas condiciones. La versión vigente es la publicada en esta página, con la fecha de su última actualización.
+
+## 9. Ley aplicable
+
+Estas condiciones se rigen por las leyes de Colombia. Cualquier controversia se resuelve ante los jueces de Colombia.
+
+## 10. Contacto
+
+andresfoc2020@gmail.com
+
+---
+
+## privacy.html — Política de privacidad
+
+# Política de privacidad — {Nombre}
+
+Última actualización: {fecha}
+
+## 1. Resumen
+
+El titular no recoge, no recibe y no guarda tus datos personales. Esta web no tiene cuentas, no envía formularios, no usa analítica ni publicidad y su código no crea cookies. {lo que guarda — una frase}
+
+## 2. Responsable
+
+Andrés Felipe Olaya Cadena. Correo: andresfoc2020@gmail.com.
+
+## 3. Qué se guarda y dónde
+
+{lo que guarda}
+
+Eso se guarda solo en el almacenamiento local de tu navegador (`localStorage`), en tu equipo. No sale de él, y el titular no tiene acceso. Se guarda sin cifrar: cualquiera que use este navegador en tu equipo puede verlo. Para borrarlo, borra los datos de este sitio en la configuración de tu navegador. {botón propio para borrar, si existe}
+
+*Variante para las webs que no guardan nada (`pdf_to_md` y el portal): la sección 3 dice solo «Esta web no guarda nada en tu navegador ni en ningún otro sitio. {lo propio}», y en la sección 6 la frase «lo que la web guarda está en tu equipo y lo controlas tú» se cambia por «esta web no guarda nada».*
+
+## 4. Servicios de terceros
+
+Al abrir la web, tu navegador pide archivos a estos servicios:
+
+- **GitHub Pages**, que aloja la web. Según la documentación de GitHub, registra y guarda la dirección IP de quien visita la web, por seguridad.
+{terceros}
+
+Como en cualquier visita a una web, esos servicios reciben tu dirección IP y datos técnicos de tu navegador. Cada uno se rige por su propia política de privacidad. Lo que escribes en la web no se les envía.
+
+{enlaces que salen}
+
+## 5. Cookies
+
+El código de esta web no crea cookies. Por eso no tiene política de cookies.
+
+## 6. Ley de protección de datos
+
+Esta política sigue la Ley 1581 de 2012 de Colombia, de protección de datos personales. Como el titular no trata tus datos personales (artículo 3 de esa ley), no los tiene para consultarlos, corregirlos ni borrarlos: lo que la web guarda está en tu equipo y lo controlas tú. Si tienes una pregunta o quieres ejercer los derechos del artículo 8 de esa ley, escribe a andresfoc2020@gmail.com.
+
+## 7. Cambios
+
+El titular puede cambiar esta política. La versión vigente es la publicada en esta página, con la fecha de su última actualización.
+````
+
+### A.2 Lo propio de cada web (`2026-12-21-textos-legales-fichas.md`)
+
+````markdown
+# Textos legales: lo propio de cada web (borrador de Antonella, sin aprobar)
+
+Cada bloque llena las marcas de la base (`2026-12-21-textos-legales-base.md`). Debajo de cada bloque va de dónde sale cada afirmación, con el archivo y la línea del 2026-12-21. Esa columna de evidencia no va en las páginas.
+
+Terceros comunes a las 14 webs (sección 4 de la privacidad, después de GitHub Pages):
+
+- **jsDelivr** (`cdn.jsdelivr.net`): la librería Three.js, para el fondo animado.
+- **cdnjs** (`cdnjs.cloudflare.com`): los iconos de Font Awesome.
+
+Evidencia: `calendar/index.html:10` y `:15`, `calendar/js/animations.js:59`; igual en las demás webs.
+
+---
+
+## Portal (`index.html` de la raíz)
+
+- `{Nombre}`: Proyectos
+- `{qué hace}`: Reúne y enlaza las webs de este sitio. Cada web tiene sus propias condiciones y su propia política de privacidad.
+- `{lo que guarda}` (variante sin almacenamiento): Esta web no guarda nada en tu navegador ni en ningún otro sitio. Su único código pone el año actual en el pie.
+- `{terceros}`: solo **cdnjs** (`cdnjs.cloudflare.com`): los iconos de Font Awesome. (No carga Three.js.)
+- `{enlaces que salen}`: —
+- `{avisos propios}`: —
+
+| Afirmación | Evidencia |
+|---|---|
+| No guarda nada; solo pone el año | `js/main.js:1-8` |
+| Solo pide Font Awesome a cdnjs | `index.html:9-12`, `:234` |
+| Enlaces solo a las webs del sitio | `index.html:29-213` |
+
+## Calendario (`calendar`)
+
+- `{qué hace}`: Es una agenda personal: un calendario de mes con tus eventos, los festivos de Colombia y una lista de próximos eventos.
+- `{lo que guarda}`: Tus eventos (título, fecha, horas, color, repetición y notas) y la última vista que abriste. Los festivos se calculan en la página; no se consultan a ningún servicio.
+- `{botón propio para borrar}`: También puedes borrar cada evento desde la página. «Exportar» descarga tus eventos en un archivo JSON en tu equipo, y «Importar» lee uno que elijas; ninguno de los dos envía nada.
+- `{avisos propios}`: —
+
+| Afirmación | Evidencia |
+|---|---|
+| Clave `calendar_events` con `{id, title, date, all_day, start, end, color, repeat, notes}` | `js/events.js:15`, `:79-107`, `:169-176` |
+| Clave `calendar_view` con la última vista | `js/main.js:39`, `:784-793` |
+| Festivos calculados en el código | `js/dates.js:45-75` |
+| Exportar e importar JSON local | `js/events.js:189-196`, `js/main.js:640-652`, `:692-737` |
+| Borrado evento por evento | `js/main.js:576-584` |
+
+## Formateador de código (`code_formatter`)
+
+- `{qué hace}`: Ordena código CSS, HTML o SQL: lo formatea o lo minifica y avisa de lo que quedó sin cerrar.
+- `{lo que guarda}`: Las opciones que elegiste y el último texto que pegaste, si ocupa 200 KB o menos.
+- `{botón propio para borrar}`: El botón «Limpiar» borra el texto, también el guardado.
+- `{avisos propios}`: —
+
+| Afirmación | Evidencia |
+|---|---|
+| Clave `code_formatter_last` con `{language, mode, indent, uppercase_keywords, text}` | `js/main.js:7`, `:227-242` |
+| Texto solo si ≤ 200 KiB | `js/main.js:15`, `:229-236` |
+| «Limpiar» borra lo guardado | `index.html:53-59`, `js/main.js:492-499` |
+
+## Calculadora financiera (`financial_calculator`)
+
+- `{qué hace}`: Calcula la cuota de un préstamo con su tabla de amortización, el interés simple y compuesto, el ahorro con aportes mensuales y la conversión de tasas.
+- `{lo que guarda}`: El último cálculo que elegiste y los valores que escribiste en sus campos.
+- `{botón propio para borrar}`: —
+- `{avisos propios}`: Los cálculos usan cuota fija mensual y tasas vencidas, y no incluyen seguros, comisiones ni cambios de tasa: la cuota de tu banco puede ser mayor.
+
+| Afirmación | Evidencia |
+|---|---|
+| Clave `financial_calculator_last` con `{calculation, fields}` | `js/main.js:15`, `:914-928`, `:975-986` |
+| Aviso de cuota fija, seguros, comisiones y tasas vencidas | `index.html:110-113`, `:452-455` |
+
+## Generador de códigos QR y de barras (`generator_barcodes_qr`)
+
+- `{qué hace}`: Crea códigos QR y códigos de barras, y deja descargarlos, copiarlos o imprimirlos.
+- `{lo que guarda}`: Las opciones que elegiste, y el último texto del QR de texto y el del código de barras, si cada uno tiene 2048 caracteres o menos. Nunca guarda el nombre ni la clave de una red Wi-Fi, los datos de un contacto, el número ni el mensaje de WhatsApp, ni las listas de «Varios a la vez».
+- `{botón propio para borrar}`: —
+- `{lo propio, después del botón}`: Al descargar un código, el nombre del archivo puede incluir el nombre de la red Wi-Fi, el del contacto o el número de WhatsApp. Ese archivo queda en tu equipo.
+- `{avisos propios}`: —
+
+| Afirmación | Evidencia |
+|---|---|
+| Clave `generator_barcodes_qr_last`: opciones, `qr_text` y `barcode_text` si ≤ 2048 | `js/main.js:31`, `:256-280` |
+| No guarda Wi-Fi, contacto, WhatsApp ni lotes | `js/main.js:1-4`, `:256-275` |
+| Nombre de archivo con red, contacto o número | `js/main.js:186-195`, `:340`, `:359`, `:371` |
+
+## Formateador de JSON (`json_formatter`)
+
+- `{qué hace}`: Ordena un JSON: lo formatea o lo minifica, ordena sus claves si lo pides y avisa de los errores.
+- `{lo que guarda}`: Las opciones que elegiste y el último texto que pegaste, si ocupa 200 KB o menos.
+- `{botón propio para borrar}`: El botón «Limpiar» borra el texto, también el guardado.
+- `{avisos propios}`: —
+
+| Afirmación | Evidencia |
+|---|---|
+| Clave `json_formatter_last` con `{mode, indent, sort_keys, text}` | `js/main.js:14`, `:183-198` |
+| Texto solo si ≤ 200 KiB | `js/main.js:21`, `:185-191` |
+| «Limpiar» | `index.html:47-49`, `js/main.js:453-459` |
+
+## Calculadora de materiales (`materials_calculator`)
+
+- `{qué hace}`: Calcula cuánto material comprar para obras pequeñas: muros, concreto, pañete y pintura, y pisos.
+- `{lo que guarda}`: El tipo de obra que elegiste y los valores que escribiste en sus campos.
+- `{botón propio para borrar}`: —
+- `{avisos propios}`: Las cantidades son aproximadas y usan rendimientos habituales: confírmalas con el empaque de cada producto y compra un poco de más.
+
+| Afirmación | Evidencia |
+|---|---|
+| Clave `materials_calculator_last` con `{job, fields}` | `js/main.js:19`, `:59-96`, `:1262-1274` |
+| Aviso de cantidades aproximadas | `index.html:145-146` |
+
+## Calculadora de medidas (`measurement_calculator`)
+
+- `{qué hace}`: Convierte entre unidades de longitud, masa, volumen, temperatura, área, tiempo, cocina, velocidad, datos, energía y presión.
+- `{lo que guarda}`: Tu última conversión: la magnitud, el valor, el ingrediente y las unidades que elegiste.
+- `{botón propio para borrar}`: —
+- `{avisos propios}`: Los pesos de cocina son aproximados.
+
+| Afirmación | Evidencia |
+|---|---|
+| Clave `measurement_calculator_last` con `{magnitude, value, ingredient, pairs}` | `js/main.js:16`, `:177-183` |
+| Aviso de pesos de cocina | `index.html:106-107` |
+
+## Generador de contraseñas (`password_generator`)
+
+- `{qué hace}`: Genera contraseñas al azar con la longitud y los tipos de caracteres que elijas.
+- `{lo que guarda}`: Solo las opciones que elegiste: la longitud, los tipos de caracteres y si se evitan los caracteres que se confunden. Nunca guarda ninguna contraseña.
+- `{botón propio para borrar}`: —
+- `{avisos propios}`: —
+
+| Afirmación | Evidencia |
+|---|---|
+| Clave `password_generator_options` con `{length, uppercase, lowercase, numbers, symbols, avoid_confusing}` | `js/main.js:8`, `:171-189` |
+| La contraseña no se guarda | `js/main.js:1-3`, `:65`, `:251` |
+
+## Convertidor de PDF a Markdown (`pdf_to_md`)
+
+- `{qué hace}`: Convierte un PDF con texto en un archivo Markdown (`.md`).
+- `{lo que guarda}` (variante sin almacenamiento): Esta web no guarda nada en tu navegador ni en ningún otro sitio. El PDF que eliges se lee en tu equipo y nunca se envía: ni al titular ni a ningún servicio.
+- `{terceros}`, además de los comunes: jsDelivr también entrega la librería pdf.js, que tu navegador pide la primera vez que conviertes un PDF. Se pide la librería, no se envía tu PDF.
+- `{avisos propios}`: —
+
+| Afirmación | Evidencia |
+|---|---|
+| Sin localStorage ni cookies | grep sin resultados en `js/` |
+| PDF leído en local | `js/main.js:242-246`, `js/pdf_reader.js:442` |
+| pdf.js pedido al convertir | `js/pdf_reader.js:87` |
+| CSP sin formularios ni otros destinos | `index.html:7-8` |
+
+## Cotizaciones y cuentas de cobro (`quotes_and_bills`)
+
+- `{qué hace}`: Prepara cotizaciones y cuentas de cobro para un negocio pequeño o una persona independiente, y las entrega en PDF, impresas o por WhatsApp o correo.
+- `{lo que guarda}`: Los datos de tu negocio (con el logo y los datos de pago que escribas), tus clientes (nombre, NIT o cédula, teléfono, correo y dirección), tus productos, tus cotizaciones y cuentas de cobro (cada una con los datos de su cliente) y los consecutivos.
+- `{botón propio para borrar}`: También puedes borrar desde la página cada cliente, producto y documento. «Exportar» descarga todos tus datos en un archivo JSON en tu equipo, y «Importar» lee uno que elijas; ninguno de los dos envía nada.
+- `{lo propio, después del botón}`: Si guardas datos de tus clientes, tú decides sobre ellos: te corresponde tratarlos según la Ley 1581 de 2012.
+- `{enlaces que salen}` (sección 4, al final): Los botones de WhatsApp y de correo solo actúan cuando los tocas. WhatsApp abre `wa.me` con un resumen del documento (nombre del cliente, tipo y número, nombre del negocio, total y fecha); el correo abre tu programa de correo con el mismo resumen. Lo que pase desde ahí lo rigen WhatsApp o tu proveedor de correo.
+- `{avisos propios}`: Esta web no es facturación electrónica, y los documentos que genera no son facturas electrónicas. Revisa los valores, el IVA y la retención antes de enviarlos.
+
+| Afirmación | Evidencia |
+|---|---|
+| Clave `quotes_and_bills_data` con negocio, clientes, productos, documentos y consecutivos | `js/store.js:41-56`, `js/document_model.js:737-747` |
+| Campos del cliente | `js/document_model.js:618-631` |
+| Datos de pago y logo | `js/document_model.js:586`, `:608`; `js/view_business.js:145-207` |
+| Borrado uno por uno; exportar e importar | `js/view_lists.js:77-86`, `js/view_business.js:212-289` |
+| WhatsApp y correo al tocar, con el resumen | `js/view_editor.js:673-701`, `js/document_layout.js:436-475` |
+| No es facturación electrónica | `index.html:566-571`, `js/document_layout.js:37` |
+
+## Generador aleatorio (`random_generator`)
+
+- `{qué hace}`: Saca números al azar, elige personas de una lista, la mezcla o la reparte en equipos, y tira dados y monedas.
+- `{lo que guarda}`: Las opciones que elegiste, la lista que escribiste (si ocupa 50 KB o menos) y el historial de las últimas 50 tiradas, que puede incluir los nombres que salieron.
+- `{botón propio para borrar}`: El botón «Borrar historial» borra el historial; la lista se borra vaciando su campo.
+- `{avisos propios}`: —
+
+| Afirmación | Evidencia |
+|---|---|
+| Clave `random_generator_last` con opciones, lista e historial | `js/main.js:18`, `:198-230` |
+| Lista ≤ 50 KiB; historial de 50 | `js/main.js:24`, `:28`, `:211-213` |
+| «Borrar historial» | `js/main.js:671-676` |
+
+## Comparador de textos (`text_diff`)
+
+- `{qué hace}`: Compara dos textos y muestra qué líneas y palabras cambiaron.
+- `{lo que guarda}`: Las opciones que elegiste y los dos últimos textos, también los abiertos desde un archivo, si cada uno ocupa 200 KB o menos.
+- `{botón propio para borrar}`: El botón «Limpiar» borra los dos textos, también los guardados.
+- `{avisos propios}`: —
+
+| Afirmación | Evidencia |
+|---|---|
+| Clave `text_diff_last` con `{view, only_changes, ignore_spaces, ignore_case, before, after}` | `js/main.js:7`, `:173-186` |
+| Textos solo si ≤ 200 KiB | `js/main.js:17`, `:138-141` |
+| Archivos leídos en local | `js/main.js:747-781` |
+| «Limpiar» | `index.html:48-53`, `js/main.js:727-735` |
+
+## Lista de tareas (`to_do_list`)
+
+- `{qué hace}`: Es una lista de tareas personal, con fecha límite, prioridad y notas opcionales.
+- `{lo que guarda}`: Tus tareas (título, nota, fecha límite, prioridad, si está hecha y sus fechas de creación y de cierre) y el filtro que elegiste.
+- `{botón propio para borrar}`: También puedes borrar cada tarea desde la página, y el botón «Borrar hechas» borra todas las tareas hechas. «Exportar» descarga tus tareas en un archivo JSON en tu equipo, y «Importar» lee uno que elijas; ninguno de los dos envía nada.
+- `{avisos propios}`: —
+
+| Afirmación | Evidencia |
+|---|---|
+| Clave `to_do_list_tasks` con `{id, title, note, due_date, priority, done, created_at, done_at}` | `js/main.js:20`, `:195-201` |
+| Clave `to_do_list_view` con `{filter, more_open}` | `js/main.js:21`, `:215-225` |
+| Borrar tarea y «Borrar hechas»; exportar e importar | `index.html:169-174`, `js/main.js:542-552`, `:604-624`, `:726-797` |
+
+## Simulador de centro de distribución (`warehouse_dashboard`)
+
+- `{qué hace}`: Simula en 3D un centro de distribución, con datos simulados.
+- `{lo que guarda}`: La configuración de la simulación: los valores de los controles, la del patio, el catálogo de mercancía y su reparto, la velocidad y si el sonido está silenciado. No guarda datos personales.
+- `{botón propio para borrar}`: El botón «Valores de fábrica» la borra.
+- `{terceros}`, además de los comunes: **Google Fonts** (`fonts.googleapis.com` y `fonts.gstatic.com`): la tipografía Inter.
+- `{avisos propios}`: Los datos de la simulación son simulados y no representan una operación real.
+
+| Afirmación | Evidencia |
+|---|---|
+| Clave `warehouse_dashboard_settings` con `{params, yard, speed, muted, catalog, allocation}` | `js/settings.js:10`, `:39-45`; `js/main.js:109-123` |
+| «Valores de fábrica» borra la clave | `index.html:185-188`, `js/settings.js:47-53` |
+| Google Fonts | `index.html:9-12` |
+| Datos simulados | `index.html` del portal, `:39` |
+````

@@ -17,7 +17,7 @@ Lista de tareas personal de una sola pantalla: título y, si se quiere, fecha l�
 | Campo | Valor |
 |---|---|
 | Vía | Ligera (encargo de textos legales; decisión del titular del 2026-12-21, «Opción 1») |
-| Paso actual | Encargo de textos legales, fase 1: `CLAUDE.md` y los textos legales aprobados por el titular el 2026-12-21; falta guardar los textos en el proyecto y cerrar la fase, a cargo de Antonella |
+| Paso actual | Encargo de textos legales, fase 1: `CLAUDE.md` y los textos legales aprobados por el titular el 2026-12-21; textos guardados en el anexo del plan; falta cerrar la fase, a cargo de Antonella |
 | Vuelta | — |
 | «Va» pendiente | El cierre de la fase 1 |
 | Último agente lanzado | Violeta |
